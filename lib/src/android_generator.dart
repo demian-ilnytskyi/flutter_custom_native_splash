@@ -1,0 +1,455 @@
+import 'dart:io';
+
+import 'package:flutter_custom_native_splash/src/config.dart';
+
+/// Generates Android native splash files (`SplashActivity.kt`,
+/// `MainActivity.kt`, XML progress drawable & layout, `AndroidManifest.xml`).
+class AndroidSplashGenerator {
+  const AndroidSplashGenerator._();
+
+  static List<String> generate({
+    required String projectRoot,
+    required SplashConfig config,
+  }) {
+    final mainDir = Directory('$projectRoot/android/app/src/main');
+    if (!mainDir.existsSync()) {
+      throw StateError('Android main directory not found at ${mainDir.path}');
+    }
+
+    final packageName =
+        config.androidPackageName ?? detectPackageName(projectRoot);
+    final packagePath = packageName.replaceAll('.', '/');
+    final written = <String>[];
+
+    final progressDrawableFile =
+        File('${mainDir.path}/res/drawable/splash_progress.xml')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(buildProgressDrawable(config));
+    written.add(progressDrawableFile.path);
+
+    final themeFile = File('${mainDir.path}/res/values/splash_theme.xml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(buildSplashThemeXml(config));
+    written.add(themeFile.path);
+
+    final layoutFile = File('${mainDir.path}/res/layout/activity_splash.xml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(
+        buildActivitySplashXml(
+          config,
+          splashIcon:
+              config.androidSplashIcon ?? detectSplashIcon(mainDir.path),
+        ),
+      );
+    written.add(layoutFile.path);
+
+    final kotlinDir = Directory('${mainDir.path}/kotlin/$packagePath')
+      ..createSync(recursive: true);
+
+    final splashActivityFile = File('${kotlinDir.path}/SplashActivity.kt')
+      ..writeAsStringSync(
+        buildSplashActivityKt(packageName: packageName, config: config),
+      );
+    written.add(splashActivityFile.path);
+
+    final mainActivityFile = File('${kotlinDir.path}/MainActivity.kt')
+      ..writeAsStringSync(buildMainActivityKt(packageName: packageName));
+    written.add(mainActivityFile.path);
+
+    final manifestFile = File('${mainDir.path}/AndroidManifest.xml');
+    if (manifestFile.existsSync()) {
+      manifestFile.writeAsStringSync(
+        updateAndroidManifest(manifestFile.readAsStringSync()),
+      );
+      written.add(manifestFile.path);
+    }
+
+    return written;
+  }
+
+  static String detectPackageName(String projectRoot) {
+    for (final fileName in ['build.gradle.kts', 'build.gradle']) {
+      final gradle = File('$projectRoot/android/app/$fileName');
+      if (!gradle.existsSync()) continue;
+      final content = gradle.readAsStringSync();
+      final nsMatch = RegExp(
+        r'''namespace\s*=?\s*["']([^"']+)["']''',
+      ).firstMatch(content);
+      if (nsMatch != null) return nsMatch.group(1)!;
+      final appIdMatch = RegExp(
+        r'''applicationId\s*=?\s*["']([^"']+)["']''',
+      ).firstMatch(content);
+      if (appIdMatch != null) return appIdMatch.group(1)!;
+    }
+
+    final kotlinRoot = Directory('$projectRoot/android/app/src/main/kotlin');
+    if (kotlinRoot.existsSync()) {
+      for (final entity in kotlinRoot.listSync(recursive: true)) {
+        if (entity is File && entity.path.endsWith('MainActivity.kt')) {
+          final pkgMatch = RegExp(
+            r'^\s*package\s+([a-zA-Z0-9_.]+)',
+            multiLine: true,
+          ).firstMatch(entity.readAsStringSync());
+          if (pkgMatch != null) return pkgMatch.group(1)!;
+        }
+      }
+    }
+
+    throw StateError(
+      'Could not detect Android package name; '
+      'pass SplashConfig.androidPackageName.',
+    );
+  }
+
+  static String detectSplashIcon(String mainDirPath) {
+    final resDir = Directory('$mainDirPath/res');
+    if (resDir.existsSync()) {
+      for (final entity in resDir.listSync(recursive: true)) {
+        if (entity is File &&
+            entity.path.contains('/drawable') &&
+            entity.uri.pathSegments.last.startsWith('splash_icon.')) {
+          return '@drawable/splash_icon';
+        }
+      }
+    }
+    return '@mipmap/ic_launcher';
+  }
+
+  static String buildSplashThemeXml(SplashConfig config) {
+    return '''
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CustomSplashTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">${config.backgroundColorHex}</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:statusBarColor">${config.backgroundColorHex}</item>
+        <item name="android:navigationBarColor">${config.backgroundColorHex}</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+</resources>
+''';
+  }
+
+  static String buildProgressDrawable(SplashConfig config) {
+    return '''
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="4dp" />
+            <solid android:color="${config.progressTrackColorHex}" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="4dp" />
+                <solid android:color="${config.progressFillColorHex}" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>
+''';
+  }
+
+  static String buildActivitySplashXml(
+    SplashConfig config, {
+    String splashIcon = '@drawable/splash_icon',
+  }) {
+    final percentView = config.showPercentText
+        ? '''
+        <TextView
+            android:id="@+id/splash_percent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="0%"
+            android:textColor="${config.percentTextColorHex}"
+            android:textSize="12sp"
+            android:fontFeatureSettings="tnum" />
+'''
+        : '';
+
+    final progressView = config.showProgressBar
+        ? '''
+        <ProgressBar
+            android:id="@+id/splash_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:indeterminate="false"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/splash_progress" />
+'''
+        : '';
+
+    final bottomContainer = (config.showPercentText || config.showProgressBar)
+        ? '''
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="${config.progressHorizontalPadding}dp"
+        android:layout_marginEnd="${config.progressHorizontalPadding}dp"
+        android:layout_marginBottom="${config.progressBottomMargin}dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+$percentView$progressView    </LinearLayout>
+'''
+        : '';
+
+    return '''
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="${config.backgroundColorHex}">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:scaleType="fitCenter"
+        android:adjustViewBounds="true"
+        android:src="$splashIcon"
+        android:paddingLeft="${config.logoHorizontalPadding}dp"
+        android:paddingRight="${config.logoHorizontalPadding}dp" />
+$bottomContainer
+</FrameLayout>
+''';
+  }
+
+  static String buildSplashActivityKt({
+    required String packageName,
+    required SplashConfig config,
+  }) {
+    final bgInt = _androidColorInt(config.backgroundColorHex);
+    return '''
+package $packageName
+
+import android.animation.ObjectAnimator
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.animation.DecelerateInterpolator
+import android.widget.ProgressBar
+import android.widget.TextView
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
+import io.flutter.embedding.engine.dart.DartExecutor
+import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugins.GeneratedPluginRegistrant
+
+class SplashActivity : Activity() {
+    companion object {
+        const val ENGINE_ID = "main_flutter_engine"
+        const val SPLASH_CHANNEL = "${config.channelName}"
+        private const val MIN_SPLASH_DURATION_MS = ${config.minDurationMs}L
+        private const val MAX_SPLASH_TIMEOUT_MS = ${config.maxTimeoutMs}L
+        private const val PROGRESS_ANIM_MS = ${config.progressAnimMs}L
+    }
+
+    private var splashChannel: MethodChannel? = null
+    private var progressBar: ProgressBar? = null
+    private var percentText: TextView? = null
+    private var progressAnimator: ObjectAnimator? = null
+    private var currentProgress = 0
+    private var isNavigatingToMain = false
+    private val handler = Handler(Looper.getMainLooper())
+    private var startTimeMs: Long = 0L
+    private var minDelayRunnable: Runnable? = null
+    private var timeoutRunnable: Runnable? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        startTimeMs = System.currentTimeMillis()
+
+        window.statusBarColor = $bgInt
+        window.navigationBarColor = $bgInt
+
+        setContentView(R.layout.activity_splash)
+        progressBar = findViewById(R.id.splash_progress)
+        percentText = findViewById(R.id.splash_percent)
+
+        val cache = FlutterEngineCache.getInstance()
+        val existingEngine = cache.get(ENGINE_ID)
+        if (existingEngine != null && existingEngine.dartExecutor.isExecutingDart) {
+            navigateToMain()
+            return
+        }
+
+        val engine = existingEngine ?: FlutterEngine(applicationContext).also {
+            GeneratedPluginRegistrant.registerWith(it)
+            cache.put(ENGINE_ID, it)
+        }
+
+        splashChannel = MethodChannel(engine.dartExecutor.binaryMessenger, SPLASH_CHANNEL).apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setProgress" -> {
+                        val progress = (call.arguments as? Number)?.toInt() ?: 0
+                        updateProgress(progress)
+                        result.success(null)
+                    }
+                    "hideSplash" -> {
+                        updateProgress(100)
+                        result.success(null)
+                        onFlutterReady()
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+
+        timeoutRunnable = Runnable { navigateToMain() }.also {
+            handler.postDelayed(it, MAX_SPLASH_TIMEOUT_MS)
+        }
+
+        if (!engine.dartExecutor.isExecutingDart) {
+            updateProgress(10)
+            engine.dartExecutor.executeDartEntrypoint(
+                DartExecutor.DartEntrypoint.createDefault()
+            )
+        }
+    }
+
+    private fun updateProgress(target: Int) {
+        val clamped = target.coerceIn(0, 100)
+        val bar = progressBar
+        if (clamped <= currentProgress) return
+        currentProgress = clamped
+        if (bar == null) {
+            percentText?.text = "\$clamped%"
+            return
+        }
+        progressAnimator?.cancel()
+        progressAnimator = ObjectAnimator.ofInt(bar, "progress", bar.progress, clamped).apply {
+            duration = PROGRESS_ANIM_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animator ->
+                val value = animator.animatedValue as Int
+                percentText?.text = "\$value%"
+            }
+            start()
+        }
+    }
+
+    private fun onFlutterReady() {
+        timeoutRunnable?.let { handler.removeCallbacks(it) }
+        timeoutRunnable = null
+
+        val elapsed = System.currentTimeMillis() - startTimeMs
+        val remainingMin = MIN_SPLASH_DURATION_MS - elapsed
+        val waitMs = maxOf(remainingMin, PROGRESS_ANIM_MS)
+        minDelayRunnable = Runnable { navigateToMain() }.also {
+            handler.postDelayed(it, waitMs)
+        }
+    }
+
+    private fun clearCallbacks() {
+        progressAnimator?.cancel()
+        progressAnimator = null
+        minDelayRunnable?.let { handler.removeCallbacks(it) }
+        minDelayRunnable = null
+        timeoutRunnable?.let { handler.removeCallbacks(it) }
+        timeoutRunnable = null
+    }
+
+    private fun navigateToMain() {
+        if (isNavigatingToMain || isFinishing) return
+        isNavigatingToMain = true
+        clearCallbacks()
+        splashChannel?.setMethodCallHandler(null)
+        startActivity(Intent(this, MainActivity::class.java))
+        overridePendingTransition(0, 0)
+        finish()
+    }
+
+    override fun onDestroy() {
+        clearCallbacks()
+        splashChannel?.setMethodCallHandler(null)
+        splashChannel = null
+        super.onDestroy()
+    }
+}
+''';
+  }
+
+  static String buildMainActivityKt({required String packageName}) {
+    return '''
+package $packageName
+
+import android.content.Context
+import android.content.pm.ActivityInfo
+import android.os.Bundle
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
+
+class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+    }
+
+    override fun provideFlutterEngine(context: Context): FlutterEngine? {
+        return FlutterEngineCache.getInstance().get(SplashActivity.ENGINE_ID)
+    }
+}
+''';
+  }
+
+  static String updateAndroidManifest(String manifest) {
+    var updated = manifest.replaceAll(
+      'android:theme="@style/LaunchTheme"',
+      'android:theme="@style/NormalTheme"',
+    );
+    updated = updated.replaceAll(
+      'android:theme="@android:style/Theme.Light.NoTitleBar"',
+      'android:theme="@style/CustomSplashTheme"',
+    );
+    if (updated.contains('.SplashActivity')) {
+      return updated;
+    }
+
+    final launcherIntentRegex = RegExp(
+      r'<intent-filter>\s*<action\s+android:name="android\.intent\.action\.MAIN"\s*/>\s*<category\s+android:name="android\.intent\.category\.LAUNCHER"\s*/>\s*</intent-filter>',
+      multiLine: true,
+    );
+
+    updated = updated.replaceFirst(launcherIntentRegex, '');
+
+    const splashActivityEntry = '''
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/CustomSplashTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+''';
+
+    return updated.replaceFirst(
+      RegExp(r'<activity\b'),
+      '$splashActivityEntry\n        <activity',
+    );
+  }
+
+  static String _androidColorInt(String hex) {
+    final cleaned = hex.trim().replaceFirst('#', '').toUpperCase();
+    return '0xFF$cleaned.toInt()';
+  }
+}

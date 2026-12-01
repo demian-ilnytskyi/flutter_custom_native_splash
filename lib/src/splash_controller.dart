@@ -1,0 +1,65 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+/// Runtime controller for updating and dismissing the generated native splash.
+class FlutterCustomNativeSplash {
+  FlutterCustomNativeSplash._();
+
+  static const String defaultChannelName =
+      'com.example.flutter_custom_native_splash/splash';
+
+  /// Active [MethodChannel] name; must match `SplashConfig.channelName`.
+  static String channelName = defaultChannelName;
+
+  static MethodChannel get _channel => MethodChannel(channelName);
+
+  /// Reports Flutter startup progress (`0`..`100`) to the native splash UI.
+  static Future<void> setProgress(
+    int progress, {
+    MethodChannel? channel,
+  }) async {
+    final clamped = progress.clamp(0, 100);
+    try {
+      await (channel ?? _channel).invokeMethod<void>('setProgress', clamped);
+    } on MissingPluginException {
+      // Native splash handler not attached (e.g. tests or other platforms).
+    } on PlatformException {
+      // Ignore platform channel errors during startup.
+    }
+  }
+
+  /// Signals the native splash screen to finish and show the Flutter view.
+  static Future<void> hide({MethodChannel? channel}) async {
+    try {
+      await (channel ?? _channel).invokeMethod<void>('hideSplash');
+    } on MissingPluginException {
+      // Native splash handler not attached (e.g. tests or other platforms).
+    } on PlatformException {
+      // Ignore platform channel errors during startup.
+    }
+  }
+
+  /// Waits for the first Flutter frame, ramps [startPercent] -> 100%,
+  /// then hides the native splash.
+  static void completeAfterFirstFrame({
+    int startPercent = 80,
+    int stepPercent = 2,
+    Duration tickInterval = const Duration(milliseconds: 100),
+    MethodChannel? channel,
+  }) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      var current = startPercent.clamp(0, 99);
+      Timer.periodic(tickInterval, (timer) async {
+        current += stepPercent;
+        if (current < 100) {
+          unawaited(setProgress(current, channel: channel));
+          return;
+        }
+        timer.cancel();
+        await hide(channel: channel);
+      });
+    });
+  }
+}
