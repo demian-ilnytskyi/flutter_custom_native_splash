@@ -1,6 +1,8 @@
 // Generated Swift UIKit lines naturally exceed 80 columns.
 // ignore_for_file: lines_longer_than_80_chars, cascade_invocations
 
+import 'dart:math' as math;
+
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
@@ -108,6 +110,9 @@ class SplashViewController: UIViewController {
   private var percentLabel: UILabel?
 
   private var currentProgress: CGFloat = 0
+  private var targetProgress: CGFloat = 0.85
+  private var lastTickTime: CFTimeInterval = 0
+  private var displayLink: CADisplayLink?
   private var lastSentPercent: Int = -1
   private var minDurationElapsed = false
   private var flutterReady = false
@@ -133,9 +138,7 @@ class SplashViewController: UIViewController {
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
-    if currentProgress == 0 {
-      animateProgress(to: 0.85, duration: 4.0)
-    }
+    startProgressTicker()
   }
 
   private func setupUI() {
@@ -166,35 +169,61 @@ $setupMethods  private func setupChannel() {
     }
   }
 
-  private func animateProgress(to target: CGFloat, duration: TimeInterval) {
-    let clamped = max(0, min(1, target))
-    guard clamped > currentProgress else { return }
-    currentProgress = clamped
-    let pct = Int(clamped * 100)
-    percentLabel?.text = "\\(pct)%"
-    if pct != lastSentPercent {
-      lastSentPercent = pct
-      channel?.invokeMethod("onProgress", arguments: pct)
+  private func startProgressTicker() {
+    guard displayLink == nil else { return }
+    lastTickTime = CACurrentMediaTime()
+    let link = CADisplayLink(target: self, selector: #selector(tickProgress(_:)))
+    link.add(to: .main, forMode: .common)
+    displayLink = link
+  }
+
+  @objc private func tickProgress(_ link: CADisplayLink) {
+    let now = CACurrentMediaTime()
+    let dt = CGFloat(min(0.05, max(0.001, now - lastTickTime)))
+    lastTickTime = now
+    if currentProgress < targetProgress {
+      let rate: CGFloat = flutterReady ? 10.0 : 1.4
+      let step = (targetProgress - currentProgress) * (1.0 - exp(-rate * dt))
+      let minStep = (flutterReady ? 0.45 : 0.09) * dt
+      currentProgress = min(targetProgress, currentProgress + max(step, minStep))
+      let pct = Int(currentProgress * 100)
+      percentLabel?.text = "\\(pct)%"
+      if pct != lastSentPercent {
+        lastSentPercent = pct
+        channel?.invokeMethod("onProgress", arguments: pct)
+      }
     }
     if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
-      UIView.animate(withDuration: duration, delay: 0, options: .curveEaseOut) {
-        self.view.layoutIfNeeded()
+    }
+    if minDurationElapsed && flutterReady && !hasTransitioned && currentProgress >= 0.995 {
+      currentProgress = 1.0
+      percentLabel?.text = "100%"
+      if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
+        widthConstraint.constant = track.bounds.width
       }
+      if lastSentPercent != 100 {
+        lastSentPercent = 100
+        channel?.invokeMethod("onProgress", arguments: 100)
+      }
+      transitionToFlutter()
     }
   }
 
   private func updateProgress(_ percent: Int) {
-    let clamped = max(0, min(100, percent))
-    animateProgress(to: CGFloat(clamped) / 100.0, duration: progressAnimDuration)
+    let clamped = CGFloat(max(0, min(100, percent))) / 100.0
+    if clamped > targetProgress {
+      targetProgress = clamped
+    }
   }
 
   private func tryTransition() {
-    guard minDurationElapsed && flutterReady && !hasTransitioned else { return }
-    hasTransitioned = true
-    animateProgress(to: 1.0, duration: 0.22)
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) { [weak self] in
-      self?.transitionToFlutter()
+    if flutterReady {
+      targetProgress = 1.0
+    }
+    if minDurationElapsed && flutterReady && !hasTransitioned &&
+        (progressTrackView == nil || currentProgress >= 0.995) {
+      transitionToFlutter()
     }
   }
 
@@ -205,6 +234,8 @@ $setupMethods  private func setupChannel() {
 
   private func transitionToFlutter() {
     hasTransitioned = true
+    displayLink?.invalidate()
+    displayLink = nil
     guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
           let engine = appDelegate.flutterEngine,
           let window = view.window else { return }
@@ -215,6 +246,10 @@ $setupMethods  private func setupChannel() {
       options: .transitionCrossDissolve,
       animations: { window.rootViewController = flutterVC }
     )
+  }
+
+  deinit {
+    displayLink?.invalidate()
   }
 }
 ''';
@@ -324,7 +359,7 @@ class _StoryboardEmitContext {
       case PaddingNode(:final padding, :final child):
         if (child == null) return '';
         final id = _nextId();
-        final inner = _renderNode(child, superId: id, fill: true);
+        final inner = _renderNode(child, superId: id);
         if (fill && !inStack) _pinEdges(id, superId);
         return '''
 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id">
@@ -721,7 +756,8 @@ class _SwiftEmitContext {
             '    $track.translatesAutoresizingMaskIntoConstraints = false');
         buf.writeln(
             '    $track.backgroundColor = ${IosIrRenderer._uiColor(trackColor)}');
-        buf.writeln('    $track.layer.cornerRadius = $borderRadius');
+        final clampedR = math.min(borderRadius, height / 2);
+        buf.writeln('    $track.layer.cornerRadius = $clampedR');
         buf.writeln('    $track.clipsToBounds = true');
         _attach(track, parentVar);
         buf.writeln(
@@ -735,7 +771,7 @@ class _SwiftEmitContext {
             '    $fill.translatesAutoresizingMaskIntoConstraints = false');
         buf.writeln(
             '    $fill.backgroundColor = ${IosIrRenderer._uiColor(fillColor)}');
-        buf.writeln('    $fill.layer.cornerRadius = $borderRadius');
+        buf.writeln('    $fill.layer.cornerRadius = $clampedR');
         buf.writeln('    $track.addSubview($fill)');
         buf.writeln(
             '    let wConstraint = $fill.widthAnchor.constraint(equalToConstant: 0)');
