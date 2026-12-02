@@ -15,6 +15,7 @@ abstract final class DartSplashParser {
   static SplashScreenIr parseFile({
     required String projectRoot,
     required String filePath,
+    String? flavor,
   }) {
     final absEntry = p.isAbsolute(filePath)
         ? p.normalize(filePath)
@@ -29,6 +30,7 @@ abstract final class DartSplashParser {
       projectRoot: projectRoot,
       packageName: pkgName,
       translations: translations,
+      flavor: flavor,
     )..loadFileRecursive(absEntry);
 
     final entryUnit = ctx.units[absEntry]!;
@@ -50,7 +52,12 @@ abstract final class DartSplashParser {
   }
 
   static Map<String, dynamic> _loadTranslations(String projectRoot) {
-    for (final rel in ['assets/translations', 'assets/l10n', 'lib/l10n']) {
+    for (final rel in [
+      'assets/i18n',
+      'assets/translations',
+      'assets/l10n',
+      'lib/l10n',
+    ]) {
       final dir = Directory(p.join(projectRoot, rel));
       if (!dir.existsSync()) continue;
       final enFile = File(p.join(dir.path, 'en.json'));
@@ -100,11 +107,13 @@ class _ParseContext {
     required this.projectRoot,
     required this.packageName,
     required this.translations,
+    this.flavor,
   });
 
   final String projectRoot;
   final String? packageName;
   final Map<String, dynamic> translations;
+  final String? flavor;
 
   final Map<String, CompilationUnit> units = {};
   final Map<String, ClassDeclaration> classes = {};
@@ -152,7 +161,19 @@ class _ParseContext {
                 statics[v.name.lexeme] = _evalExpr(v.initializer!, const {});
               }
             }
+          } else if (member is MethodDeclaration &&
+              member.isStatic &&
+              member.isGetter) {
+            final body = member.body;
+            if (body is ExpressionFunctionBody) {
+              statics[member.name.lexeme] =
+                  _evalExpr(body.expression, const {});
+            }
           }
+        }
+        if (name == 'FlavorConfig' && flavor != null) {
+          statics['currentFlavor'] = 'Flavor.$flavor';
+          statics['isMultiResort'] = flavor == 'general' || flavor == 'lesarcs';
         }
         if (statics.isNotEmpty) classStatics[name] = statics;
       }
@@ -477,6 +498,7 @@ class _ParseContext {
     var color =
         named['color'] != null ? _evalColor(named['color']!, scope) : null;
     var radius = 0.0;
+    ImageAssetNode? bgImage;
     final dec = named['decoration'];
     final decArgs = dec is InstanceCreationExpression
         ? dec.argumentList.arguments
@@ -488,6 +510,8 @@ class _ParseContext {
             color = _evalColor(arg.expression, scope);
           } else if (arg.name.label.name == 'borderRadius') {
             radius = _evalBorderRadius(arg.expression, scope);
+          } else if (arg.name.label.name == 'image') {
+            bgImage = _evalDecorationImage(arg.expression, scope);
           }
         }
       }
@@ -513,7 +537,43 @@ class _ParseContext {
         child: child,
       );
     }
+    if (bgImage != null) {
+      return StackNode(
+        expand: true,
+        children: [bgImage, if (child != null) child],
+      );
+    }
     return DecoratedBoxNode(color: color, borderRadius: radius, child: child);
+  }
+
+  NodeList<Expression>? _invocationArgs(Expression? expr) {
+    if (expr is InstanceCreationExpression) return expr.argumentList.arguments;
+    if (expr is MethodInvocation) return expr.argumentList.arguments;
+    return null;
+  }
+
+  ImageAssetNode? _evalDecorationImage(
+    Expression expr,
+    Map<String, Object?> scope,
+  ) {
+    final args = _invocationArgs(expr);
+    if (args == null) return null;
+    String? assetPath;
+    var fit = 'contain';
+    for (final arg in args) {
+      if (arg is! NamedExpression) continue;
+      if (arg.name.label.name == 'image') {
+        final imgArgs = _invocationArgs(arg.expression);
+        if (imgArgs != null && imgArgs.isNotEmpty) {
+          assetPath = _evalExpr(imgArgs.first, scope)?.toString();
+        }
+      } else if (arg.name.label.name == 'fit' &&
+          arg.expression.toSource().contains('cover')) {
+        fit = 'cover';
+      }
+    }
+    if (assetPath == null || assetPath.isEmpty) return null;
+    return ImageAssetNode(assetPath: assetPath, fit: fit);
   }
 
   SplashColor? _findFillColorInTween(
@@ -629,9 +689,36 @@ class _ParseContext {
 
   Object? _evalExpr(Expression expr, Map<String, Object?> scope) {
     if (expr is SimpleStringLiteral) return expr.value;
+    if (expr is StringInterpolation) {
+      final buf = StringBuffer();
+      for (final elem in expr.elements) {
+        if (elem is InterpolationString) {
+          buf.write(elem.value);
+        } else if (elem is InterpolationExpression) {
+          buf.write(_evalExpr(elem.expression, scope) ?? '');
+        }
+      }
+      return buf.toString();
+    }
     if (expr is IntegerLiteral) return expr.value;
     if (expr is DoubleLiteral) return expr.value;
     if (expr is BooleanLiteral) return expr.value;
+    if (expr is ConditionalExpression) {
+      final cond = _evalExpr(expr.condition, scope);
+      return _evalExpr(
+        cond == true ? expr.thenExpression : expr.elseExpression,
+        scope,
+      );
+    }
+    if (expr is SwitchExpression) {
+      final target = _evalExpr(expr.expression, scope);
+      for (final c in expr.cases) {
+        final pat = c.guardedPattern.pattern.toSource();
+        if (pat == '_' || pat == target?.toString()) {
+          return _evalExpr(c.expression, scope);
+        }
+      }
+    }
     if (expr is PrefixExpression && expr.operator.lexeme == '-') {
       final inner = _evalExpr(expr.operand, scope);
       if (inner is num) return -inner;
@@ -639,6 +726,9 @@ class _ParseContext {
     if (expr is SimpleIdentifier) {
       if (scope.containsKey(expr.name)) return scope[expr.name];
       if (topLevelVars.containsKey(expr.name)) return topLevelVars[expr.name];
+      if (expr.name == 'currentFlavor' && flavor != null) {
+        return 'Flavor.$flavor';
+      }
     }
     if (expr is PrefixedIdentifier) {
       final cls = classStatics[expr.prefix.name];
@@ -651,6 +741,10 @@ class _ParseContext {
       final name = expr.propertyName.name;
       if (const {'w', 'h', 'r', 'sp'}.contains(name) && expr.target != null) {
         return _evalExpr(expr.target!, scope);
+      }
+      if (name == 'name' && expr.target != null) {
+        final targetVal = _evalExpr(expr.target!, scope)?.toString() ?? '';
+        if (targetVal.contains('.')) return targetVal.split('.').last;
       }
     }
     if (expr is MethodInvocation && expr.methodName.name == 'tr') {

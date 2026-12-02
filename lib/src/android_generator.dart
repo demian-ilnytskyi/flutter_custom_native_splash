@@ -60,7 +60,10 @@ abstract final class AndroidSplashGenerator {
     final manifestFile = File('${mainDir.path}/AndroidManifest.xml');
     if (manifestFile.existsSync()) {
       manifestFile.writeAsStringSync(
-        updateAndroidManifest(manifestFile.readAsStringSync()),
+        updateAndroidManifest(
+          manifestFile.readAsStringSync(),
+          packageName: packageName,
+        ),
       );
       written.add(manifestFile.path);
     }
@@ -406,7 +409,12 @@ class MainActivity : FlutterActivity() {
 ''';
   }
 
-  static String updateAndroidManifest(String manifest) {
+  static String updateAndroidManifest(
+    String manifest, {
+    String? packageName,
+  }) {
+    final activityName =
+        packageName != null ? '$packageName.SplashActivity' : '.SplashActivity';
     var updated = manifest.replaceAll(
       'android:theme="@style/LaunchTheme"',
       'android:theme="@style/NormalTheme"',
@@ -415,7 +423,13 @@ class MainActivity : FlutterActivity() {
       'android:theme="@android:style/Theme.Light.NoTitleBar"',
       'android:theme="@style/CustomSplashTheme"',
     );
-    if (updated.contains('.SplashActivity')) {
+    if (packageName != null) {
+      updated = updated.replaceAll(
+        'android:name=".SplashActivity"',
+        'android:name="$activityName"',
+      );
+    }
+    if (updated.contains(activityName)) {
       return updated;
     }
 
@@ -426,9 +440,9 @@ class MainActivity : FlutterActivity() {
 
     updated = updated.replaceFirst(launcherIntentRegex, '');
 
-    const splashActivityEntry = '''
+    final splashActivityEntry = '''
         <activity
-            android:name=".SplashActivity"
+            android:name="$activityName"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -481,29 +495,66 @@ class MainActivity : FlutterActivity() {
 
     final kotlinDir = Directory('${mainDir.path}/kotlin/$packagePath')
       ..createSync(recursive: true);
+    final manifestFile = File('${mainDir.path}/AndroidManifest.xml');
+    final targetActivity = manifestFile.existsSync()
+        ? detectLauncherActivity(manifestFile.readAsStringSync(), packageName)
+        : '$packageName.MainActivity';
+
     written.addAll(
       AndroidIrRenderer.writeFiles(
         mainDirPath: mainDir.path,
         kotlinDirPath: kotlinDir.path,
         packageName: packageName,
+        targetActivity: targetActivity,
         config: config,
         ir: ir,
         assets: assets,
       ),
     );
 
-    final mainActivityFile = File('${kotlinDir.path}/MainActivity.kt')
-      ..writeAsStringSync(buildMainActivityKt(packageName: packageName));
-    written.add(mainActivityFile.path);
+    if (targetActivity.endsWith('.MainActivity')) {
+      final mainActivityFile = File('${kotlinDir.path}/MainActivity.kt')
+        ..writeAsStringSync(buildMainActivityKt(packageName: packageName));
+      written.add(mainActivityFile.path);
+    }
 
-    final manifestFile = File('${mainDir.path}/AndroidManifest.xml');
     if (manifestFile.existsSync()) {
       manifestFile.writeAsStringSync(
-        updateAndroidManifest(manifestFile.readAsStringSync()),
+        updateAndroidManifest(
+          manifestFile.readAsStringSync(),
+          packageName: packageName,
+        ),
       );
       written.add(manifestFile.path);
     }
 
     return written;
+  }
+
+  /// Detects the existing launcher activity class from `AndroidManifest.xml`.
+  static String detectLauncherActivity(
+    String manifestContent,
+    String packageName,
+  ) {
+    final activityPattern = RegExp(
+      r'<activity\b([^>]*?)(?:/>|>([\s\S]*?)</activity>)',
+    );
+    String? firstCandidate;
+    for (final m in activityPattern.allMatches(manifestContent)) {
+      final attrs = m.group(1) ?? '';
+      final nameMatch = RegExp(
+        r'''android:name\s*=\s*["']([^"']+)["']''',
+      ).firstMatch(attrs);
+      if (nameMatch == null) continue;
+      final raw = nameMatch.group(1)!;
+      if (raw == '.SplashActivity') continue;
+      final resolved = raw.startsWith('.') ? '$packageName$raw' : raw;
+      firstCandidate ??= resolved;
+      final body = m.group(2) ?? '';
+      if (body.contains('android.intent.category.LAUNCHER')) {
+        return resolved;
+      }
+    }
+    return firstCandidate ?? '$packageName.MainActivity';
   }
 }

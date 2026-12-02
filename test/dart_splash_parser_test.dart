@@ -458,6 +458,84 @@ class ExtraSplash extends StatelessWidget {
       final texts = _flatten(ir.root).whereType<TextNode>().map((t) => t.text);
       expect(texts, contains('Привіт'));
     });
+    test(
+      'parses flavor, static getters, switch, interpolation, DecorationImage',
+      () {
+        File('${projectDir.path}/lib/config/flavor_config.dart')
+            .writeAsStringSync('''
+enum Flavor { general, varsity }
+class FlavorConfig {
+  static Flavor get currentFlavor => Flavor.general;
+  static bool get isMultiResort => currentFlavor == Flavor.general;
+  static String get splashTitle => switch (currentFlavor) {
+    Flavor.varsity => 'Varsity',
+    _ => 'Default',
+  };
+}
+''');
+        File('${projectDir.path}/lib/widgets/background_image.dart')
+            .writeAsStringSync(r'''
+import 'package:flutter/material.dart';
+import 'package:piste_mapper_flutter/config/flavor_config.dart';
+
+class BackgroundImage extends StatelessWidget {
+  const BackgroundImage({required this.child, super.key});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage(
+            FlavorConfig.isMultiResort
+                ? 'assets/images/bg-general.png'
+                : 'assets/images/bg-${FlavorConfig.currentFlavor.name}.png',
+          ),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+''');
+        const splashPath = 'lib/pages/splash_page/flavor_splash.dart';
+        File('${projectDir.path}/$splashPath').writeAsStringSync('''
+import 'package:flutter/material.dart';
+import 'package:piste_mapper_flutter/config/flavor_config.dart';
+import 'package:piste_mapper_flutter/widgets/background_image.dart';
+
+class FlavorSplash extends StatelessWidget {
+  const FlavorSplash({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            image: DecorationImage(image: AssetImage('assets/images/const_bg.png')),
+          ),
+        ),
+        const DecoratedBox(decoration: BoxDecoration(image: null)),
+        BackgroundImage(
+          child: Text(FlavorConfig.splashTitle),
+        ),
+      ],
+    );
+  }
+}
+''');
+        final ir = DartSplashParser.parseFile(
+          projectRoot: projectDir.path,
+          filePath: splashPath,
+          flavor: 'varsity',
+        );
+        expect(ir.collectAssets(), {
+          'assets/images/const_bg.png',
+          'assets/images/bg-varsity.png',
+        });
+      },
+    );
   });
 }
 

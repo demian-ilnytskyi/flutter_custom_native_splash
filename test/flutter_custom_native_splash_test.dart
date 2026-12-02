@@ -411,5 +411,55 @@ android {
         expect(appDelegate, contains('UIImage(named: "LaunchImage")'));
       },
     );
+
+    test('detectLauncherActivity resolves AudioServiceActivity and fallback',
+        () {
+      const audioManifest = '''
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <activity android:name="com.ryanheise.audioservice.AudioServiceActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
+''';
+      expect(
+        AndroidSplashGenerator.detectLauncherActivity(
+          audioManifest,
+          'cz.pixelfield.pistemapper',
+        ),
+        'com.ryanheise.audioservice.AudioServiceActivity',
+      );
+
+      const postSwapManifest = '''
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <activity android:name=".SplashActivity">
+      <intent-filter>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <activity android:name="com.ryanheise.audioservice.AudioServiceActivity"/>
+  </application>
+</manifest>
+''';
+      expect(
+        AndroidSplashGenerator.detectLauncherActivity(
+          postSwapManifest,
+          'cz.pixelfield.pistemapper',
+        ),
+        'com.ryanheise.audioservice.AudioServiceActivity',
+      );
+      expect(
+        AndroidSplashGenerator.detectLauncherActivity(
+          '<manifest/>',
+          'cz.pixelfield.pistemapper',
+        ),
+        'cz.pixelfield.pistemapper.MainActivity',
+      );
+    });
   });
 }

@@ -265,6 +265,15 @@ icon: assets/images/logo.png
       expect(minimalRes.iosFiles, isNotEmpty);
       expect(minimalRes.androidFiles, isNotEmpty);
 
+      // AndroidManifest missing -> falls back to default MainActivity
+      File('${tempRoot.path}/android/app/src/main/AndroidManifest.xml')
+          .deleteSync();
+      final noManifestRes = SplashGenerator.generateFromIr(
+        projectRoot: tempRoot.path,
+        ir: minimalIr,
+      );
+      expect(noManifestRes.androidFiles, isNotEmpty);
+
       final emptyDir = Directory.systemTemp.createTempSync('ir_missing_');
       addTearDown(() => emptyDir.deleteSync(recursive: true));
       expect(

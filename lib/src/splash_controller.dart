@@ -39,15 +39,18 @@ abstract final class FlutterCustomNativeSplash {
     }
   }
 
-  /// Waits for the first Flutter frame, ramps [startPercent] -> 100%,
-  /// then hides the native splash.
+  /// Waits for the first Flutter frame (with a fallback if engine is headless),
+  /// ramps [startPercent] -> 100%, then hides the native splash.
   static void completeAfterFirstFrame({
     int startPercent = 80,
     int stepPercent = 2,
     Duration tickInterval = const Duration(milliseconds: 100),
     MethodChannel? channel,
   }) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    var started = false;
+    void startRamp() {
+      if (started) return;
+      started = true;
       var current = startPercent.clamp(0, 99);
       Timer.periodic(tickInterval, (timer) async {
         current += stepPercent;
@@ -58,6 +61,9 @@ abstract final class FlutterCustomNativeSplash {
         timer.cancel();
         await hide(channel: channel);
       });
-    });
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => startRamp());
+    Timer(tickInterval * 2, startRamp);
   }
 }

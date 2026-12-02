@@ -63,6 +63,7 @@ abstract final class SplashGenerator {
         ? DartSplashParser.parseFile(
             projectRoot: projectRoot,
             filePath: yaml.flutterSplashPath!,
+            flavor: yaml.flavor,
           )
         : SimpleConfigBuilder.build(yaml);
 

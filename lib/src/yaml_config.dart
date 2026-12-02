@@ -10,6 +10,7 @@ class YamlSplashConfig {
     this.ios = true,
     this.android = true,
     this.flutterSplashPath,
+    this.flavor,
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
     this.minDurationMs = 1000,
     this.maxTimeoutMs = 8000,
@@ -42,6 +43,7 @@ class YamlSplashConfig {
       ios: _boolOr(map['ios'], true),
       android: _boolOr(map['android'], true),
       flutterSplashPath: map['flutter_splash']?.toString(),
+      flavor: map['flavor']?.toString(),
       channelName: map['channel_name']?.toString() ??
           'com.example.flutter_custom_native_splash/splash',
       minDurationMs: _intOr(map['min_duration_ms'], 1000),
@@ -86,6 +88,9 @@ class YamlSplashConfig {
 
   /// Relative path to a Flutter splash `.dart` file (Mode 1).
   final String? flutterSplashPath;
+
+  /// Optional flavor name (e.g. `varsity`) for multi-flavor apps.
+  final String? flavor;
 
   /// `MethodChannel` name shared between Dart and native splash code.
   final String channelName;
