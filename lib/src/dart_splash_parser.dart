@@ -222,9 +222,14 @@ class _ParseContext {
               param is DefaultFormalParameter && param.defaultValue != null
                   ? _evalExpr(param.defaultValue!, scope)
                   : null;
+          final hasSplashAnnotation = param.metadata.any(
+            (m) => const {'splash', 'splashPercent', 'SplashPercent'}
+                .contains(m.name.name),
+          );
           final fType = fieldTypes[name] ?? '';
           final isProgressParam = ctorArgs.isEmpty &&
-              (name == percentParam ||
+              (hasSplashAnnotation ||
+                  name == percentParam ||
                   ((fType == 'int' ||
                           fType == 'double' ||
                           fType == 'num' ||

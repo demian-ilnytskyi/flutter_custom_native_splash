@@ -675,7 +675,11 @@ class SmartSplash extends StatelessWidget {
         ..writeAsStringSync(r'''
 import 'package:flutter/material.dart';
 class ParamSplash extends StatelessWidget {
-  const ParamSplash({super.key, this.ratio = 0, this.label = 'Booting'});
+  const ParamSplash({
+    super.key,
+    @splash this.ratio = 0,
+    this.label = 'Booting',
+  });
   final double ratio;
   final String label;
 
