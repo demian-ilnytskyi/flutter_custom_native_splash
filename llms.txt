@@ -6,6 +6,24 @@ Generate custom native iOS (`SplashViewController` + `LaunchScreen.storyboard` +
 
 `FlutterCustomNativeSplash.channelName` at runtime **must** match `SplashConfig.channelName` used during native code generation (default: `'com.example.flutter_custom_native_splash/splash'`). If they differ, `setProgress` and `hide` silently do nothing on the native side.
 
+## Host Project Integration Checklist (For AI Agents)
+
+When installing `flutter_custom_native_splash` into an existing Flutter app:
+
+1. **Install dependency**: add `flutter_custom_native_splash` under `dependencies:` in `pubspec.yaml` and run `flutter pub get`.
+2. **Check existing native entrypoints before generating**:
+   - Generation **overwrites** `ios/Runner/AppDelegate.swift`, `ios/Runner/Base.lproj/LaunchScreen.storyboard`, `android/.../MainActivity.kt`, and `android/.../SplashActivity.kt`.
+   - If the host app has custom native setup in `AppDelegate.swift` or `MainActivity.kt`, inspect them first and re-apply custom code after generation.
+3. **Generate native splash files** (from the host app root):
+   - Quick defaults: `dart run flutter_custom_native_splash:generate --channel=<pkg>/splash --bg=#FFFFFF`
+   - Full customization: create a script (e.g. `tool/splash_config.dart`) calling `SplashGenerator.generate(...)` and run `dart run tool/splash_config.dart`.
+4. **Wire Dart startup in `lib/main.dart`**:
+   - Call `WidgetsFlutterBinding.ensureInitialized()`.
+   - Set `FlutterCustomNativeSplash.channelName = '<pkg>/splash'` (matching `SplashConfig.channelName`).
+   - Report progress with `FlutterCustomNativeSplash.setProgress(0..100)` during async init.
+   - Call `runApp(...)`, then `FlutterCustomNativeSplash.completeAfterFirstFrame(...)`.
+5. **Rebuild native app** (`flutter run` / `flutter build`) so updated Android/iOS native files take effect (hot reload/restart does not apply native splash changes).
+
 ## Package Entrypoints
 
 - `package:flutter_custom_native_splash/flutter_custom_native_splash.dart`

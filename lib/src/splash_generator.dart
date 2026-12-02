@@ -9,14 +9,19 @@ class GenerationResult {
     required this.androidFiles,
   });
 
+  /// Generated iOS file paths.
   final List<String> iosFiles;
+
+  /// Generated Android file paths.
   final List<String> androidFiles;
 
+  /// Combined list of all generated iOS and Android file paths.
   List<String> get allFiles => [...iosFiles, ...androidFiles];
 }
 
 /// Orchestrates generating both iOS and Android custom native splash screens.
 abstract final class SplashGenerator {
+  /// Generates native splash files under [projectRoot] using [config].
   static GenerationResult generate({
     required String projectRoot,
     SplashConfig config = const SplashConfig(),

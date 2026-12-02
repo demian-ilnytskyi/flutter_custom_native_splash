@@ -20,22 +20,55 @@ class SplashConfig {
     this.progressBottomMargin = 40,
   });
 
+  /// Native splash background color (6-digit hex, e.g. `#FFFFFF`).
   final String backgroundColorHex;
+
+  /// Progress bar track color (6-digit hex).
   final String progressTrackColorHex;
+
+  /// Progress bar fill color (6-digit hex).
   final String progressFillColorHex;
+
+  /// Percentage label (`0%`–`100%`) text color (6-digit hex).
   final String percentTextColorHex;
+
+  /// Whether to render the native progress bar.
   final bool showProgressBar;
+
+  /// Whether to render the native percentage label.
   final bool showPercentText;
+
+  /// Minimum time in milliseconds the native splash stays visible.
   final int minDurationMs;
+
+  /// Safety timeout in milliseconds before the native splash auto-dismisses.
   final int maxTimeoutMs;
+
+  /// Progress bar animation duration in milliseconds.
   final int progressAnimMs;
+
+  /// `MethodChannel` name; must match `FlutterCustomNativeSplash.channelName`.
   final String channelName;
+
+  /// Optional Android package name override (auto-detected if null).
   final String? androidPackageName;
+
+  /// Optional Android drawable/mipmap resource override (e.g. `@drawable/splash_icon`).
   final String? androidSplashIcon;
+
+  /// iOS `Assets.xcassets` image set name (defaults to `LaunchImage`).
   final String iosLaunchImageName;
+
+  /// Optional `LaunchScreen.storyboard` background color override.
   final String? iosLaunchScreenBackgroundHex;
+
+  /// Horizontal padding around the splash logo.
   final int logoHorizontalPadding;
+
+  /// Horizontal padding around the progress bar.
   final int progressHorizontalPadding;
+
+  /// Bottom margin for the progress bar and percentage label.
   final int progressBottomMargin;
 
   String get effectiveIosLaunchScreenBackgroundHex =>
