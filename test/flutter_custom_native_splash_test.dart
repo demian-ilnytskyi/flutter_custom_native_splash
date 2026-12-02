@@ -6,6 +6,7 @@ import 'package:flutter_custom_native_splash/flutter_custom_native_splash.dart';
 import 'package:flutter_custom_native_splash/generator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+// Enforces 100% line coverage across lib/src/*.dart.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
