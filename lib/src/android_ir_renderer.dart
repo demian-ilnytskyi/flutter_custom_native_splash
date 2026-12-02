@@ -16,6 +16,7 @@ abstract final class AndroidIrRenderer {
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
+    bool writeKotlin = true,
   }) {
     final resolvedTarget = targetActivity;
     final written = <String>[];
@@ -74,6 +75,28 @@ $xmlBody
 </FrameLayout>
 ''');
     written.add(layoutFile.path);
+
+    final posItems =
+        ctx.posRules.map((r) => '        <item>$r</item>').join('\n');
+    final safeItems =
+        ctx.safeIds.map((id) => '        <item>$id</item>').join('\n');
+    final metricsFile =
+        File(p.join(mainDirPath, 'res/values/splash_metrics.xml'))
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync('''
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="splash_pos_rules">
+$posItems
+    </string-array>
+    <string-array name="splash_safe_ids">
+$safeItems
+    </string-array>
+</resources>
+''');
+    written.add(metricsFile.path);
+
+    if (!writeKotlin) return written;
 
     final splashKt = File(p.join(kotlinDirPath, 'SplashActivity.kt'))
       ..writeAsStringSync('''
@@ -189,7 +212,43 @@ class SplashActivity : Activity() {
                 @Suppress("DEPRECATION")
                 insets.systemWindowInsetBottom
             }
-${ctx.kotlinPositioning}            insets
+            val posId = resources.getIdentifier("splash_pos_rules", "array", packageName)
+            if (posId != 0) {
+                for (rule in resources.getStringArray(posId)) {
+                    val parts = rule.split("|")
+                    if (parts.size < 6) continue
+                    val viewId = resources.getIdentifier(parts[0], "id", packageName)
+                    if (viewId == 0) continue
+                    val posView = findViewById<View>(viewId) ?: continue
+                    val lp = posView.layoutParams as FrameLayout.LayoutParams
+                    when (parts[1]) {
+                        "rel" -> {
+                            val rel = parts[2].toFloatOrNull() ?: 0f
+                            val off = parts[3].toFloatOrNull() ?: 0f
+                            lp.topMargin = (resources.displayMetrics.heightPixels * rel + (off * density)).toInt()
+                        }
+                        "top" -> {
+                            val dp = parts[2].toIntOrNull() ?: 0
+                            lp.topMargin = sysTop + (dp * density).toInt()
+                        }
+                    }
+                    if (parts[4] == "1") {
+                        val bDp = parts[5].toIntOrNull() ?: 0
+                        lp.bottomMargin = sysBottom + (bDp * density).toInt()
+                    }
+                    posView.layoutParams = lp
+                }
+            }
+            val safeId = resources.getIdentifier("splash_safe_ids", "array", packageName)
+            if (safeId != 0) {
+                for (idName in resources.getStringArray(safeId)) {
+                    val viewId = resources.getIdentifier(idName, "id", packageName)
+                    if (viewId != 0) {
+                        findViewById<View>(viewId)?.setPadding(0, sysTop, 0, sysBottom)
+                    }
+                }
+            }
+            insets
         }
     }
 
@@ -278,7 +337,8 @@ class _AndroidXmlContext {
   final AssetMapping assets;
   final String drawableDir;
   final List<String> written;
-  final StringBuffer kotlinPositioning = StringBuffer();
+  final List<String> posRules = [];
+  final List<String> safeIds = [];
   int _bgCounter = 0;
   int _posCounter = 0;
 
@@ -288,10 +348,7 @@ class _AndroidXmlContext {
       case SafeAreaNode(:final child):
         if (child == null) return '';
         final idName = 'splash_safe_${_posCounter++}';
-        final viewExpr = 'findViewById<View>(R.id.$idName)';
-        kotlinPositioning.writeln(
-          '            $viewExpr?.setPadding(0, sysTop, 0, sysBottom)',
-        );
+        safeIds.add(idName);
         return '''
 $pad<FrameLayout
 $pad    android:id="@+id/$idName"
@@ -385,13 +442,11 @@ $pad</FrameLayout>''';
         if (topRelativeToHeight != null || usesSafeTop || usesSafeBottom) {
           final topDp = (top ?? 0).round();
           final bottomDp = (bottom ?? 0).round();
-          kotlinPositioning.writeln('''
-            findViewById<View>(R.id.$idName)?.let { posView ->
-                val lp = posView.layoutParams as FrameLayout.LayoutParams
-                ${topRelativeToHeight != null ? 'lp.topMargin = (resources.displayMetrics.heightPixels * $topRelativeToHeight + ($topOffset * density)).toInt()' : (usesSafeTop ? 'lp.topMargin = sysTop + ($topDp * density).toInt()' : '')}
-                ${usesSafeBottom ? 'lp.bottomMargin = sysBottom + ($bottomDp * density).toInt()' : ''}
-                posView.layoutParams = lp
-            }''');
+          final mode = topRelativeToHeight != null
+              ? 'rel|$topRelativeToHeight|$topOffset'
+              : (usesSafeTop ? 'top|$topDp|0' : 'none|0|0');
+          final safeB = usesSafeBottom ? '1|$bottomDp' : '0|0';
+          posRules.add('$idName|$mode|$safeB');
         }
         return '''
 $pad<FrameLayout

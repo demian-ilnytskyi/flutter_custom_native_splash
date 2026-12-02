@@ -11,6 +11,7 @@ class YamlSplashConfig {
     this.android = true,
     this.flutterSplashPath,
     this.flavor,
+    this.flavors = const {},
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
     this.minDurationMs = 1000,
     this.maxTimeoutMs = 8000,
@@ -44,6 +45,7 @@ class YamlSplashConfig {
       android: _boolOr(map['android'], true),
       flutterSplashPath: map['flutter_splash']?.toString(),
       flavor: map['flavor']?.toString(),
+      flavors: _parseFlavors(map['flavors']),
       channelName: map['channel_name']?.toString() ??
           'com.example.flutter_custom_native_splash/splash',
       minDurationMs: _intOr(
@@ -97,6 +99,9 @@ class YamlSplashConfig {
 
   /// Optional flavor name (e.g. `varsity`) for multi-flavor apps.
   final String? flavor;
+
+  /// Optional map of `androidSourceSet -> dartFlavor` for multi-flavor apps.
+  final Map<String, String> flavors;
 
   /// `MethodChannel` name shared between Dart and native splash code.
   final String channelName;
@@ -163,4 +168,16 @@ class YamlSplashConfig {
 
   static int _intOr(Object? value, int fallback) =>
       value is int ? value : fallback;
+
+  static Map<String, String> _parseFlavors(Object? raw) {
+    if (raw is YamlList) {
+      return {for (final f in raw) f.toString(): f.toString()};
+    }
+    if (raw is YamlMap) {
+      return {
+        for (final e in raw.entries) e.key.toString(): e.value.toString(),
+      };
+    }
+    return const {};
+  }
 }

@@ -531,6 +531,37 @@ class MainActivity : FlutterActivity() {
     return written;
   }
 
+  /// Generates flavor-specific Android splash resources under
+  /// `android/app/src/<androidSourceSet>/res/`.
+  static List<String> generateFlavorResources({
+    required String projectRoot,
+    required String androidSourceSet,
+    required SplashConfig config,
+    required SplashScreenIr ir,
+    required AssetMapping assets,
+  }) {
+    final flavorDir = '$projectRoot/android/app/src/$androidSourceSet';
+    final themeConfig = SplashConfig(
+      backgroundColorHex: ir.backgroundColor.toHexRgb(),
+    );
+    final themeFile = File('$flavorDir/res/values/splash_theme.xml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(buildSplashThemeXml(themeConfig));
+    return [
+      themeFile.path,
+      ...AndroidIrRenderer.writeFiles(
+        mainDirPath: flavorDir,
+        kotlinDirPath: '',
+        packageName: '',
+        targetActivity: '',
+        config: config,
+        ir: ir,
+        assets: assets,
+        writeKotlin: false,
+      ),
+    ];
+  }
+
   /// Detects the existing launcher activity class from `AndroidManifest.xml`.
   static String detectLauncherActivity(
     String manifestContent,

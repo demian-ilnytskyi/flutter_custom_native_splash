@@ -94,5 +94,21 @@ timeout_ms: 60000
       expect(config.minDurationMs, 500);
       expect(config.maxTimeoutMs, 60000);
     });
+
+    test('parses flavors as list or map', () {
+      final listCfg = YamlSplashConfig.fromYamlString('''
+flavors:
+  - general
+  - varsity
+''');
+      expect(listCfg.flavors, {'general': 'general', 'varsity': 'varsity'});
+
+      final mapCfg = YamlSplashConfig.fromYamlString('''
+flavors:
+  default: general
+  varsity: varsity
+''');
+      expect(mapCfg.flavors, {'default': 'general', 'varsity': 'varsity'});
+    });
   });
 }

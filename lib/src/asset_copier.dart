@@ -34,6 +34,7 @@ abstract final class AssetCopier {
     required Set<String> assetPaths,
     required bool includeIos,
     required bool includeAndroid,
+    String androidSourceSet = 'main',
   }) {
     final iosNames = <String, String>{};
     final androidDrawables = <String, String>{};
@@ -84,7 +85,7 @@ abstract final class AssetCopier {
       if (includeAndroid) {
         final drawableDir = p.join(
           projectRoot,
-          'android/app/src/main/res/drawable',
+          'android/app/src/$androidSourceSet/res/drawable',
         );
         Directory(drawableDir).createSync(recursive: true);
         if (ext == '.svg') {

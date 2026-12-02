@@ -303,5 +303,62 @@ icon: assets/images/logo.png
         throwsStateError,
       );
     });
+
+    test('generateFromYaml supports multi-flavor Android resource sets', () {
+      File('${tempRoot.path}/lib/flavor_splash.dart')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('''
+import 'package:flutter/material.dart';
+class FlavorConfig {
+  static String currentFlavor = 'Flavor.general';
+}
+class FlavorSplash extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return FlavorConfig.currentFlavor == 'Flavor.varsity'
+        ? Stack(children: [
+            Positioned(top: size.height * 0.5, child: Text('VARSITY TRIP')),
+          ])
+        : Center(child: Text('GENERAL'));
+  }
+}
+''');
+      File('${tempRoot.path}/flutter_custom_native_splash.yaml')
+          .writeAsStringSync('''
+flutter_splash: lib/flavor_splash.dart
+flavors:
+  default: general
+  varsity: varsity
+''');
+      final res = SplashGenerator.generateFromYaml(projectRoot: tempRoot.path);
+      expect(res.androidFiles, isNotEmpty);
+
+      final defaultXml = File(
+        '${tempRoot.path}/android/app/src/default/res/layout/activity_splash.xml',
+      ).readAsStringSync();
+      expect(defaultXml, contains('GENERAL'));
+
+      final varsityXml = File(
+        '${tempRoot.path}/android/app/src/varsity/res/layout/activity_splash.xml',
+      ).readAsStringSync();
+      expect(varsityXml, contains('VARSITY TRIP'));
+
+      final varsityMetrics = File(
+        '${tempRoot.path}/android/app/src/varsity/res/values/splash_metrics.xml',
+      ).readAsStringSync();
+      expect(varsityMetrics, contains('splash_pos_0|rel|0.5|0.0|0|0'));
+
+      // Mode 2 with flavors
+      File('${tempRoot.path}/flutter_custom_native_splash.yaml')
+          .writeAsStringSync('''
+title: Shared App
+flavors:
+  - varsity
+''');
+      final mode2Res =
+          SplashGenerator.generateFromYaml(projectRoot: tempRoot.path);
+      expect(mode2Res.androidFiles, isNotEmpty);
+    });
   });
 }
