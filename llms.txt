@@ -6,6 +6,15 @@ Generate custom native iOS (`SplashViewController` + `LaunchScreen.storyboard` +
 
 Place `flutter_custom_native_splash.yaml` in the host Flutter app root and run `dart run flutter_custom_native_splash:generate`.
 
+Supported YAML keys:
+- `ios` (`bool`, default `true`) / `android` (`bool`, default `true`)
+- `flutter_splash` (`String?`) — Mode 1 Dart file path
+- `flavor` (`String?`) — optional flavor name for multi-flavor apps (e.g. `varsity`)
+- `channel_name` (`String`, default `'com.example.flutter_custom_native_splash/splash'`)
+- `min_duration_ms` / `min_time_ms` / `min_time` (`int`, optional, default `1000`)
+- `max_timeout_ms` / `timeout_ms` / `timeout` (`int`, optional, default `8000`)
+- `progress_anim_ms` (`int`, optional, default `220`)
+
 ### Mode 1: Auto-convert a Flutter splash screen (zero extra config)
 
 ```yaml

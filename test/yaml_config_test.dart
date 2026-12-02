@@ -84,5 +84,15 @@ percent_text_color: "#F9FAFB"
         throwsFormatException,
       );
     });
+
+    test('supports timeout_ms and min_time_ms aliases with defaults', () {
+      const yaml = '''
+min_time_ms: 500
+timeout_ms: 60000
+''';
+      final config = YamlSplashConfig.fromYamlString(yaml);
+      expect(config.minDurationMs, 500);
+      expect(config.maxTimeoutMs, 60000);
+    });
   });
 }

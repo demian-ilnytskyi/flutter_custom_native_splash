@@ -46,8 +46,14 @@ class YamlSplashConfig {
       flavor: map['flavor']?.toString(),
       channelName: map['channel_name']?.toString() ??
           'com.example.flutter_custom_native_splash/splash',
-      minDurationMs: _intOr(map['min_duration_ms'], 1000),
-      maxTimeoutMs: _intOr(map['max_timeout_ms'], 8000),
+      minDurationMs: _intOr(
+        map['min_duration_ms'] ?? map['min_time_ms'] ?? map['min_time'],
+        1000,
+      ),
+      maxTimeoutMs: _intOr(
+        map['max_timeout_ms'] ?? map['timeout_ms'] ?? map['timeout'],
+        8000,
+      ),
       progressAnimMs: _intOr(map['progress_anim_ms'], 220),
       backgroundColorHex: map['background_color']?.toString() ?? '#FFFFFF',
       backgroundImage: map['background_image']?.toString(),

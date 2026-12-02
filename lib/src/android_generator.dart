@@ -547,7 +547,7 @@ class MainActivity : FlutterActivity() {
       ).firstMatch(attrs);
       if (nameMatch == null) continue;
       final raw = nameMatch.group(1)!;
-      if (raw == '.SplashActivity') continue;
+      if (raw == '.SplashActivity' || raw.endsWith('.SplashActivity')) continue;
       final resolved = raw.startsWith('.') ? '$packageName$raw' : raw;
       firstCandidate ??= resolved;
       final body = m.group(2) ?? '';

@@ -242,7 +242,10 @@ android {
       final manifest = File(
         '${tempRoot.path}/android/app/src/main/AndroidManifest.xml',
       ).readAsStringSync();
-      expect(manifest, contains('android:name=".SplashActivity"'));
+      expect(
+        manifest,
+        contains('android:name="com.example.demo_app.SplashActivity"'),
+      );
       expect(
         RegExp(
           r'android\.intent\.category\.LAUNCHER',
@@ -280,7 +283,9 @@ android {
         '${tempRoot.path}/android/app/src/main/AndroidManifest.xml',
       ).readAsStringSync();
       expect(
-        RegExp(r'android:name="\.SplashActivity"').allMatches(manifest).length,
+        RegExp(
+          r'android:name="com\.example\.demo_app\.SplashActivity"',
+        ).allMatches(manifest).length,
         1,
       );
     });
