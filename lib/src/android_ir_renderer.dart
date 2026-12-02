@@ -128,10 +128,12 @@ class SplashActivity : Activity() {
 
     private var progressBar: ProgressBar? = null
     private var percentText: TextView? = null
+    private var splashChannel: MethodChannel? = null
     private var progressTicker: ValueAnimator? = null
     private var currentProgress = 0f
     private var targetProgress = 8500f
     private var lastFrameMs = 0L
+    private var lastSentPercent = -1
     private val handler = Handler(Looper.getMainLooper())
 
     private var minDurationElapsed = false
@@ -175,8 +177,9 @@ class SplashActivity : Activity() {
         )
         FlutterEngineCache.getInstance().put(ENGINE_ID, engine)
 
-        MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
-            .setMethodCallHandler { call, result ->
+        val channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
+        splashChannel = channel
+        channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "setProgress" -> {
                         val value = (call.arguments as? Int) ?: 0
@@ -276,16 +279,26 @@ class SplashActivity : Activity() {
                 val minStep = (if (flutterReady) 4500f else 900f) * dt
                 currentProgress = min(targetProgress, currentProgress + max(step, minStep))
                 bar.progress = currentProgress.toInt()
-                percentText?.text = "\${(currentProgress / 100f).toInt()}%"
+                val pct = (currentProgress / 100f).toInt()
+                percentText?.text = "\$pct%"
+                dispatchProgress(pct)
             }
             if (minDurationElapsed && flutterReady && !hasTransitioned && currentProgress >= 9950f) {
                 bar.progress = 10000
                 percentText?.text = "100%"
+                dispatchProgress(100)
                 transitionToMain()
             }
         }
         progressTicker = ticker
         ticker.start()
+    }
+
+    private fun dispatchProgress(pct: Int) {
+        if (pct != lastSentPercent) {
+            lastSentPercent = pct
+            splashChannel?.invokeMethod("onProgress", pct)
+        }
     }
 
     private fun updateProgress(percent: Int) {

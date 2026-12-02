@@ -50,6 +50,20 @@ void main() {
       expect(calls[1].method, 'hideSplash');
     });
 
+    test('listen updates percent ValueNotifier from native onProgress',
+        () async {
+      const ch = MethodChannel('com.example.listen/splash');
+      FlutterCustomNativeSplash.listen(channel: ch);
+      const codec = StandardMethodCodec();
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+        ch.name,
+        codec.encodeMethodCall(const MethodCall('onProgress', 67)),
+        (_) {},
+      );
+      expect(FlutterCustomNativeSplash.percent.value, 67);
+    });
+
     test('setProgress clamps values and invokes MethodChannel', () async {
       final calls = <MethodCall>[];
       const channel = MethodChannel('test_splash_channel');

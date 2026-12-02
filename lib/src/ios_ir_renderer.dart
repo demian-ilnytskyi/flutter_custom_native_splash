@@ -64,6 +64,7 @@ class SplashViewController: UIViewController {
   private var percentLabel: UILabel?
 
   private var currentProgress: CGFloat = 0
+  private var lastSentPercent: Int = -1
   private var minDurationElapsed = false
   private var flutterReady = false
   private var hasTransitioned = false
@@ -126,7 +127,12 @@ $buf  }
     let clamped = max(0, min(1, target))
     guard clamped > currentProgress else { return }
     currentProgress = clamped
-    percentLabel?.text = "\\(Int(clamped * 100))%"
+    let pct = Int(clamped * 100)
+    percentLabel?.text = "\\(pct)%"
+    if pct != lastSentPercent {
+      lastSentPercent = pct
+      channel?.invokeMethod("onProgress", arguments: pct)
+    }
     if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
       UIView.animate(withDuration: duration, delay: 0, options: .curveEaseOut) {

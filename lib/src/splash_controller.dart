@@ -11,7 +11,22 @@ abstract final class FlutterCustomNativeSplash {
   /// Active [MethodChannel] name; must match `SplashConfig.channelName`.
   static String channelName = defaultChannelName;
 
+  /// Latest loading percentage (`0`..`100`) synced between native and Flutter.
+  static final ValueNotifier<int> percent = ValueNotifier<int>(0);
+
   static MethodChannel get _channel => MethodChannel(channelName);
+
+  /// Registers a native-to-Flutter listener so [percent] updates from native.
+  static void listen({MethodChannel? channel}) {
+    (channel ?? _channel).setMethodCallHandler((call) async {
+      if (call.method == 'onProgress') {
+        final raw = call.arguments;
+        if (raw is num) {
+          percent.value = raw.round().clamp(0, 100);
+        }
+      }
+    });
+  }
 
   /// Reports Flutter startup progress (`0`..`100`) to the native splash UI.
   static Future<void> setProgress(
@@ -19,6 +34,7 @@ abstract final class FlutterCustomNativeSplash {
     MethodChannel? channel,
   }) async {
     final clamped = progress.clamp(0, 100);
+    percent.value = clamped;
     try {
       await (channel ?? _channel).invokeMethod<void>('setProgress', clamped);
     } on MissingPluginException {

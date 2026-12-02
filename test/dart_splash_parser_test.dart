@@ -597,6 +597,75 @@ class _Body extends StatelessWidget {
       expect(xml, contains('android:layout_width="0dp"'));
       expect(xml, contains('android:layout_weight="1"'));
     });
+
+    test(
+        'smartly parses ValueListenableBuilder, LinearProgressIndicator, '
+        'FractionallySizedBox, and PercentTextNode', () {
+      final splashPath = '${projectDir.path}/lib/smart_loading_splash.dart';
+      File(splashPath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(r'''
+import 'package:flutter/material.dart';
+class SmartSplash extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        ValueListenableBuilder<int>(
+          valueListenable: FlutterCustomNativeSplash.percent,
+          builder: (context, percent, _) {
+            return Column(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF112233),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: FractionallySizedBox(
+                    widthFactor: percent / 100,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(color: Color(0xFF445566)),
+                    ),
+                  ),
+                ),
+                Text(
+                  '$percent%',
+                  style: const TextStyle(fontSize: 18, color: Color(0xFFFFFFFF)),
+                ),
+              ],
+            );
+          },
+        ),
+        LinearProgressIndicator(
+          value: 0.5,
+          backgroundColor: const Color(0xFFAAAAAA),
+          color: const Color(0xFFBBBBBB),
+          minHeight: 8,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ],
+    );
+  }
+}
+''');
+      final ir = DartSplashParser.parseFile(
+        projectRoot: projectDir.path,
+        filePath: splashPath,
+      );
+      final nodes = _flatten(ir.root);
+      final bars = nodes.whereType<ProgressBarNode>().toList();
+      expect(bars, hasLength(2));
+      expect(bars[0].trackColor.value, 0xFF112233);
+      expect(bars[0].fillColor.value, 0xFF445566);
+      expect(bars[0].borderRadius, 12);
+      expect(bars[1].trackColor.value, 0xFFAAAAAA);
+      expect(bars[1].fillColor.value, 0xFFBBBBBB);
+      expect(bars[1].height, 8);
+      expect(bars[1].borderRadius, 4);
+      final pct = nodes.whereType<PercentTextNode>().single;
+      expect(pct.fontSize, 18);
+      expect(pct.color.value, 0xFFFFFFFF);
+    });
   });
 }
 

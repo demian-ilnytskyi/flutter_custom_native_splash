@@ -426,15 +426,19 @@ class _ParseContext {
       );
     }
     if (typeName == 'Text') {
+      final style = named['style'] != null
+          ? _evalTextStyle(named['style']!, scope)
+          : const SplashTextStyle();
+      if (positional.isNotEmpty && _isPercentTextExpr(positional.first)) {
+        return PercentTextNode(color: style.color, fontSize: style.fontSize);
+      }
       final text = positional.isNotEmpty
           ? (_evalExpr(positional.first, scope)?.toString() ?? '')
           : '';
       return TextNode(
         text: text,
         textAlign: named['textAlign']?.toSource() ?? 'start',
-        style: named['style'] != null
-            ? _evalTextStyle(named['style']!, scope)
-            : const SplashTextStyle(),
+        style: style,
       );
     }
     if (typeName == 'Image' && namedCtor == 'asset') {
@@ -466,8 +470,40 @@ class _ParseContext {
             : null,
       );
     }
-    if (typeName == 'LinearProgressIndicator') {
-      return const ProgressBarNode();
+    if (typeName == 'LinearProgressIndicator' ||
+        typeName == 'CircularProgressIndicator') {
+      return ProgressBarNode(
+        trackColor: named['backgroundColor'] != null
+            ? _evalColor(named['backgroundColor']!, scope)
+            : const SplashColor(0xFFE5E7EB),
+        fillColor: named['color'] != null
+            ? _evalColor(named['color']!, scope)
+            : const SplashColor(0xFF111827),
+        height: named['minHeight'] != null
+            ? (_evalDouble(named['minHeight']!, scope) ?? 6)
+            : 6,
+        borderRadius: named['borderRadius'] != null
+            ? _evalBorderRadius(named['borderRadius']!, scope)
+            : 100,
+      );
+    }
+    if (typeName == 'FractionallySizedBox' ||
+        typeName == 'AnimatedFractionallySizedBox') {
+      if (named['widthFactor'] != null) {
+        return ProgressBarNode(
+          fillColor: _findFillColorInTween(named['child'], scope) ??
+              const SplashColor(0xFF111827),
+        );
+      }
+    }
+    if (typeName == 'ValueListenableBuilder' ||
+        typeName == 'AnimatedBuilder' ||
+        typeName == 'StreamBuilder' ||
+        typeName == 'BlocBuilder') {
+      final builderExpr = _extractBuilderBody(named['builder']);
+      if (builderExpr != null) {
+        return _evalWidget(builderExpr, scope);
+      }
     }
     if (typeName == 'TweenAnimationBuilder') {
       return const ProgressBarNode();
@@ -520,14 +556,19 @@ class _ParseContext {
 
     var child =
         named['child'] != null ? _evalWidget(named['child']!, scope) : null;
-    // Detect progress bar: DecoratedBox -> SizedBox -> TweenAnimationBuilder
-    if (child is SizedBoxNode && child.child is ProgressBarNode) {
-      final innerBar = child.child! as ProgressBarNode;
+    // Detect progress bar: DecoratedBox -> [SizedBox ->] ProgressBarNode
+    final innerBar = child is ProgressBarNode
+        ? child
+        : (child is SizedBoxNode && child.child is ProgressBarNode
+            ? child.child! as ProgressBarNode
+            : null);
+    if (innerBar != null) {
       final fillColor = _findFillColorInTween(named['child'], scope);
+      final height = child is SizedBoxNode ? child.height : null;
       return ProgressBarNode(
         trackColor: color ?? innerBar.trackColor,
         fillColor: fillColor ?? innerBar.fillColor,
-        height: child.height ?? innerBar.height,
+        height: height ?? innerBar.height,
         borderRadius: radius > 0 ? radius : innerBar.borderRadius,
       );
     }
@@ -872,6 +913,25 @@ class _ParseContext {
       return (prefix, cn.type.name.lexeme);
     }
     return (cn.type.name.lexeme, cn.name?.name);
+  }
+
+  bool _isPercentTextExpr(Expression expr) {
+    if (expr is! StringInterpolation) return false;
+    final src = expr.toSource();
+    if (!src.contains('%')) return false;
+    return RegExp(r'\b(percent|progress|value|loading)\b').hasMatch(src);
+  }
+
+  Expression? _extractBuilderBody(Expression? builderExpr) {
+    if (builderExpr is! FunctionExpression) return null;
+    final body = builderExpr.body;
+    if (body is ExpressionFunctionBody) return body.expression;
+    if (body is BlockFunctionBody) {
+      for (final stmt in body.block.statements.reversed) {
+        if (stmt is ReturnStatement) return stmt.expression;
+      }
+    }
+    return null;
   }
 
   double _evalBorderRadius(Expression expr, Map<String, Object?> scope) {
