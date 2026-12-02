@@ -16,6 +16,7 @@ abstract final class DartSplashParser {
     required String projectRoot,
     required String filePath,
     String? flavor,
+    String percentParam = 'percent',
   }) {
     final absEntry = p.isAbsolute(filePath)
         ? p.normalize(filePath)
@@ -31,6 +32,7 @@ abstract final class DartSplashParser {
       packageName: pkgName,
       translations: translations,
       flavor: flavor,
+      percentParam: percentParam,
     )..loadFileRecursive(absEntry);
 
     final entryUnit = ctx.units[absEntry]!;
@@ -108,12 +110,14 @@ class _ParseContext {
     required this.packageName,
     required this.translations,
     this.flavor,
+    this.percentParam = 'percent',
   });
 
   final String projectRoot;
   final String? packageName;
   final Map<String, dynamic> translations;
   final String? flavor;
+  final String percentParam;
 
   final Map<String, CompilationUnit> units = {};
   final Map<String, ClassDeclaration> classes = {};
@@ -220,11 +224,12 @@ class _ParseContext {
                   : null;
           final fType = fieldTypes[name] ?? '';
           final isProgressParam = ctorArgs.isEmpty &&
-              (fType == 'int' ||
-                  fType == 'double' ||
-                  fType == 'num' ||
-                  fType.startsWith('ValueListenable')) &&
-              (defVal == null || defVal == 0 || defVal == 0.0);
+              (name == percentParam ||
+                  ((fType == 'int' ||
+                          fType == 'double' ||
+                          fType == 'num' ||
+                          fType.startsWith('ValueListenable')) &&
+                      (defVal == null || defVal == 0 || defVal == 0.0)));
           if (isProgressParam) {
             scope[name] = _dynamicProgress;
           } else if (defVal != null) {

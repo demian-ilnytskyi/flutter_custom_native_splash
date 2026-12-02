@@ -66,6 +66,7 @@ abstract final class SplashGenerator {
               projectRoot: projectRoot,
               filePath: yaml.flutterSplashPath!,
               flavor: yaml.flavor,
+              percentParam: yaml.percentParam,
             )
           : SimpleConfigBuilder.build(yaml);
 
@@ -87,6 +88,7 @@ abstract final class SplashGenerator {
             projectRoot: projectRoot,
             filePath: yaml.flutterSplashPath!,
             flavor: primaryFlavor,
+            percentParam: yaml.percentParam,
           )
         : SimpleConfigBuilder.build(yaml);
 
@@ -107,6 +109,7 @@ abstract final class SplashGenerator {
                 projectRoot: projectRoot,
                 filePath: yaml.flutterSplashPath!,
                 flavor: entry.value,
+                percentParam: yaml.percentParam,
               )
             : SimpleConfigBuilder.build(yaml);
         final flavorAssets = AssetCopier.copyAssets(

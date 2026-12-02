@@ -109,6 +109,13 @@ flavors:
   varsity: varsity
 ''');
       expect(mapCfg.flavors, {'default': 'general', 'varsity': 'varsity'});
+      expect(mapCfg.percentParam, 'percent');
+
+      final p1 = YamlSplashConfig.fromYamlString('percent_param: progress\n');
+      expect(p1.percentParam, 'progress');
+      final p2 =
+          YamlSplashConfig.fromYamlString('loading_percent: loadRatio\n');
+      expect(p2.percentParam, 'loadRatio');
     });
   });
 }

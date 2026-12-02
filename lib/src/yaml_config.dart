@@ -12,6 +12,7 @@ class YamlSplashConfig {
     this.flutterSplashPath,
     this.flavor,
     this.flavors = const {},
+    this.percentParam = 'percent',
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
     this.minDurationMs = 1000,
     this.maxTimeoutMs = 8000,
@@ -46,6 +47,9 @@ class YamlSplashConfig {
       flutterSplashPath: map['flutter_splash']?.toString(),
       flavor: map['flavor']?.toString(),
       flavors: _parseFlavors(map['flavors']),
+      percentParam:
+          (map['percent_param'] ?? map['loading_percent'])?.toString() ??
+              'percent',
       channelName: map['channel_name']?.toString() ??
           'com.example.flutter_custom_native_splash/splash',
       minDurationMs: _intOr(
@@ -102,6 +106,9 @@ class YamlSplashConfig {
 
   /// Optional map of `androidSourceSet -> dartFlavor` for multi-flavor apps.
   final Map<String, String> flavors;
+
+  /// Constructor/widget parameter name representing loading percent (`0..100`).
+  final String percentParam;
 
   /// `MethodChannel` name shared between Dart and native splash code.
   final String channelName;
