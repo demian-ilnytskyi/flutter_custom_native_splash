@@ -11,14 +11,58 @@ abstract final class IosIrRenderer {
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
+    Map<String, ({SplashScreenIr ir, AssetMapping assets})>? flavorIrs,
   }) {
     final bg = _uiColor(ir.backgroundColor);
     final minSec = (config.minDurationMs / 1000.0).toStringAsFixed(3);
     final maxSec = (config.maxTimeoutMs / 1000.0).toStringAsFixed(3);
     final animSec = (config.progressAnimMs / 1000.0).toStringAsFixed(3);
-    final buf = StringBuffer();
-    final ctx = _SwiftEmitContext(assets: assets, buf: buf);
-    ctx.emitNode(ir.root, parentVar: 'view', isRoot: true);
+
+    final setupMethods = StringBuffer();
+    String setupBody;
+    if (flavorIrs == null || flavorIrs.length <= 1) {
+      final buf = StringBuffer();
+      _SwiftEmitContext(assets: assets, buf: buf)
+          .emitNode(ir.root, parentVar: 'view', isRoot: true);
+      setupBody = '    view.backgroundColor = $bg\n$buf';
+    } else {
+      final dispatch = StringBuffer();
+      dispatch.writeln(
+        '    let bid = (Bundle.main.bundleIdentifier ?? "").lowercased()',
+      );
+      var firstIf = true;
+      String? defaultFn;
+      for (final entry in flavorIrs.entries) {
+        final fnName =
+            'setupUI_${entry.key.replaceAll(RegExp('[^a-zA-Z0-9_]'), '_')}';
+        final fBuf = StringBuffer();
+        _SwiftEmitContext(assets: entry.value.assets, buf: fBuf)
+            .emitNode(entry.value.ir.root, parentVar: 'view', isRoot: true);
+        setupMethods.writeln('  private func $fnName() {');
+        setupMethods.writeln(
+          '    view.backgroundColor = ${_uiColor(entry.value.ir.backgroundColor)}',
+        );
+        setupMethods.write(fBuf.toString());
+        setupMethods.writeln('  }\n');
+
+        if (entry.key == 'default' || entry.key == 'general') {
+          defaultFn = fnName;
+        } else {
+          final kw = firstIf ? 'if' : 'else if';
+          firstIf = false;
+          dispatch.writeln(
+            '    $kw bid.contains("${entry.key.toLowerCase()}") { $fnName() }',
+          );
+        }
+        defaultFn ??= fnName;
+      }
+      if (!firstIf) {
+        dispatch.writeln('    else { $defaultFn() }');
+      } else {
+        dispatch.writeln('    $defaultFn()');
+      }
+      setupBody = dispatch.toString();
+    }
 
     return '''
 import Flutter
@@ -95,10 +139,9 @@ class SplashViewController: UIViewController {
   }
 
   private func setupUI() {
-    view.backgroundColor = $bg
-$buf  }
+$setupBody  }
 
-  private func setupChannel() {
+$setupMethods  private func setupChannel() {
     guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
           let engine = appDelegate.flutterEngine else { return }
     channel = FlutterMethodChannel(
@@ -220,22 +263,40 @@ class _SwiftEmitContext {
           emitNode(child, parentVar: parentVar);
         }
       case ExpandedNode(:final child):
-        if (child != null) {
+        if (child == null) return;
+        if (isArranged) {
+          final v = _nextVar('exp');
+          buf.writeln('    let $v = UIView()');
+          buf.writeln(
+              '    $v.translatesAutoresizingMaskIntoConstraints = false');
+          buf.writeln(
+            '    $v.setContentHuggingPriority(.defaultLow, for: .vertical)',
+          );
+          buf.writeln(
+            '    $v.setContentHuggingPriority(.defaultLow, for: .horizontal)',
+          );
+          _attach(v, parentVar, isArranged: true);
+          emitNode(child, parentVar: v, fillParent: child is! CenterNode);
+        } else {
           emitNode(child, parentVar: parentVar, fillParent: true);
         }
       case PaddingNode(:final padding, :final child):
         final v = _nextVar('pad');
         buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
-        _attach(v, parentVar, fillParent: fillParent);
-        buf.writeln(
-          '    NSLayoutConstraint.activate(['
-          '$v.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor, constant: ${padding.left}), '
-          '$v.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor, constant: -${padding.right}), '
-          '$v.topAnchor.constraint(equalTo: $parentVar.topAnchor, constant: ${padding.top}), '
-          '$v.bottomAnchor.constraint(equalTo: $parentVar.bottomAnchor, constant: -${padding.bottom})])',
-        );
-        if (child != null) emitNode(child, parentVar: v, fillParent: true);
+        _attach(v, parentVar, fillParent: fillParent, isArranged: isArranged);
+        if (child != null) {
+          final cv = emitNodeAndReturnVar(child, parentVar: v);
+          if (cv != null) {
+            buf.writeln(
+              '    NSLayoutConstraint.activate(['
+              '$cv.leadingAnchor.constraint(equalTo: $v.leadingAnchor, constant: ${padding.left}), '
+              '$cv.trailingAnchor.constraint(equalTo: $v.trailingAnchor, constant: -${padding.right}), '
+              '$cv.topAnchor.constraint(equalTo: $v.topAnchor, constant: ${padding.top}), '
+              '$cv.bottomAnchor.constraint(equalTo: $v.bottomAnchor, constant: -${padding.bottom})])',
+            );
+          }
+        }
       case StackNode(:final children):
         final v = _nextVar('stack');
         buf.writeln('    let $v = UIView()');

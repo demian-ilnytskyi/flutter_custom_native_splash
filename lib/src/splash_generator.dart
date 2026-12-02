@@ -92,34 +92,43 @@ abstract final class SplashGenerator {
           )
         : SimpleConfigBuilder.build(yaml);
 
-    final baseResult = generateFromIr(
+    final baseAssets = AssetCopier.copyAssets(
       projectRoot: projectRoot,
-      ir: primaryIr,
-      config: config,
+      assetPaths: primaryIr.collectAssets(),
       includeIos: yaml.ios,
       includeAndroid: yaml.android,
     );
 
-    final androidFiles = [...baseResult.androidFiles];
-    final assetFiles = [...baseResult.assetFiles];
-    if (yaml.android) {
-      for (final entry in yaml.flavors.entries) {
-        final flavorIr = yaml.flutterSplashPath != null
-            ? DartSplashParser.parseFile(
-                projectRoot: projectRoot,
-                filePath: yaml.flutterSplashPath!,
-                flavor: entry.value,
-                percentParam: yaml.percentParam,
-              )
-            : SimpleConfigBuilder.build(yaml);
-        final flavorAssets = AssetCopier.copyAssets(
-          projectRoot: projectRoot,
-          assetPaths: flavorIr.collectAssets(),
-          includeIos: false,
-          includeAndroid: true,
-          androidSourceSet: entry.key,
-        );
-        assetFiles.addAll(flavorAssets.copiedFiles);
+    final flavorIrs = <String, ({SplashScreenIr ir, AssetMapping assets})>{};
+    final androidFiles = yaml.android
+        ? AndroidSplashGenerator.generateFromIr(
+            projectRoot: projectRoot,
+            config: config,
+            ir: primaryIr,
+            assets: baseAssets,
+          )
+        : <String>[];
+    final assetFiles = [...baseAssets.copiedFiles];
+
+    for (final entry in yaml.flavors.entries) {
+      final flavorIr = yaml.flutterSplashPath != null
+          ? DartSplashParser.parseFile(
+              projectRoot: projectRoot,
+              filePath: yaml.flutterSplashPath!,
+              flavor: entry.value,
+              percentParam: yaml.percentParam,
+            )
+          : SimpleConfigBuilder.build(yaml);
+      final flavorAssets = AssetCopier.copyAssets(
+        projectRoot: projectRoot,
+        assetPaths: flavorIr.collectAssets(),
+        includeIos: yaml.ios,
+        includeAndroid: yaml.android,
+        androidSourceSet: entry.key,
+      );
+      assetFiles.addAll(flavorAssets.copiedFiles);
+      flavorIrs[entry.key] = (ir: flavorIr, assets: flavorAssets);
+      if (yaml.android) {
         androidFiles.addAll(
           AndroidSplashGenerator.generateFlavorResources(
             projectRoot: projectRoot,
@@ -132,8 +141,18 @@ abstract final class SplashGenerator {
       }
     }
 
+    final iosFiles = yaml.ios
+        ? IosSplashGenerator.generateFromIr(
+            projectRoot: projectRoot,
+            config: config,
+            ir: primaryIr,
+            assets: baseAssets,
+            flavorIrs: flavorIrs,
+          )
+        : <String>[];
+
     return GenerationResult(
-      iosFiles: baseResult.iosFiles,
+      iosFiles: iosFiles,
       androidFiles: androidFiles,
       assetFiles: assetFiles,
     );

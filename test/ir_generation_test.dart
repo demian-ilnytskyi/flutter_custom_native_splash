@@ -320,7 +320,9 @@ class FlavorSplash extends StatelessWidget {
         ? Stack(children: [
             Positioned(top: size.height * 0.5, child: Text('VARSITY TRIP')),
           ])
-        : Center(child: Text('GENERAL'));
+        : Column(children: [
+            Expanded(child: Center(child: Text('GENERAL'))),
+          ]);
   }
 }
 ''');

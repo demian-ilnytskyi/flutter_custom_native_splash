@@ -549,6 +549,7 @@ private final class SplashViewController: UIViewController {
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
+    Map<String, ({SplashScreenIr ir, AssetMapping assets})>? flavorIrs,
   }) {
     final iosDir = Directory('$projectRoot/ios/Runner');
     if (!iosDir.existsSync()) {
@@ -585,6 +586,7 @@ private final class SplashViewController: UIViewController {
           config: config,
           ir: ir,
           assets: assets,
+          flavorIrs: flavorIrs,
         ),
       );
     written.add(appDelegateFile.path);
