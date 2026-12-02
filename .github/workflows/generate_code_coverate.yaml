@@ -6,7 +6,8 @@ on:
     paths:
       - "lib/**"
       - "test/**"
-    branches: [main]
+    branches:
+      - main
 
 concurrency:
   group: generate-code-coverage
@@ -15,4 +16,6 @@ concurrency:
 jobs:
   build_tests:
     uses: demian-ilnytskyi/workflows/.github/workflows/package_push_code_coverage.yml@main
+    with:
+      flutter_versions: "3.35.3"
     secrets: inherit
