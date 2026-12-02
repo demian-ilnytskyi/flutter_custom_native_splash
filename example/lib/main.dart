@@ -8,11 +8,10 @@ import 'package:flutter_custom_native_splash/flutter_custom_native_splash.dart';
 /// 1. Generate native iOS & Android splash files from the `example/` directory:
 ///    ```sh
 ///    dart run flutter_custom_native_splash:generate \
-///      --channel-name=com.example.example/splash \
-///      --bg=#FFFFFF \
-///      --fill=#2563EB
+///      --channel=com.example.example/splash \
+///      --bg=#FFFFFF
 ///    ```
-/// 2. Set [FlutterCustomNativeSplash.channelName] to match `--channel-name`.
+/// 2. Set [FlutterCustomNativeSplash.channelName] to match `--channel`.
 /// 3. Report startup milestones with [FlutterCustomNativeSplash.setProgress].
 /// 4. Call [FlutterCustomNativeSplash.completeAfterFirstFrame] after `runApp`
 ///    to ramp remaining progress to 100% and dismiss the native splash.

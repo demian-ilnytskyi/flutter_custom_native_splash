@@ -1,0 +1,113 @@
+# flutter_custom_native_splash
+
+Generate custom native iOS (`SplashViewController` + `LaunchScreen.storyboard` + `UIApplicationSceneManifest`) and Android (`SplashActivity` + `MainActivity` + XML progress bar) splash screens with real-time Flutter startup progress (`0%`–`100%`).
+
+## Critical Invariant
+
+`FlutterCustomNativeSplash.channelName` at runtime **must** match `SplashConfig.channelName` used during native code generation (default: `'com.example.flutter_custom_native_splash/splash'`). If they differ, `setProgress` and `hide` silently do nothing on the native side.
+
+## Package Entrypoints
+
+- `package:flutter_custom_native_splash/flutter_custom_native_splash.dart`
+  - Exports `FlutterCustomNativeSplash` (runtime `MethodChannel` controller).
+- `package:flutter_custom_native_splash/generator.dart`
+  - Exports `SplashConfig`, `GenerationResult`, `SplashGenerator`, `AndroidSplashGenerator`, `IosSplashGenerator`.
+
+## CLI (`bin/generate.dart`)
+
+Run from a Flutter app root (or pass `--root=<path>`):
+
+```sh
+dart run flutter_custom_native_splash:generate [options]
+```
+
+Supported flags:
+- `--root=<path>` — target Flutter project root (default: `Directory.current.path`).
+- `--channel=<name>` — `MethodChannel` name (default: `'com.example.flutter_custom_native_splash/splash'`).
+- `--bg=<#RRGGBB>` — 6-digit hex background color (default: `'#FFFFFF'`).
+- `--ios-only` — generate iOS files only (`includeAndroid = false`).
+- `--android-only` — generate Android files only (`includeIos = false`).
+
+For full customization (colors, timings, padding, package name, icon names), use the Dart API (`SplashGenerator.generate`) in a script such as `tool/splash_config.dart`.
+
+## Runtime API (`FlutterCustomNativeSplash`)
+
+`abstract final class FlutterCustomNativeSplash` (`lib/src/splash_controller.dart`):
+
+- `static const String defaultChannelName = 'com.example.flutter_custom_native_splash/splash'`
+- `static String channelName` — active `MethodChannel` name (defaults to `defaultChannelName`). Set before calling `setProgress` / `hide` / `completeAfterFirstFrame`.
+- `static Future<void> setProgress(int progress, {MethodChannel? channel})`
+  - Clamps `progress` to `0..100` and invokes `'setProgress'` with `int` argument.
+  - Swallows `MissingPluginException` and `PlatformException`.
+- `static Future<void> hide({MethodChannel? channel})`
+  - Invokes `'hideSplash'` with no arguments.
+  - Swallows `MissingPluginException` and `PlatformException`.
+- `static void completeAfterFirstFrame({int startPercent = 80, int stepPercent = 2, Duration tickInterval = const Duration(milliseconds: 100), MethodChannel? channel})`
+  - Registers a `WidgetsBinding.instance.addPostFrameCallback`.
+  - Clamps `startPercent` to `0..99`, increments by `stepPercent` every `tickInterval`, calls `setProgress` while `< 100`, then cancels the timer and calls `hide` when `>= 100`.
+
+## Generator API
+
+### `SplashConfig` (`lib/src/config.dart`)
+
+`const SplashConfig({...})` fields and defaults:
+- `backgroundColorHex`: `String` = `'#FFFFFF'` — native splash background color (6-digit hex).
+- `progressTrackColorHex`: `String` = `'#E5E7EB'` — progress bar track color.
+- `progressFillColorHex`: `String` = `'#111827'` — progress bar fill color.
+- `percentTextColorHex`: `String` = `'#111827'` — percentage label text color.
+- `showProgressBar`: `bool` = `true` — render native progress bar.
+- `showPercentText`: `bool` = `true` — render native `0%`–`100%` label.
+- `minDurationMs`: `int` = `1000` — minimum time (ms) native splash stays visible before `hideSplash` completes transition.
+- `maxTimeoutMs`: `int` = `8000` — safety timeout (ms) after which native splash auto-dismisses if Flutter never calls `hide`.
+- `progressAnimMs`: `int` = `220` — native progress bar animation duration (ms).
+- `channelName`: `String` = `'com.example.flutter_custom_native_splash/splash'` — `MethodChannel` name baked into `AppDelegate.swift` and `SplashActivity.kt`.
+- `androidPackageName`: `String?` = `null` — overrides auto-detected Android package name.
+- `androidSplashIcon`: `String?` = `null` — overrides auto-detected Android drawable/mipmap resource (e.g. `'@drawable/splash_icon'`).
+- `iosLaunchImageName`: `String` = `'LaunchImage'` — image asset name in iOS `Assets.xcassets`.
+- `iosLaunchScreenBackgroundHex`: `String?` = `null` — overrides `LaunchScreen.storyboard` background color (defaults to `backgroundColorHex` via `effectiveIosLaunchScreenBackgroundHex`).
+- `logoHorizontalPadding`: `int` = `50` — horizontal padding around logo on Android/iOS.
+- `progressHorizontalPadding`: `int` = `48` — horizontal padding around progress bar.
+- `progressBottomMargin`: `int` = `40` — bottom margin for progress bar / percent label.
+- `static ({int r, int g, int b}) parseHexRgb(String hex)` — parses `#RRGGBB` or `RRGGBB`; throws `ArgumentError` if length != 6.
+
+### `SplashGenerator` (`lib/src/splash_generator.dart`)
+
+- `static GenerationResult generate({required String projectRoot, SplashConfig config = const SplashConfig(), bool includeIos = true, bool includeAndroid = true})`
+- `GenerationResult`: `iosFiles` (`List<String>`), `androidFiles` (`List<String>`), `allFiles` (`List<String>`).
+
+### `AndroidSplashGenerator` (`lib/src/android_generator.dart`)
+
+Requires `<projectRoot>/android/app/src/main` (throws `StateError` if missing).
+Writes 6 files:
+1. `res/drawable/splash_progress.xml`
+2. `res/values/splash_theme.xml`
+3. `res/layout/activity_splash.xml`
+4. `kotlin/<pkg>/SplashActivity.kt` (creates cached `FlutterEngine` `'splash_engine'`, hosts `MethodChannel`, enforces `MIN_SPLASH_DURATION_MS` and `MAX_TIMEOUT_MS`, starts `MainActivity`)
+5. `kotlin/<pkg>/MainActivity.kt` (`provideFlutterEngine` returns cached `'splash_engine'`)
+6. `AndroidManifest.xml` (idempotently registers `.SplashActivity` as `LAUNCHER` and removes `LAUNCHER` from `.MainActivity`)
+
+Package detection (`detectPackageName`):
+1. `namespace` in `android/app/build.gradle.kts` or `build.gradle`.
+2. `applicationId` in `android/app/build.gradle.kts` or `build.gradle`.
+3. `package ...` in `android/app/src/main/kotlin/**/MainActivity.kt`.
+4. Throws `StateError` if none found.
+
+Splash icon detection (`detectSplashIcon`):
+- Uses `@drawable/splash_icon` if any `splash_icon.*` exists under `res/drawable*`, otherwise `@mipmap/ic_launcher`.
+
+### `IosSplashGenerator` (`lib/src/ios_generator.dart`)
+
+Requires `<projectRoot>/ios/Runner` (throws `StateError` if missing).
+Writes 3 files:
+1. `Base.lproj/LaunchScreen.storyboard`
+2. `AppDelegate.swift` (`FlutterAppDelegate`, `SceneDelegate`, `SplashViewController` with `MethodChannel`, `minDuration`, `maxTimeout`)
+3. `Info.plist` (injects/updates `UIApplicationSceneManifest` to use `$(PRODUCT_MODULE_NAME).SceneDelegate`, replacing `FlutterSceneDelegate` if present)
+
+Image resolution (`_resolveIosImageName`):
+- If `iosLaunchImageName == 'LaunchImage'` and `LaunchImage.imageset` has no `.png` > 512 bytes, copies `AppIcon.appiconset/Icon-App-1024x1024@1x.png` (or `Icon-App-60x60@3x.png`) into `LaunchImage.imageset/LaunchImage.png` and writes `Contents.json`.
+
+## Testing & CI
+
+- Formatter: `dart format --line-length 80 --output=none --set-exit-if-changed lib test`
+- Analyzer: `flutter analyze lib test` (uses `package:very_good_analysis/analysis_options.yaml`)
+- Tests + Coverage: `flutter test --coverage` — 100% line coverage on `lib/` enforced by `.github/workflows/ci.yaml` and `.github/workflows/generate_code_coverate.yaml`.
