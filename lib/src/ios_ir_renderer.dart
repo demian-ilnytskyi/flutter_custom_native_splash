@@ -391,17 +391,14 @@ class _StoryboardEmitContext {
         if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
         return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
-      case DecoratedBoxNode(:final color, :final borderRadius, :final child):
+      case DecoratedBoxNode(:final color, :final child):
         final id = _nextId();
         final bg = color != null ? _sbColorAttr('backgroundColor', color) : '';
         final inner =
             child != null ? _renderNode(child, superId: id, fill: true) : '';
         if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
-        final radiusAttr = borderRadius > 0
-            ? '<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="$borderRadius"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>'
-            : '';
-        return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews>$bg$radiusAttr</view>';
+        return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews>$bg</view>';
       case SizedBoxNode(:final width, :final height, :final child):
         final id = _nextId();
         final inner =
@@ -445,15 +442,11 @@ class _StoryboardEmitContext {
         final colorXml = _sbColorAttr('textColor', style.color);
         _lastId = id;
         return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="$esc" textAlignment="$align" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" weight="$weight" pointSize="${style.fontSize}"/><nil key="highlightedColor"/>$colorXml</label>';
-      case ProgressBarNode(
-          :final trackColor,
-          :final height,
-          :final borderRadius
-        ):
+      case ProgressBarNode(:final trackColor, :final height):
         final id = _nextId();
         final bg = _sbColorAttr('backgroundColor', trackColor);
         _lastId = id;
-        return '<view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints><constraint firstAttribute="height" constant="$height" id="pbh-$id"/></constraints>$bg<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="$borderRadius"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view>';
+        return '<view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints><constraint firstAttribute="height" constant="$height" id="pbh-$id"/></constraints>$bg</view>';
       case PercentTextNode(:final color, :final fontSize):
         final id = _nextId();
         final colorXml = _sbColorAttr('textColor', color);
