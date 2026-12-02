@@ -125,6 +125,7 @@ class SplashActivity : Activity() {
 
     private var progressBar: ProgressBar? = null
     private var percentText: TextView? = null
+    private var progressAnimator: ObjectAnimator? = null
     private val handler = Handler(Looper.getMainLooper())
 
     private var minDurationElapsed = false
@@ -160,6 +161,7 @@ class SplashActivity : Activity() {
 
         progressBar = ${xmlBody.contains('splash_progress_bar') ? 'findViewById(R.id.splash_progress_bar)' : 'null'}
         percentText = ${xmlBody.contains('splash_percent_text') ? 'findViewById(R.id.splash_percent_text)' : 'null'}
+        animateProgressTo(8500, 4000L)
 
         val engine = FlutterEngine(this)
         engine.dartExecutor.executeDartEntrypoint(
@@ -252,19 +254,32 @@ class SplashActivity : Activity() {
         }
     }
 
+    private fun animateProgressTo(targetScaled: Int, durationMs: Long) {
+        val bar = progressBar ?: return
+        val clamped = targetScaled.coerceIn(0, 10000)
+        if (clamped <= bar.progress) return
+        progressAnimator?.cancel()
+        val anim = ObjectAnimator.ofInt(bar, "progress", bar.progress, clamped)
+        anim.duration = durationMs
+        anim.interpolator = DecelerateInterpolator(1.5f)
+        anim.addUpdateListener { a ->
+            val pct = (a.animatedValue as Int) / 100
+            percentText?.text = "\$pct%"
+        }
+        progressAnimator = anim
+        anim.start()
+    }
+
     private fun updateProgress(percent: Int) {
         val clamped = percent.coerceIn(0, 100)
-        percentText?.text = "\$clamped%"
-        val bar = progressBar ?: return
-        val anim = ObjectAnimator.ofInt(bar, "progress", bar.progress, clamped)
-        anim.duration = PROGRESS_ANIM_MS
-        anim.interpolator = DecelerateInterpolator()
-        anim.start()
+        animateProgressTo(clamped * 100, PROGRESS_ANIM_MS)
     }
 
     private fun tryTransition() {
         if (minDurationElapsed && flutterReady && !hasTransitioned) {
-            transitionToMain()
+            hasTransitioned = true
+            animateProgressTo(10000, 220L)
+            handler.postDelayed({ transitionToMain() }, 220L)
         }
     }
 
@@ -569,7 +584,7 @@ $pad    android:id="@+id/splash_progress_bar"
 $pad    style="?android:attr/progressBarStyleHorizontal"
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="${height.round()}dp"
-$pad    android:max="100"
+$pad    android:max="10000"
 $pad    android:progress="0"
 $pad    android:progressDrawable="@drawable/splash_progress"/>''';
       case PercentTextNode(:final color, :final fontSize):

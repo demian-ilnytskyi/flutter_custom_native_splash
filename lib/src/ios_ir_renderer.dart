@@ -86,6 +86,13 @@ class SplashViewController: UIViewController {
     }
   }
 
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    if currentProgress == 0 {
+      animateProgress(to: 0.85, duration: 4.0)
+    }
+  }
+
   private func setupUI() {
     view.backgroundColor = $bg
 $buf  }
@@ -115,21 +122,31 @@ $buf  }
     }
   }
 
-  private func updateProgress(_ percent: Int) {
-    let clamped = max(0, min(100, percent))
-    currentProgress = CGFloat(clamped) / 100.0
-    percentLabel?.text = "\\(clamped)%"
+  private func animateProgress(to target: CGFloat, duration: TimeInterval) {
+    let clamped = max(0, min(1, target))
+    guard clamped > currentProgress else { return }
+    currentProgress = clamped
+    percentLabel?.text = "\\(Int(clamped * 100))%"
     if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
-      UIView.animate(withDuration: progressAnimDuration, delay: 0, options: .curveEaseOut) {
+      UIView.animate(withDuration: duration, delay: 0, options: .curveEaseOut) {
         self.view.layoutIfNeeded()
       }
     }
   }
 
+  private func updateProgress(_ percent: Int) {
+    let clamped = max(0, min(100, percent))
+    animateProgress(to: CGFloat(clamped) / 100.0, duration: progressAnimDuration)
+  }
+
   private func tryTransition() {
     guard minDurationElapsed && flutterReady && !hasTransitioned else { return }
-    transitionToFlutter()
+    hasTransitioned = true
+    animateProgress(to: 1.0, duration: 0.22)
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) { [weak self] in
+      self?.transitionToFlutter()
+    }
   }
 
   private func forceTransition() {
