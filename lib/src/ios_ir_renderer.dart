@@ -345,6 +345,7 @@ class _SwiftEmitContext {
             buf.writeln(
                 '    NSLayoutConstraint.activate([${constraints.join(', ')}])');
           }
+          _lastCreatedVar = v;
         }
       case ColumnNode(:final children):
         _emitStackView(
@@ -368,6 +369,7 @@ class _SwiftEmitContext {
         buf.writeln('    $v.clipsToBounds = true');
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
+        _lastCreatedVar = v;
       case BlurNode(:final child):
         final v = _nextVar('blur');
         buf.writeln(
@@ -378,6 +380,7 @@ class _SwiftEmitContext {
         if (child != null) {
           emitNode(child, parentVar: '$v.contentView', fillParent: true);
         }
+        _lastCreatedVar = v;
       case DecoratedBoxNode(:final color, :final borderRadius, :final child):
         final v = _nextVar('box');
         buf.writeln('    let $v = UIView()');
@@ -392,6 +395,7 @@ class _SwiftEmitContext {
         }
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
+        _lastCreatedVar = v;
       case SizedBoxNode(:final width, :final height, :final child):
         final v = _nextVar('sized');
         buf.writeln('    let $v = UIView()');
@@ -406,6 +410,7 @@ class _SwiftEmitContext {
               '    $v.heightAnchor.constraint(equalToConstant: $height).isActive = true');
         }
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
+        _lastCreatedVar = v;
       case ImageAssetNode(
           :final assetPath,
           :final width,
@@ -532,6 +537,7 @@ class _SwiftEmitContext {
     for (final c in children) {
       emitNode(c, parentVar: v, isArranged: true);
     }
+    _lastCreatedVar = v;
   }
 
   void _attach(
