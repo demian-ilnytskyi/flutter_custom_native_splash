@@ -666,6 +666,67 @@ class SmartSplash extends StatelessWidget {
       expect(pct.fontSize, 18);
       expect(pct.color.value, 0xFFFFFFFF);
     });
+
+    test('traces arbitrary constructor parameter to loader and percent text',
+        () {
+      final splashPath = '${projectDir.path}/lib/param_splash.dart';
+      File(splashPath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(r'''
+import 'package:flutter/material.dart';
+class ParamSplash extends StatelessWidget {
+  const ParamSplash({super.key, this.ratio = 0, this.label = 'Booting'});
+  final double ratio;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = (ratio * 100).round();
+    return Column(
+      children: [
+        Text(label),
+        DecoratedBox(
+          decoration: const BoxDecoration(color: Color(0xFF222222)),
+          child: Container(
+            width: 240 * ratio,
+            height: 10,
+            color: const Color(0xFF00FF00),
+          ),
+        ),
+        SizedBox(width: 120 * ratio, height: 6),
+        ValueListenableBuilder<int>(
+          valueListenable: dummy,
+          builder: (context, v, _) {
+            final p = v;
+            return Text('$p%');
+          },
+        ),
+        Text(
+          'Loading $pct%',
+          style: const TextStyle(fontSize: 16, color: Color(0xFFEEEEEE)),
+        ),
+        Text('${AppState.percent}%'),
+      ],
+    );
+  }
+}
+''');
+      final ir = DartSplashParser.parseFile(
+        projectRoot: projectDir.path,
+        filePath: splashPath,
+      );
+      final nodes = _flatten(ir.root);
+      final bars = nodes.whereType<ProgressBarNode>().toList();
+      expect(bars, hasLength(2));
+      expect(bars[0].trackColor.value, 0xFF222222);
+      expect(bars[0].fillColor.value, 0xFF00FF00);
+      expect(bars[0].height, 10);
+      expect(bars[1].height, 6);
+      expect(nodes.whereType<PercentTextNode>(), hasLength(3));
+      final pct = nodes.whereType<PercentTextNode>().elementAt(1);
+      expect(pct.fontSize, 16);
+      expect(pct.color.value, 0xFFEEEEEE);
+    });
   });
 }
 

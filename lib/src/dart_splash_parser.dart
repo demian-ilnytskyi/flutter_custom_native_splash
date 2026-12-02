@@ -197,15 +197,38 @@ class _ParseContext {
     Map<String, Object?> ctorArgs,
   ) {
     final scope = Map<String, Object?>.from(ctorArgs);
-    // Apply field defaults from constructor parameters
+    final fieldTypes = <String, String>{};
+    for (final member in cls.members) {
+      if (member is FieldDeclaration && !member.isStatic) {
+        final typeName = member.fields.type?.toSource() ?? '';
+        for (final v in member.fields.variables) {
+          fieldTypes[v.name.lexeme] = typeName;
+        }
+      }
+    }
+    // Apply field defaults from constructor parameters & track dynamic percent
     for (final member in cls.members) {
       if (member is ConstructorDeclaration) {
         for (final param in member.parameters.parameters) {
-          if (param is DefaultFormalParameter && param.defaultValue != null) {
-            final name = param.name?.lexeme;
-            if (name != null && !scope.containsKey(name)) {
-              scope[name] = _evalExpr(param.defaultValue!, scope);
-            }
+          final name = param.name?.lexeme;
+          if (name == null || name == 'key' || scope.containsKey(name)) {
+            continue;
+          }
+          final defVal =
+              param is DefaultFormalParameter && param.defaultValue != null
+                  ? _evalExpr(param.defaultValue!, scope)
+                  : null;
+          final fType = fieldTypes[name] ?? '';
+          final isProgressParam = ctorArgs.isEmpty &&
+              (fType == 'int' ||
+                  fType == 'double' ||
+                  fType == 'num' ||
+                  fType.startsWith('ValueListenable')) &&
+              (defVal == null || defVal == 0 || defVal == 0.0);
+          if (isProgressParam) {
+            scope[name] = _dynamicProgress;
+          } else if (defVal != null) {
+            scope[name] = defVal;
           }
         }
       }
@@ -231,10 +254,10 @@ class _ParseContext {
         if (stmt is VariableDeclarationStatement) {
           for (final v in stmt.variables.variables) {
             if (v.initializer != null) {
-              localScope[v.name.lexeme] = _evalExpr(
-                v.initializer!,
-                localScope,
-              );
+              localScope[v.name.lexeme] =
+                  _exprUsesDynamicProgress(v.initializer!, localScope)
+                      ? _dynamicProgress
+                      : _evalExpr(v.initializer!, localScope);
             }
           }
         } else if (stmt is ReturnStatement && stmt.expression != null) {
@@ -373,6 +396,15 @@ class _ParseContext {
     }
     if (typeName == 'SizedBox') {
       final wExpr = named['width'];
+      if (wExpr != null && _exprUsesDynamicProgress(wExpr, scope)) {
+        return ProgressBarNode(
+          fillColor: _findFillColorInTween(named['child'], scope) ??
+              const SplashColor(0xFF111827),
+          height: named['height'] != null
+              ? (_evalDouble(named['height']!, scope) ?? 6)
+              : 6,
+        );
+      }
       final isInf = wExpr != null && wExpr.toSource() == 'double.infinity';
       return SizedBoxNode(
         width:
@@ -429,7 +461,9 @@ class _ParseContext {
       final style = named['style'] != null
           ? _evalTextStyle(named['style']!, scope)
           : const SplashTextStyle();
-      if (positional.isNotEmpty && _isPercentTextExpr(positional.first)) {
+      if (positional.isNotEmpty &&
+          (_exprUsesDynamicProgress(positional.first, scope) ||
+              _isPercentTextExpr(positional.first))) {
         return PercentTextNode(color: style.color, fontSize: style.fontSize);
       }
       final text = positional.isNotEmpty
@@ -500,9 +534,10 @@ class _ParseContext {
         typeName == 'AnimatedBuilder' ||
         typeName == 'StreamBuilder' ||
         typeName == 'BlocBuilder') {
-      final builderExpr = _extractBuilderBody(named['builder']);
+      final builderScope = Map<String, Object?>.from(scope);
+      final builderExpr = _extractBuilderBody(named['builder'], builderScope);
       if (builderExpr != null) {
-        return _evalWidget(builderExpr, scope);
+        return _evalWidget(builderExpr, builderScope);
       }
     }
     if (typeName == 'TweenAnimationBuilder') {
@@ -556,6 +591,16 @@ class _ParseContext {
 
     var child =
         named['child'] != null ? _evalWidget(named['child']!, scope) : null;
+    if (named['width'] != null &&
+        _exprUsesDynamicProgress(named['width']!, scope)) {
+      return ProgressBarNode(
+        fillColor: color ?? const SplashColor(0xFF111827),
+        height: named['height'] != null
+            ? (_evalDouble(named['height']!, scope) ?? 6)
+            : 6,
+        borderRadius: radius > 0 ? radius : 100,
+      );
+    }
     // Detect progress bar: DecoratedBox -> [SizedBox ->] ProgressBarNode
     final innerBar = child is ProgressBarNode
         ? child
@@ -915,6 +960,25 @@ class _ParseContext {
     return (cn.type.name.lexeme, cn.name?.name);
   }
 
+  static const Object _dynamicProgress = Object();
+
+  bool _exprUsesDynamicProgress(Expression expr, Map<String, Object?> scope) {
+    var found = false;
+    void scan(AstNode node) {
+      if (found) return;
+      if (node is SimpleIdentifier && scope[node.name] == _dynamicProgress) {
+        found = true;
+        return;
+      }
+      for (final child in node.childEntities) {
+        if (child is AstNode) scan(child);
+      }
+    }
+
+    scan(expr);
+    return found;
+  }
+
   bool _isPercentTextExpr(Expression expr) {
     if (expr is! StringInterpolation) return false;
     final src = expr.toSource();
@@ -922,13 +986,32 @@ class _ParseContext {
     return RegExp(r'\b(percent|progress|value|loading)\b').hasMatch(src);
   }
 
-  Expression? _extractBuilderBody(Expression? builderExpr) {
+  Expression? _extractBuilderBody(
+    Expression? builderExpr,
+    Map<String, Object?> scope,
+  ) {
     if (builderExpr is! FunctionExpression) return null;
+    final params = builderExpr.parameters?.parameters;
+    if (params != null && params.length >= 2) {
+      final pName = params[1].name?.lexeme;
+      if (pName != null && pName != '_' && pName != '__') {
+        scope[pName] = _dynamicProgress;
+      }
+    }
     final body = builderExpr.body;
     if (body is ExpressionFunctionBody) return body.expression;
     if (body is BlockFunctionBody) {
-      for (final stmt in body.block.statements.reversed) {
-        if (stmt is ReturnStatement) return stmt.expression;
+      for (final stmt in body.block.statements) {
+        if (stmt is VariableDeclarationStatement) {
+          for (final v in stmt.variables.variables) {
+            if (v.initializer != null &&
+                _exprUsesDynamicProgress(v.initializer!, scope)) {
+              scope[v.name.lexeme] = _dynamicProgress;
+            }
+          }
+        } else if (stmt is ReturnStatement) {
+          return stmt.expression;
+        }
       }
     }
     return null;

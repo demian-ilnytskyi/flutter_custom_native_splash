@@ -28,6 +28,20 @@ abstract final class FlutterCustomNativeSplash {
     });
   }
 
+  /// Builds a splash widget that receives live loading `percent` (`0`..`100`).
+  static Widget builder({
+    required Widget Function(BuildContext context, int percent) builder,
+    Key? key,
+    MethodChannel? channel,
+  }) {
+    listen(channel: channel);
+    return ValueListenableBuilder<int>(
+      key: key,
+      valueListenable: percent,
+      builder: (context, value, _) => builder(context, value),
+    );
+  }
+
   /// Reports Flutter startup progress (`0`..`100`) to the native splash UI.
   static Future<void> setProgress(
     int progress, {

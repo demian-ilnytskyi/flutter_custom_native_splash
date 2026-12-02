@@ -64,6 +64,32 @@ void main() {
       expect(FlutterCustomNativeSplash.percent.value, 67);
     });
 
+    testWidgets('builder passes live native percent as widget parameter',
+        (tester) async {
+      const ch = MethodChannel('com.example.builder/splash');
+      FlutterCustomNativeSplash.percent.value = 0;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: FlutterCustomNativeSplash.builder(
+            channel: ch,
+            builder: (_, percent) => Text('Load $percent%'),
+          ),
+        ),
+      );
+      expect(find.text('Load 0%'), findsOneWidget);
+
+      const codec = StandardMethodCodec();
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+        ch.name,
+        codec.encodeMethodCall(const MethodCall('onProgress', 85)),
+        (_) {},
+      );
+      await tester.pump();
+      expect(find.text('Load 85%'), findsOneWidget);
+    });
+
     test('setProgress clamps values and invokes MethodChannel', () async {
       final calls = <MethodCall>[];
       const channel = MethodChannel('test_splash_channel');
