@@ -223,6 +223,262 @@ $setupMethods  private func setupChannel() {
   static String _uiColor(SplashColor c) =>
       'UIColor(red: ${c.red} / 255.0, green: ${c.green} / 255.0, '
       'blue: ${c.blue} / 255.0, alpha: ${c.alphaFraction.toStringAsFixed(3)})';
+
+  /// Renders [ir] into a static `LaunchScreen.storyboard` XML representing the
+  /// exact 0% initial state before Swift `SplashViewController` takes over.
+  static String buildLaunchScreenStoryboard({
+    required SplashScreenIr ir,
+    required AssetMapping assets,
+  }) {
+    final sb = _StoryboardEmitContext(assets: assets);
+    const rootId = 'Ze5-6b-2t3';
+    final rootXml = sb.renderChildren([ir.root], superId: rootId);
+    final bgColor = _sbColorAttr('backgroundColor', ir.backgroundColor);
+    final resXml = sb.usedImages
+        .map((n) => '        <image name="$n" width="100" height="100"/>')
+        .join('\n');
+    final allConstraints = sb.constraints.join('\n');
+    return '''
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21505"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="EHf-IW-A2E">
+            <objects>
+                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="$rootId">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+$rootXml
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
+                        $bgColor
+                        <constraints>
+$allConstraints
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="53" y="375"/>
+        </scene>
+    </scenes>
+    <resources>
+$resXml
+    </resources>
+</document>
+''';
+  }
+}
+
+String _sbColorAttr(String key, SplashColor c) =>
+    '<color key="$key" red="${(c.red / 255.0).toStringAsFixed(6)}" '
+    'green="${(c.green / 255.0).toStringAsFixed(6)}" '
+    'blue="${(c.blue / 255.0).toStringAsFixed(6)}" '
+    'alpha="${c.alphaFraction.toStringAsFixed(3)}" '
+    'colorSpace="custom" customColorSpace="sRGB"/>';
+
+class _StoryboardEmitContext {
+  _StoryboardEmitContext({required this.assets});
+
+  final AssetMapping assets;
+  final List<String> constraints = [];
+  final Set<String> usedImages = {};
+  int _counter = 0;
+
+  String _nextId() => 'SBV-${(_counter++).toString().padLeft(4, '0')}';
+
+  String renderChildren(
+    List<SplashNode> nodes, {
+    required String superId,
+    bool inStack = false,
+  }) =>
+      nodes
+          .map((n) => _renderNode(n, superId: superId, inStack: inStack))
+          .where((s) => s.isNotEmpty)
+          .join('\n');
+
+  String _renderNode(
+    SplashNode node, {
+    required String superId,
+    bool inStack = false,
+    bool fill = false,
+  }) {
+    switch (node) {
+      case SafeAreaNode(:final child):
+      case ExpandedNode(:final child):
+      case CenterNode(:final child):
+      case AlignNode(:final child):
+      case ClipRRectNode(:final child):
+      case BlurNode(:final child):
+        if (child == null) return '';
+        return _renderNode(child,
+            superId: superId, inStack: inStack, fill: true);
+      case PaddingNode(:final padding, :final child):
+        if (child == null) return '';
+        final id = _nextId();
+        final inner = _renderNode(child, superId: id, fill: true);
+        if (fill && !inStack) _pinEdges(id, superId);
+        return '''
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id">
+  <subviews>$inner</subviews>
+  <constraints>
+    <constraint firstItem="${_lastId ?? id}" firstAttribute="leading" secondItem="$id" secondAttribute="leading" constant="${padding.left}" id="c-l-$id"/>
+    <constraint firstItem="$id" firstAttribute="trailing" secondItem="${_lastId ?? id}" secondAttribute="trailing" constant="${padding.right}" id="c-r-$id"/>
+    <constraint firstItem="${_lastId ?? id}" firstAttribute="top" secondItem="$id" secondAttribute="top" constant="${padding.top}" id="c-t-$id"/>
+    <constraint firstItem="$id" firstAttribute="bottom" secondItem="${_lastId ?? id}" secondAttribute="bottom" constant="${padding.bottom}" id="c-b-$id"/>
+  </constraints>
+</view>'''
+            .also((_) => _lastId = id);
+      case StackNode(:final children):
+        final id = _nextId();
+        final inner = children
+            .map(
+              (c) => _renderNode(
+                c,
+                superId: id,
+                fill: c is! PositionedNode,
+              ),
+            )
+            .join('\n');
+        if (!inStack) _pinEdges(id, superId);
+        _lastId = id;
+        return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></view>';
+      case PositionedNode(:final child):
+        final xml = _renderNode(child, superId: superId);
+        final cid = _lastId;
+        if (cid != null) {
+          if (node.left != null) {
+            constraints.add(
+              '<constraint firstItem="$cid" firstAttribute="leading" secondItem="$superId" secondAttribute="leading" constant="${node.left}" id="pl-$cid"/>',
+            );
+          }
+          if (node.right != null) {
+            constraints.add(
+              '<constraint firstItem="$superId" firstAttribute="trailing" secondItem="$cid" secondAttribute="trailing" constant="${node.right}" id="pr-$cid"/>',
+            );
+          }
+          if (node.top != null) {
+            final target = node.usesSafeTop ? 'Bcu-3y-fUS' : superId;
+            constraints.add(
+              '<constraint firstItem="$cid" firstAttribute="top" secondItem="$target" secondAttribute="top" constant="${node.top}" id="pt-$cid"/>',
+            );
+          } else if (node.topRelativeToHeight != null) {
+            constraints.add(
+              '<constraint firstItem="$cid" firstAttribute="top" secondItem="$superId" secondAttribute="bottom" multiplier="${node.topRelativeToHeight}" constant="${node.topOffset}" id="ptr-$cid"/>',
+            );
+          }
+          if (node.bottom != null) {
+            final target = node.usesSafeBottom ? 'Bcu-3y-fUS' : superId;
+            constraints.add(
+              '<constraint firstItem="$target" firstAttribute="bottom" secondItem="$cid" secondAttribute="bottom" constant="${node.bottom}" id="pb-$cid"/>',
+            );
+          }
+        }
+        return xml;
+      case ColumnNode(:final children):
+      case RowNode(:final children):
+        final axis = node is RowNode ? 'horizontal' : 'vertical';
+        final id = _nextId();
+        final inner = renderChildren(children, superId: id, inStack: true);
+        if (fill && !inStack) _pinEdges(id, superId);
+        _lastId = id;
+        return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
+      case DecoratedBoxNode(:final color, :final borderRadius, :final child):
+        final id = _nextId();
+        final bg = color != null ? _sbColorAttr('backgroundColor', color) : '';
+        final inner =
+            child != null ? _renderNode(child, superId: id, fill: true) : '';
+        if (fill && !inStack) _pinEdges(id, superId);
+        _lastId = id;
+        final radiusAttr = borderRadius > 0
+            ? '<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="$borderRadius"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>'
+            : '';
+        return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews>$bg$radiusAttr</view>';
+      case SizedBoxNode(:final width, :final height, :final child):
+        final id = _nextId();
+        final inner =
+            child != null ? _renderNode(child, superId: id, fill: true) : '';
+        final cList = <String>[
+          if (width != null)
+            '<constraint firstAttribute="width" constant="$width" id="sw-$id"/>',
+          if (height != null)
+            '<constraint firstAttribute="height" constant="$height" id="sh-$id"/>',
+        ].join();
+        _lastId = id;
+        return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews><constraints>$cList</constraints></view>';
+      case ImageAssetNode(:final assetPath, :final width, :final height):
+      case SvgAssetNode(:final assetPath, :final width, :final height):
+        final id = _nextId();
+        final name = assets.iosNames[assetPath] ?? 'LaunchImage';
+        usedImages.add(name);
+        final mode = (node is ImageAssetNode && node.fit == 'cover')
+            ? 'scaleAspectFill'
+            : 'scaleAspectFit';
+        final cList = <String>[
+          if (width != null)
+            '<constraint firstAttribute="width" constant="$width" id="iw-$id"/>',
+          if (height != null)
+            '<constraint firstAttribute="height" constant="$height" id="ih-$id"/>',
+        ].join();
+        if (fill && !inStack) _pinEdges(id, superId);
+        _lastId = id;
+        return '<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="$mode" image="$name" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints>$cList</constraints></imageView>';
+      case TextNode(:final text, :final style, :final textAlign):
+        final id = _nextId();
+        final esc = text
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;');
+        final align = textAlign.contains('center') ? 'center' : 'natural';
+        final weight = style.fontWeight >= 700
+            ? 'bold'
+            : (style.fontWeight >= 600 ? 'semibold' : 'regular');
+        final colorXml = _sbColorAttr('textColor', style.color);
+        _lastId = id;
+        return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="$esc" textAlignment="$align" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" weight="$weight" pointSize="${style.fontSize}"/><nil key="highlightedColor"/>$colorXml</label>';
+      case ProgressBarNode(
+          :final trackColor,
+          :final height,
+          :final borderRadius
+        ):
+        final id = _nextId();
+        final bg = _sbColorAttr('backgroundColor', trackColor);
+        _lastId = id;
+        return '<view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints><constraint firstAttribute="height" constant="$height" id="pbh-$id"/></constraints>$bg<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="$borderRadius"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view>';
+      case PercentTextNode(:final color, :final fontSize):
+        final id = _nextId();
+        final colorXml = _sbColorAttr('textColor', color);
+        _lastId = id;
+        return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="0%" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" pointSize="$fontSize"/><nil key="highlightedColor"/>$colorXml</label>';
+    }
+  }
+
+  String? _lastId;
+
+  void _pinEdges(String id, String superId) {
+    constraints.addAll([
+      '<constraint firstItem="$id" firstAttribute="leading" secondItem="$superId" secondAttribute="leading" id="el-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="trailing" secondItem="$superId" secondAttribute="trailing" id="er-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="top" secondItem="$superId" secondAttribute="top" id="et-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="bottom" secondItem="$superId" secondAttribute="bottom" id="eb-$id"/>',
+    ]);
+  }
+}
+
+extension _ScopeExt<T> on T {
+  T also(void Function(T) block) {
+    block(this);
+    return this;
+  }
 }
 
 class _SwiftEmitContext {
@@ -303,7 +559,7 @@ class _SwiftEmitContext {
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
         _attach(v, parentVar, fillParent: isRoot || fillParent);
         for (final c in children) {
-          emitNode(c, parentVar: v, fillParent: c is ImageAssetNode);
+          emitNode(c, parentVar: v, fillParent: c is! PositionedNode);
         }
       case PositionedNode(:final child):
         final v = emitNodeAndReturnVar(child, parentVar: parentVar);

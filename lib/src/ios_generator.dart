@@ -557,26 +557,19 @@ private final class SplashViewController: UIViewController {
     }
 
     final written = <String>[];
-    final imageName = _resolveIosImageName(
+    _resolveIosImageName(
       iosDir.path,
       config.iosLaunchImageName,
-    );
-    final storyboardConfig = SplashConfig(
-      backgroundColorHex: ir.backgroundColor.toHexRgb(),
-      showProgressBar: config.showProgressBar,
-      showPercentText: config.showPercentText,
-      progressTrackColorHex: config.progressTrackColorHex,
-      percentTextColorHex: config.percentTextColorHex,
-      progressHorizontalPadding: config.progressHorizontalPadding,
-      progressBottomMargin: config.progressBottomMargin,
-      iosLaunchImageName: imageName,
     );
 
     final storyboardFile =
         File('${iosDir.path}/Base.lproj/LaunchScreen.storyboard')
           ..parent.createSync(recursive: true)
           ..writeAsStringSync(
-            buildLaunchScreenStoryboard(storyboardConfig, imageName: imageName),
+            IosIrRenderer.buildLaunchScreenStoryboard(
+              ir: ir,
+              assets: assets,
+            ),
           );
     written.add(storyboardFile.path);
 
