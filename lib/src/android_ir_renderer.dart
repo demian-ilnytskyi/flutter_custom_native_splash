@@ -282,15 +282,68 @@ class _AndroidXmlContext {
   int _bgCounter = 0;
   int _posCounter = 0;
 
-  String renderNode(SplashNode node, {int indent = 1}) {
+  String renderNode(SplashNode node, {int indent = 1, String? parentAxis}) {
     final pad = '    ' * indent;
     switch (node) {
       case SafeAreaNode(:final child):
+        if (child == null) return '';
+        final idName = 'splash_safe_${_posCounter++}';
+        final viewExpr = 'findViewById<View>(R.id.$idName)';
+        kotlinPositioning.writeln(
+          '            $viewExpr?.setPadding(0, sysTop, 0, sysBottom)',
+        );
+        return '''
+$pad<FrameLayout
+$pad    android:id="@+id/$idName"
+$pad    android:layout_width="match_parent"
+$pad    android:layout_height="match_parent">
+${renderNode(child, indent: indent + 1)}
+$pad</FrameLayout>''';
       case CenterNode(:final child):
       case AlignNode(:final child):
-      case ExpandedNode(:final child):
       case ClipRRectNode(:final child):
       case BlurNode(:final child):
+        if (child == null) return '';
+        return renderNode(child, indent: indent);
+      case ExpandedNode(:final flex, :final child):
+        if (parentAxis == 'vertical') {
+          if (child == null) {
+            return '''
+$pad<Space
+$pad    android:layout_width="match_parent"
+$pad    android:layout_height="0dp"
+$pad    android:layout_weight="$flex"/>''';
+          }
+          final gravity =
+              child is CenterNode ? 'center' : 'top|center_horizontal';
+          return '''
+$pad<LinearLayout
+$pad    android:layout_width="match_parent"
+$pad    android:layout_height="0dp"
+$pad    android:layout_weight="$flex"
+$pad    android:gravity="$gravity"
+$pad    android:orientation="vertical">
+${renderNode(child, indent: indent + 1)}
+$pad</LinearLayout>''';
+        }
+        if (parentAxis == 'horizontal') {
+          if (child == null) {
+            return '''
+$pad<Space
+$pad    android:layout_width="0dp"
+$pad    android:layout_height="match_parent"
+$pad    android:layout_weight="$flex"/>''';
+          }
+          return '''
+$pad<LinearLayout
+$pad    android:layout_width="0dp"
+$pad    android:layout_height="wrap_content"
+$pad    android:layout_weight="$flex"
+$pad    android:gravity="center_vertical"
+$pad    android:orientation="vertical">
+${renderNode(child, indent: indent + 1)}
+$pad</LinearLayout>''';
+        }
         if (child == null) return '';
         return renderNode(child, indent: indent);
       case PaddingNode(:final padding, :final child):
@@ -353,20 +406,36 @@ $pad    android:layout_marginRight="${(right ?? 0).round()}dp">
 ${renderNode(child, indent: indent + 1)}
 $pad</FrameLayout>''';
       case ColumnNode(:final children):
-        final inner =
-            children.map((c) => renderNode(c, indent: indent + 1)).join('\n');
+        final hasExpanded = children.any((c) => c is ExpandedNode);
+        final h = hasExpanded ? 'match_parent' : 'wrap_content';
+        final inner = children
+            .map(
+              (c) => renderNode(
+                c,
+                indent: indent + 1,
+                parentAxis: 'vertical',
+              ),
+            )
+            .join('\n');
         return '''
 $pad<LinearLayout
 $pad    android:layout_width="match_parent"
-$pad    android:layout_height="wrap_content"
+$pad    android:layout_height="$h"
 $pad    android:layout_gravity="center"
 $pad    android:gravity="center_horizontal"
 $pad    android:orientation="vertical">
 $inner
 $pad</LinearLayout>''';
       case RowNode(:final children):
-        final inner =
-            children.map((c) => renderNode(c, indent: indent + 1)).join('\n');
+        final inner = children
+            .map(
+              (c) => renderNode(
+                c,
+                indent: indent + 1,
+                parentAxis: 'horizontal',
+              ),
+            )
+            .join('\n');
         return '''
 $pad<LinearLayout
 $pad    android:layout_width="match_parent"

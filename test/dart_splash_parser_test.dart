@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter_custom_native_splash/src/android_ir_renderer.dart';
+import 'package:flutter_custom_native_splash/src/asset_copier.dart';
+import 'package:flutter_custom_native_splash/src/config.dart';
 import 'package:flutter_custom_native_splash/src/dart_splash_parser.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -229,6 +232,7 @@ class _SplashBody extends StatelessWidget {
       });
 
       final allNodes = _flatten(ir.root);
+      expect(allNodes.whereType<PaddingNode>().first.padding.left, 40);
       expect(allNodes.whereType<BlurNode>().single.sigmaX, 32.34);
       expect(
         allNodes.whereType<TextNode>().map((t) => t.text),
@@ -536,6 +540,63 @@ class FlavorSplash extends StatelessWidget {
         });
       },
     );
+    test('handles ?? operator and AndroidIR Expanded in Column and Row', () {
+      final splashPath = '${projectDir.path}/lib/null_coalesce_splash.dart';
+      File(splashPath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync('''
+import 'package:flutter/material.dart';
+class _Body extends StatelessWidget {
+  static String? maybeTitle;
+  @override
+  Widget build(BuildContext context) {
+    final t = maybeTitle ?? 'Fallback Title';
+    return Column(
+      children: [
+        const Spacer(),
+        Expanded(child: Text(t)),
+        Row(
+          children: [
+            const Spacer(),
+            Expanded(child: Text('Right')),
+          ],
+        ),
+      ],
+    );
+  }
+}
+''');
+      final ir = DartSplashParser.parseFile(
+        projectRoot: projectDir.path,
+        filePath: splashPath,
+      );
+      expect(
+        _flatten(ir.root).whereType<TextNode>().first.text,
+        'Fallback Title',
+      );
+      final mainDir = '${projectDir.path}/android/app/src/main';
+      final kotlinDir = '$mainDir/kotlin/com/example/app';
+      Directory(kotlinDir).createSync(recursive: true);
+      AndroidIrRenderer.writeFiles(
+        mainDirPath: mainDir,
+        kotlinDirPath: kotlinDir,
+        packageName: 'com.example.app',
+        targetActivity: 'MainActivity',
+        config: const SplashConfig(),
+        ir: ir,
+        assets: const AssetMapping(
+          androidDrawables: {},
+          iosNames: {},
+          copiedFiles: [],
+        ),
+      );
+      final xml = File(
+        '$mainDir/res/layout/activity_splash.xml',
+      ).readAsStringSync();
+      expect(xml, contains('android:layout_height="0dp"'));
+      expect(xml, contains('android:layout_width="0dp"'));
+      expect(xml, contains('android:layout_weight="1"'));
+    });
   });
 }
 

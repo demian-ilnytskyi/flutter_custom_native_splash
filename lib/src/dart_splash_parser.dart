@@ -272,9 +272,10 @@ class _ParseContext {
       return scope[expr.name]! as SplashNode;
     }
     if (expr is InstanceCreationExpression) {
+      final (typeName, namedCtor) = _splitConstructorName(expr.constructorName);
       return _evalInvocation(
-        expr.constructorName.type.name.lexeme,
-        expr.constructorName.name?.name,
+        typeName,
+        namedCtor,
         expr.argumentList,
         scope,
       );
@@ -769,6 +770,7 @@ class _ParseContext {
         }
       }
       if (expr.operator.lexeme == '==') return left == right;
+      if (expr.operator.lexeme == '??') return left ?? right;
     }
     return null;
   }
@@ -834,7 +836,7 @@ class _ParseContext {
     String? ctor;
     NodeList<Expression>? args;
     if (expr is InstanceCreationExpression) {
-      ctor = expr.constructorName.name?.name;
+      ctor = _splitConstructorName(expr.constructorName).$2;
       args = expr.argumentList.arguments;
     } else if (expr is MethodInvocation) {
       ctor = expr.methodName.name;
@@ -860,6 +862,16 @@ class _ParseContext {
       }
     }
     return const SplashEdgeInsets();
+  }
+
+  /// Splits [cn] into `(typeName, namedCtor)` even when unresolved AST parses
+  /// `const Class.named(...)` as an import prefix on [NamedType].
+  (String, String?) _splitConstructorName(ConstructorName cn) {
+    final prefix = cn.type.importPrefix?.name.lexeme;
+    if (prefix != null && cn.name == null) {
+      return (prefix, cn.type.name.lexeme);
+    }
+    return (cn.type.name.lexeme, cn.name?.name);
   }
 
   double _evalBorderRadius(Expression expr, Map<String, Object?> scope) {
