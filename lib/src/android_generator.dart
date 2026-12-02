@@ -4,9 +4,7 @@ import 'package:flutter_custom_native_splash/src/config.dart';
 
 /// Generates Android native splash files (`SplashActivity.kt`,
 /// `MainActivity.kt`, XML progress drawable & layout, `AndroidManifest.xml`).
-class AndroidSplashGenerator {
-  const AndroidSplashGenerator._();
-
+abstract final class AndroidSplashGenerator {
   static List<String> generate({
     required String projectRoot,
     required SplashConfig config,

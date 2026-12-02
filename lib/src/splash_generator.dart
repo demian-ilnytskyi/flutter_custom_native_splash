@@ -16,9 +16,7 @@ class GenerationResult {
 }
 
 /// Orchestrates generating both iOS and Android custom native splash screens.
-class SplashGenerator {
-  const SplashGenerator._();
-
+abstract final class SplashGenerator {
   static GenerationResult generate({
     required String projectRoot,
     SplashConfig config = const SplashConfig(),

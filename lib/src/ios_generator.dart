@@ -4,9 +4,7 @@ import 'package:flutter_custom_native_splash/src/config.dart';
 
 /// Generates iOS native splash files (`LaunchScreen.storyboard`,
 /// `AppDelegate.swift`, and `Info.plist` scene manifest).
-class IosSplashGenerator {
-  const IosSplashGenerator._();
-
+abstract final class IosSplashGenerator {
   static List<String> generate({
     required String projectRoot,
     required SplashConfig config,

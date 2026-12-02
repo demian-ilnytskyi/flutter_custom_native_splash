@@ -4,9 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Runtime controller for updating and dismissing the generated native splash.
-class FlutterCustomNativeSplash {
-  FlutterCustomNativeSplash._();
-
+abstract final class FlutterCustomNativeSplash {
   static const String defaultChannelName =
       'com.example.flutter_custom_native_splash/splash';
 
