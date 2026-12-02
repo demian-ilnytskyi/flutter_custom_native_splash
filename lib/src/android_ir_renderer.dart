@@ -102,7 +102,7 @@ $safeItems
       ..writeAsStringSync('''
 package $packageName
 
-import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -110,9 +110,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowInsets
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -120,12 +120,18 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
+import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.min
 
 class SplashActivity : Activity() {
 
     private var progressBar: ProgressBar? = null
     private var percentText: TextView? = null
-    private var progressAnimator: ObjectAnimator? = null
+    private var progressTicker: ValueAnimator? = null
+    private var currentProgress = 0f
+    private var targetProgress = 8500f
+    private var lastFrameMs = 0L
     private val handler = Handler(Looper.getMainLooper())
 
     private var minDurationElapsed = false
@@ -161,7 +167,7 @@ class SplashActivity : Activity() {
 
         progressBar = ${xmlBody.contains('splash_progress_bar') ? 'findViewById(R.id.splash_progress_bar)' : 'null'}
         percentText = ${xmlBody.contains('splash_percent_text') ? 'findViewById(R.id.splash_percent_text)' : 'null'}
-        animateProgressTo(8500, 4000L)
+        startProgressTicker()
 
         val engine = FlutterEngine(this)
         engine.dartExecutor.executeDartEntrypoint(
@@ -254,32 +260,47 @@ class SplashActivity : Activity() {
         }
     }
 
-    private fun animateProgressTo(targetScaled: Int, durationMs: Long) {
+    private fun startProgressTicker() {
         val bar = progressBar ?: return
-        val clamped = targetScaled.coerceIn(0, 10000)
-        if (clamped <= bar.progress) return
-        progressAnimator?.cancel()
-        val anim = ObjectAnimator.ofInt(bar, "progress", bar.progress, clamped)
-        anim.duration = durationMs
-        anim.interpolator = DecelerateInterpolator(1.5f)
-        anim.addUpdateListener { a ->
-            val pct = (a.animatedValue as Int) / 100
-            percentText?.text = "\$pct%"
+        lastFrameMs = SystemClock.uptimeMillis()
+        val ticker = ValueAnimator.ofFloat(0f, 1f)
+        ticker.duration = 1000L
+        ticker.repeatCount = ValueAnimator.INFINITE
+        ticker.addUpdateListener {
+            val now = SystemClock.uptimeMillis()
+            val dt = ((now - lastFrameMs).coerceIn(1L, 50L)) / 1000f
+            lastFrameMs = now
+            if (currentProgress < targetProgress) {
+                val rate = if (flutterReady) 10.0f else 1.4f
+                val step = (targetProgress - currentProgress) * (1f - exp(-rate * dt))
+                val minStep = (if (flutterReady) 4500f else 900f) * dt
+                currentProgress = min(targetProgress, currentProgress + max(step, minStep))
+                bar.progress = currentProgress.toInt()
+                percentText?.text = "\${(currentProgress / 100f).toInt()}%"
+            }
+            if (minDurationElapsed && flutterReady && !hasTransitioned && currentProgress >= 9950f) {
+                bar.progress = 10000
+                percentText?.text = "100%"
+                transitionToMain()
+            }
         }
-        progressAnimator = anim
-        anim.start()
+        progressTicker = ticker
+        ticker.start()
     }
 
     private fun updateProgress(percent: Int) {
-        val clamped = percent.coerceIn(0, 100)
-        animateProgressTo(clamped * 100, PROGRESS_ANIM_MS)
+        val scaled = (percent.coerceIn(0, 100)) * 100f
+        if (scaled > targetProgress) {
+            targetProgress = scaled
+        }
     }
 
     private fun tryTransition() {
-        if (minDurationElapsed && flutterReady && !hasTransitioned) {
-            hasTransitioned = true
-            animateProgressTo(10000, 220L)
-            handler.postDelayed({ transitionToMain() }, 220L)
+        if (flutterReady) {
+            targetProgress = 10000f
+            if (minDurationElapsed && !hasTransitioned && (progressBar == null || currentProgress >= 9950f)) {
+                transitionToMain()
+            }
         }
     }
 
@@ -291,6 +312,7 @@ class SplashActivity : Activity() {
 
     private fun transitionToMain() {
         hasTransitioned = true
+        progressTicker?.cancel()
         handler.removeCallbacksAndMessages(null)
         val intent = Intent().setClassName(this, TARGET_ACTIVITY)
         startActivity(intent)
@@ -299,6 +321,7 @@ class SplashActivity : Activity() {
     }
 
     override fun onDestroy() {
+        progressTicker?.cancel()
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
