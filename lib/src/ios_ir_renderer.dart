@@ -328,7 +328,8 @@ class _SwiftEmitContext {
             );
           } else if (node.topRelativeToHeight != null) {
             constraints.add(
-              '$v.topAnchor.constraint(equalTo: $parentVar.bottomAnchor, '
+              'NSLayoutConstraint(item: $v, attribute: .top, relatedBy: .equal, '
+              'toItem: $parentVar, attribute: .bottom, '
               'multiplier: ${node.topRelativeToHeight}, constant: ${node.topOffset})',
             );
           }
