@@ -1,0 +1,59 @@
+# STRICT RULE: Form and Paginated Data List Implementation Standards
+
+When working on this Flutter application, you **MUST STIRCTLY** adhere to the following architectural patterns and standard implementations whenever you are creating or modifying Forms or Data Lists.
+
+Failure to follow these rules violates the core architecture. Review the `README.md` and the reference implementations in `lib/presentation/form_example` and `lib/presentation/data_load_example` before writing code.
+
+---
+
+## 1. Paginated Data Loads (Data Lists)
+**REFERENCE:** `lib/presentation/data_load_example/`
+
+**Any data fetching list MUST implement pagination.** Do not fetch all records at once.
+
+### Rules:
+- **BLoC State:** Must include `hasMore` (bool) and the list of fetched `models`.
+- **Loading Event:** Use a `loadMore` event that passes `offset: state.items.length` to the repository.
+- **Scroll Detection:** The UI Body (`*_body.dart`) must use `NotificationListener<ScrollNotification>` to detect scrolling to the bottom (`metrics.maxScrollExtent - metrics.pixels <= Config.loadMoreDistanceToTop`) to trigger `loadMore`.
+- **Pull to Refresh:** Must wrap the body in a `RefreshIndicator` that dispatches `loadMore(refresh: true)` to reset the list and fetch offset 0.
+- **Loading Indicators:** Use `SkeletonizerWidget` at the bottom of the `ListView` when fetching the next page.
+- **Error Handling:** Use `TryAgainWidget` inline if the fetch fails, allowing the user to retry the exact offset.
+
+---
+
+## 2. Forms
+**REFERENCE:** `lib/presentation/form_example/` (and `README.md` "Building Forms" section)
+**REFERENCE:** `login_email/` structure
+
+**Forms MUST be built using the standardized App elements and strict State interactions.**
+
+### Rules:
+- **Layout:** Use `CustomScrollView` with `SliverPadding` and `SliverList.list`.
+- **Inputs:** Rely on `TextFieldWidget`, `PasswordField`, or `FormTextFieldWidget`.
+- **Read-Only State:** During form processing/API latency (`state.formState.processing` or `isSending`), ALL inputs MUST be locked with `readOnly: true`.
+- **Submission Feedback:** 
+  - ALWAYS include a `SendingTextWidget` placed directly above the `AppButton`. 
+  - `SendingTextWidget` automatically surfaces the `state.failure` messages or shows localized loading text.
+- **Error Visibility:** Validation errors must strictly be hidden until either submission is attempted or explicitly marked invalid (`showErrorText: state.formState.isInvalid`).
+- **Localization:** 
+  - Never hardcode strings. Use `context.l10n`.
+  - For validation errors, use `state.field.error.value(context)` (leveraging the `FormzInput` extension).
+- **Button Feedback:** The primary submit `AppButton` must reflect the loading state with `isLoading: state.formState.processing`.
+
+---
+
+## 3. Core Architecture Rules
+You must adhere to these foundational project rules:
+
+### Backend Interaction
+- **NO DIRECT DATABASE CALLS:** Do NOT use direct Supabase queries like `supabase.from('table').select()` from Flutter. ALL data logic MUST pass through an **Edge Function** or an **RPC (Stored Procedure)**. 
+
+### Localization
+- **NO HARDCODED STRINGS:** ALL user-facing text MUST use `context.l10n`. Do not hardcode Text widgets (e.g., `Text("Submit")` is forbidden, use `Text(context.l10n.submit)`).
+
+### Error Handling
+- **USE STRUCTURED FAILURES:** Do not use plain `try-catch` blocks in repositories or BLoCs. Wrap operations in `eitherFutureHelper` or similar error helpers that return `Either<SomeFailure, T>`.
+
+### App Layout and UI
+- **RESPONSIVE DESIGN:** Do not rely on scaling packages like `screen_util` for adaptive layouts. Use `AppLayoutBloc` properties (e.g., `appVersion.isDesk`) to conditionally render `Row` vs `Column` for screen breakpoints.
+- **SCAFFOLDING:** Always use `AppScaffold` to wrap your screen, NOT the raw Flutter `Scaffold`.
