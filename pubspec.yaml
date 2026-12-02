@@ -8,8 +8,12 @@ environment:
   flutter: ">=3.16.0"
 
 dependencies:
+  analyzer: any
   flutter:
     sdk: flutter
+  image: any
+  path: any
+  yaml: any
 
 dev_dependencies:
   flutter_test:

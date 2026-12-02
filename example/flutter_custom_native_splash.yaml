@@ -1,0 +1,11 @@
+ios: true
+android: true
+channel_name: com.example.example/splash
+background_color: "#FFFFFF"
+title: Custom Native Splash
+subtitle: Loading...
+progress_track_color: "#E5E7EB"
+progress_fill_color: "#2563EB"
+percent_text_color: "#111827"
+min_duration_ms: 1000
+max_timeout_ms: 8000

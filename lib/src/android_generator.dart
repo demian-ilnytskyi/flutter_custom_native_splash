@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter_custom_native_splash/src/android_ir_renderer.dart';
+import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
+import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 
 /// Generates Android native splash files (`SplashActivity.kt`,
 /// `MainActivity.kt`, XML progress drawable & layout, `AndroidManifest.xml`).
@@ -449,5 +452,58 @@ class MainActivity : FlutterActivity() {
   static String _androidColorInt(String hex) {
     final cleaned = hex.trim().replaceFirst('#', '').toUpperCase();
     return '0xFF$cleaned.toInt()';
+  }
+
+  /// Generates Android native splash files from a [SplashScreenIr] tree.
+  static List<String> generateFromIr({
+    required String projectRoot,
+    required SplashConfig config,
+    required SplashScreenIr ir,
+    required AssetMapping assets,
+  }) {
+    final mainDir = Directory('$projectRoot/android/app/src/main');
+    if (!mainDir.existsSync()) {
+      throw StateError('Android main directory not found at ${mainDir.path}');
+    }
+
+    final packageName =
+        config.androidPackageName ?? detectPackageName(projectRoot);
+    final packagePath = packageName.replaceAll('.', '/');
+    final written = <String>[];
+
+    final themeConfig = SplashConfig(
+      backgroundColorHex: ir.backgroundColor.toHexRgb(),
+    );
+    final themeFile = File('${mainDir.path}/res/values/splash_theme.xml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(buildSplashThemeXml(themeConfig));
+    written.add(themeFile.path);
+
+    final kotlinDir = Directory('${mainDir.path}/kotlin/$packagePath')
+      ..createSync(recursive: true);
+    written.addAll(
+      AndroidIrRenderer.writeFiles(
+        mainDirPath: mainDir.path,
+        kotlinDirPath: kotlinDir.path,
+        packageName: packageName,
+        config: config,
+        ir: ir,
+        assets: assets,
+      ),
+    );
+
+    final mainActivityFile = File('${kotlinDir.path}/MainActivity.kt')
+      ..writeAsStringSync(buildMainActivityKt(packageName: packageName));
+    written.add(mainActivityFile.path);
+
+    final manifestFile = File('${mainDir.path}/AndroidManifest.xml');
+    if (manifestFile.existsSync()) {
+      manifestFile.writeAsStringSync(
+        updateAndroidManifest(manifestFile.readAsStringSync()),
+      );
+      written.add(manifestFile.path);
+    }
+
+    return written;
   }
 }

@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
+import 'package:flutter_custom_native_splash/src/ios_ir_renderer.dart';
+import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 
 /// Generates iOS native splash files (`LaunchScreen.storyboard`,
 /// `AppDelegate.swift`, and `Info.plist` scene manifest).
@@ -538,5 +541,61 @@ private final class SplashViewController: UIViewController {
   static String _uiColorLiteral(String hex) {
     final c = SplashConfig.parseHexRgb(hex);
     return 'UIColor(red: ${c.r} / 255, green: ${c.g} / 255, blue: ${c.b} / 255, alpha: 1)';
+  }
+
+  /// Generates iOS native splash files from a [SplashScreenIr] tree.
+  static List<String> generateFromIr({
+    required String projectRoot,
+    required SplashConfig config,
+    required SplashScreenIr ir,
+    required AssetMapping assets,
+  }) {
+    final iosDir = Directory('$projectRoot/ios/Runner');
+    if (!iosDir.existsSync()) {
+      throw StateError('iOS Runner directory not found at ${iosDir.path}');
+    }
+
+    final written = <String>[];
+    final imageName = _resolveIosImageName(
+      iosDir.path,
+      config.iosLaunchImageName,
+    );
+    final storyboardConfig = SplashConfig(
+      backgroundColorHex: ir.backgroundColor.toHexRgb(),
+      showProgressBar: config.showProgressBar,
+      showPercentText: config.showPercentText,
+      progressTrackColorHex: config.progressTrackColorHex,
+      percentTextColorHex: config.percentTextColorHex,
+      progressHorizontalPadding: config.progressHorizontalPadding,
+      progressBottomMargin: config.progressBottomMargin,
+      iosLaunchImageName: imageName,
+    );
+
+    final storyboardFile =
+        File('${iosDir.path}/Base.lproj/LaunchScreen.storyboard')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(
+            buildLaunchScreenStoryboard(storyboardConfig, imageName: imageName),
+          );
+    written.add(storyboardFile.path);
+
+    final appDelegateFile = File('${iosDir.path}/AppDelegate.swift')
+      ..writeAsStringSync(
+        IosIrRenderer.buildAppDelegateSwift(
+          config: config,
+          ir: ir,
+          assets: assets,
+        ),
+      );
+    written.add(appDelegateFile.path);
+
+    final infoPlistFile = File('${iosDir.path}/Info.plist');
+    if (infoPlistFile.existsSync()) {
+      final updated = updateInfoPlist(infoPlistFile.readAsStringSync());
+      infoPlistFile.writeAsStringSync(updated);
+      written.add(infoPlistFile.path);
+    }
+
+    return written;
   }
 }

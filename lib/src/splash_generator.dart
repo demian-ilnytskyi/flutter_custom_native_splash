@@ -1,12 +1,18 @@
 import 'package:flutter_custom_native_splash/src/android_generator.dart';
+import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
+import 'package:flutter_custom_native_splash/src/dart_splash_parser.dart';
 import 'package:flutter_custom_native_splash/src/ios_generator.dart';
+import 'package:flutter_custom_native_splash/src/splash_ir.dart';
+import 'package:flutter_custom_native_splash/src/yaml_config.dart';
 
-/// Result of running [SplashGenerator.generate].
+/// Result of running [SplashGenerator.generate] or
+/// [SplashGenerator.generateFromYaml].
 class GenerationResult {
   const GenerationResult({
     required this.iosFiles,
     required this.androidFiles,
+    this.assetFiles = const [],
   });
 
   /// Generated iOS file paths.
@@ -15,8 +21,11 @@ class GenerationResult {
   /// Generated Android file paths.
   final List<String> androidFiles;
 
-  /// Combined list of all generated iOS and Android file paths.
-  List<String> get allFiles => [...iosFiles, ...androidFiles];
+  /// Copied or converted asset file paths.
+  final List<String> assetFiles;
+
+  /// Combined list of all generated iOS, Android, and asset file paths.
+  List<String> get allFiles => [...iosFiles, ...androidFiles, ...assetFiles];
 }
 
 /// Orchestrates generating both iOS and Android custom native splash screens.
@@ -38,5 +47,68 @@ abstract final class SplashGenerator {
           )
         : <String>[];
     return GenerationResult(iosFiles: iosFiles, androidFiles: androidFiles);
+  }
+
+  /// Loads `flutter_custom_native_splash.yaml` from [projectRoot] and
+  /// generates native iOS/Android splash screens and copied assets.
+  static GenerationResult generateFromYaml({
+    required String projectRoot,
+    String? configPath,
+  }) {
+    final yaml = YamlSplashConfig.loadFromProject(
+      projectRoot,
+      configPath: configPath,
+    );
+    final ir = yaml.flutterSplashPath != null
+        ? DartSplashParser.parseFile(
+            projectRoot: projectRoot,
+            filePath: yaml.flutterSplashPath!,
+          )
+        : SimpleConfigBuilder.build(yaml);
+
+    return generateFromIr(
+      projectRoot: projectRoot,
+      ir: ir,
+      config: yaml.toSplashConfig(),
+      includeIos: yaml.ios,
+      includeAndroid: yaml.android,
+    );
+  }
+
+  /// Generates native iOS/Android splash screens and assets from [ir].
+  static GenerationResult generateFromIr({
+    required String projectRoot,
+    required SplashScreenIr ir,
+    SplashConfig config = const SplashConfig(),
+    bool includeIos = true,
+    bool includeAndroid = true,
+  }) {
+    final assets = AssetCopier.copyAssets(
+      projectRoot: projectRoot,
+      assetPaths: ir.collectAssets(),
+      includeIos: includeIos,
+      includeAndroid: includeAndroid,
+    );
+    final iosFiles = includeIos
+        ? IosSplashGenerator.generateFromIr(
+            projectRoot: projectRoot,
+            config: config,
+            ir: ir,
+            assets: assets,
+          )
+        : <String>[];
+    final androidFiles = includeAndroid
+        ? AndroidSplashGenerator.generateFromIr(
+            projectRoot: projectRoot,
+            config: config,
+            ir: ir,
+            assets: assets,
+          )
+        : <String>[];
+    return GenerationResult(
+      iosFiles: iosFiles,
+      androidFiles: androidFiles,
+      assetFiles: assets.copiedFiles,
+    );
   }
 }

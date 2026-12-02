@@ -35,9 +35,43 @@ dependencies:
 
 ## Usage
 
-### 1. Generate native splash files
+### 1. Configure `flutter_custom_native_splash.yaml` & generate
 
-#### Option A: Built-in CLI
+#### Option A: Auto-convert your Flutter splash screen (Recommended)
+
+Create `flutter_custom_native_splash.yaml` in your app root:
+
+```yaml
+ios: true
+android: true
+flutter_splash: lib/pages/splash_page/splash_page.dart
+channel_name: com.example.app/splash
+```
+
+Run:
+
+```sh
+dart run flutter_custom_native_splash:generate
+```
+
+The package automatically parses your Flutter splash widget (`Stack`, `Positioned`, `Column`, `Row`, `Center`, `Padding`, `DecoratedBox`, `ClipRRect`, `BackdropFilter`, `Text`, `Image.asset`, `SvgPicture.asset`, progress bars), resolves variables, imports, and `.tr()` strings, copies referenced assets, and generates native iOS & Android splash screens.
+
+#### Option B: Simple YAML splash (no Dart file)
+
+```yaml
+ios: true
+android: true
+background_color: "#FFFFFF"
+background_image: assets/images/bg.jpg
+icon: assets/images/logo.png
+title: My App
+subtitle: Loading...
+progress_bar: true
+percent_text: true
+channel_name: com.example.app/splash
+```
+
+#### Option C: CLI flags (without YAML)
 
 ```sh
 dart run flutter_custom_native_splash:generate --channel=com.example.app/splash --bg=#FFFFFF

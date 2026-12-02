@@ -1,0 +1,88 @@
+import 'dart:io';
+
+import 'package:flutter_custom_native_splash/src/yaml_config.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('YamlSplashConfig', () {
+    test('parses Mode 1 flutter_splash with ios/android toggles', () {
+      const yaml = '''
+flutter_custom_native_splash:
+  ios: true
+  android: false
+  flutter_splash: lib/pages/splash_page/splash_page.dart
+  channel_name: com.example.app/splash
+  min_duration_ms: 1500
+  max_timeout_ms: 9000
+  progress_anim_ms: 300
+''';
+      final config = YamlSplashConfig.fromYamlString(yaml);
+      expect(config.ios, isTrue);
+      expect(config.android, isFalse);
+      expect(
+        config.flutterSplashPath,
+        'lib/pages/splash_page/splash_page.dart',
+      );
+      expect(config.channelName, 'com.example.app/splash');
+      expect(config.minDurationMs, 1500);
+      expect(config.maxTimeoutMs, 9000);
+      expect(config.progressAnimMs, 300);
+    });
+
+    test('parses Mode 2 simple fields and top-level keys without wrapper', () {
+      const yaml = '''
+ios: false
+android: true
+background_color: "#111827"
+background_image: assets/images/bg.jpg
+icon: assets/images/logo.png
+title: My App
+subtitle: Loading data...
+progress_bar: false
+percent_text: false
+progress_track_color: "#374151"
+progress_fill_color: "#60A5FA"
+percent_text_color: "#F9FAFB"
+''';
+      final config = YamlSplashConfig.fromYamlString(yaml);
+      expect(config.ios, isFalse);
+      expect(config.android, isTrue);
+      expect(config.flutterSplashPath, isNull);
+      expect(config.backgroundColorHex, '#111827');
+      expect(config.backgroundImage, 'assets/images/bg.jpg');
+      expect(config.icon, 'assets/images/logo.png');
+      expect(config.title, 'My App');
+      expect(config.subtitle, 'Loading data...');
+      expect(config.showProgressBar, isFalse);
+      expect(config.showPercentText, isFalse);
+      expect(config.progressTrackColorHex, '#374151');
+      expect(config.progressFillColorHex, '#60A5FA');
+      expect(config.percentTextColorHex, '#F9FAFB');
+    });
+
+    test('loadFromProject reads flutter_custom_native_splash.yaml', () {
+      final dir = Directory.systemTemp.createTempSync('yaml_cfg_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+
+      expect(
+        () => YamlSplashConfig.loadFromProject(dir.path),
+        throwsStateError,
+      );
+
+      File('${dir.path}/flutter_custom_native_splash.yaml').writeAsStringSync(
+        'flutter_splash: lib/splash.dart\n',
+      );
+      final loaded = YamlSplashConfig.loadFromProject(dir.path);
+      expect(loaded.flutterSplashPath, 'lib/splash.dart');
+      expect(loaded.ios, isTrue);
+      expect(loaded.android, isTrue);
+    });
+
+    test('fromYamlString throws FormatException on non-map root', () {
+      expect(
+        () => YamlSplashConfig.fromYamlString('- item1\n- item2\n'),
+        throwsFormatException,
+      );
+    });
+  });
+}

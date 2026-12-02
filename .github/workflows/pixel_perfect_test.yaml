@@ -1,0 +1,37 @@
+name: Pixel-Perfect Screenshot Verification
+
+on:
+  workflow_dispatch:
+  release:
+    types: [created, published]
+
+jobs:
+  pixel_perfect_flutter_and_native:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run pixel-perfect golden & PixelDiff tests
+        run: flutter test test/pixel_perfect_test.dart
+
+      - name: Generate native splash in example
+        working-directory: example
+        run: |
+          flutter pub get
+          dart run flutter_custom_native_splash:generate
+
+      - name: Build example iOS simulator & Android debug APK
+        working-directory: example
+        run: |
+          flutter build ios --simulator --no-codesign
+          flutter build apk --debug

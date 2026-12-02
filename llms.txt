@@ -2,6 +2,39 @@
 
 Generate custom native iOS (`SplashViewController` + `LaunchScreen.storyboard` + `UIApplicationSceneManifest`) and Android (`SplashActivity` + `MainActivity` + XML progress bar) splash screens with real-time Flutter startup progress (`0%`–`100%`).
 
+## YAML Configuration (`flutter_custom_native_splash.yaml`)
+
+Place `flutter_custom_native_splash.yaml` in the host Flutter app root and run `dart run flutter_custom_native_splash:generate`.
+
+### Mode 1: Auto-convert a Flutter splash screen (zero extra config)
+
+```yaml
+ios: true
+android: true
+flutter_splash: lib/pages/splash_page/splash_page.dart
+channel_name: com.example.app/splash
+```
+
+Do **not** ask the user for `widget:`, `variables:`, or `overrides:`—the package (`DartSplashParser`) automatically detects the root widget, follows relative and `package:<app>/...` imports, resolves `const`/`final` variables, arithmetic, `.tr()` strings, and copies referenced images/SVGs (`AssetCopier`) into `ios/Runner/Assets.xcassets/` and `android/app/src/main/res/drawable/`.
+
+### Mode 2: Simple YAML splash (no Dart splash file)
+
+```yaml
+ios: true
+android: true
+background_color: "#FFFFFF"
+background_image: assets/images/bg.jpg
+icon: assets/images/logo.png
+title: My App
+subtitle: Loading...
+progress_bar: true
+percent_text: true
+progress_track_color: "#E5E7EB"
+progress_fill_color: "#2563EB"
+percent_text_color: "#111827"
+channel_name: com.example.app/splash
+```
+
 ## Critical Invariant
 
 `FlutterCustomNativeSplash.channelName` at runtime **must** match `SplashConfig.channelName` used during native code generation (default: `'com.example.flutter_custom_native_splash/splash'`). If they differ, `setProgress` and `hide` silently do nothing on the native side.

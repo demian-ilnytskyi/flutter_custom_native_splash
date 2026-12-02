@@ -1,0 +1,836 @@
+import 'dart:convert';
+import 'dart:io';
+
+// Keep `ClassDeclaration.name` / `.members` for analyzer 6.x (Flutter 3.16).
+// ignore_for_file: deprecated_member_use
+
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:flutter_custom_native_splash/src/splash_ir.dart';
+import 'package:path/path.dart' as p;
+import 'package:yaml/yaml.dart';
+
+/// Parses a Flutter splash screen `.dart` file into a [SplashScreenIr].
+abstract final class DartSplashParser {
+  static SplashScreenIr parseFile({
+    required String projectRoot,
+    required String filePath,
+  }) {
+    final absEntry = p.isAbsolute(filePath)
+        ? p.normalize(filePath)
+        : p.normalize(p.join(projectRoot, filePath));
+    if (!File(absEntry).existsSync()) {
+      throw StateError('Flutter splash file not found at $absEntry');
+    }
+
+    final pkgName = _readPackageName(projectRoot);
+    final translations = _loadTranslations(projectRoot);
+    final ctx = _ParseContext(
+      projectRoot: projectRoot,
+      packageName: pkgName,
+      translations: translations,
+    )..loadFileRecursive(absEntry);
+
+    final entryUnit = ctx.units[absEntry]!;
+    final entryClass = _findEntryWidgetClass(entryUnit);
+    if (entryClass == null) {
+      throw StateError('No StatelessWidget/StatefulWidget found in $absEntry');
+    }
+
+    final rootNode = ctx.evalWidgetClass(entryClass, const {});
+    final bgColor = _extractBackgroundColor(rootNode);
+    return SplashScreenIr(root: rootNode, backgroundColor: bgColor);
+  }
+
+  static String? _readPackageName(String projectRoot) {
+    final pubspec = File(p.join(projectRoot, 'pubspec.yaml'));
+    if (!pubspec.existsSync()) return null;
+    final parsed = loadYaml(pubspec.readAsStringSync());
+    return parsed is YamlMap ? parsed['name']?.toString() : null;
+  }
+
+  static Map<String, dynamic> _loadTranslations(String projectRoot) {
+    for (final rel in ['assets/translations', 'assets/l10n', 'lib/l10n']) {
+      final dir = Directory(p.join(projectRoot, rel));
+      if (!dir.existsSync()) continue;
+      final enFile = File(p.join(dir.path, 'en.json'));
+      final target = enFile.existsSync()
+          ? enFile
+          : dir
+              .listSync()
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.json'))
+              .firstOrNull;
+      if (target != null) {
+        final decoded = jsonDecode(target.readAsStringSync());
+        if (decoded is Map<String, dynamic>) return decoded;
+      }
+    }
+    return const {};
+  }
+
+  static ClassDeclaration? _findEntryWidgetClass(CompilationUnit unit) {
+    ClassDeclaration? firstPrivate;
+    for (final decl in unit.declarations) {
+      if (decl is ClassDeclaration && _isWidgetClass(decl)) {
+        if (!decl.name.lexeme.startsWith('_')) return decl;
+        firstPrivate ??= decl;
+      }
+    }
+    return firstPrivate;
+  }
+
+  static bool _isWidgetClass(ClassDeclaration decl) {
+    final sup = decl.extendsClause?.superclass.name.lexeme;
+    return sup == 'StatelessWidget' || sup == 'StatefulWidget';
+  }
+
+  static SplashColor _extractBackgroundColor(SplashNode node) {
+    if (node is DecoratedBoxNode &&
+        node.color != null &&
+        node.color!.alpha > 0) {
+      return node.color!;
+    }
+    return const SplashColor(0xFFFFFFFF);
+  }
+}
+
+class _ParseContext {
+  _ParseContext({
+    required this.projectRoot,
+    required this.packageName,
+    required this.translations,
+  });
+
+  final String projectRoot;
+  final String? packageName;
+  final Map<String, dynamic> translations;
+
+  final Map<String, CompilationUnit> units = {};
+  final Map<String, ClassDeclaration> classes = {};
+  final Map<String, Object?> topLevelVars = {};
+  final Map<String, Map<String, Object?>> classStatics = {};
+
+  void loadFileRecursive(String absPath) {
+    final normalized = p.normalize(absPath);
+    if (units.containsKey(normalized)) return;
+    final file = File(normalized);
+    if (!file.existsSync()) return;
+
+    final result = parseString(
+      content: file.readAsStringSync(),
+      path: normalized,
+      throwIfDiagnostics: false,
+    );
+    final unit = result.unit;
+    units[normalized] = unit;
+
+    for (final directive in unit.directives) {
+      if (directive is ImportDirective) {
+        final uri = directive.uri.stringValue;
+        if (uri == null) continue;
+        final resolved = _resolveImport(normalized, uri);
+        if (resolved != null) loadFileRecursive(resolved);
+      }
+    }
+
+    for (final decl in unit.declarations) {
+      if (decl is TopLevelVariableDeclaration) {
+        for (final v in decl.variables.variables) {
+          if (v.initializer != null) {
+            topLevelVars[v.name.lexeme] = _evalExpr(v.initializer!, const {});
+          }
+        }
+      } else if (decl is ClassDeclaration) {
+        final name = decl.name.lexeme;
+        classes[name] = decl;
+        final statics = <String, Object?>{};
+        for (final member in decl.members) {
+          if (member is FieldDeclaration && member.isStatic) {
+            for (final v in member.fields.variables) {
+              if (v.initializer != null) {
+                statics[v.name.lexeme] = _evalExpr(v.initializer!, const {});
+              }
+            }
+          }
+        }
+        if (statics.isNotEmpty) classStatics[name] = statics;
+      }
+    }
+  }
+
+  String? _resolveImport(String fromFile, String uri) {
+    if (uri.startsWith('dart:')) return null;
+    if (uri.startsWith('package:')) {
+      if (packageName == null || !uri.startsWith('package:$packageName/')) {
+        return null;
+      }
+      final rel = uri.substring('package:$packageName/'.length);
+      return p.normalize(p.join(projectRoot, 'lib', rel));
+    }
+    return p.normalize(p.join(p.dirname(fromFile), uri));
+  }
+
+  SplashNode evalWidgetClass(
+    ClassDeclaration cls,
+    Map<String, Object?> ctorArgs,
+  ) {
+    final scope = Map<String, Object?>.from(ctorArgs);
+    // Apply field defaults from constructor parameters
+    for (final member in cls.members) {
+      if (member is ConstructorDeclaration) {
+        for (final param in member.parameters.parameters) {
+          if (param is DefaultFormalParameter && param.defaultValue != null) {
+            final name = param.name?.lexeme;
+            if (name != null && !scope.containsKey(name)) {
+              scope[name] = _evalExpr(param.defaultValue!, scope);
+            }
+          }
+        }
+      }
+    }
+
+    var buildMethod = _findBuildMethod(cls);
+    if (buildMethod == null &&
+        cls.extendsClause?.superclass.name.lexeme == 'StatefulWidget') {
+      final stateClass = _findStateClass(cls.name.lexeme);
+      if (stateClass != null) buildMethod = _findBuildMethod(stateClass);
+    }
+    if (buildMethod == null) {
+      return const SizedBoxNode();
+    }
+
+    final body = buildMethod.body;
+    if (body is ExpressionFunctionBody) {
+      return _evalWidget(body.expression, scope);
+    }
+    if (body is BlockFunctionBody) {
+      final localScope = Map<String, Object?>.from(scope);
+      for (final stmt in body.block.statements) {
+        if (stmt is VariableDeclarationStatement) {
+          for (final v in stmt.variables.variables) {
+            if (v.initializer != null) {
+              localScope[v.name.lexeme] = _evalExpr(
+                v.initializer!,
+                localScope,
+              );
+            }
+          }
+        } else if (stmt is ReturnStatement && stmt.expression != null) {
+          return _evalWidget(stmt.expression!, localScope);
+        }
+      }
+    }
+    return const SizedBoxNode();
+  }
+
+  MethodDeclaration? _findBuildMethod(ClassDeclaration cls) {
+    for (final m in cls.members) {
+      if (m is MethodDeclaration && m.name.lexeme == 'build') return m;
+    }
+    return null;
+  }
+
+  ClassDeclaration? _findStateClass(String widgetName) {
+    for (final cls in classes.values) {
+      final sup = cls.extendsClause?.superclass;
+      if (sup?.name.lexeme == 'State') {
+        final args = sup?.typeArguments?.arguments;
+        if (args != null &&
+            args.isNotEmpty &&
+            args.first.toSource() == widgetName) {
+          return cls;
+        }
+      }
+    }
+    return null;
+  }
+
+  SplashNode _evalWidget(Expression expr, Map<String, Object?> scope) {
+    if (expr is SimpleIdentifier && scope[expr.name] is SplashNode) {
+      return scope[expr.name]! as SplashNode;
+    }
+    if (expr is InstanceCreationExpression) {
+      return _evalInvocation(
+        expr.constructorName.type.name.lexeme,
+        expr.constructorName.name?.name,
+        expr.argumentList,
+        scope,
+      );
+    }
+    if (expr is MethodInvocation) {
+      final target = expr.target;
+      if (target is SimpleIdentifier) {
+        return _evalInvocation(
+          target.name,
+          expr.methodName.name,
+          expr.argumentList,
+          scope,
+        );
+      }
+      return _evalInvocation(
+        expr.methodName.name,
+        null,
+        expr.argumentList,
+        scope,
+      );
+    }
+    if (expr is ConditionalExpression) {
+      final cond = _evalExpr(expr.condition, scope);
+      final branch = cond == true ? expr.thenExpression : expr.elseExpression;
+      return _evalWidget(branch, scope);
+    }
+    return const SizedBoxNode();
+  }
+
+  SplashNode _evalInvocation(
+    String typeName,
+    String? namedCtor,
+    ArgumentList args,
+    Map<String, Object?> scope,
+  ) {
+    final named = <String, Expression>{};
+    final positional = <Expression>[];
+    for (final arg in args.arguments) {
+      if (arg is NamedExpression) {
+        named[arg.name.label.name] = arg.expression;
+      } else {
+        positional.add(arg);
+      }
+    }
+
+    SplashNode? evalChild([String key = 'child']) =>
+        named[key] != null ? _evalWidget(named[key]!, scope) : null;
+
+    // Non-visual wrapper widgets -> unwrap child/body
+    if (const {'BlocListener', 'Theme', 'Material', 'Builder'}
+        .contains(typeName)) {
+      return evalChild() ?? const SizedBoxNode();
+    }
+    if (typeName == 'Scaffold') {
+      final body = evalChild('body') ?? const SizedBoxNode();
+      final bg = named['backgroundColor'] != null
+          ? _evalColor(named['backgroundColor']!, scope)
+          : null;
+      if (bg != null && bg.alpha > 0) {
+        return DecoratedBoxNode(color: bg, child: body);
+      }
+      return body;
+    }
+    if (typeName == 'SafeArea') {
+      return SafeAreaNode(child: evalChild());
+    }
+    if (typeName == 'Center') {
+      return CenterNode(child: evalChild());
+    }
+    if (typeName == 'Align') {
+      return AlignNode(
+        alignment: named['alignment']?.toSource() ?? 'center',
+        child: evalChild(),
+      );
+    }
+    if (typeName == 'Expanded') {
+      final flex = named['flex'] != null
+          ? (_evalDouble(named['flex']!, scope)?.round() ?? 1)
+          : 1;
+      return ExpandedNode(flex: flex, child: evalChild());
+    }
+    if (typeName == 'Spacer') {
+      final flex = named['flex'] != null
+          ? (_evalDouble(named['flex']!, scope)?.round() ?? 1)
+          : 1;
+      return ExpandedNode(flex: flex);
+    }
+    if (typeName == 'Padding') {
+      return PaddingNode(
+        padding: named['padding'] != null
+            ? _evalEdgeInsets(named['padding']!, scope)
+            : const SplashEdgeInsets(),
+        child: evalChild(),
+      );
+    }
+    if (typeName == 'SizedBox') {
+      final wExpr = named['width'];
+      final isInf = wExpr != null && wExpr.toSource() == 'double.infinity';
+      return SizedBoxNode(
+        width:
+            isInf ? null : (wExpr != null ? _evalDouble(wExpr, scope) : null),
+        widthInfinity: isInf,
+        height: named['height'] != null
+            ? _evalDouble(named['height']!, scope)
+            : null,
+        child: evalChild(),
+      );
+    }
+    if (typeName == 'ClipRRect') {
+      return ClipRRectNode(
+        borderRadius: named['borderRadius'] != null
+            ? _evalBorderRadius(named['borderRadius']!, scope)
+            : 0,
+        child: evalChild(),
+      );
+    }
+    if (typeName == 'BackdropFilter') {
+      final sigma = _evalBlurSigma(named['filter'], scope);
+      return BlurNode(sigmaX: sigma.x, sigmaY: sigma.y, child: evalChild());
+    }
+    if (typeName == 'DecoratedBox' || typeName == 'Container') {
+      return _evalDecoratedOrContainer(typeName, named, scope);
+    }
+    if (typeName == 'Stack') {
+      final fit = named['fit']?.toSource() ?? '';
+      return StackNode(
+        expand: fit.contains('expand'),
+        children: _evalChildrenList(named['children'], scope),
+      );
+    }
+    if (typeName == 'Positioned') {
+      return _evalPositioned(named, scope);
+    }
+    if (typeName == 'Column') {
+      return ColumnNode(
+        mainAxisAlignment: named['mainAxisAlignment']?.toSource() ?? 'start',
+        crossAxisAlignment: named['crossAxisAlignment']?.toSource() ?? 'center',
+        mainAxisSizeMin:
+            (named['mainAxisSize']?.toSource() ?? '').contains('min'),
+        children: _evalChildrenList(named['children'], scope),
+      );
+    }
+    if (typeName == 'Row') {
+      return RowNode(
+        mainAxisAlignment: named['mainAxisAlignment']?.toSource() ?? 'start',
+        crossAxisAlignment: named['crossAxisAlignment']?.toSource() ?? 'center',
+        children: _evalChildrenList(named['children'], scope),
+      );
+    }
+    if (typeName == 'Text') {
+      final text = positional.isNotEmpty
+          ? (_evalExpr(positional.first, scope)?.toString() ?? '')
+          : '';
+      return TextNode(
+        text: text,
+        textAlign: named['textAlign']?.toSource() ?? 'start',
+        style: named['style'] != null
+            ? _evalTextStyle(named['style']!, scope)
+            : const SplashTextStyle(),
+      );
+    }
+    if (typeName == 'Image' && namedCtor == 'asset') {
+      final asset = positional.isNotEmpty
+          ? (_evalExpr(positional.first, scope)?.toString() ?? '')
+          : '';
+      return ImageAssetNode(
+        assetPath: asset,
+        width:
+            named['width'] != null ? _evalDouble(named['width']!, scope) : null,
+        height: named['height'] != null
+            ? _evalDouble(named['height']!, scope)
+            : null,
+        fit: (named['fit']?.toSource() ?? '').contains('cover')
+            ? 'cover'
+            : 'contain',
+      );
+    }
+    if (typeName == 'SvgPicture' && namedCtor == 'asset') {
+      final asset = positional.isNotEmpty
+          ? (_evalExpr(positional.first, scope)?.toString() ?? '')
+          : '';
+      return SvgAssetNode(
+        assetPath: asset,
+        width:
+            named['width'] != null ? _evalDouble(named['width']!, scope) : null,
+        height: named['height'] != null
+            ? _evalDouble(named['height']!, scope)
+            : null,
+      );
+    }
+    if (typeName == 'LinearProgressIndicator') {
+      return const ProgressBarNode();
+    }
+    if (typeName == 'TweenAnimationBuilder') {
+      return const ProgressBarNode();
+    }
+
+    // Custom widget class defined in parsed project files
+    final customClass = classes[typeName];
+    if (customClass != null) {
+      final childArgs = <String, Object?>{};
+      for (final entry in named.entries) {
+        if (entry.key == 'key') continue;
+        if (entry.key == 'child') {
+          childArgs['child'] = _evalWidget(entry.value, scope);
+        } else {
+          childArgs[entry.key] = _evalExpr(entry.value, scope);
+        }
+      }
+      return evalWidgetClass(customClass, childArgs);
+    }
+
+    return evalChild() ?? const SizedBoxNode();
+  }
+
+  SplashNode _evalDecoratedOrContainer(
+    String typeName,
+    Map<String, Expression> named,
+    Map<String, Object?> scope,
+  ) {
+    var color =
+        named['color'] != null ? _evalColor(named['color']!, scope) : null;
+    var radius = 0.0;
+    final dec = named['decoration'];
+    final decArgs = dec is InstanceCreationExpression
+        ? dec.argumentList.arguments
+        : (dec is MethodInvocation ? dec.argumentList.arguments : null);
+    if (decArgs != null) {
+      for (final arg in decArgs) {
+        if (arg is NamedExpression) {
+          if (arg.name.label.name == 'color') {
+            color = _evalColor(arg.expression, scope);
+          } else if (arg.name.label.name == 'borderRadius') {
+            radius = _evalBorderRadius(arg.expression, scope);
+          }
+        }
+      }
+    }
+
+    var child =
+        named['child'] != null ? _evalWidget(named['child']!, scope) : null;
+    // Detect progress bar: DecoratedBox -> SizedBox -> TweenAnimationBuilder
+    if (child is SizedBoxNode && child.child is ProgressBarNode) {
+      final innerBar = child.child! as ProgressBarNode;
+      final fillColor = _findFillColorInTween(named['child'], scope);
+      return ProgressBarNode(
+        trackColor: color ?? innerBar.trackColor,
+        fillColor: fillColor ?? innerBar.fillColor,
+        height: child.height ?? innerBar.height,
+        borderRadius: radius > 0 ? radius : innerBar.borderRadius,
+      );
+    }
+
+    if (named['padding'] != null) {
+      child = PaddingNode(
+        padding: _evalEdgeInsets(named['padding']!, scope),
+        child: child,
+      );
+    }
+    return DecoratedBoxNode(color: color, borderRadius: radius, child: child);
+  }
+
+  SplashColor? _findFillColorInTween(
+    Expression? expr,
+    Map<String, Object?> scope,
+  ) {
+    if (expr == null) return null;
+    final src = expr.toSource();
+    final match = RegExp(r'Color\(\s*(0x[0-9a-fA-F]+)\s*\)').allMatches(src);
+    if (match.isNotEmpty) {
+      return SplashColor(int.parse(match.last.group(1)!));
+    }
+    return null;
+  }
+
+  PositionedNode _evalPositioned(
+    Map<String, Expression> named,
+    Map<String, Object?> scope,
+  ) {
+    final child = named['child'] != null
+        ? _evalWidget(named['child']!, scope)
+        : const SizedBoxNode();
+
+    var usesSafeTop = false;
+    var usesSafeBottom = false;
+    double? top;
+    double? topRel;
+    var topOffset = 0.0;
+
+    final topExpr = named['top'];
+    if (topExpr != null) {
+      final src = topExpr.toSource();
+      if (src.contains('padding.top')) {
+        usesSafeTop = true;
+        top = _evalDoubleWithZeroedVars(topExpr, scope, {'padding.top'});
+      } else if (src.contains('size.height')) {
+        final match = RegExp(
+          r'size\.height\s*\*\s*([0-9.]+)\s*([+-]\s*[0-9.]+)?',
+        ).firstMatch(src);
+        if (match != null) {
+          topRel = double.tryParse(match.group(1)!);
+          if (match.group(2) != null) {
+            topOffset =
+                double.tryParse(match.group(2)!.replaceAll(' ', '')) ?? 0.0;
+          }
+        }
+      } else {
+        top = _evalDouble(topExpr, scope);
+      }
+    }
+
+    double? bottom;
+    final bottomExpr = named['bottom'];
+    if (bottomExpr != null) {
+      if (bottomExpr.toSource().contains('padding.bottom')) {
+        usesSafeBottom = true;
+        bottom = _evalDoubleWithZeroedVars(
+          bottomExpr,
+          scope,
+          {'padding.bottom'},
+        );
+      } else {
+        bottom = _evalDouble(bottomExpr, scope);
+      }
+    }
+
+    return PositionedNode(
+      child: child,
+      top: top,
+      bottom: bottom,
+      left: named['left'] != null ? _evalDouble(named['left']!, scope) : null,
+      right:
+          named['right'] != null ? _evalDouble(named['right']!, scope) : null,
+      topRelativeToHeight: topRel,
+      topOffset: topOffset,
+      usesSafeTop: usesSafeTop,
+      usesSafeBottom: usesSafeBottom,
+    );
+  }
+
+  List<SplashNode> _evalChildrenList(
+    Expression? expr,
+    Map<String, Object?> scope,
+  ) {
+    if (expr is! ListLiteral) return const [];
+    final out = <SplashNode>[];
+    for (final elem in expr.elements) {
+      _collectListElement(elem, scope, out);
+    }
+    return out;
+  }
+
+  void _collectListElement(
+    CollectionElement elem,
+    Map<String, Object?> scope,
+    List<SplashNode> out,
+  ) {
+    if (elem is Expression) {
+      out.add(_evalWidget(elem, scope));
+    } else if (elem is IfElement) {
+      final cond = _evalExpr(elem.expression, scope);
+      if (cond == true) {
+        _collectListElement(elem.thenElement, scope, out);
+      } else if (elem.elseElement != null) {
+        _collectListElement(elem.elseElement!, scope, out);
+      }
+    } else if (elem is SpreadElement && elem.expression is ListLiteral) {
+      for (final nested in (elem.expression as ListLiteral).elements) {
+        _collectListElement(nested, scope, out);
+      }
+    }
+  }
+
+  Object? _evalExpr(Expression expr, Map<String, Object?> scope) {
+    if (expr is SimpleStringLiteral) return expr.value;
+    if (expr is IntegerLiteral) return expr.value;
+    if (expr is DoubleLiteral) return expr.value;
+    if (expr is BooleanLiteral) return expr.value;
+    if (expr is PrefixExpression && expr.operator.lexeme == '-') {
+      final inner = _evalExpr(expr.operand, scope);
+      if (inner is num) return -inner;
+    }
+    if (expr is SimpleIdentifier) {
+      if (scope.containsKey(expr.name)) return scope[expr.name];
+      if (topLevelVars.containsKey(expr.name)) return topLevelVars[expr.name];
+    }
+    if (expr is PrefixedIdentifier) {
+      final cls = classStatics[expr.prefix.name];
+      if (cls != null && cls.containsKey(expr.identifier.name)) {
+        return cls[expr.identifier.name];
+      }
+      return expr.toSource();
+    }
+    if (expr is PropertyAccess) {
+      final name = expr.propertyName.name;
+      if (const {'w', 'h', 'r', 'sp'}.contains(name) && expr.target != null) {
+        return _evalExpr(expr.target!, scope);
+      }
+    }
+    if (expr is MethodInvocation && expr.methodName.name == 'tr') {
+      final key = expr.target != null
+          ? _evalExpr(expr.target!, scope)?.toString()
+          : null;
+      if (key != null) return _lookupTranslation(key);
+    }
+    if (expr is BinaryExpression) {
+      final left = _evalExpr(expr.leftOperand, scope);
+      final right = _evalExpr(expr.rightOperand, scope);
+      if (left is num && right is num) {
+        switch (expr.operator.lexeme) {
+          case '+':
+            return left + right;
+          case '-':
+            return left - right;
+          case '*':
+            return left * right;
+          case '/':
+            return right != 0 ? left / right : 0;
+        }
+      }
+      if (expr.operator.lexeme == '==') return left == right;
+    }
+    return null;
+  }
+
+  String _lookupTranslation(String key) {
+    Object? current = translations;
+    for (final part in key.split('.')) {
+      if (current is Map && current.containsKey(part)) {
+        current = current[part];
+      } else {
+        return key;
+      }
+    }
+    return current?.toString() ?? key;
+  }
+
+  double? _evalDouble(Expression expr, Map<String, Object?> scope) {
+    final val = _evalExpr(expr, scope);
+    return val is num ? val.toDouble() : null;
+  }
+
+  double _evalDoubleWithZeroedVars(
+    Expression expr,
+    Map<String, Object?> scope,
+    Set<String> zeroedSources,
+  ) {
+    if (zeroedSources.contains(expr.toSource())) return 0;
+    if (expr is BinaryExpression) {
+      final l =
+          _evalDoubleWithZeroedVars(expr.leftOperand, scope, zeroedSources);
+      final r =
+          _evalDoubleWithZeroedVars(expr.rightOperand, scope, zeroedSources);
+      if (expr.operator.lexeme == '+') return l + r;
+      if (expr.operator.lexeme == '-') return l - r;
+    }
+    return _evalDouble(expr, scope) ?? 0;
+  }
+
+  SplashColor _evalColor(Expression expr, Map<String, Object?> scope) {
+    final src = expr.toSource();
+    if (src == 'Colors.white') return const SplashColor(0xFFFFFFFF);
+    if (src == 'Colors.black') return const SplashColor(0xFF000000);
+    if (src == 'Colors.transparent') return const SplashColor(0x00000000);
+    final args = expr is InstanceCreationExpression &&
+            expr.constructorName.type.name.lexeme == 'Color'
+        ? expr.argumentList.arguments
+        : (expr is MethodInvocation && expr.methodName.name == 'Color'
+            ? expr.argumentList.arguments
+            : null);
+    if (args != null && args.isNotEmpty) {
+      final arg = args.first;
+      if (arg is IntegerLiteral && arg.value != null) {
+        return SplashColor(arg.value!);
+      }
+    }
+    return const SplashColor(0xFF111827);
+  }
+
+  SplashEdgeInsets _evalEdgeInsets(
+    Expression expr,
+    Map<String, Object?> scope,
+  ) {
+    String? ctor;
+    NodeList<Expression>? args;
+    if (expr is InstanceCreationExpression) {
+      ctor = expr.constructorName.name?.name;
+      args = expr.argumentList.arguments;
+    } else if (expr is MethodInvocation) {
+      ctor = expr.methodName.name;
+      args = expr.argumentList.arguments;
+    }
+    if (args != null) {
+      if (ctor == 'all' && args.isNotEmpty) {
+        return SplashEdgeInsets.all(_evalDouble(args.first, scope) ?? 0);
+      }
+      if (ctor == 'symmetric') {
+        var h = 0.0;
+        var v = 0.0;
+        for (final a in args) {
+          if (a is NamedExpression) {
+            if (a.name.label.name == 'horizontal') {
+              h = _evalDouble(a.expression, scope) ?? 0;
+            } else if (a.name.label.name == 'vertical') {
+              v = _evalDouble(a.expression, scope) ?? 0;
+            }
+          }
+        }
+        return SplashEdgeInsets.symmetric(horizontal: h, vertical: v);
+      }
+    }
+    return const SplashEdgeInsets();
+  }
+
+  double _evalBorderRadius(Expression expr, Map<String, Object?> scope) {
+    if (expr is MethodInvocation &&
+        expr.methodName.name == 'circular' &&
+        expr.argumentList.arguments.isNotEmpty) {
+      return _evalDouble(expr.argumentList.arguments.first, scope) ?? 0;
+    }
+    return 0;
+  }
+
+  ({double x, double y}) _evalBlurSigma(
+    Expression? expr,
+    Map<String, Object?> scope,
+  ) {
+    var x = 16.0;
+    var y = 16.0;
+    if (expr is MethodInvocation) {
+      for (final arg in expr.argumentList.arguments) {
+        if (arg is NamedExpression) {
+          if (arg.name.label.name == 'sigmaX') {
+            x = _evalDouble(arg.expression, scope) ?? 16.0;
+          } else if (arg.name.label.name == 'sigmaY') {
+            y = _evalDouble(arg.expression, scope) ?? 16.0;
+          }
+        }
+      }
+    }
+    return (x: x, y: y);
+  }
+
+  SplashTextStyle _evalTextStyle(Expression expr, Map<String, Object?> scope) {
+    var fontSize = 14.0;
+    var fontWeight = 400;
+    var color = const SplashColor(0xFF111827);
+    double? height;
+    String? fontFamily;
+    final args = expr is InstanceCreationExpression
+        ? expr.argumentList.arguments
+        : (expr is MethodInvocation ? expr.argumentList.arguments : null);
+    if (args != null) {
+      for (final arg in args) {
+        if (arg is! NamedExpression) continue;
+        final name = arg.name.label.name;
+        if (name == 'fontSize') {
+          fontSize = _evalDouble(arg.expression, scope) ?? 14.0;
+        } else if (name == 'color') {
+          color = _evalColor(arg.expression, scope);
+        } else if (name == 'height') {
+          height = _evalDouble(arg.expression, scope);
+        } else if (name == 'fontFamily') {
+          fontFamily = _evalExpr(arg.expression, scope)?.toString();
+        } else if (name == 'fontWeight') {
+          final match =
+              RegExp(r'w(\d{3})').firstMatch(arg.expression.toSource());
+          if (match != null) fontWeight = int.parse(match.group(1)!);
+        }
+      }
+    }
+    return SplashTextStyle(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      fontFamily: fontFamily,
+    );
+  }
+}
