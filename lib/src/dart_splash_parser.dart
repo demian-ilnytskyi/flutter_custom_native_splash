@@ -834,6 +834,12 @@ class _ParseContext {
     if (expr is PrefixedIdentifier) {
       final clsName = expr.prefix.name;
       final prop = expr.identifier.name;
+      if (scope.containsKey(clsName)) {
+        final targetVal = scope[clsName]?.toString() ?? '';
+        if (prop == 'name' && targetVal.contains('.')) {
+          return targetVal.split('.').last;
+        }
+      }
       final cls = classStatics[clsName];
       if (cls != null && cls.containsKey(prop)) {
         return cls[prop];
