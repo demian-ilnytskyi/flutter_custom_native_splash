@@ -361,6 +361,7 @@ class _StoryboardEmitContext {
         final id = _nextId();
         final inner = _renderNode(child, superId: id);
         if (fill && !inStack) _pinEdges(id, superId);
+        if (inStack) _pinHorizontal(id, superId);
         return '''
 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id">
   <subviews>$inner</subviews>
@@ -421,11 +422,12 @@ class _StoryboardEmitContext {
       case ColumnNode(:final children):
       case RowNode(:final children):
         final axis = node is RowNode ? 'horizontal' : 'vertical';
+        final align = node is RowNode ? 'center' : 'center';
         final id = _nextId();
         final inner = renderChildren(children, superId: id, inStack: true);
         if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
-        return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" alignment="fill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
+        return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" alignment="$align" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
       case DecoratedBoxNode(:final color, :final child):
         final id = _nextId();
         final bg = color != null ? _sbColorAttr('backgroundColor', color) : '';
@@ -480,6 +482,7 @@ class _StoryboardEmitContext {
       case ProgressBarNode(:final trackColor, :final height):
         final id = _nextId();
         final bg = _sbColorAttr('backgroundColor', trackColor);
+        if (inStack) _pinHorizontal(id, superId);
         _lastId = id;
         return '<view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints><constraint firstAttribute="height" constant="$height" id="pbh-$id"/></constraints>$bg</view>';
       case PercentTextNode(:final color, :final fontSize):
@@ -498,6 +501,13 @@ class _StoryboardEmitContext {
       '<constraint firstItem="$id" firstAttribute="trailing" secondItem="$superId" secondAttribute="trailing" id="er-$id"/>',
       '<constraint firstItem="$id" firstAttribute="top" secondItem="$superId" secondAttribute="top" id="et-$id"/>',
       '<constraint firstItem="$id" firstAttribute="bottom" secondItem="$superId" secondAttribute="bottom" id="eb-$id"/>',
+    ]);
+  }
+
+  void _pinHorizontal(String id, String superId) {
+    constraints.addAll([
+      '<constraint firstItem="$id" firstAttribute="leading" secondItem="$superId" secondAttribute="leading" id="hl-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="trailing" secondItem="$superId" secondAttribute="trailing" id="hr-$id"/>',
     ]);
   }
 }
@@ -569,6 +579,13 @@ class _SwiftEmitContext {
         buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
         _attach(v, parentVar, fillParent: fillParent, isArranged: isArranged);
+        if (isArranged && parentVar.startsWith('stackView')) {
+          buf.writeln(
+            '    NSLayoutConstraint.activate(['
+            '$v.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor), '
+            '$v.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor)])',
+          );
+        }
         if (child != null) {
           final cv = emitNodeAndReturnVar(child, parentVar: v);
           if (cv != null) {
@@ -817,7 +834,7 @@ class _SwiftEmitContext {
     buf.writeln('    let $v = UIStackView()');
     buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
     buf.writeln('    $v.axis = $axis');
-    buf.writeln('    $v.alignment = .fill');
+    buf.writeln('    $v.alignment = .center');
     _attach(v, parentVar, fillParent: fillParent);
     for (final c in children) {
       emitNode(c, parentVar: v, isArranged: true);

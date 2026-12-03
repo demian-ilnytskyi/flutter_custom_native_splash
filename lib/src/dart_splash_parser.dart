@@ -123,6 +123,8 @@ class _ParseContext {
   final Map<String, ClassDeclaration> classes = {};
   final Map<String, Object?> topLevelVars = {};
   final Map<String, Map<String, Object?>> classStatics = {};
+  final Map<String, Map<String, MethodDeclaration>> classGetters = {};
+  final Map<String, Map<String, MethodDeclaration>> classMethods = {};
 
   void loadFileRecursive(String absPath) {
     final normalized = p.normalize(absPath);
@@ -158,6 +160,8 @@ class _ParseContext {
         final name = decl.name.lexeme;
         classes[name] = decl;
         final statics = <String, Object?>{};
+        final getters = <String, MethodDeclaration>{};
+        final methods = <String, MethodDeclaration>{};
         for (final member in decl.members) {
           if (member is FieldDeclaration && member.isStatic) {
             for (final v in member.fields.variables) {
@@ -165,13 +169,11 @@ class _ParseContext {
                 statics[v.name.lexeme] = _evalExpr(v.initializer!, const {});
               }
             }
-          } else if (member is MethodDeclaration &&
-              member.isStatic &&
-              member.isGetter) {
-            final body = member.body;
-            if (body is ExpressionFunctionBody) {
-              statics[member.name.lexeme] =
-                  _evalExpr(body.expression, const {});
+          } else if (member is MethodDeclaration && member.isStatic) {
+            if (member.isGetter) {
+              getters[member.name.lexeme] = member;
+            } else {
+              methods[member.name.lexeme] = member;
             }
           }
         }
@@ -180,6 +182,8 @@ class _ParseContext {
           statics['isMultiResort'] = flavor == 'general' || flavor == 'lesarcs';
         }
         if (statics.isNotEmpty) classStatics[name] = statics;
+        if (getters.isNotEmpty) classGetters[name] = getters;
+        if (methods.isNotEmpty) classMethods[name] = methods;
       }
     }
   }
@@ -828,9 +832,29 @@ class _ParseContext {
       }
     }
     if (expr is PrefixedIdentifier) {
-      final cls = classStatics[expr.prefix.name];
-      if (cls != null && cls.containsKey(expr.identifier.name)) {
-        return cls[expr.identifier.name];
+      final clsName = expr.prefix.name;
+      final prop = expr.identifier.name;
+      final cls = classStatics[clsName];
+      if (cls != null && cls.containsKey(prop)) {
+        return cls[prop];
+      }
+      final getter = classGetters[clsName]?[prop];
+      if (getter != null && getter.body is ExpressionFunctionBody) {
+        final getterScope = <String, Object?>{
+          ...?cls,
+          for (final e in (classGetters[clsName] ?? const {}).entries)
+            if (e.key != prop &&
+                !(cls?.containsKey(e.key) ?? false) &&
+                e.value.body is ExpressionFunctionBody)
+              e.key: _evalExpr(
+                (e.value.body as ExpressionFunctionBody).expression,
+                cls ?? const {},
+              ),
+        };
+        return _evalExpr(
+          (getter.body as ExpressionFunctionBody).expression,
+          getterScope,
+        );
       }
       return expr.toSource();
     }
@@ -849,6 +873,25 @@ class _ParseContext {
           ? _evalExpr(expr.target!, scope)?.toString()
           : null;
       if (key != null) return _lookupTranslation(key);
+    }
+    if (expr is MethodInvocation && expr.target is SimpleIdentifier) {
+      final clsName = (expr.target! as SimpleIdentifier).name;
+      final fn = classMethods[clsName]?[expr.methodName.name];
+      if (fn != null && fn.body is ExpressionFunctionBody) {
+        final fnScope = <String, Object?>{...?classStatics[clsName]};
+        final params = fn.parameters?.parameters ?? const <FormalParameter>[];
+        final args = expr.argumentList.arguments;
+        for (var i = 0; i < params.length && i < args.length; i++) {
+          final pName = params[i].name?.lexeme;
+          if (pName != null) {
+            fnScope[pName] = _evalExpr(args[i], scope);
+          }
+        }
+        return _evalExpr(
+          (fn.body as ExpressionFunctionBody).expression,
+          fnScope,
+        );
+      }
     }
     if (expr is BinaryExpression) {
       final left = _evalExpr(expr.leftOperand, scope);
