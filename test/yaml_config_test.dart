@@ -117,5 +117,44 @@ flavors:
           YamlSplashConfig.fromYamlString('loading_percent: loadRatio\n');
       expect(p2.percentParam, 'loadRatio');
     });
+
+    test('supports per-flavor map overrides and per-flavor yaml files', () {
+      final cfg = YamlSplashConfig.fromYamlString('''
+max_timeout_ms: 45000
+background_color: "#111111"
+flavors:
+  default: general
+  varsity:
+    flavor: varsity
+    max_timeout_ms: 15000
+    title: Varsity
+''');
+      expect(cfg.flavorConfigs['default']!.flavor, 'general');
+      expect(cfg.flavorConfigs['default']!.maxTimeoutMs, 45000);
+      expect(cfg.flavorConfigs['default']!.backgroundColorHex, '#111111');
+      expect(cfg.flavorConfigs['varsity']!.flavor, 'varsity');
+      expect(cfg.flavorConfigs['varsity']!.maxTimeoutMs, 15000);
+      expect(cfg.flavorConfigs['varsity']!.backgroundColorHex, '#111111');
+      expect(cfg.flavorConfigs['varsity']!.title, 'Varsity');
+
+      final dir = Directory.systemTemp.createTempSync('flavor_files_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/flutter_custom_native_splash-varsity.yaml')
+          .writeAsStringSync('background_color: "#222222"\n');
+      File('${dir.path}/flutter_custom_native_splash.promo.yaml')
+          .writeAsStringSync('title: Promo\n');
+      final discovered = YamlSplashConfig.discoverFlavorFiles(
+        dir.path,
+        baseConfig: cfg,
+      );
+      expect(discovered['varsity']!.backgroundColorHex, '#222222');
+      expect(discovered['varsity']!.maxTimeoutMs, 45000);
+      expect(discovered['promo']!.title, 'Promo');
+      expect(discovered['promo']!.flavor, 'promo');
+      expect(
+        YamlSplashConfig.discoverFlavorFiles('${dir.path}/missing'),
+        isEmpty,
+      );
+    });
   });
 }

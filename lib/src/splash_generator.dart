@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_custom_native_splash/src/android_generator.dart';
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_custom_native_splash/src/dart_splash_parser.dart';
 import 'package:flutter_custom_native_splash/src/ios_generator.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:flutter_custom_native_splash/src/yaml_config.dart';
+import 'package:path/path.dart' as p;
 
 /// Result of running [SplashGenerator.generate] or
 /// [SplashGenerator.generateFromYaml].
@@ -55,85 +58,85 @@ abstract final class SplashGenerator {
     required String projectRoot,
     String? configPath,
   }) {
-    final yaml = YamlSplashConfig.loadFromProject(
-      projectRoot,
-      configPath: configPath,
+    final defaultCfgFile = File(
+      p.join(projectRoot, YamlSplashConfig.defaultFileName),
     );
-    final config = yaml.toSplashConfig();
-    if (yaml.flavors.isEmpty) {
-      final ir = yaml.flutterSplashPath != null
-          ? DartSplashParser.parseFile(
-              projectRoot: projectRoot,
-              filePath: yaml.flutterSplashPath!,
-              flavor: yaml.flavor,
-              percentParam: yaml.percentParam,
-            )
-          : SimpleConfigBuilder.build(yaml);
+    final hasBaseYaml = configPath != null || defaultCfgFile.existsSync();
+    final earlyFlavorFiles = !hasBaseYaml
+        ? YamlSplashConfig.discoverFlavorFiles(projectRoot)
+        : const <String, YamlSplashConfig>{};
+    final baseYaml = hasBaseYaml || earlyFlavorFiles.isEmpty
+        ? YamlSplashConfig.loadFromProject(
+            projectRoot,
+            configPath: configPath,
+          )
+        : const YamlSplashConfig();
 
+    final flavorFiles = configPath == null
+        ? YamlSplashConfig.discoverFlavorFiles(
+            projectRoot,
+            baseConfig: hasBaseYaml ? baseYaml : null,
+          )
+        : const <String, YamlSplashConfig>{};
+    final resolvedFlavors = <String, YamlSplashConfig>{
+      ...baseYaml.flavorConfigs,
+      ...flavorFiles,
+    };
+
+    if (resolvedFlavors.isEmpty) {
+      final ir = _buildIr(projectRoot, baseYaml);
       return generateFromIr(
         projectRoot: projectRoot,
         ir: ir,
-        config: config,
-        includeIos: yaml.ios,
-        includeAndroid: yaml.android,
+        config: baseYaml.toSplashConfig(),
+        includeIos: baseYaml.ios,
+        includeAndroid: baseYaml.android,
       );
     }
 
-    final primaryFlavor = yaml.flavor ??
-        (yaml.flavors.containsKey('default')
-            ? yaml.flavors['default']!
-            : yaml.flavors.values.first);
-    final primaryIr = yaml.flutterSplashPath != null
-        ? DartSplashParser.parseFile(
-            projectRoot: projectRoot,
-            filePath: yaml.flutterSplashPath!,
-            flavor: primaryFlavor,
-            percentParam: yaml.percentParam,
-          )
-        : SimpleConfigBuilder.build(yaml);
-
+    final primaryKey = resolvedFlavors.containsKey('default')
+        ? 'default'
+        : resolvedFlavors.keys.first;
+    final primaryCfg = resolvedFlavors[primaryKey]!;
+    final primaryIr = _buildIr(projectRoot, primaryCfg);
     final baseAssets = AssetCopier.copyAssets(
       projectRoot: projectRoot,
       assetPaths: primaryIr.collectAssets(),
-      includeIos: yaml.ios,
-      includeAndroid: yaml.android,
+      includeIos: primaryCfg.ios,
+      includeAndroid: primaryCfg.android,
     );
 
     final flavorIrs = <String, ({SplashScreenIr ir, AssetMapping assets})>{};
-    final androidFiles = yaml.android
+    final androidFiles = primaryCfg.android
         ? AndroidSplashGenerator.generateFromIr(
             projectRoot: projectRoot,
-            config: config,
+            config: primaryCfg.toSplashConfig(),
             ir: primaryIr,
             assets: baseAssets,
           )
         : <String>[];
     final assetFiles = [...baseAssets.copiedFiles];
 
-    for (final entry in yaml.flavors.entries) {
-      final flavorIr = yaml.flutterSplashPath != null
-          ? DartSplashParser.parseFile(
-              projectRoot: projectRoot,
-              filePath: yaml.flutterSplashPath!,
-              flavor: entry.value,
-              percentParam: yaml.percentParam,
-            )
-          : SimpleConfigBuilder.build(yaml);
+    for (final entry in resolvedFlavors.entries) {
+      final fCfg = entry.value;
+      final flavorIr = _buildIr(projectRoot, fCfg);
       final flavorAssets = AssetCopier.copyAssets(
         projectRoot: projectRoot,
         assetPaths: flavorIr.collectAssets(),
-        includeIos: yaml.ios,
-        includeAndroid: yaml.android,
+        includeIos: fCfg.ios,
+        includeAndroid: fCfg.android,
         androidSourceSet: entry.key,
       );
       assetFiles.addAll(flavorAssets.copiedFiles);
-      flavorIrs[entry.key] = (ir: flavorIr, assets: flavorAssets);
-      if (yaml.android) {
+      if (fCfg.ios) {
+        flavorIrs[entry.key] = (ir: flavorIr, assets: flavorAssets);
+      }
+      if (fCfg.android) {
         androidFiles.addAll(
           AndroidSplashGenerator.generateFlavorResources(
             projectRoot: projectRoot,
             androidSourceSet: entry.key,
-            config: config,
+            config: fCfg.toSplashConfig(),
             ir: flavorIr,
             assets: flavorAssets,
           ),
@@ -141,10 +144,10 @@ abstract final class SplashGenerator {
       }
     }
 
-    final iosFiles = yaml.ios
+    final iosFiles = flavorIrs.isNotEmpty
         ? IosSplashGenerator.generateFromIr(
             projectRoot: projectRoot,
-            config: config,
+            config: primaryCfg.toSplashConfig(),
             ir: primaryIr,
             assets: baseAssets,
             flavorIrs: flavorIrs,
@@ -157,6 +160,16 @@ abstract final class SplashGenerator {
       assetFiles: assetFiles,
     );
   }
+
+  static SplashScreenIr _buildIr(String projectRoot, YamlSplashConfig yaml) =>
+      yaml.flutterSplashPath != null
+          ? DartSplashParser.parseFile(
+              projectRoot: projectRoot,
+              filePath: yaml.flutterSplashPath!,
+              flavor: yaml.flavor,
+              percentParam: yaml.percentParam,
+            )
+          : SimpleConfigBuilder.build(yaml);
 
   /// Generates native iOS/Android splash screens and assets from [ir].
   static GenerationResult generateFromIr({

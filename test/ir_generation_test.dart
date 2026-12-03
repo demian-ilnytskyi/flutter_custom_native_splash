@@ -361,6 +361,24 @@ flavors:
       final mode2Res =
           SplashGenerator.generateFromYaml(projectRoot: tempRoot.path);
       expect(mode2Res.androidFiles, isNotEmpty);
+
+      // Standalone per-flavor YAML file without main config file
+      File('${tempRoot.path}/flutter_custom_native_splash.yaml').deleteSync();
+      File('${tempRoot.path}/flutter_custom_native_splash-promo.yaml')
+          .writeAsStringSync('''
+title: Promo Only
+background_color: "#334455"
+''');
+      File('${tempRoot.path}/ios/Runner/LaunchScreen-promo.storyboard')
+          .writeAsStringSync('<document/>');
+      final promoOnly =
+          SplashGenerator.generateFromYaml(projectRoot: tempRoot.path);
+      expect(promoOnly.androidFiles, isNotEmpty);
+      expect(
+        File('${tempRoot.path}/ios/Runner/LaunchScreen-promo.storyboard')
+            .readAsStringSync(),
+        contains('Promo Only'),
+      );
     });
   });
 }

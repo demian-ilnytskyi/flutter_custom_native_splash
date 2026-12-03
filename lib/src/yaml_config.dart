@@ -12,6 +12,7 @@ class YamlSplashConfig {
     this.flutterSplashPath,
     this.flavor,
     this.flavors = const {},
+    this.flavorConfigs = const {},
     this.percentParam = 'percent',
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
     this.minDurationMs = 1000,
@@ -31,7 +32,11 @@ class YamlSplashConfig {
   });
 
   /// Parses [YamlSplashConfig] from a YAML string.
-  factory YamlSplashConfig.fromYamlString(String content) {
+  factory YamlSplashConfig.fromYamlString(
+    String content, {
+    YamlSplashConfig? fallback,
+    String? defaultFlavor,
+  }) {
     final parsed = loadYaml(content);
     if (parsed is! YamlMap) {
       throw const FormatException(
@@ -40,40 +45,89 @@ class YamlSplashConfig {
     }
     final nested = parsed['flutter_custom_native_splash'];
     final map = nested is YamlMap ? nested : parsed;
+    return YamlSplashConfig._fromMap(
+      map,
+      fallback: fallback,
+      defaultFlavor: defaultFlavor,
+    );
+  }
 
-    return YamlSplashConfig(
-      ios: _boolOr(map['ios'], true),
-      android: _boolOr(map['android'], true),
-      flutterSplashPath: map['flutter_splash']?.toString(),
-      flavor: map['flavor']?.toString(),
-      flavors: _parseFlavors(map['flavors']),
+  factory YamlSplashConfig._fromMap(
+    YamlMap map, {
+    YamlSplashConfig? fallback,
+    String? defaultFlavor,
+  }) {
+    final base = fallback ?? const YamlSplashConfig();
+    final resolved = YamlSplashConfig(
+      ios: _boolOr(map['ios'], base.ios),
+      android: _boolOr(map['android'], base.android),
+      flutterSplashPath:
+          map['flutter_splash']?.toString() ?? base.flutterSplashPath,
+      flavor: map['flavor']?.toString() ?? defaultFlavor ?? base.flavor,
       percentParam:
           (map['percent_param'] ?? map['loading_percent'])?.toString() ??
-              'percent',
-      channelName: map['channel_name']?.toString() ??
-          'com.example.flutter_custom_native_splash/splash',
+              base.percentParam,
+      channelName: map['channel_name']?.toString() ?? base.channelName,
       minDurationMs: _intOr(
         map['min_duration_ms'] ?? map['min_time_ms'] ?? map['min_time'],
-        1000,
+        base.minDurationMs,
       ),
       maxTimeoutMs: _intOr(
         map['max_timeout_ms'] ?? map['timeout_ms'] ?? map['timeout'],
-        8000,
+        base.maxTimeoutMs,
       ),
-      progressAnimMs: _intOr(map['progress_anim_ms'], 220),
-      backgroundColorHex: map['background_color']?.toString() ?? '#FFFFFF',
-      backgroundImage: map['background_image']?.toString(),
-      icon: map['icon']?.toString(),
-      title: map['title']?.toString(),
-      subtitle: map['subtitle']?.toString(),
-      showProgressBar: _boolOr(map['progress_bar'], true),
-      showPercentText: _boolOr(map['percent_text'], true),
+      progressAnimMs: _intOr(map['progress_anim_ms'], base.progressAnimMs),
+      backgroundColorHex:
+          map['background_color']?.toString() ?? base.backgroundColorHex,
+      backgroundImage:
+          map['background_image']?.toString() ?? base.backgroundImage,
+      icon: map['icon']?.toString() ?? base.icon,
+      title: map['title']?.toString() ?? base.title,
+      subtitle: map['subtitle']?.toString() ?? base.subtitle,
+      showProgressBar: _boolOr(map['progress_bar'], base.showProgressBar),
+      showPercentText: _boolOr(map['percent_text'], base.showPercentText),
       progressTrackColorHex:
-          map['progress_track_color']?.toString() ?? '#E5E7EB',
-      progressFillColorHex: map['progress_fill_color']?.toString() ?? '#111827',
-      percentTextColorHex: map['percent_text_color']?.toString() ?? '#111827',
-      androidPackageName: map['android_package']?.toString(),
+          map['progress_track_color']?.toString() ?? base.progressTrackColorHex,
+      progressFillColorHex:
+          map['progress_fill_color']?.toString() ?? base.progressFillColorHex,
+      percentTextColorHex:
+          map['percent_text_color']?.toString() ?? base.percentTextColorHex,
+      androidPackageName:
+          map['android_package']?.toString() ?? base.androidPackageName,
     );
+
+    final rawFlavors = map['flavors'];
+    if (rawFlavors == null) return resolved;
+
+    final flavorNames = <String, String>{};
+    final flavorCfgs = <String, YamlSplashConfig>{};
+    if (rawFlavors is YamlList) {
+      for (final f in rawFlavors) {
+        final name = f.toString();
+        flavorNames[name] = name;
+        flavorCfgs[name] = resolved._withFlavor(name);
+      }
+    } else if (rawFlavors is YamlMap) {
+      for (final entry in rawFlavors.entries) {
+        final key = entry.key.toString();
+        final val = entry.value;
+        if (val is YamlMap) {
+          final cfg = YamlSplashConfig._fromMap(
+            val,
+            fallback: resolved,
+            defaultFlavor: key,
+          );
+          flavorNames[key] = cfg.flavor ?? key;
+          flavorCfgs[key] = cfg;
+        } else {
+          final dartFlavor = val.toString();
+          flavorNames[key] = dartFlavor;
+          flavorCfgs[key] = resolved._withFlavor(dartFlavor);
+        }
+      }
+    }
+
+    return resolved._withFlavors(flavorNames, flavorCfgs);
   }
 
   /// Loads `flutter_custom_native_splash.yaml` from [projectRoot].
@@ -87,6 +141,34 @@ class YamlSplashConfig {
       throw StateError('Splash YAML config not found at $resolvedPath');
     }
     return YamlSplashConfig.fromYamlString(file.readAsStringSync());
+  }
+
+  /// Discovers per-flavor YAML files
+  /// (`flutter_custom_native_splash-<flavor>.yaml`, `.yaml`, or `_yaml`)
+  /// in [projectRoot].
+  static Map<String, YamlSplashConfig> discoverFlavorFiles(
+    String projectRoot, {
+    YamlSplashConfig? baseConfig,
+  }) {
+    final dir = Directory(projectRoot);
+    if (!dir.existsSync()) return const {};
+    final pattern = RegExp(
+      r'^flutter_custom_native_splash[-_.]([a-zA-Z0-9_]+)\.ya?ml$',
+    );
+    final entries = dir.listSync().whereType<File>().toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+    final out = <String, YamlSplashConfig>{};
+    for (final file in entries) {
+      final m = pattern.firstMatch(p.basename(file.path));
+      if (m == null) continue;
+      final flavorKey = m.group(1)!;
+      out[flavorKey] = YamlSplashConfig.fromYamlString(
+        file.readAsStringSync(),
+        fallback: baseConfig,
+        defaultFlavor: flavorKey,
+      );
+    }
+    return out;
   }
 
   /// Default config filename looked up in the host Flutter project root.
@@ -106,6 +188,9 @@ class YamlSplashConfig {
 
   /// Optional map of `androidSourceSet -> dartFlavor` for multi-flavor apps.
   final Map<String, String> flavors;
+
+  /// Resolved per-flavor configurations (`flavorKey -> merged config`).
+  final Map<String, YamlSplashConfig> flavorConfigs;
 
   /// Constructor/widget parameter name representing loading percent (`0..100`).
   final String percentParam;
@@ -170,21 +255,63 @@ class YamlSplashConfig {
         androidPackageName: androidPackageName,
       );
 
+  YamlSplashConfig _withFlavor(String dartFlavor) => YamlSplashConfig(
+        ios: ios,
+        android: android,
+        flutterSplashPath: flutterSplashPath,
+        flavor: dartFlavor,
+        flavors: flavors,
+        flavorConfigs: flavorConfigs,
+        percentParam: percentParam,
+        channelName: channelName,
+        minDurationMs: minDurationMs,
+        maxTimeoutMs: maxTimeoutMs,
+        progressAnimMs: progressAnimMs,
+        backgroundColorHex: backgroundColorHex,
+        backgroundImage: backgroundImage,
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        showProgressBar: showProgressBar,
+        showPercentText: showPercentText,
+        progressTrackColorHex: progressTrackColorHex,
+        progressFillColorHex: progressFillColorHex,
+        percentTextColorHex: percentTextColorHex,
+        androidPackageName: androidPackageName,
+      );
+
+  YamlSplashConfig _withFlavors(
+    Map<String, String> names,
+    Map<String, YamlSplashConfig> configs,
+  ) =>
+      YamlSplashConfig(
+        ios: ios,
+        android: android,
+        flutterSplashPath: flutterSplashPath,
+        flavor: flavor,
+        flavors: names,
+        flavorConfigs: configs,
+        percentParam: percentParam,
+        channelName: channelName,
+        minDurationMs: minDurationMs,
+        maxTimeoutMs: maxTimeoutMs,
+        progressAnimMs: progressAnimMs,
+        backgroundColorHex: backgroundColorHex,
+        backgroundImage: backgroundImage,
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        showProgressBar: showProgressBar,
+        showPercentText: showPercentText,
+        progressTrackColorHex: progressTrackColorHex,
+        progressFillColorHex: progressFillColorHex,
+        percentTextColorHex: percentTextColorHex,
+        androidPackageName: androidPackageName,
+      );
+
   static bool _boolOr(Object? value, bool fallback) =>
       value is bool ? value : fallback;
 
   static int _intOr(Object? value, int fallback) =>
       value is int ? value : fallback;
-
-  static Map<String, String> _parseFlavors(Object? raw) {
-    if (raw is YamlList) {
-      return {for (final f in raw) f.toString(): f.toString()};
-    }
-    if (raw is YamlMap) {
-      return {
-        for (final e in raw.entries) e.key.toString(): e.value.toString(),
-      };
-    }
-    return const {};
-  }
 }
