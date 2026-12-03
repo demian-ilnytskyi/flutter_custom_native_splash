@@ -157,34 +157,47 @@ def measure(n, aw, ah):
         return aw, ch
     return aw, ah
 
-def render(n, x, y, w, h, canvas, draw, pct):
+def composite_rounded_rect(canvas, coords, radius, fill):
+    ov = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(ov).rounded_rectangle(coords, radius=radius, fill=fill)
+    canvas.alpha_composite(ov)
+
+def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
     k = n["k"]
     if k == "safe":
-        if n.get("child"): render(n["child"], x, y + 44, w, h - 78, canvas, draw, pct)
+        if n.get("child"): render(n["child"], x, y + 44, w, h - 78, canvas, draw, pct, clip_r)
     elif k in ("align", "exp"):
-        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, clip_r)
     elif k == "center":
         if n.get("child"):
             cw, ch = measure(n["child"], w, h)
-            render(n["child"], x + (w - cw) / 2, y + (h - ch) / 2, cw, ch, canvas, draw, pct)
+            render(n["child"], x + (w - cw) / 2, y + (h - ch) / 2, cw, ch, canvas, draw, pct, clip_r)
     elif k == "pad":
         p = n["p"]
-        if n.get("child"): render(n["child"], x + p[0], y + p[1], w - p[0] - p[2], h - p[1] - p[3], canvas, draw, pct)
+        if n.get("child"): render(n["child"], x + p[0], y + p[1], w - p[0] - p[2], h - p[1] - p[3], canvas, draw, pct, clip_r)
     elif k == "clip":
-        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+        r = n.get("r", 0)
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, r if r > 0 else clip_r)
     elif k == "blur":
         box = (max(0, int(x*S)), max(0, int(y*S)), min(W*S, int((x+w)*S)), min(H*S, int((y+h)*S)))
-        if box[2] > box[0] and box[3] > box[1]:
-            crop = canvas.crop(box).filter(ImageFilter.GaussianBlur(radius=16))
-            canvas.paste(crop, (box[0], box[1]))
-        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        if bw > 0 and bh > 0:
+            crop = canvas.crop(box).filter(ImageFilter.GaussianBlur(radius=28))
+            if clip_r > 0:
+                mask = Image.new("L", (bw, bh), 0)
+                mr = min(clip_r, min(w, h) / 2) * S
+                ImageDraw.Draw(mask).rounded_rectangle([0, 0, bw, bh], radius=mr, fill=255)
+                canvas.paste(crop, (box[0], box[1]), mask)
+            else:
+                canvas.paste(crop, (box[0], box[1]))
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, clip_r)
     elif k == "box":
         if n.get("color"):
             r = min(n.get("r", 0), min(w, h) / 2) * S
-            draw.rounded_rectangle([x*S, y*S, (x+w)*S, (y+h)*S], radius=r, fill=rgba(n["color"]))
-        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+            composite_rounded_rect(canvas, [x*S, y*S, (x+w)*S, (y+h)*S], r, rgba(n["color"]))
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, 0)
     elif k == "sized":
-        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, clip_r)
     elif k == "stack":
         for c in n["children"]:
             if c["k"] == "pos":
@@ -198,9 +211,9 @@ def render(n, x, y, w, h, canvas, draw, pct):
                 elif c.get("b") is not None:
                     py = y + h - (34 if c.get("sb") else 0) - c["b"] - ch
                 else: py = y
-                render(c["child"], px, py, pw, ch, canvas, draw, pct)
+                render(c["child"], px, py, pw, ch, canvas, draw, pct, 0)
             else:
-                render(c, x, y, w, h, canvas, draw, pct)
+                render(c, x, y, w, h, canvas, draw, pct, 0)
     elif k == "col":
         fh = sum(measure(c, w, h)[1] for c in n["children"] if c["k"] != "exp")
         ec = sum(1 for c in n["children"] if c["k"] == "exp")
@@ -209,7 +222,7 @@ def render(n, x, y, w, h, canvas, draw, pct):
         for c in n["children"]:
             ch = (rh / ec) if c["k"] == "exp" else measure(c, w, h)[1]
             cw = w if c["k"] in ("exp", "pad", "box", "clip", "blur") else measure(c, w, h)[0]
-            render(c, x + (w - cw) / 2, cy, cw, ch, canvas, draw, pct)
+            render(c, x + (w - cw) / 2, cy, cw, ch, canvas, draw, pct, 0)
             cy += ch
     elif k == "row":
         fw = sum(measure(c, w, h)[0] for c in n["children"] if c["k"] != "exp")
@@ -218,7 +231,7 @@ def render(n, x, y, w, h, canvas, draw, pct):
         cx = x
         for c in n["children"]:
             cw = (rw / ec) if c["k"] == "exp" else measure(c, w, h)[0]
-            render(c, cx, y, cw, h, canvas, draw, pct)
+            render(c, cx, y, cw, h, canvas, draw, pct, 0)
             cx += cw
     elif k == "img":
         fp = os.path.join(project_root, n["path"])
@@ -249,10 +262,10 @@ def render(n, x, y, w, h, canvas, draw, pct):
             cy += n["fs"]*1.25*S
     elif k == "bar":
         r = min(n["r"], n["h"]/2)*S
-        draw.rounded_rectangle([x*S, y*S, (x+w)*S, (y+h)*S], radius=r, fill=rgba(n["track"]))
+        composite_rounded_rect(canvas, [x*S, y*S, (x+w)*S, (y+h)*S], r, rgba(n["track"]))
         fw = w * (pct / 100.0)
         if fw > 0.5:
-            draw.rounded_rectangle([x*S, y*S, (x+fw)*S, (y+h)*S], radius=r, fill=rgba(n["fill"]))
+            composite_rounded_rect(canvas, [x*S, y*S, (x+fw)*S, (y+h)*S], r, rgba(n["fill"]))
     elif k == "pct":
         f = load_font(n["fs"]*S, False)
         txt = f"{pct}%"
