@@ -1,0 +1,334 @@
+import 'dart:io';
+
+import 'package:flutter_custom_native_splash/src/dart_splash_parser.dart';
+import 'package:flutter_custom_native_splash/src/splash_ir.dart';
+import 'package:flutter_custom_native_splash/src/yaml_config.dart';
+import 'package:path/path.dart' as p;
+
+Future<void> main(List<String> args) async {
+  final pkgRoot = Directory.current.path;
+  final projectRoot =
+      args.isNotEmpty ? args[0] : '/Volumes/External/piste-mapper/pistemapper-flutter';
+  final flavor = args.length > 1 ? args[1] : 'tignes';
+  final outDir = p.join(pkgRoot, 'screens', 'previews', flavor);
+  Directory(outDir).createSync(recursive: true);
+
+  stdout.writeln('Rendering previews for flavor=$flavor into $outDir ...');
+
+  // 1. iOS Storyboard + Native UIKit (0%, 50%, 100% + GIF)
+  final iosRes = Process.runSync('bash', [
+    p.join(pkgRoot, 'tool', 'render_ios_preview.sh'),
+    projectRoot,
+    flavor,
+    outDir,
+  ]);
+  stdout.write(iosRes.stdout);
+  if (iosRes.exitCode != 0) {
+    stderr.writeln('iOS preview error:\n${iosRes.stderr}');
+    exitCode = iosRes.exitCode;
+  }
+
+  // 2. Android Native XML (0%, 50%, 100% + GIF)
+  final androidRes = Process.runSync('python3', [
+    p.join(pkgRoot, 'tool', 'render_android_preview.py'),
+    projectRoot,
+    flavor,
+    outDir,
+  ]);
+  stdout.write(androidRes.stdout);
+  if (androidRes.exitCode != 0) {
+    stderr.writeln('Android preview error:\n${androidRes.stderr}');
+    exitCode = androidRes.exitCode;
+  }
+
+  // 3. Flutter IR preview (0%, 50%, 100% + GIF) + combined comparison GIF
+  final yaml = YamlSplashConfig.loadFromProject(projectRoot);
+  final fCfg = yaml.flavorConfigs[flavor] ?? yaml;
+  final ir = DartSplashParser.parseFile(
+    projectRoot: projectRoot,
+    filePath: fCfg.flutterSplashPath!,
+    flavor: fCfg.flavor ?? flavor,
+    percentParam: fCfg.percentParam,
+  );
+  _renderFlutterIrPreview(projectRoot, ir, outDir);
+  _buildComparisonGif(outDir);
+  stdout.writeln('All previews ready in $outDir');
+}
+
+void _renderFlutterIrPreview(
+  String projectRoot,
+  SplashScreenIr ir,
+  String outDir,
+) {
+  final specPath = p.join(outDir, '_flutter_ir.json');
+  File(specPath).writeAsStringSync(_encodeIrJson(ir.root, projectRoot));
+  final pyScript = '''
+import json, os, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+spec = json.load(open(sys.argv[1]))
+project_root = sys.argv[2]
+out_dir = sys.argv[3]
+W, H, S = 393, 852, 2
+
+def load_font(sz, bold=False):
+    for fp in ([
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/System/Library/Fonts/SFNS.ttf",
+    ] if bold else [
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/System/Library/Fonts/SFNS.ttf",
+    ]):
+        if os.path.exists(fp):
+            try: return ImageFont.truetype(fp, max(8, int(sz)))
+            except OSError: pass
+    return ImageFont.load_default()
+
+def rgba(c):
+    return ((c >> 16) & 255, (c >> 8) & 255, c & 255, (c >> 24) & 255)
+
+def wrap_lines(text, font, mw):
+    words = text.split(" ") if text else [""]
+    lines, cur = [], ""
+    for w in words:
+        cand = w if not cur else f"{cur} {w}"
+        if font.getlength(cand) <= mw or not cur: cur = cand
+        else: lines.append(cur); cur = w
+    if cur: lines.append(cur)
+    return lines
+
+def measure(n, aw, ah):
+    k = n["k"]
+    if k == "sized":
+        if "child" in n: return measure(n["child"], aw, ah)
+        return (0 if n.get("w") is None else n["w"]), (0 if n.get("h") is None else n["h"])
+    if k == "img": return n.get("w") or aw, n.get("h") or ah
+    if k == "svg": return n.get("w") or 24, n.get("h") or 24
+    if k == "bar": return aw, n.get("h", 6)
+    if k == "pct":
+        f = load_font(n.get("fs", 14), False)
+        return f.getlength("100%"), n.get("fs", 14) * 1.25
+    if k == "text":
+        f = load_font(n.get("fs", 14), n.get("fw", 400) >= 600)
+        lines = wrap_lines(n["text"], f, max(20, aw))
+        mw = max((f.getlength(ln) for ln in lines), default=0)
+        return min(aw, mw), len(lines) * n.get("fs", 14) * 1.25
+    if k in ("safe", "center", "align", "exp", "clip", "blur", "box"):
+        c = n.get("child")
+        return measure(c, aw, ah) if c else (aw, ah)
+    if k == "pad":
+        p = n["p"]
+        cw, ch = measure(n["child"], max(0, aw - p[0] - p[2]), ah) if n.get("child") else (0, 0)
+        return cw + p[0] + p[2], ch + p[1] + p[3]
+    if k == "col":
+        cw, ch = 0, 0
+        for c in n["children"]:
+            if c["k"] == "exp": continue
+            w, h = measure(c, aw, ah)
+            cw = max(cw, w); ch += h
+        return cw, ch
+    if k == "row":
+        fw, ch = 0, 0
+        for c in n["children"]:
+            if c["k"] == "exp": continue
+            w, h = measure(c, aw, ah)
+            fw += w; ch = max(ch, h)
+        rem = max(0, aw - fw)
+        for c in n["children"]:
+            if c["k"] == "exp":
+                _, h = measure(c, rem, ah)
+                ch = max(ch, h)
+        return aw, ch
+    return aw, ah
+
+def render(n, x, y, w, h, canvas, draw, pct):
+    k = n["k"]
+    if k == "safe":
+        if n.get("child"): render(n["child"], x, y + 44, w, h - 78, canvas, draw, pct)
+    elif k in ("align", "exp"):
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+    elif k == "center":
+        if n.get("child"):
+            cw, ch = measure(n["child"], w, h)
+            render(n["child"], x + (w - cw) / 2, y + (h - ch) / 2, cw, ch, canvas, draw, pct)
+    elif k == "pad":
+        p = n["p"]
+        if n.get("child"): render(n["child"], x + p[0], y + p[1], w - p[0] - p[2], h - p[1] - p[3], canvas, draw, pct)
+    elif k == "clip":
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+    elif k == "blur":
+        box = (max(0, int(x*S)), max(0, int(y*S)), min(W*S, int((x+w)*S)), min(H*S, int((y+h)*S)))
+        if box[2] > box[0] and box[3] > box[1]:
+            crop = canvas.crop(box).filter(ImageFilter.GaussianBlur(radius=16))
+            canvas.paste(crop, (box[0], box[1]))
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+    elif k == "box":
+        if n.get("color"):
+            r = min(n.get("r", 0), min(w, h) / 2) * S
+            draw.rounded_rectangle([x*S, y*S, (x+w)*S, (y+h)*S], radius=r, fill=rgba(n["color"]))
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+    elif k == "sized":
+        if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct)
+    elif k == "stack":
+        for c in n["children"]:
+            if c["k"] == "pos":
+                cw, ch = measure(c["child"], w - (c.get("l") or 0) - (c.get("r") or 0), h)
+                px = x + (c.get("l") or 0)
+                pw = w - (c.get("l") or 0) - (c.get("r") or 0)
+                if c.get("t") is not None:
+                    py = y + (44 if c.get("st") else 0) + c["t"]
+                elif c.get("tr") is not None:
+                    py = y + h * c["tr"] + c.get("to", 0)
+                elif c.get("b") is not None:
+                    py = y + h - (34 if c.get("sb") else 0) - c["b"] - ch
+                else: py = y
+                render(c["child"], px, py, pw, ch, canvas, draw, pct)
+            else:
+                render(c, x, y, w, h, canvas, draw, pct)
+    elif k == "col":
+        fh = sum(measure(c, w, h)[1] for c in n["children"] if c["k"] != "exp")
+        ec = sum(1 for c in n["children"] if c["k"] == "exp")
+        rh = max(0, h - fh)
+        cy = y
+        for c in n["children"]:
+            ch = (rh / ec) if c["k"] == "exp" else measure(c, w, h)[1]
+            cw = w if c["k"] in ("exp", "pad", "box", "clip", "blur") else measure(c, w, h)[0]
+            render(c, x + (w - cw) / 2, cy, cw, ch, canvas, draw, pct)
+            cy += ch
+    elif k == "row":
+        fw = sum(measure(c, w, h)[0] for c in n["children"] if c["k"] != "exp")
+        ec = sum(1 for c in n["children"] if c["k"] == "exp")
+        rw = max(0, w - fw)
+        cx = x
+        for c in n["children"]:
+            cw = (rw / ec) if c["k"] == "exp" else measure(c, w, h)[0]
+            render(c, cx, y, cw, h, canvas, draw, pct)
+            cx += cw
+    elif k == "img":
+        fp = os.path.join(project_root, n["path"])
+        if os.path.exists(fp):
+            im = Image.open(fp).convert("RGBA")
+            tw, th = max(1, int(w*S)), max(1, int(h*S))
+            if n.get("fit") == "cover":
+                rt = max(tw / im.width, th / im.height)
+                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.LANCZOS)
+                cx, cy = (im.width - tw) // 2, (im.height - th) // 2
+                canvas.alpha_composite(im.crop((cx, cy, cx + tw, cy + th)), (int(x*S), int(y*S)))
+            else:
+                rt = min(tw / im.width, th / im.height)
+                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.LANCZOS)
+                canvas.alpha_composite(im, (int(x*S + (tw - im.width)/2), int(y*S + (th - im.height)/2)))
+    elif k == "svg":
+        cx, cy = (x + w/2)*S, (y + h/2)*S
+        r = min(w, h)*0.3*S
+        draw.ellipse([cx-r, cy-r, cx+r, cy+r], fill=(20, 20, 20, 255))
+    elif k == "text":
+        f = load_font(n["fs"]*S, n.get("fw", 400) >= 600)
+        col = rgba(n["color"])
+        cy = y*S
+        for ln in wrap_lines(n["text"], f, max(20, w*S)):
+            lw = f.getlength(ln)
+            lx = x*S + ((w*S - lw)/2 if "center" in n.get("align", "") else 0)
+            draw.text((lx, cy), ln, font=f, fill=col)
+            cy += n["fs"]*1.25*S
+    elif k == "bar":
+        r = min(n["r"], n["h"]/2)*S
+        draw.rounded_rectangle([x*S, y*S, (x+w)*S, (y+h)*S], radius=r, fill=rgba(n["track"]))
+        fw = w * (pct / 100.0)
+        if fw > 0.5:
+            draw.rounded_rectangle([x*S, y*S, (x+fw)*S, (y+h)*S], radius=r, fill=rgba(n["fill"]))
+    elif k == "pct":
+        f = load_font(n["fs"]*S, False)
+        txt = f"{pct}%"
+        lw = f.getlength(txt)
+        draw.text((x*S + (w*S - lw)/2, y*S), txt, font=f, fill=rgba(n["color"]))
+
+frames = []
+for pct in (0, 50, 100):
+    img = Image.new("RGBA", (W*S, H*S), (255, 255, 255, 255))
+    draw = ImageDraw.Draw(img, "RGBA")
+    render(spec, 0, 0, W, H, img, draw, pct)
+    img.save(os.path.join(out_dir, f"flutter_splash_{pct}.png"))
+    frames.append(img.convert("P", palette=Image.Palette.ADAPTIVE))
+frames[0].save(os.path.join(out_dir, "flutter_splash.gif"), save_all=True, append_images=frames[1:], duration=700, loop=0)
+print(f"Rendered Flutter previews in {out_dir}")
+''';
+  final res = Process.runSync('python3', ['-c', pyScript, specPath, projectRoot, outDir]);
+  stdout.write(res.stdout);
+  if (res.exitCode != 0) stderr.writeln(res.stderr);
+  File(specPath).deleteSync();
+}
+
+String _encodeIrJson(SplashNode node, String projectRoot) {
+  String q(String s) =>
+      '"${s.replaceAll(r'\', r'\\').replaceAll('"', r'\"').replaceAll('\n', r'\n')}"';
+  switch (node) {
+    case SafeAreaNode(:final child):
+      return '{"k":"safe"${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case CenterNode(:final child):
+      return '{"k":"center"${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case AlignNode(:final child):
+      return '{"k":"align"${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case ExpandedNode(:final child):
+      return '{"k":"exp"${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case PaddingNode(:final padding, :final child):
+      return '{"k":"pad","p":[${padding.left},${padding.top},${padding.right},${padding.bottom}]${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case StackNode(:final children):
+      return '{"k":"stack","children":[${children.map((c) => _encodeIrJson(c, projectRoot)).join(',')}]}';
+    case ColumnNode(:final children):
+      return '{"k":"col","children":[${children.map((c) => _encodeIrJson(c, projectRoot)).join(',')}]}';
+    case RowNode(:final children):
+      return '{"k":"row","children":[${children.map((c) => _encodeIrJson(c, projectRoot)).join(',')}]}';
+    case PositionedNode(:final child):
+      return '{"k":"pos","l":${node.left ?? 'null'},"r":${node.right ?? 'null'},"t":${node.top ?? 'null'},"b":${node.bottom ?? 'null'},"tr":${node.topRelativeToHeight ?? 'null'},"to":${node.topOffset},"st":${node.usesSafeTop},"sb":${node.usesSafeBottom},"child":${_encodeIrJson(child, projectRoot)}}';
+    case ClipRRectNode(:final borderRadius, :final child):
+      return '{"k":"clip","r":$borderRadius${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case BlurNode(:final child):
+      return '{"k":"blur"${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case DecoratedBoxNode(:final color, :final borderRadius, :final child):
+      return '{"k":"box","r":$borderRadius${color != null ? ',"color":${color.value}' : ''}${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case SizedBoxNode(:final width, :final height, :final child):
+      return '{"k":"sized","w":${width ?? 'null'},"h":${height ?? 'null'}${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case ImageAssetNode(:final assetPath, :final width, :final height, :final fit):
+      return '{"k":"img","path":${q(assetPath)},"w":${width ?? 'null'},"h":${height ?? 'null'},"fit":${q(fit)}}';
+    case SvgAssetNode(:final assetPath, :final width, :final height):
+      return '{"k":"svg","path":${q(assetPath)},"w":${width ?? 'null'},"h":${height ?? 'null'}}';
+    case TextNode(:final text, :final style, :final textAlign):
+      return '{"k":"text","text":${q(text)},"fs":${style.fontSize},"fw":${style.fontWeight},"color":${style.color.value},"align":${q(textAlign)}}';
+    case ProgressBarNode(:final trackColor, :final fillColor, :final height, :final borderRadius):
+      return '{"k":"bar","track":${trackColor.value},"fill":${fillColor.value},"h":$height,"r":$borderRadius}';
+    case PercentTextNode(:final color, :final fontSize):
+      return '{"k":"pct","color":${color.value},"fs":$fontSize}';
+  }
+}
+
+void _buildComparisonGif(String outDir) {
+  const py = '''
+import os, sys
+from PIL import Image, ImageDraw, ImageFont
+
+out_dir = sys.argv[1]
+sb = Image.open(os.path.join(out_dir, "ios_storyboard.png")).convert("RGBA")
+w, h = sb.size
+label_h = 44
+frames = []
+for pct in (0, 50, 100):
+    ios = Image.open(os.path.join(out_dir, f"ios_native_{pct}.png")).convert("RGBA").resize((w, h))
+    and_im = Image.open(os.path.join(out_dir, f"android_native_{pct}.png")).convert("RGBA").resize((w, h))
+    flt = Image.open(os.path.join(out_dir, f"flutter_splash_{pct}.png")).convert("RGBA").resize((w, h))
+    strip = Image.new("RGBA", (w * 4, h + label_h), (24, 24, 27, 255))
+    draw = ImageDraw.Draw(strip)
+    titles = ["iOS Storyboard (0%)", f"iOS Native ({pct}%)", f"Android Native ({pct}%)", f"Flutter ({pct}%)"]
+    for i, (title, im) in enumerate(zip(titles, [sb, ios, and_im, flt])):
+        strip.paste(im, (i * w, label_h))
+        draw.text((i * w + 20, 12), title, fill=(255, 255, 255, 255))
+    if pct == 50:
+        strip.save(os.path.join(out_dir, "comparison_50.png"))
+    frames.append(strip.convert("P", palette=Image.Palette.ADAPTIVE))
+frames[0].save(os.path.join(out_dir, "comparison.gif"), save_all=True, append_images=frames[1:], duration=800, loop=0)
+print("Saved comparison.gif & comparison_50.png")
+''';
+  final res = Process.runSync('python3', ['-c', py, outDir]);
+  stdout.write(res.stdout);
+  if (res.exitCode != 0) stderr.writeln(res.stderr);
+}
