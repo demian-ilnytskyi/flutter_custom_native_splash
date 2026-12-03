@@ -119,7 +119,7 @@ class PreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {{
     vc.displayLink?.invalidate()
     vc.displayLink = nil
 
-    for pct in [0, 50, 100] {{
+    for pct in stride(from: 0, through: 100, by: 5) {{
       let frac = CGFloat(pct) / 100.0
       vc.currentProgress = frac
       vc.percentLabel?.text = "\\(pct)%"
@@ -128,7 +128,7 @@ class PreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {{
       }}
       vc.view.setNeedsLayout()
       vc.view.layoutIfNeeded()
-      RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.15))
+      RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
       let img = UIGraphicsImageRenderer(bounds: win.bounds).image {{ _ in
         win.drawHierarchy(in: win.bounds, afterScreenUpdates: true)
       }}
@@ -185,24 +185,7 @@ for _ in $(seq 1 40); do
 done
 
 cp "$DATA_DIR/Documents/ios_storyboard.png" "$OUT_DIR/ios_storyboard.png"
-cp "$DATA_DIR/Documents/ios_native_0.png" "$OUT_DIR/ios_native_0.png"
-cp "$DATA_DIR/Documents/ios_native_50.png" "$OUT_DIR/ios_native_50.png"
-cp "$DATA_DIR/Documents/ios_native_100.png" "$OUT_DIR/ios_native_100.png"
-
-python3 - "$OUT_DIR" << 'PYEOF'
-import os, sys
-from PIL import Image
-out_dir = sys.argv[1]
-frames = [
-    Image.open(os.path.join(out_dir, f"ios_native_{p}.png")).convert("P", palette=Image.Palette.ADAPTIVE)
-    for p in (0, 50, 100)
-]
-frames[0].save(
-    os.path.join(out_dir, "ios_native.gif"),
-    save_all=True,
-    append_images=frames[1:],
-    duration=700,
-    loop=0,
-)
-print(f"Rendered iOS previews in {out_dir}")
-PYEOF
+for p in $(seq 0 5 100); do
+  cp "$DATA_DIR/Documents/ios_native_${p}.png" "$OUT_DIR/ios_native_${p}.png"
+done
+echo "Rendered iOS previews in $OUT_DIR"

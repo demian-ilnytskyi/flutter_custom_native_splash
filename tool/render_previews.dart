@@ -272,14 +272,11 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         lw = f.getlength(txt)
         draw.text((x*S + (w*S - lw)/2, y*S), txt, font=f, fill=rgba(n["color"]))
 
-frames = []
-for pct in (0, 50, 100):
+for pct in range(0, 101, 5):
     img = Image.new("RGBA", (W*S, H*S), (255, 255, 255, 255))
     draw = ImageDraw.Draw(img, "RGBA")
     render(spec, 0, 0, W, H, img, draw, pct)
     img.save(os.path.join(out_dir, f"flutter_splash_{pct}.png"))
-    frames.append(img.convert("P", palette=Image.Palette.ADAPTIVE))
-frames[0].save(os.path.join(out_dir, "flutter_splash.gif"), save_all=True, append_images=frames[1:], duration=700, loop=0)
 print(f"Rendered Flutter previews in {out_dir}")
 ''';
   final res = Process.runSync('python3', ['-c', pyScript, specPath, projectRoot, outDir]);
@@ -351,41 +348,45 @@ for sub in ("android", "ios", "flutter"):
             os.remove(os.path.join(sub_dir, old_f))
 
 platforms = {
-    "android": [
-        ("android_native_0.png", f"{prefix}_android_first_0.webp"),
-        ("android_native_50.png", f"{prefix}_android_middle_50.webp"),
-        ("android_native_100.png", f"{prefix}_android_end_100.webp"),
-    ],
-    "ios": [
-        ("ios_storyboard.png", f"{prefix}_ios_storyboard.webp"),
-        ("ios_native_0.png", f"{prefix}_ios_first_0.webp"),
-        ("ios_native_50.png", f"{prefix}_ios_middle_50.webp"),
-        ("ios_native_100.png", f"{prefix}_ios_end_100.webp"),
-    ],
-    "flutter": [
-        ("flutter_splash_0.png", f"{prefix}_flutter_first_0.webp"),
-        ("flutter_splash_50.png", f"{prefix}_flutter_middle_50.webp"),
-        ("flutter_splash_100.png", f"{prefix}_flutter_end_100.webp"),
-    ],
+    "android": ("android_native", None),
+    "ios": ("ios_native", "ios_storyboard.png"),
+    "flutter": ("flutter_splash", None),
 }
+static_map = {0: "first_0", 50: "middle_50", 100: "end_100"}
 
-for sub, items in platforms.items():
+for sub, (base, sb_name) in platforms.items():
     frames = []
-    for src_name, dst_name in items:
-        src = os.path.join(out_dir, src_name)
-        dst = os.path.join(out_dir, sub, dst_name)
+    durations = []
+    if sb_name:
+        sb_src = os.path.join(out_dir, sb_name)
+        if os.path.exists(sb_src):
+            sb_im = Image.open(sb_src).convert("RGBA")
+            sb_im.save(os.path.join(out_dir, sub, f"{prefix}_{sub}_storyboard.webp"), "WEBP", quality=90)
+            frames.append(sb_im)
+            durations.append(1000)
+
+    pcts = list(range(0, 101, 5))
+    for i, pct in enumerate(pcts):
+        src = os.path.join(out_dir, f"{base}_{pct}.png")
         if os.path.exists(src):
             im = Image.open(src).convert("RGBA")
-            im.save(dst, "WEBP", quality=90)
+            if pct in static_map:
+                im.save(os.path.join(out_dir, sub, f"{prefix}_{sub}_{static_map[pct]}.webp"), "WEBP", quality=90)
             frames.append(im)
+            if pct == 0:
+                durations.append(400 if sb_name else 900)
+            elif pct == 100:
+                durations.append(1000 if sb_name else 1100)
+            else:
+                durations.append(190 if sb_name else 210)
+
     if frames:
-        frame_duration_ms = 6000 // len(frames)
         frames[0].save(
             os.path.join(out_dir, sub, f"{prefix}_{sub}_flow.webp"),
             "WEBP",
             save_all=True,
             append_images=frames[1:],
-            duration=frame_duration_ms,
+            duration=durations,
             loop=0,
             quality=90,
         )

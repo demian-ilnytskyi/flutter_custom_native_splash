@@ -439,21 +439,12 @@ def render_android(project_root, flavor, out_dir, scale=2):
     pos_rules, safe_ids = res.load_metrics()
     root = ET.parse(layout_path).getroot()
     w, h = 393, 852
-    frames = []
-    for pct in (0, 50, 100):
+    for pct in range(0, 101, 5):
         img = Image.new("RGBA", (w * scale, h * scale), (255, 255, 255, 255))
         draw = ImageDraw.Draw(img, "RGBA")
         draw_node(root, 0, 0, w, h, img, draw, scale, res, pos_rules, safe_ids, pct)
         out_png = os.path.join(out_dir, f"android_native_{pct}.png")
         img.save(out_png)
-        frames.append(img.convert("P", palette=Image.Palette.ADAPTIVE))
-    frames[0].save(
-        os.path.join(out_dir, "android_native.gif"),
-        save_all=True,
-        append_images=frames[1:],
-        duration=700,
-        loop=0,
-    )
     print(f"Rendered Android previews in {out_dir}")
 
 
