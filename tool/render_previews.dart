@@ -379,12 +379,13 @@ for sub, items in platforms.items():
             im.save(dst, "WEBP", quality=90)
             frames.append(im)
     if frames:
+        frame_duration_ms = 6000 // len(frames)
         frames[0].save(
             os.path.join(out_dir, sub, f"{prefix}_{sub}_flow.webp"),
             "WEBP",
             save_all=True,
             append_images=frames[1:],
-            duration=800,
+            duration=frame_duration_ms,
             loop=0,
             quality=90,
         )
