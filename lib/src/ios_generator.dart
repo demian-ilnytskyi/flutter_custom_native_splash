@@ -573,6 +573,23 @@ private final class SplashViewController: UIViewController {
           );
     written.add(storyboardFile.path);
 
+    if (flavorIrs != null) {
+      for (final entry in flavorIrs.entries) {
+        final flavorSb = File(
+          '${iosDir.path}/LaunchScreen-${entry.key}.storyboard',
+        );
+        if (flavorSb.existsSync()) {
+          flavorSb.writeAsStringSync(
+            IosIrRenderer.buildLaunchScreenStoryboard(
+              ir: entry.value.ir,
+              assets: entry.value.assets,
+            ),
+          );
+          written.add(flavorSb.path);
+        }
+      }
+    }
+
     final appDelegateFile = File('${iosDir.path}/AppDelegate.swift')
       ..writeAsStringSync(
         IosIrRenderer.buildAppDelegateSwift(

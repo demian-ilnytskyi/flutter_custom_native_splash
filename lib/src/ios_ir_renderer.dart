@@ -425,7 +425,7 @@ class _StoryboardEmitContext {
         final inner = renderChildren(children, superId: id, inStack: true);
         if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
-        return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
+        return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" alignment="fill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
       case DecoratedBoxNode(:final color, :final child):
         final id = _nextId();
         final bg = color != null ? _sbColorAttr('backgroundColor', color) : '';
