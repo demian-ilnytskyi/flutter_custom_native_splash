@@ -337,57 +337,64 @@ void _organizePerPlatformOutputs(
   String flavor,
 ) {
   const py = '''
-import os, shutil, sys
+import os, sys
 from PIL import Image
 
 out_dir, project, flavor = sys.argv[1], sys.argv[2], sys.argv[3]
 prefix = f"{project}_{flavor}"
 
 for sub in ("android", "ios", "flutter"):
-    os.makedirs(os.path.join(out_dir, sub), exist_ok=True)
+    sub_dir = os.path.join(out_dir, sub)
+    os.makedirs(sub_dir, exist_ok=True)
+    for old_f in os.listdir(sub_dir):
+        if old_f.endswith((".png", ".gif")):
+            os.remove(os.path.join(sub_dir, old_f))
 
-moves = {
-    "android_native_0.png": os.path.join("android", f"{prefix}_android_first_0.png"),
-    "android_native_50.png": os.path.join("android", f"{prefix}_android_middle_50.png"),
-    "android_native_100.png": os.path.join("android", f"{prefix}_android_end_100.png"),
-    "android_native.gif": os.path.join("android", f"{prefix}_android_flow.gif"),
-    "ios_storyboard.png": os.path.join("ios", f"{prefix}_ios_storyboard.png"),
-    "ios_native_0.png": os.path.join("ios", f"{prefix}_ios_first_0.png"),
-    "ios_native_50.png": os.path.join("ios", f"{prefix}_ios_middle_50.png"),
-    "ios_native_100.png": os.path.join("ios", f"{prefix}_ios_end_100.png"),
-    "flutter_splash_0.png": os.path.join("flutter", f"{prefix}_flutter_first_0.png"),
-    "flutter_splash_50.png": os.path.join("flutter", f"{prefix}_flutter_middle_50.png"),
-    "flutter_splash_100.png": os.path.join("flutter", f"{prefix}_flutter_end_100.png"),
-    "flutter_splash.gif": os.path.join("flutter", f"{prefix}_flutter_flow.gif"),
+platforms = {
+    "android": [
+        ("android_native_0.png", f"{prefix}_android_first_0.webp"),
+        ("android_native_50.png", f"{prefix}_android_middle_50.webp"),
+        ("android_native_100.png", f"{prefix}_android_end_100.webp"),
+    ],
+    "ios": [
+        ("ios_storyboard.png", f"{prefix}_ios_storyboard.webp"),
+        ("ios_native_0.png", f"{prefix}_ios_first_0.webp"),
+        ("ios_native_50.png", f"{prefix}_ios_middle_50.webp"),
+        ("ios_native_100.png", f"{prefix}_ios_end_100.webp"),
+    ],
+    "flutter": [
+        ("flutter_splash_0.png", f"{prefix}_flutter_first_0.webp"),
+        ("flutter_splash_50.png", f"{prefix}_flutter_middle_50.webp"),
+        ("flutter_splash_100.png", f"{prefix}_flutter_end_100.webp"),
+    ],
 }
 
-for src_name, dst_rel in moves.items():
-    src = os.path.join(out_dir, src_name)
-    dst = os.path.join(out_dir, dst_rel)
-    if os.path.exists(src):
-        shutil.move(src, dst)
+for sub, items in platforms.items():
+    frames = []
+    for src_name, dst_name in items:
+        src = os.path.join(out_dir, src_name)
+        dst = os.path.join(out_dir, sub, dst_name)
+        if os.path.exists(src):
+            im = Image.open(src).convert("RGBA")
+            im.save(dst, "WEBP", quality=90)
+            frames.append(im)
+    if frames:
+        frames[0].save(
+            os.path.join(out_dir, sub, f"{prefix}_{sub}_flow.webp"),
+            "WEBP",
+            save_all=True,
+            append_images=frames[1:],
+            duration=800,
+            loop=0,
+            quality=90,
+        )
 
-ios_flow_frames = [
-    os.path.join(out_dir, "ios", f"{prefix}_ios_storyboard.png"),
-    os.path.join(out_dir, "ios", f"{prefix}_ios_first_0.png"),
-    os.path.join(out_dir, "ios", f"{prefix}_ios_middle_50.png"),
-    os.path.join(out_dir, "ios", f"{prefix}_ios_end_100.png"),
-]
-if all(os.path.exists(p) for p in ios_flow_frames):
-    imgs = [Image.open(p).convert("P", palette=Image.Palette.ADAPTIVE) for p in ios_flow_frames]
-    imgs[0].save(
-        os.path.join(out_dir, "ios", f"{prefix}_ios_flow.gif"),
-        save_all=True,
-        append_images=imgs[1:],
-        duration=800,
-        loop=0,
-    )
+for f in os.listdir(out_dir):
+    fp = os.path.join(out_dir, f)
+    if os.path.isfile(fp) and f.endswith((".png", ".gif")):
+        os.remove(fp)
 
-raw_ios_gif = os.path.join(out_dir, "ios_native.gif")
-if os.path.exists(raw_ios_gif):
-    os.remove(raw_ios_gif)
-
-print(f"Organized per-platform previews for {project}/{flavor}")
+print(f"Organized WebP previews for {project}/{flavor}")
 ''';
   final res = Process.runSync('python3', ['-c', py, outDir, projectName, flavor]);
   stdout.write(res.stdout);
