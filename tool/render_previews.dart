@@ -305,13 +305,14 @@ String _encodeIrJson(SplashNode node, String projectRoot) {
 void _buildComparisonGif(String outDir) {
   const py = '''
 import os, sys
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 out_dir = sys.argv[1]
 sb = Image.open(os.path.join(out_dir, "ios_storyboard.png")).convert("RGBA")
 w, h = sb.size
 label_h = 44
 frames = []
+out_names = {0: "first_0.png", 50: "middle_50.png", 100: "end_100.png"}
 for pct in (0, 50, 100):
     ios = Image.open(os.path.join(out_dir, f"ios_native_{pct}.png")).convert("RGBA").resize((w, h))
     and_im = Image.open(os.path.join(out_dir, f"android_native_{pct}.png")).convert("RGBA").resize((w, h))
@@ -322,11 +323,14 @@ for pct in (0, 50, 100):
     for i, (title, im) in enumerate(zip(titles, [sb, ios, and_im, flt])):
         strip.paste(im, (i * w, label_h))
         draw.text((i * w + 20, 12), title, fill=(255, 255, 255, 255))
-    if pct == 50:
-        strip.save(os.path.join(out_dir, "comparison_50.png"))
+    strip.save(os.path.join(out_dir, out_names[pct]))
     frames.append(strip.convert("P", palette=Image.Palette.ADAPTIVE))
-frames[0].save(os.path.join(out_dir, "comparison.gif"), save_all=True, append_images=frames[1:], duration=800, loop=0)
-print("Saved comparison.gif & comparison_50.png")
+frames[0].save(os.path.join(out_dir, "flow.gif"), save_all=True, append_images=frames[1:], duration=800, loop=0)
+
+for f in os.listdir(out_dir):
+    if f not in ("first_0.png", "middle_50.png", "end_100.png", "flow.gif"):
+        os.remove(os.path.join(out_dir, f))
+print("Saved first_0.png, middle_50.png, end_100.png, and flow.gif")
 ''';
   final res = Process.runSync('python3', ['-c', py, outDir]);
   stdout.write(res.stdout);
