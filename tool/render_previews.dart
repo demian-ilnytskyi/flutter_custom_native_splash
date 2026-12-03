@@ -9,53 +9,60 @@ Future<void> main(List<String> args) async {
   final pkgRoot = Directory.current.path;
   final projectRoot =
       args.isNotEmpty ? args[0] : '/Volumes/External/piste-mapper/pistemapper-flutter';
-  final flavor = args.length > 1 ? args[1] : 'tignes';
-  final projectName = _resolveProjectName(projectRoot);
-  final outDir = p.join(pkgRoot, 'screens', 'previews', projectName, flavor);
-  Directory(outDir).createSync(recursive: true);
-
-  stdout.writeln(
-    'Rendering previews for project=$projectName flavor=$flavor into $outDir ...',
-  );
-
-  // 1. iOS Storyboard + Native UIKit (0%, 50%, 100% + GIF)
-  final iosRes = Process.runSync('bash', [
-    p.join(pkgRoot, 'tool', 'render_ios_preview.sh'),
-    projectRoot,
-    flavor,
-    outDir,
-  ]);
-  stdout.write(iosRes.stdout);
-  if (iosRes.exitCode != 0) {
-    stderr.writeln('iOS preview error:\n${iosRes.stderr}');
-    exitCode = iosRes.exitCode;
-  }
-
-  // 2. Android Native XML (0%, 50%, 100% + GIF)
-  final androidRes = Process.runSync('python3', [
-    p.join(pkgRoot, 'tool', 'render_android_preview.py'),
-    projectRoot,
-    flavor,
-    outDir,
-  ]);
-  stdout.write(androidRes.stdout);
-  if (androidRes.exitCode != 0) {
-    stderr.writeln('Android preview error:\n${androidRes.stderr}');
-    exitCode = androidRes.exitCode;
-  }
-
-  // 3. Flutter IR preview (0%, 50%, 100% + GIF) + combined comparison GIF
   final yaml = YamlSplashConfig.loadFromProject(projectRoot);
-  final fCfg = yaml.flavorConfigs[flavor] ?? yaml;
-  final ir = DartSplashParser.parseFile(
-    projectRoot: projectRoot,
-    filePath: fCfg.flutterSplashPath!,
-    flavor: fCfg.flavor ?? flavor,
-    percentParam: fCfg.percentParam,
-  );
-  _renderFlutterIrPreview(projectRoot, ir, outDir);
-  _organizePerPlatformOutputs(outDir, projectName, flavor);
-  stdout.writeln('All previews ready in $outDir');
+  final flavors = (args.length > 1 && args[1] != 'all')
+      ? [args[1]]
+      : (yaml.flavorConfigs.isNotEmpty
+          ? yaml.flavorConfigs.keys.toList()
+          : [yaml.flavor ?? 'default']);
+  final projectName = _resolveProjectName(projectRoot);
+
+  for (final flavor in flavors) {
+    final outDir = p.join(pkgRoot, 'screens', 'previews', projectName, flavor);
+    Directory(outDir).createSync(recursive: true);
+
+    stdout.writeln(
+      'Rendering previews for project=$projectName flavor=$flavor into $outDir ...',
+    );
+
+    // 1. iOS Storyboard + Native UIKit (0%..100%)
+    final iosRes = Process.runSync('bash', [
+      p.join(pkgRoot, 'tool', 'render_ios_preview.sh'),
+      projectRoot,
+      flavor,
+      outDir,
+    ]);
+    stdout.write(iosRes.stdout);
+    if (iosRes.exitCode != 0) {
+      stderr.writeln('iOS preview error ($flavor):\n${iosRes.stderr}');
+      exitCode = iosRes.exitCode;
+    }
+
+    // 2. Android Native XML (0%..100%)
+    final androidRes = Process.runSync('python3', [
+      p.join(pkgRoot, 'tool', 'render_android_preview.py'),
+      projectRoot,
+      flavor,
+      outDir,
+    ]);
+    stdout.write(androidRes.stdout);
+    if (androidRes.exitCode != 0) {
+      stderr.writeln('Android preview error ($flavor):\n${androidRes.stderr}');
+      exitCode = androidRes.exitCode;
+    }
+
+    // 3. Flutter IR preview (0%..100%)
+    final fCfg = yaml.flavorConfigs[flavor] ?? yaml;
+    final ir = DartSplashParser.parseFile(
+      projectRoot: projectRoot,
+      filePath: fCfg.flutterSplashPath!,
+      flavor: fCfg.flavor ?? flavor,
+      percentParam: fCfg.percentParam,
+    );
+    _renderFlutterIrPreview(projectRoot, ir, outDir);
+    _organizePerPlatformOutputs(outDir, projectName, flavor);
+    stdout.writeln('All previews ready in $outDir');
+  }
 }
 
 String _resolveProjectName(String projectRoot) {
@@ -340,49 +347,55 @@ from PIL import Image
 out_dir, project, flavor = sys.argv[1], sys.argv[2], sys.argv[3]
 prefix = f"{project}_{flavor}"
 
-for sub in ("android", "ios", "flutter"):
+for sub in ("android", os.path.join("ios", "storyboard"), os.path.join("ios", "native"), "flutter"):
     sub_dir = os.path.join(out_dir, sub)
     os.makedirs(sub_dir, exist_ok=True)
     for old_f in os.listdir(sub_dir):
         if old_f.endswith((".png", ".gif")):
             os.remove(os.path.join(sub_dir, old_f))
 
+ios_dir = os.path.join(out_dir, "ios")
+for old_f in os.listdir(ios_dir):
+    fp = os.path.join(ios_dir, old_f)
+    if os.path.isfile(fp) and old_f.endswith((".png", ".gif", ".webp")):
+        os.remove(fp)
+
+sb_src = os.path.join(out_dir, "ios_storyboard.png")
+if os.path.exists(sb_src):
+    Image.open(sb_src).convert("RGBA").save(
+        os.path.join(out_dir, "ios", "storyboard", f"{prefix}_ios_storyboard.webp"),
+        "WEBP",
+        quality=90,
+    )
+
 platforms = {
-    "android": ("android_native", None),
-    "ios": ("ios_native", "ios_storyboard.png"),
-    "flutter": ("flutter_splash", None),
+    "android": ("android", "android_native", "android"),
+    "ios_native": (os.path.join("ios", "native"), "ios_native", "ios_native"),
+    "flutter": ("flutter", "flutter_splash", "flutter"),
 }
 static_map = {0: "first_0", 50: "middle_50", 100: "end_100"}
 
-for sub, (base, sb_name) in platforms.items():
+for _, (rel_dir, base, tag) in platforms.items():
     frames = []
     durations = []
-    if sb_name:
-        sb_src = os.path.join(out_dir, sb_name)
-        if os.path.exists(sb_src):
-            sb_im = Image.open(sb_src).convert("RGBA")
-            sb_im.save(os.path.join(out_dir, sub, f"{prefix}_{sub}_storyboard.webp"), "WEBP", quality=90)
-            frames.append(sb_im)
-            durations.append(1000)
-
     pcts = list(range(0, 101, 5))
-    for i, pct in enumerate(pcts):
+    for pct in pcts:
         src = os.path.join(out_dir, f"{base}_{pct}.png")
         if os.path.exists(src):
             im = Image.open(src).convert("RGBA")
             if pct in static_map:
-                im.save(os.path.join(out_dir, sub, f"{prefix}_{sub}_{static_map[pct]}.webp"), "WEBP", quality=90)
+                im.save(os.path.join(out_dir, rel_dir, f"{prefix}_{tag}_{static_map[pct]}.webp"), "WEBP", quality=90)
             frames.append(im)
             if pct == 0:
-                durations.append(400 if sb_name else 900)
+                durations.append(900)
             elif pct == 100:
-                durations.append(1000 if sb_name else 1100)
+                durations.append(1100)
             else:
-                durations.append(190 if sb_name else 210)
+                durations.append(210)
 
     if frames:
         frames[0].save(
-            os.path.join(out_dir, sub, f"{prefix}_{sub}_flow.webp"),
+            os.path.join(out_dir, rel_dir, f"{prefix}_{tag}_flow.webp"),
             "WEBP",
             save_all=True,
             append_images=frames[1:],
