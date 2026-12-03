@@ -550,6 +550,13 @@ class _SwiftEmitContext {
               '$v.centerXAnchor.constraint(equalTo: $parentVar.centerXAnchor), '
               '$v.centerYAnchor.constraint(equalTo: $parentVar.centerYAnchor)])',
             );
+            if (_wantsFullWidth(child)) {
+              buf.writeln(
+                '    NSLayoutConstraint.activate(['
+                '$v.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor), '
+                '$v.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor)])',
+              );
+            }
           }
         }
       case AlignNode(:final child):
@@ -570,6 +577,21 @@ class _SwiftEmitContext {
             '    $v.setContentHuggingPriority(.defaultLow, for: .horizontal)',
           );
           _attach(v, parentVar, isArranged: true);
+          if (parentVar.startsWith('stackView')) {
+            if (_stackAxes[parentVar] == '.horizontal') {
+              buf.writeln(
+                '    NSLayoutConstraint.activate(['
+                '$v.topAnchor.constraint(equalTo: $parentVar.topAnchor), '
+                '$v.bottomAnchor.constraint(equalTo: $parentVar.bottomAnchor)])',
+              );
+            } else {
+              buf.writeln(
+                '    NSLayoutConstraint.activate(['
+                '$v.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor), '
+                '$v.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor)])',
+              );
+            }
+          }
           emitNode(child, parentVar: v, fillParent: child is! CenterNode);
         } else {
           emitNode(child, parentVar: parentVar, fillParent: true);
@@ -646,7 +668,6 @@ class _SwiftEmitContext {
             buf.writeln(
                 '    NSLayoutConstraint.activate([${constraints.join(', ')}])');
           }
-          _lastCreatedVar = v;
         }
       case ColumnNode(:final children):
         _emitStackView(
@@ -670,7 +691,6 @@ class _SwiftEmitContext {
         buf.writeln('    $v.clipsToBounds = true');
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
-        _lastCreatedVar = v;
       case BlurNode(:final child):
         final v = _nextVar('blur');
         buf.writeln(
@@ -681,7 +701,6 @@ class _SwiftEmitContext {
         if (child != null) {
           emitNode(child, parentVar: '$v.contentView', fillParent: true);
         }
-        _lastCreatedVar = v;
       case DecoratedBoxNode(:final color, :final borderRadius, :final child):
         final v = _nextVar('box');
         buf.writeln('    let $v = UIView()');
@@ -696,22 +715,20 @@ class _SwiftEmitContext {
         }
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
-        _lastCreatedVar = v;
       case SizedBoxNode(:final width, :final height, :final child):
         final v = _nextVar('sized');
         buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
         _attach(v, parentVar, fillParent: fillParent);
-        if (width != null) {
+        if (width != null && width.isFinite) {
           buf.writeln(
               '    $v.widthAnchor.constraint(equalToConstant: $width).isActive = true');
         }
-        if (height != null) {
+        if (height != null && height.isFinite) {
           buf.writeln(
               '    $v.heightAnchor.constraint(equalToConstant: $height).isActive = true');
         }
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
-        _lastCreatedVar = v;
       case ImageAssetNode(
           :final assetPath,
           :final width,
@@ -779,10 +796,12 @@ class _SwiftEmitContext {
         _attach(track, parentVar);
         buf.writeln(
             '    $track.heightAnchor.constraint(equalToConstant: $height).isActive = true');
-        buf.writeln(
-            '    $track.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor).isActive = true');
-        buf.writeln(
-            '    $track.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor).isActive = true');
+        if (!parentVar.startsWith('pad')) {
+          buf.writeln(
+              '    $track.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor).isActive = true');
+          buf.writeln(
+              '    $track.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor).isActive = true');
+        }
         buf.writeln('    let $fill = UIView()');
         buf.writeln(
             '    $fill.translatesAutoresizingMaskIntoConstraints = false');
@@ -814,15 +833,46 @@ class _SwiftEmitContext {
     }
   }
 
+  String? _captureParent;
+  String? _capturedDirectChild;
+
   String? emitNodeAndReturnVar(SplashNode node, {required String parentVar}) {
-    final before = _counter;
+    final prevParent = _captureParent;
+    final prevChild = _capturedDirectChild;
+    _captureParent = parentVar;
+    _capturedDirectChild = null;
     emitNode(node, parentVar: parentVar);
-    if (_counter == before) return null;
-    // Create wrapper container only when needed; for direct child, return last container
-    return _lastCreatedVar;
+    final result = _capturedDirectChild;
+    _captureParent = prevParent;
+    _capturedDirectChild = prevChild;
+    return result;
   }
 
-  String? _lastCreatedVar;
+  static bool _wantsFullWidth(SplashNode node) {
+    switch (node) {
+      case PaddingNode(:final child):
+      case ClipRRectNode(:final child):
+      case BlurNode(:final child):
+      case DecoratedBoxNode(:final child):
+      case AlignNode(:final child):
+      case CenterNode(:final child):
+      case SafeAreaNode(:final child):
+        return child != null && _wantsFullWidth(child);
+      case SizedBoxNode(:final width, :final child):
+        return (width != null && width.isInfinite) ||
+            (child != null && _wantsFullWidth(child));
+      case ExpandedNode():
+      case RowNode():
+      case ProgressBarNode():
+        return true;
+      case ColumnNode(:final children):
+        return children.any(_wantsFullWidth);
+      default:
+        return false;
+    }
+  }
+
+  final Map<String, String> _stackAxes = {};
 
   void _emitStackView({
     required String axis,
@@ -831,6 +881,7 @@ class _SwiftEmitContext {
     required bool fillParent,
   }) {
     final v = _nextVar('stackView');
+    _stackAxes[v] = axis;
     buf.writeln('    let $v = UIStackView()');
     buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
     buf.writeln('    $v.axis = $axis');
@@ -839,7 +890,6 @@ class _SwiftEmitContext {
     for (final c in children) {
       emitNode(c, parentVar: v, isArranged: true);
     }
-    _lastCreatedVar = v;
   }
 
   void _attach(
@@ -848,7 +898,9 @@ class _SwiftEmitContext {
     bool fillParent = false,
     bool isArranged = false,
   }) {
-    _lastCreatedVar = childVar;
+    if (parentVar == _captureParent && _capturedDirectChild == null) {
+      _capturedDirectChild = childVar;
+    }
     if (parentVar.startsWith('stackView')) {
       buf.writeln('    $parentVar.addArrangedSubview($childVar)');
     } else {

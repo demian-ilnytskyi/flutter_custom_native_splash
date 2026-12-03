@@ -264,11 +264,13 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 sh = parse_shape_xml(dp)
                 if sh and sh.get("color"):
                     r = min(sh["radius"], min(w, h) / 2) * scale
-                    draw.rounded_rectangle(
+                    ov = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+                    ImageDraw.Draw(ov).rounded_rectangle(
                         [x * scale, y * scale, (x + w) * scale, (y + h) * scale],
                         radius=r,
                         fill=sh["color"],
                     )
+                    canvas.alpha_composite(ov)
 
     if tag == "ImageView":
         src = attr(el, "src")
@@ -395,13 +397,14 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                     fixed_h += mh
                 total_w += wt
             rem_h = max(0, ih - fixed_h)
+            total_ch = sum((rem_h * wt / total_w) if wt > 0 else mh for _, wt, _, mh in sizes)
             cy = iy
+            if total_w == 0 and ("center_vertical" in grav or grav == "center"):
+                cy = iy + max(0, (ih - total_ch) / 2)
             for c, wt, mw, mh in sizes:
                 ch = (rem_h * wt / total_w) if wt > 0 else mh
                 cw = iw if attr(c, "layout_width") == "match_parent" else min(iw, mw)
                 cx = ix + ((iw - cw) / 2 if "center" in grav else 0)
-                if "center" in grav and total_w == 0 and ch == mh and len(sizes) > 0:
-                    pass
                 draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent)
                 cy += ch
         else:
