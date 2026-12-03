@@ -10,10 +10,13 @@ Future<void> main(List<String> args) async {
   final projectRoot =
       args.isNotEmpty ? args[0] : '/Volumes/External/piste-mapper/pistemapper-flutter';
   final flavor = args.length > 1 ? args[1] : 'tignes';
-  final outDir = p.join(pkgRoot, 'screens', 'previews', flavor);
+  final projectName = _resolveProjectName(projectRoot);
+  final outDir = p.join(pkgRoot, 'screens', 'previews', projectName, flavor);
   Directory(outDir).createSync(recursive: true);
 
-  stdout.writeln('Rendering previews for flavor=$flavor into $outDir ...');
+  stdout.writeln(
+    'Rendering previews for project=$projectName flavor=$flavor into $outDir ...',
+  );
 
   // 1. iOS Storyboard + Native UIKit (0%, 50%, 100% + GIF)
   final iosRes = Process.runSync('bash', [
@@ -51,8 +54,21 @@ Future<void> main(List<String> args) async {
     percentParam: fCfg.percentParam,
   );
   _renderFlutterIrPreview(projectRoot, ir, outDir);
-  _buildComparisonGif(outDir);
+  _organizePerPlatformOutputs(outDir, projectName, flavor);
   stdout.writeln('All previews ready in $outDir');
+}
+
+String _resolveProjectName(String projectRoot) {
+  final pubspec = File(p.join(projectRoot, 'pubspec.yaml'));
+  if (pubspec.existsSync()) {
+    for (final line in pubspec.readAsLinesSync()) {
+      final match = RegExp(r'^name:\s*([A-Za-z0-9_\-]+)').firstMatch(line.trim());
+      if (match != null) {
+        return match.group(1)!;
+      }
+    }
+  }
+  return p.basename(p.normalize(projectRoot));
 }
 
 void _renderFlutterIrPreview(
@@ -302,37 +318,65 @@ String _encodeIrJson(SplashNode node, String projectRoot) {
   }
 }
 
-void _buildComparisonGif(String outDir) {
+void _organizePerPlatformOutputs(
+  String outDir,
+  String projectName,
+  String flavor,
+) {
   const py = '''
-import os, sys
-from PIL import Image, ImageDraw
+import os, shutil, sys
+from PIL import Image
 
-out_dir = sys.argv[1]
-sb = Image.open(os.path.join(out_dir, "ios_storyboard.png")).convert("RGBA")
-w, h = sb.size
-label_h = 44
-frames = []
-out_names = {0: "first_0.png", 50: "middle_50.png", 100: "end_100.png"}
-for pct in (0, 50, 100):
-    ios = Image.open(os.path.join(out_dir, f"ios_native_{pct}.png")).convert("RGBA").resize((w, h))
-    and_im = Image.open(os.path.join(out_dir, f"android_native_{pct}.png")).convert("RGBA").resize((w, h))
-    flt = Image.open(os.path.join(out_dir, f"flutter_splash_{pct}.png")).convert("RGBA").resize((w, h))
-    strip = Image.new("RGBA", (w * 4, h + label_h), (24, 24, 27, 255))
-    draw = ImageDraw.Draw(strip)
-    titles = ["iOS Storyboard (0%)", f"iOS Native ({pct}%)", f"Android Native ({pct}%)", f"Flutter ({pct}%)"]
-    for i, (title, im) in enumerate(zip(titles, [sb, ios, and_im, flt])):
-        strip.paste(im, (i * w, label_h))
-        draw.text((i * w + 20, 12), title, fill=(255, 255, 255, 255))
-    strip.save(os.path.join(out_dir, out_names[pct]))
-    frames.append(strip.convert("P", palette=Image.Palette.ADAPTIVE))
-frames[0].save(os.path.join(out_dir, "flow.gif"), save_all=True, append_images=frames[1:], duration=800, loop=0)
+out_dir, project, flavor = sys.argv[1], sys.argv[2], sys.argv[3]
+prefix = f"{project}_{flavor}"
 
-for f in os.listdir(out_dir):
-    if f not in ("first_0.png", "middle_50.png", "end_100.png", "flow.gif"):
-        os.remove(os.path.join(out_dir, f))
-print("Saved first_0.png, middle_50.png, end_100.png, and flow.gif")
+for sub in ("android", "ios", "flutter"):
+    os.makedirs(os.path.join(out_dir, sub), exist_ok=True)
+
+moves = {
+    "android_native_0.png": os.path.join("android", f"{prefix}_android_first_0.png"),
+    "android_native_50.png": os.path.join("android", f"{prefix}_android_middle_50.png"),
+    "android_native_100.png": os.path.join("android", f"{prefix}_android_end_100.png"),
+    "android_native.gif": os.path.join("android", f"{prefix}_android_flow.gif"),
+    "ios_storyboard.png": os.path.join("ios", f"{prefix}_ios_storyboard.png"),
+    "ios_native_0.png": os.path.join("ios", f"{prefix}_ios_first_0.png"),
+    "ios_native_50.png": os.path.join("ios", f"{prefix}_ios_middle_50.png"),
+    "ios_native_100.png": os.path.join("ios", f"{prefix}_ios_end_100.png"),
+    "flutter_splash_0.png": os.path.join("flutter", f"{prefix}_flutter_first_0.png"),
+    "flutter_splash_50.png": os.path.join("flutter", f"{prefix}_flutter_middle_50.png"),
+    "flutter_splash_100.png": os.path.join("flutter", f"{prefix}_flutter_end_100.png"),
+    "flutter_splash.gif": os.path.join("flutter", f"{prefix}_flutter_flow.gif"),
+}
+
+for src_name, dst_rel in moves.items():
+    src = os.path.join(out_dir, src_name)
+    dst = os.path.join(out_dir, dst_rel)
+    if os.path.exists(src):
+        shutil.move(src, dst)
+
+ios_flow_frames = [
+    os.path.join(out_dir, "ios", f"{prefix}_ios_storyboard.png"),
+    os.path.join(out_dir, "ios", f"{prefix}_ios_first_0.png"),
+    os.path.join(out_dir, "ios", f"{prefix}_ios_middle_50.png"),
+    os.path.join(out_dir, "ios", f"{prefix}_ios_end_100.png"),
+]
+if all(os.path.exists(p) for p in ios_flow_frames):
+    imgs = [Image.open(p).convert("P", palette=Image.Palette.ADAPTIVE) for p in ios_flow_frames]
+    imgs[0].save(
+        os.path.join(out_dir, "ios", f"{prefix}_ios_flow.gif"),
+        save_all=True,
+        append_images=imgs[1:],
+        duration=800,
+        loop=0,
+    )
+
+raw_ios_gif = os.path.join(out_dir, "ios_native.gif")
+if os.path.exists(raw_ios_gif):
+    os.remove(raw_ios_gif)
+
+print(f"Organized per-platform previews for {project}/{flavor}")
 ''';
-  final res = Process.runSync('python3', ['-c', py, outDir]);
+  final res = Process.runSync('python3', ['-c', py, outDir, projectName, flavor]);
   stdout.write(res.stdout);
   if (res.exitCode != 0) stderr.writeln(res.stderr);
 }
