@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
 import 'package:flutter_custom_native_splash/src/ios_ir_renderer.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
+import 'package:image/image.dart' as img;
 
 /// Generates iOS native splash files (`LaunchScreen.storyboard`,
 /// `AppDelegate.swift`, and `Info.plist` scene manifest).
@@ -562,6 +564,15 @@ private final class SplashViewController: UIViewController {
       config.iosLaunchImageName,
     );
 
+    _writeStoryboardBoxImages(
+        iosDirPath: iosDir.path, ir: ir, written: written);
+    final defaultPrebaked = _prebakeStoryboardFrostedBg(
+      projectRoot: projectRoot,
+      iosDirPath: iosDir.path,
+      ir: ir,
+      flavorTag: 'default',
+      written: written,
+    );
     final storyboardFile =
         File('${iosDir.path}/Base.lproj/LaunchScreen.storyboard')
           ..parent.createSync(recursive: true)
@@ -569,20 +580,36 @@ private final class SplashViewController: UIViewController {
             IosIrRenderer.buildLaunchScreenStoryboard(
               ir: ir,
               assets: assets,
+              prebakedBgName: defaultPrebaked,
             ),
           );
     written.add(storyboardFile.path);
 
+    final flavorPrebakedMap = <String, String?>{};
     if (flavorIrs != null) {
       for (final entry in flavorIrs.entries) {
         final flavorSb = File(
           '${iosDir.path}/LaunchScreen-${entry.key}.storyboard',
         );
+        _writeStoryboardBoxImages(
+          iosDirPath: iosDir.path,
+          ir: entry.value.ir,
+          written: written,
+        );
+        final flavorPrebaked = _prebakeStoryboardFrostedBg(
+          projectRoot: projectRoot,
+          iosDirPath: iosDir.path,
+          ir: entry.value.ir,
+          flavorTag: entry.key,
+          written: written,
+        );
+        flavorPrebakedMap[entry.key] = flavorPrebaked;
         if (flavorSb.existsSync()) {
           flavorSb.writeAsStringSync(
             IosIrRenderer.buildLaunchScreenStoryboard(
               ir: entry.value.ir,
               assets: entry.value.assets,
+              prebakedBgName: flavorPrebaked,
             ),
           );
           written.add(flavorSb.path);
@@ -590,24 +617,363 @@ private final class SplashViewController: UIViewController {
       }
     }
 
-    final appDelegateFile = File('${iosDir.path}/AppDelegate.swift')
-      ..writeAsStringSync(
-        IosIrRenderer.buildAppDelegateSwift(
-          config: config,
-          ir: ir,
-          assets: assets,
-          flavorIrs: flavorIrs,
-        ),
-      );
+    final overlay = IosIrRenderer.buildSplashOverlaySwift(
+      config: config,
+      ir: ir,
+      assets: assets,
+      flavorIrs: flavorIrs,
+      prebakedBgName: defaultPrebaked,
+      flavorPrebakedBgNames: flavorPrebakedMap,
+    );
+    final appDelegateFile = File('${iosDir.path}/AppDelegate.swift');
+    appDelegateFile.writeAsStringSync(
+      injectSplashOverlay(
+        appDelegateFile.existsSync()
+            ? appDelegateFile.readAsStringSync()
+            : null,
+        overlay,
+      ),
+    );
     written.add(appDelegateFile.path);
 
     final infoPlistFile = File('${iosDir.path}/Info.plist');
     if (infoPlistFile.existsSync()) {
-      final updated = updateInfoPlist(infoPlistFile.readAsStringSync());
-      infoPlistFile.writeAsStringSync(updated);
+      infoPlistFile.writeAsStringSync(
+        revertLegacySceneDelegate(infoPlistFile.readAsStringSync()),
+      );
       written.add(infoPlistFile.path);
     }
 
     return written;
+  }
+
+  static const String _defaultAppDelegate = '''
+import Flutter
+import UIKit
+
+@main
+@objc class AppDelegate: FlutterAppDelegate {
+  override func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+  ) -> Bool {
+    GeneratedPluginRegistrant.register(with: self)
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+}
+''';
+
+  /// Inserts or replaces the generated splash overlay block in an existing
+  /// `AppDelegate.swift`, keeping the app's own code, and makes
+  /// `didFinishLaunchingWithOptions` call `SplashOverlay.install()`.
+  static String injectSplashOverlay(String? appDelegate, String overlay) {
+    var source = appDelegate ?? _defaultAppDelegate;
+    final isLegacyGenerated = !source.contains(
+          IosIrRenderer.overlayBeginMarker,
+        ) &&
+        source.contains('class SplashViewController') &&
+        source.contains('class SceneDelegate');
+    if (isLegacyGenerated) source = _defaultAppDelegate;
+
+    final begin = source.indexOf(IosIrRenderer.overlayBeginMarker);
+    final end = source.indexOf(IosIrRenderer.overlayEndMarker);
+    if (begin >= 0 && end > begin) {
+      source = source.substring(0, begin) +
+          overlay.trimRight() +
+          source.substring(end + IosIrRenderer.overlayEndMarker.length);
+    } else {
+      source = '${source.trimRight()}\n\n${overlay.trimRight()}\n';
+    }
+
+    if (!source.contains('SplashOverlay.install()')) {
+      final launch = RegExp(
+        r'didFinishLaunchingWithOptions[^{]*\{',
+      ).firstMatch(source);
+      if (launch != null) {
+        source = source.replaceRange(
+          launch.end,
+          launch.end,
+          '\n    SplashOverlay.install()',
+        );
+      }
+    }
+    return source;
+  }
+
+  /// Restores `FlutterSceneDelegate` if an older version of this package
+  /// replaced it with a generated `SceneDelegate`.
+  static String revertLegacySceneDelegate(String plist) {
+    const legacy = '<string>\$(PRODUCT_MODULE_NAME).SceneDelegate</string>';
+    if (!plist.contains(legacy)) return plist;
+    final storyboard = plist.contains('<key>UIMainStoryboardFile</key>')
+        ? '\n\t\t\t\t\t<key>UISceneStoryboardFile</key>\n'
+            '\t\t\t\t\t<string>Main</string>'
+        : '';
+    return plist.replaceFirst(
+      legacy,
+      '<string>FlutterSceneDelegate</string>$storyboard',
+    );
+  }
+
+  static void _writeStoryboardBoxImages({
+    required String iosDirPath,
+    required SplashScreenIr ir,
+    required List<String> written,
+  }) {
+    final found = <String, ({double radius, SplashColor color})>{};
+
+    void walk(SplashNode n) {
+      switch (n) {
+        case DecoratedBoxNode(:final color, :final borderRadius, :final child):
+          if (color != null && borderRadius > 0) {
+            found[IosIrRenderer.boxImageName(borderRadius, color)] =
+                (radius: borderRadius.toDouble(), color: color);
+          }
+          if (child != null) walk(child);
+        case SafeAreaNode(:final child):
+        case CenterNode(:final child):
+        case AlignNode(:final child):
+        case ExpandedNode(:final child):
+        case SizedBoxNode(:final child):
+        case PaddingNode(:final child):
+        case ClipRRectNode(:final child):
+        case BlurNode(:final child):
+          if (child != null) walk(child);
+        case PositionedNode(:final child):
+          walk(child);
+        case StackNode(:final children):
+        case ColumnNode(:final children):
+        case RowNode(:final children):
+          children.forEach(walk);
+        default:
+          break;
+      }
+    }
+
+    walk(ir.root);
+
+    for (final entry in found.entries) {
+      final name = entry.key;
+      final r = entry.value.radius.round();
+      final c = entry.value.color;
+      const outScale = 3;
+      const ss = 4; // supersampling for smooth anti-aliased corners
+      final px = (2 * r + 1) * outScale;
+      final big = px * ss;
+      final canvas = img.Image(width: big, height: big, numChannels: 4);
+      img.fillRect(
+        canvas,
+        x1: 0,
+        y1: 0,
+        x2: big - 1,
+        y2: big - 1,
+        color: img.ColorRgba8(c.red, c.green, c.blue, c.alpha),
+        radius: r * outScale * ss,
+      );
+      final small = img.copyResize(
+        canvas,
+        width: px,
+        height: px,
+        interpolation: img.Interpolation.average,
+      );
+      final setDir = Directory('$iosDirPath/Assets.xcassets/$name.imageset')
+        ..createSync(recursive: true);
+      final png = File('${setDir.path}/$name.png')
+        ..writeAsBytesSync(img.encodePng(small));
+      final json = File('${setDir.path}/Contents.json')..writeAsStringSync('''{
+  "images" : [
+    {
+      "filename" : "$name.png",
+      "idiom" : "universal",
+      "scale" : "3x",
+      "resizing" : {
+        "mode" : "9-part",
+        "center" : {
+          "mode" : "tile",
+          "width" : $outScale,
+          "height" : $outScale
+        },
+        "cap-insets" : {
+          "bottom" : ${r * outScale},
+          "top" : ${r * outScale},
+          "right" : ${r * outScale},
+          "left" : ${r * outScale}
+        }
+      }
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+''');
+      written.add(png.path);
+      written.add(json.path);
+    }
+  }
+
+  static String? _prebakeStoryboardFrostedBg({
+    required String projectRoot,
+    required String iosDirPath,
+    required SplashScreenIr ir,
+    required String flavorTag,
+    required List<String> written,
+  }) {
+    ImageAssetNode? bgNode;
+    BlurNode? blurNode;
+    DecoratedBoxNode? boxNode;
+    double padLeft = 40;
+    double padRight = 40;
+    double clipRadius = 38;
+
+    void walk(SplashNode n, {bool inBlur = false, double? pL, double? pR}) {
+      switch (n) {
+        case ImageAssetNode() when n.fit == 'cover' && bgNode == null:
+          bgNode = n;
+        case PaddingNode(:final padding, :final child):
+          if (child != null) {
+            walk(child, inBlur: inBlur, pL: padding.left, pR: padding.right);
+          }
+        case ClipRRectNode(:final borderRadius, :final child):
+          if (borderRadius > 0) clipRadius = borderRadius;
+          if (child != null) walk(child, inBlur: inBlur, pL: pL, pR: pR);
+        case BlurNode(:final child):
+          blurNode ??= n;
+          if (pL != null) padLeft = pL;
+          if (pR != null) padRight = pR;
+          if (child != null) walk(child, inBlur: true);
+        case DecoratedBoxNode(:final child) when inBlur && boxNode == null:
+          boxNode = n;
+          if (child != null) walk(child, inBlur: true);
+        case SafeAreaNode(:final child):
+        case CenterNode(:final child):
+        case AlignNode(:final child):
+        case ExpandedNode(:final child):
+        case SizedBoxNode(:final child):
+          if (child != null) walk(child, inBlur: inBlur, pL: pL, pR: pR);
+        case PositionedNode(:final child):
+          walk(child, inBlur: inBlur, pL: pL, pR: pR);
+        case StackNode(:final children):
+        case ColumnNode(:final children):
+        case RowNode(:final children):
+          for (final c in children) {
+            walk(c, inBlur: inBlur, pL: pL, pR: pR);
+          }
+        default:
+          break;
+      }
+    }
+
+    walk(ir.root);
+    if (bgNode == null || blurNode == null) return null;
+
+    final bgFile = File('$projectRoot/${bgNode!.assetPath}');
+    if (!bgFile.existsSync()) return null;
+    final decoded = img.decodeImage(bgFile.readAsBytesSync());
+    if (decoded == null) return null;
+
+    const s = 2;
+    const w = 393 * s;
+    const h = 852 * s;
+    // Center-crop cover resize to 786x1704
+    final scale = math.max(w / decoded.width, h / decoded.height);
+    final rw = (decoded.width * scale).round();
+    final rh = (decoded.height * scale).round();
+    final resized = img.copyResize(
+      decoded,
+      width: rw,
+      height: rh,
+      interpolation: img.Interpolation.linear,
+    );
+    final canvas = img.copyCrop(
+      resized,
+      x: (rw - w) ~/ 2,
+      y: (rh - h) ~/ 2,
+      width: w,
+      height: h,
+    );
+
+    // Compute card rect (matching Flutter SafeArea + 48 top + Expanded Center + bottom tip)
+    final cardX = (padLeft * s).round();
+    final cardW = w - ((padLeft + padRight) * s).round();
+    final cardH = (278 * s).round();
+    final cardY = (278 * s).round();
+    final rad = (math.max(clipRadius, boxNode?.borderRadius ?? 0) * s).round();
+
+    const margin = 48;
+    final mx = math.max(0, cardX - margin);
+    final my = math.max(0, cardY - margin);
+    final mw = math.min(w - mx, cardW + margin * 2);
+    final mh = math.min(h - my, cardH + margin * 2);
+    final cropped = img.copyCrop(canvas, x: mx, y: my, width: mw, height: mh);
+    final small = img.copyResize(
+      cropped,
+      width: math.max(1, mw ~/ 4),
+      height: math.max(1, mh ~/ 4),
+      interpolation: img.Interpolation.linear,
+    );
+    final smallBlur = img.gaussianBlur(small, radius: 12);
+    final blurred = img.copyResize(
+      smallBlur,
+      width: mw,
+      height: mh,
+      interpolation: img.Interpolation.linear,
+    );
+
+    final tint = boxNode?.color;
+    final ta = tint != null ? tint.alpha / 255.0 : 0.0;
+    final tr = tint?.red ?? 255;
+    final tg = tint?.green ?? 255;
+    final tb = tint?.blue ?? 255;
+
+    for (var py = 0; py < cardH; py++) {
+      for (var px = 0; px < cardW; px++) {
+        // Rounded rect hit test
+        var inside = true;
+        if (rad > 0) {
+          final dx = px < rad
+              ? rad - px
+              : (px >= cardW - rad ? px - (cardW - rad - 1) : 0);
+          final dy = py < rad
+              ? rad - py
+              : (py >= cardH - rad ? py - (cardH - rad - 1) : 0);
+          if (dx > 0 && dy > 0 && dx * dx + dy * dy > rad * rad) {
+            inside = false;
+          }
+        }
+        if (!inside) continue;
+        final bp = blurred.getPixel(cardX - mx + px, cardY - my + py);
+        final nr = (bp.r * (1 - ta) + tr * ta).round().clamp(0, 255);
+        final ng = (bp.g * (1 - ta) + tg * ta).round().clamp(0, 255);
+        final nb = (bp.b * (1 - ta) + tb * ta).round().clamp(0, 255);
+        canvas.setPixelRgba(cardX + px, cardY + py, nr, ng, nb, 255);
+      }
+    }
+
+    final cleanTag = flavorTag.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+    final imgName = 'splash_sb_bg_$cleanTag';
+    final imgSetDir = Directory('$iosDirPath/Assets.xcassets/$imgName.imageset')
+      ..createSync(recursive: true);
+    final outFile = File('${imgSetDir.path}/$imgName.png')
+      ..writeAsBytesSync(img.encodePng(canvas));
+    final jsonFile = File('${imgSetDir.path}/Contents.json')
+      ..writeAsStringSync('''{
+  "images" : [
+    {
+      "filename" : "$imgName.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+''');
+    written.add(outFile.path);
+    written.add(jsonFile.path);
+    return imgName;
   }
 }

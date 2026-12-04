@@ -16,8 +16,94 @@ if [[ "$FLAVOR" != "default" && "$FLAVOR" != "general" && -f "$IOS_RUNNER/Launch
   SB_NAME="LaunchScreen-${FLAVOR}"
 fi
 
-# 1. Compile Assets.xcassets
-xcrun actool "$IOS_RUNNER/Assets.xcassets" \
+# 1. Copy Assets.xcassets to temp dir and rasterize any SVG imagesets to 2x PNG for Storyboard
+ASSETS_TMP="$WORK_DIR/Assets.xcassets"
+cp -R "$IOS_RUNNER/Assets.xcassets" "$ASSETS_TMP"
+python3 - "$ASSETS_TMP" << 'PYEOF'
+import json, os, re, sys, xml.etree.ElementTree as ET
+from PIL import Image, ImageDraw
+
+assets_dir = sys.argv[1]
+def parse_d(d):
+    toks = re.findall(r"[MLHVCZmlhvcz]|-?[0-9]*\.?[0-9]+", d)
+    subs, cur, cx, cy, sx, sy, i, cmd = [], [], 0.0, 0.0, 0.0, 0.0, 0, ""
+    def num():
+        nonlocal i
+        v = float(toks[i]); i += 1; return v
+    while i < len(toks):
+        if toks[i].isalpha():
+            cmd = toks[i]; i += 1
+            if cmd in ("Z", "z"):
+                if cur: cur.append((sx, sy)); subs.append(cur); cur = []
+                cx, cy = sx, sy
+            continue
+        if cmd in ("M", "m"):
+            if cur: subs.append(cur)
+            nx, ny = num(), num()
+            if cmd == "m": nx += cx; ny += cy
+            cx, cy, sx, sy = nx, ny, nx, ny
+            cur = [(cx, cy)]
+            cmd = "L" if cmd == "M" else "l"
+        elif cmd in ("L", "l"):
+            nx, ny = num(), num()
+            if cmd == "l": nx += cx; ny += cy
+            cx, cy = nx, ny; cur.append((cx, cy))
+        elif cmd in ("H", "h"):
+            cx = num() + (cx if cmd == "h" else 0); cur.append((cx, cy))
+        elif cmd in ("V", "v"):
+            cy = num() + (cy if cmd == "v" else 0); cur.append((cx, cy))
+        elif cmd in ("C", "c"):
+            x1, y1, x2, y2, x3, y3 = num(), num(), num(), num(), num(), num()
+            if cmd == "c": x1 += cx; y1 += cy; x2 += cx; y2 += cy; x3 += cx; y3 += cy
+            p0 = (cx, cy)
+            for s_i in range(1, 17):
+                t = s_i / 16.0; mt = 1.0 - t
+                cur.append((
+                    mt**3*p0[0] + 3*mt**2*t*x1 + 3*mt*t**2*x2 + t**3*x3,
+                    mt**3*p0[1] + 3*mt**2*t*y1 + 3*mt*t**2*y2 + t**3*y3,
+                ))
+            cx, cy = x3, y3
+        else:
+            i += 1
+    if cur: subs.append(cur)
+    return subs
+
+for root_d, _, files in os.walk(assets_dir):
+    if not root_d.endswith(".imageset"):
+        continue
+    svgs = [f for f in files if f.endswith(".svg")]
+    pngs = [f for f in files if f.endswith(".png")]
+    if svgs and not pngs:
+        svg_p = os.path.join(root_d, svgs[0])
+        base = os.path.splitext(svgs[0])[0]
+        try:
+            sroot = ET.parse(svg_p).getroot()
+            vb = sroot.attrib.get("viewBox", "0 0 24 24").split()
+            vw, vh = float(vb[2]), float(vb[3])
+            tw, th = int(vw * 2), int(vh * 2)
+            im = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+            sd = ImageDraw.Draw(im)
+            for pel in sroot.iter():
+                if pel.tag.endswith("path") and pel.attrib.get("d"):
+                    sw = max(1, int(round(float(pel.attrib.get("stroke-width", "1.5")) * 2)))
+                    for sp in parse_d(pel.attrib["d"]):
+                        pts = [(px * 2, py * 2) for px, py in sp]
+                        if len(pts) >= 2:
+                            sd.line(pts, fill=(0, 0, 0, 255), width=sw, joint="curve")
+            png_name = f"{base}@2x.png"
+            im.save(os.path.join(root_d, png_name))
+            os.remove(svg_p)
+            cj = os.path.join(root_d, "Contents.json")
+            with open(cj, "w") as f:
+                json.dump({
+                    "images": [{"filename": png_name, "idiom": "universal", "scale": "2x"}],
+                    "info": {"author": "xcode", "version": 1}
+                }, f, indent=2)
+        except Exception:
+            pass
+PYEOF
+
+xcrun actool "$ASSETS_TMP" \
   --compile "$WORK_DIR/PreviewApp.app" \
   --platform iphonesimulator \
   --minimum-deployment-target 13.0 \
@@ -160,6 +246,7 @@ cat > "$WORK_DIR/PreviewApp.app/Info.plist" << 'PLIST'
 </dict>
 </plist>
 PLIST
+/usr/libexec/PlistBuddy -c "Add :UILaunchStoryboardName string $SB_NAME" "$WORK_DIR/PreviewApp.app/Info.plist"
 
 SDK_PATH=$(xcrun --sdk iphonesimulator --show-sdk-path)
 ARCH=$(uname -m)
@@ -168,12 +255,17 @@ xcrun -sdk iphonesimulator swiftc \
   -target "$TARGET" \
   -sdk "$SDK_PATH" \
   -parse-as-library \
-  -framework UIKit -framework QuartzCore \
+  -framework UIKit -framework QuartzCore -framework CoreImage \
   "$WORK_DIR/main.swift" \
   -o "$WORK_DIR/PreviewApp.app/PreviewApp"
 codesign --force --sign - "$WORK_DIR/PreviewApp.app" >/dev/null 2>&1 || true
 
 # 5. Install and launch on booted iOS Simulator, copy PNGs + build GIF
+if ! xcrun simctl list devices booted | grep -q "(Booted)"; then
+  SIM_ID=$(xcrun simctl list devices available | grep -m1 "iPhone 16 Pro (" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+  xcrun simctl boot "$SIM_ID"
+  xcrun simctl bootstatus "$SIM_ID" >/dev/null
+fi
 xcrun simctl install booted "$WORK_DIR/PreviewApp.app"
 DATA_DIR=$(xcrun simctl get_app_container booted com.splashpreview.app data)
 rm -f "$DATA_DIR/Documents/_done.txt"

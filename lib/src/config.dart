@@ -7,8 +7,9 @@ class SplashConfig {
     this.percentTextColorHex = '#111827',
     this.showProgressBar = true,
     this.showPercentText = true,
-    this.minDurationMs = 1000,
+    this.minDurationMs = 0,
     this.maxTimeoutMs = 8000,
+    this.nativeProgressMax = 100,
     this.progressAnimMs = 220,
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
     this.androidPackageName,
@@ -43,6 +44,9 @@ class SplashConfig {
 
   /// Safety timeout in milliseconds before the native splash auto-dismisses.
   final int maxTimeoutMs;
+
+  /// Highest percent the native progress bar reaches (1-100).
+  final int nativeProgressMax;
 
   /// Progress bar animation duration in milliseconds.
   final int progressAnimMs;

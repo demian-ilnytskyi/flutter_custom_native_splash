@@ -29,25 +29,24 @@ abstract final class FlutterCustomNativeSplash {
   }
 
   /// Reports Flutter startup progress (`0`..`100`) to the native splash UI.
-  static Future<void> setProgress(
-    int progress, {
-    MethodChannel? channel,
-  }) async {
+  static void setProgress(int progress, {MethodChannel? channel}) {
     final clamped = progress.clamp(0, 100);
     percent.value = clamped;
-    try {
-      await (channel ?? _channel).invokeMethod<void>('setProgress', clamped);
-    } on MissingPluginException {
-      // Native splash handler not attached (e.g. tests or other platforms).
-    } on PlatformException {
-      // Ignore platform channel errors during startup.
-    }
+    unawaited(_invoke('setProgress', clamped, channel));
   }
 
   /// Signals the native splash screen to finish and show the Flutter view.
-  static Future<void> hide({MethodChannel? channel}) async {
+  static void hide({MethodChannel? channel}) {
+    unawaited(_invoke('hideSplash', null, channel));
+  }
+
+  static Future<void> _invoke(
+    String method,
+    Object? arguments,
+    MethodChannel? channel,
+  ) async {
     try {
-      await (channel ?? _channel).invokeMethod<void>('hideSplash');
+      await (channel ?? _channel).invokeMethod<void>(method, arguments);
     } on MissingPluginException {
       // Native splash handler not attached (e.g. tests or other platforms).
     } on PlatformException {
@@ -55,31 +54,18 @@ abstract final class FlutterCustomNativeSplash {
     }
   }
 
-  /// Waits for the first Flutter frame (with a fallback if engine is headless),
-  /// ramps [startPercent] -> 100%, then hides the native splash.
-  static void completeAfterFirstFrame({
-    int startPercent = 80,
-    int stepPercent = 2,
-    Duration tickInterval = const Duration(milliseconds: 100),
-    MethodChannel? channel,
-  }) {
-    var started = false;
-    void startRamp() {
-      if (started) return;
-      started = true;
-      var current = startPercent.clamp(0, 99);
-      Timer.periodic(tickInterval, (timer) async {
-        current += stepPercent;
-        if (current < 100) {
-          unawaited(setProgress(current, channel: channel));
-          return;
-        }
-        timer.cancel();
-        await hide(channel: channel);
-      });
+  /// Hides the native splash as soon as Flutter renders its first frame
+  /// (with a short fallback for headless engines).
+  static void completeAfterFirstFrame({MethodChannel? channel}) {
+    var done = false;
+    void complete() {
+      if (done) return;
+      done = true;
+      setProgress(100, channel: channel);
+      hide(channel: channel);
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => startRamp());
-    Timer(tickInterval * 2, startRamp);
+    WidgetsBinding.instance.addPostFrameCallback((_) => complete());
+    Timer(const Duration(milliseconds: 200), complete);
   }
 }

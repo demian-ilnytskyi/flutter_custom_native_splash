@@ -41,8 +41,10 @@ void main() {
         return null;
       });
 
-      await FlutterCustomNativeSplash.setProgress(33);
-      await FlutterCustomNativeSplash.hide();
+      FlutterCustomNativeSplash.setProgress(33);
+      await Future<void>.delayed(Duration.zero);
+      FlutterCustomNativeSplash.hide();
+      await Future<void>.delayed(Duration.zero);
 
       expect(calls.length, 2);
       expect(calls[0].method, 'setProgress');
@@ -77,10 +79,14 @@ void main() {
             .setMockMethodCallHandler(channel, null);
       });
 
-      await FlutterCustomNativeSplash.setProgress(-10, channel: channel);
-      await FlutterCustomNativeSplash.setProgress(45, channel: channel);
-      await FlutterCustomNativeSplash.setProgress(150, channel: channel);
-      await FlutterCustomNativeSplash.hide(channel: channel);
+      FlutterCustomNativeSplash.setProgress(-10, channel: channel);
+      await Future<void>.delayed(Duration.zero);
+      FlutterCustomNativeSplash.setProgress(45, channel: channel);
+      await Future<void>.delayed(Duration.zero);
+      FlutterCustomNativeSplash.setProgress(150, channel: channel);
+      await Future<void>.delayed(Duration.zero);
+      FlutterCustomNativeSplash.hide(channel: channel);
+      await Future<void>.delayed(Duration.zero);
 
       expect(calls.length, 4);
       expect(calls[0].method, 'setProgress');
@@ -92,8 +98,10 @@ void main() {
 
     test('setProgress and hide ignore MissingPluginException', () async {
       const channel = MethodChannel('missing_splash_channel');
-      await FlutterCustomNativeSplash.setProgress(50, channel: channel);
-      await FlutterCustomNativeSplash.hide(channel: channel);
+      FlutterCustomNativeSplash.setProgress(50, channel: channel);
+      await Future<void>.delayed(Duration.zero);
+      FlutterCustomNativeSplash.hide(channel: channel);
+      await Future<void>.delayed(Duration.zero);
     });
 
     test('setProgress and hide ignore PlatformException', () async {
@@ -107,12 +115,14 @@ void main() {
             .setMockMethodCallHandler(channel, null);
       });
 
-      await FlutterCustomNativeSplash.setProgress(50, channel: channel);
-      await FlutterCustomNativeSplash.hide(channel: channel);
+      FlutterCustomNativeSplash.setProgress(50, channel: channel);
+      await Future<void>.delayed(Duration.zero);
+      FlutterCustomNativeSplash.hide(channel: channel);
+      await Future<void>.delayed(Duration.zero);
     });
 
     testWidgets(
-      'completeAfterFirstFrame ramps progress after frame and hides splash',
+      'completeAfterFirstFrame hides splash right after first frame',
       (tester) async {
         final calls = <MethodCall>[];
         const channel = MethodChannel('frame_splash_channel');
@@ -128,24 +138,15 @@ void main() {
 
         await tester.pumpWidget(const MaterialApp(home: SizedBox()));
 
-        FlutterCustomNativeSplash.completeAfterFirstFrame(
-          startPercent: 95,
-          stepPercent: 3,
-          tickInterval: const Duration(milliseconds: 20),
-          channel: channel,
-        );
+        FlutterCustomNativeSplash.completeAfterFirstFrame(channel: channel);
 
-        // Trigger post-frame callback.
         await tester.pump();
-        // Tick 1: 95 + 3 = 98 -> setProgress(98)
-        await tester.pump(const Duration(milliseconds: 20));
-        // Tick 2: 98 + 3 = 101 >= 100 -> cancel timer + hideSplash
-        await tester.pump(const Duration(milliseconds: 20));
 
-        expect(calls.length, 2);
-        expect(calls[0].method, 'setProgress');
-        expect(calls[0].arguments, 98);
-        expect(calls[1].method, 'hideSplash');
+        expect(calls.map((c) => c.method), ['setProgress', 'hideSplash']);
+        expect(calls[0].arguments, 100);
+
+        await tester.pump(const Duration(seconds: 1));
+        expect(calls, hasLength(2));
       },
     );
   });

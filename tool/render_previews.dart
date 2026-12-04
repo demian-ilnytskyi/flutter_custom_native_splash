@@ -85,7 +85,7 @@ void _renderFlutterIrPreview(
 ) {
   final specPath = p.join(outDir, '_flutter_ir.json');
   File(specPath).writeAsStringSync(_encodeIrJson(ir.root, projectRoot));
-  final pyScript = '''
+  final pyScript = r'''
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -238,7 +238,8 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         cx = x
         for c in n["children"]:
             cw = (rw / ec) if c["k"] == "exp" else measure(c, w, h)[0]
-            render(c, cx, y, cw, h, canvas, draw, pct, 0)
+            _, ch = measure(c, cw, h)
+            render(c, cx, y + (h - ch) / 2, cw, ch, canvas, draw, pct, 0)
             cx += cw
     elif k == "img":
         fp = os.path.join(project_root, n["path"])
@@ -255,9 +256,77 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
                 im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.LANCZOS)
                 canvas.alpha_composite(im, (int(x*S + (tw - im.width)/2), int(y*S + (th - im.height)/2)))
     elif k == "svg":
-        cx, cy = (x + w/2)*S, (y + h/2)*S
-        r = min(w, h)*0.3*S
-        draw.ellipse([cx-r, cy-r, cx+r, cy+r], fill=(20, 20, 20, 255))
+        fp = os.path.join(project_root, n["path"])
+        tw, th = max(1, int(w*S)), max(1, int(h*S))
+        im = _svg_cache.get((fp, tw, th)) if "_svg_cache" in globals() else None
+        if im is None and os.path.exists(fp):
+            import re, xml.etree.ElementTree as ET
+            def _parse_d(d):
+                toks = re.findall(r"[MLHVCZmlhvcz]|-?[0-9]*\.?[0-9]+", d)
+                subs, cur, cx, cy, sx, sy, i, cmd = [], [], 0.0, 0.0, 0.0, 0.0, 0, ""
+                def num():
+                    nonlocal i
+                    v = float(toks[i]); i += 1; return v
+                while i < len(toks):
+                    if toks[i].isalpha():
+                        cmd = toks[i]; i += 1
+                        if cmd in ("Z", "z"):
+                            if cur: cur.append((sx, sy)); subs.append(cur); cur = []
+                            cx, cy = sx, sy
+                        continue
+                    if cmd in ("M", "m"):
+                        if cur: subs.append(cur)
+                        nx, ny = num(), num()
+                        if cmd == "m": nx += cx; ny += cy
+                        cx, cy, sx, sy = nx, ny, nx, ny
+                        cur = [(cx, cy)]
+                        cmd = "L" if cmd == "M" else "l"
+                    elif cmd in ("L", "l"):
+                        nx, ny = num(), num()
+                        if cmd == "l": nx += cx; ny += cy
+                        cx, cy = nx, ny; cur.append((cx, cy))
+                    elif cmd in ("H", "h"):
+                        cx = num() + (cx if cmd == "h" else 0); cur.append((cx, cy))
+                    elif cmd in ("V", "v"):
+                        cy = num() + (cy if cmd == "v" else 0); cur.append((cx, cy))
+                    elif cmd in ("C", "c"):
+                        x1, y1, x2, y2, x3, y3 = num(), num(), num(), num(), num(), num()
+                        if cmd == "c": x1 += cx; y1 += cy; x2 += cx; y2 += cy; x3 += cx; y3 += cy
+                        p0 = (cx, cy)
+                        for s_i in range(1, 17):
+                            t = s_i / 16.0; mt = 1.0 - t
+                            cur.append((
+                                mt**3*p0[0] + 3*mt**2*t*x1 + 3*mt*t**2*x2 + t**3*x3,
+                                mt**3*p0[1] + 3*mt**2*t*y1 + 3*mt*t**2*y2 + t**3*y3,
+                            ))
+                        cx, cy = x3, y3
+                    else:
+                        i += 1
+                if cur: subs.append(cur)
+                return subs
+            try:
+                sroot = ET.parse(fp).getroot()
+                vb = sroot.attrib.get("viewBox", f"0 0 {sroot.attrib.get('width', '24')} {sroot.attrib.get('height', '24')}").split()
+                vw, vh = float(vb[2]), float(vb[3])
+                sx_r, sy_r = tw / vw, th / vh
+                im = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+                sd = ImageDraw.Draw(im)
+                for pel in sroot.iter():
+                    if pel.tag.endswith("path") and pel.attrib.get("d"):
+                        sw = max(1, int(round(float(pel.attrib.get("stroke-width", "1.5")) * sx_r)))
+                        for sp in _parse_d(pel.attrib["d"]):
+                            pts = [(px * sx_r, py * sy_r) for px, py in sp]
+                            if len(pts) >= 2:
+                                sd.line(pts, fill=(0, 0, 0, 255), width=sw, joint="curve")
+                globals().setdefault("_svg_cache", {})[(fp, tw, th)] = im
+            except Exception:
+                im = None
+        if im is not None:
+            canvas.alpha_composite(im, (int(x*S), int(y*S)))
+        else:
+            cx, cy = (x + w/2)*S, (y + h/2)*S
+            r = min(w, h)*0.3*S
+            draw.ellipse([cx-r, cy-r, cx+r, cy+r], fill=(20, 20, 20, 255))
     elif k == "text":
         f = load_font(n["fs"]*S, n.get("fw", 400) >= 600)
         col = rgba(n["color"])
@@ -409,9 +478,80 @@ for f in os.listdir(out_dir):
     if os.path.isfile(fp) and f.endswith((".png", ".gif")):
         os.remove(fp)
 
+def compare_images(im_a, im_b):
+    a = im_a.convert("RGB")
+    b = im_b.convert("RGB").resize(a.size, Image.Resampling.BILINEAR)
+    pa = a.tobytes()
+    pb = b.tobytes()
+    n = len(pa)
+    total_diff = 0
+    close_px = 0
+    for i in range(0, n, 3):
+        dr = abs(pa[i] - pb[i])
+        dg = abs(pa[i + 1] - pb[i + 1])
+        db = abs(pa[i + 2] - pb[i + 2])
+        total_diff += dr + dg + db
+        if max(dr, dg, db) <= 20:
+            close_px += 1
+    px_count = n // 3
+    sim = (1.0 - (total_diff / (n * 255.0))) * 100.0
+    match_pct = (close_px / px_count) * 100.0
+    return sim, match_pct
+
 print(f"Organized WebP previews for {project}/{flavor}")
+
+flt_dir = os.path.join(out_dir, "flutter")
+and_dir = os.path.join(out_dir, "android")
+ios_n_dir = os.path.join(out_dir, "ios", "native")
+ios_sb_p = os.path.join(out_dir, "ios", "storyboard", f"{prefix}_ios_storyboard.webp")
+
+failures = []
+for state in ("first_0", "middle_50", "end_100"):
+    fp = os.path.join(flt_dir, f"{prefix}_flutter_{state}.webp")
+    if not os.path.exists(fp):
+        continue
+    fim = Image.open(fp)
+    for plat, pdir, tag, thresh in (("android", and_dir, "android", 99.0), ("ios_native", ios_n_dir, "ios_native", 93.0)):
+        tp = os.path.join(pdir, f"{prefix}_{tag}_{state}.webp")
+        if os.path.exists(tp):
+            sim, mp = compare_images(fim, Image.open(tp))
+            print(f"  [pixel-check] {flavor} {state} flutter vs {plat}: similarity={sim:.2f}% within_tol={mp:.1f}%")
+            if sim < thresh:
+                failures.append(f"{flavor} {state} {plat}: {sim:.2f}% < {thresh}%")
+    if state == "first_0" and os.path.exists(ios_sb_p):
+        sim, mp = compare_images(fim, Image.open(ios_sb_p))
+        print(f"  [pixel-check] {flavor} first_0 flutter vs ios_storyboard: similarity={sim:.2f}% within_tol={mp:.1f}%")
+        if sim < 91.0:
+            failures.append(f"{flavor} first_0 ios_storyboard: {sim:.2f}% < 91.0%")
+
+flt_flow = os.path.join(flt_dir, f"{prefix}_flutter_flow.webp")
+if os.path.exists(flt_flow):
+    ff = Image.open(flt_flow)
+    for plat, pdir, tag, thresh in (("android", and_dir, "android", 99.0), ("ios_native", ios_n_dir, "ios_native", 93.0)):
+        tflow = os.path.join(pdir, f"{prefix}_{tag}_flow.webp")
+        if os.path.exists(tflow):
+            tf = Image.open(tflow)
+            cnt = min(getattr(ff, "n_frames", 1), getattr(tf, "n_frames", 1))
+            sims = []
+            for idx in range(cnt):
+                ff.seek(idx)
+                tf.seek(idx)
+                s, _ = compare_images(ff, tf)
+                sims.append(s)
+            if sims:
+                min_s = min(sims)
+                print(f"  [pixel-check] {flavor} flow ({cnt} frames) flutter vs {plat}: avg={sum(sims)/len(sims):.2f}% min={min_s:.2f}%")
+                if min_s < thresh:
+                    failures.append(f"{flavor} flow {plat}: min {min_s:.2f}% < {thresh}%")
+
+if failures:
+    print("PIXEL CHECK FAILED:\\n  " + "\\n  ".join(failures))
+    sys.exit(1)
 ''';
   final res = Process.runSync('python3', ['-c', py, outDir, projectName, flavor]);
   stdout.write(res.stdout);
-  if (res.exitCode != 0) stderr.writeln(res.stderr);
+  if (res.exitCode != 0) {
+    stderr.writeln(res.stderr);
+    exitCode = res.exitCode;
+  }
 }

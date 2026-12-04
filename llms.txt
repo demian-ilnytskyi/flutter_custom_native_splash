@@ -102,7 +102,7 @@ For full customization (colors, timings, padding, package name, icon names), use
 - `static Future<void> hide({MethodChannel? channel})`
   - Invokes `'hideSplash'` with no arguments.
   - Swallows `MissingPluginException` and `PlatformException`.
-- `static void completeAfterFirstFrame({int startPercent = 80, int stepPercent = 2, Duration tickInterval = const Duration(milliseconds: 100), MethodChannel? channel})`
+- `static void completeAfterFirstFrame({MethodChannel? channel})` — on the first Flutter frame (200 ms fallback) sends `setProgress(100)` + `hideSplash`; native transitions immediately.
   - Registers a `WidgetsBinding.instance.addPostFrameCallback`.
   - Clamps `startPercent` to `0..99`, increments by `stepPercent` every `tickInterval`, calls `setProgress` while `< 100`, then cancels the timer and calls `hide` when `>= 100`.
 

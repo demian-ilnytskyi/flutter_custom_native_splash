@@ -114,6 +114,21 @@ Run:
 dart run tool/splash_config.dart
 ```
 
+#### Skipping widgets in the native splash
+
+Wrap anything that should only appear in the Flutter splash with `SplashIgnore` (like `Skeleton.ignore` in `skeletonizer`). The generator skips it; at runtime it just renders its child.
+
+```dart
+import 'package:flutter_custom_native_splash/flutter_custom_native_splash.dart';
+
+Column(
+  children: [
+    const Logo(),
+    SplashIgnore(child: Text('Tip: ...')),
+  ],
+)
+```
+
 ### 2. Report Flutter startup progress
 
 Set `FlutterCustomNativeSplash.channelName` to match `SplashConfig.channelName`, report progress milestones, and call `completeAfterFirstFrame()` after `runApp()`:
@@ -127,12 +142,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterCustomNativeSplash.channelName = 'com.example.app/splash';
 
-  await FlutterCustomNativeSplash.setProgress(25);
+  FlutterCustomNativeSplash.setProgress(25);
   // Your async initialization...
-  await FlutterCustomNativeSplash.setProgress(60);
+  FlutterCustomNativeSplash.setProgress(60);
 
   runApp(const MyApp());
-  unawaited(FlutterCustomNativeSplash.setProgress(80));
+  FlutterCustomNativeSplash.setProgress(80);
   FlutterCustomNativeSplash.completeAfterFirstFrame();
 }
 ```

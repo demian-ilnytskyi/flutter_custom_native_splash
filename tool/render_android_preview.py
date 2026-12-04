@@ -6,7 +6,7 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
@@ -250,6 +250,26 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
     sys_top = 44.0
     sys_bottom = 34.0
 
+    if vid and vid.startswith("splash_blur"):
+        box = (max(0, int(x * scale)), max(0, int(y * scale)), min(canvas.width, int((x + w) * scale)), min(canvas.height, int((y + h) * scale)))
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        if bw > 0 and bh > 0:
+            rad = 38.0
+            for child in el:
+                cbg = attr(child, "background")
+                if cbg:
+                    cdp = res.find_drawable(cbg)
+                    if cdp and cdp.endswith(".xml"):
+                        csh = parse_shape_xml(cdp)
+                        if csh and csh.get("radius"):
+                            rad = csh["radius"]
+                            break
+            crop = canvas.crop(box).filter(ImageFilter.GaussianBlur(radius=28))
+            mask = Image.new("L", (bw, bh), 0)
+            mr = min(rad, min(w, h) / 2) * scale
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, bw, bh], radius=mr, fill=255)
+            canvas.paste(crop, (box[0], box[1]), mask)
+
     bg_attr = attr(el, "background")
     if bg_attr:
         col = parse_hex_color(bg_attr)
@@ -295,11 +315,78 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 oy = int(y * scale + (th - rh) / 2)
                 canvas.alpha_composite(im, (ox, oy))
         elif dp and dp.endswith(".xml"):
-            # Render simple vector icon placeholder (e.g. lightbulb)
-            cx = (x + w / 2) * scale
-            cy = (y + h / 2) * scale
-            r = min(w, h) * 0.3 * scale
-            draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(20, 20, 20, 255))
+            tw, th = max(1, int(w * scale)), max(1, int(h * scale))
+            im = globals().setdefault("_vec_cache", {}).get((dp, tw, th))
+            if im is None:
+                def _parse_d(d):
+                    toks = re.findall(r"[MLHVCZmlhvcz]|-?[0-9]*\.?[0-9]+", d)
+                    subs, cur, cx, cy, sx, sy, i, cmd = [], [], 0.0, 0.0, 0.0, 0.0, 0, ""
+                    def num():
+                        nonlocal i
+                        v = float(toks[i]); i += 1; return v
+                    while i < len(toks):
+                        if toks[i].isalpha():
+                            cmd = toks[i]; i += 1
+                            if cmd in ("Z", "z"):
+                                if cur: cur.append((sx, sy)); subs.append(cur); cur = []
+                                cx, cy = sx, sy
+                            continue
+                        if cmd in ("M", "m"):
+                            if cur: subs.append(cur)
+                            nx, ny = num(), num()
+                            if cmd == "m": nx += cx; ny += cy
+                            cx, cy, sx, sy = nx, ny, nx, ny
+                            cur = [(cx, cy)]
+                            cmd = "L" if cmd == "M" else "l"
+                        elif cmd in ("L", "l"):
+                            nx, ny = num(), num()
+                            if cmd == "l": nx += cx; ny += cy
+                            cx, cy = nx, ny; cur.append((cx, cy))
+                        elif cmd in ("H", "h"):
+                            cx = num() + (cx if cmd == "h" else 0); cur.append((cx, cy))
+                        elif cmd in ("V", "v"):
+                            cy = num() + (cy if cmd == "v" else 0); cur.append((cx, cy))
+                        elif cmd in ("C", "c"):
+                            x1, y1, x2, y2, x3, y3 = num(), num(), num(), num(), num(), num()
+                            if cmd == "c": x1 += cx; y1 += cy; x2 += cx; y2 += cy; x3 += cx; y3 += cy
+                            p0 = (cx, cy)
+                            for s_i in range(1, 17):
+                                t = s_i / 16.0; mt = 1.0 - t
+                                cur.append((
+                                    mt**3*p0[0] + 3*mt**2*t*x1 + 3*mt*t**2*x2 + t**3*x3,
+                                    mt**3*p0[1] + 3*mt**2*t*y1 + 3*mt*t**2*y2 + t**3*y3,
+                                ))
+                            cx, cy = x3, y3
+                        else:
+                            i += 1
+                    if cur: subs.append(cur)
+                    return subs
+                try:
+                    vroot = ET.parse(dp).getroot()
+                    vw = float(attr(vroot, "viewportWidth", "24"))
+                    vh = float(attr(vroot, "viewportHeight", "24"))
+                    sx_r, sy_r = tw / vw, th / vh
+                    im = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+                    sd = ImageDraw.Draw(im)
+                    for pel in vroot.findall("path"):
+                        pd = attr(pel, "pathData")
+                        if not pd:
+                            continue
+                        sw = max(1, int(round(1.5 * sx_r)))
+                        for sp in _parse_d(pd):
+                            pts = [(px * sx_r, py * sy_r) for px, py in sp]
+                            if len(pts) >= 2:
+                                sd.line(pts, fill=(0, 0, 0, 255), width=sw, joint="curve")
+                    globals()["_vec_cache"][(dp, tw, th)] = im
+                except Exception:
+                    im = None
+            if im is not None:
+                canvas.alpha_composite(im, (int(x * scale), int(y * scale)))
+            else:
+                cx = (x + w / 2) * scale
+                cy = (y + h / 2) * scale
+                r = min(w, h) * 0.3 * scale
+                draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(20, 20, 20, 255))
         return
 
     if tag == "ProgressBar":

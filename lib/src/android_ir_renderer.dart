@@ -18,7 +18,6 @@ abstract final class AndroidIrRenderer {
     required AssetMapping assets,
     bool writeKotlin = true,
   }) {
-    final resolvedTarget = targetActivity;
     final written = <String>[];
     final drawableDir = p.join(mainDirPath, 'res/drawable');
     Directory(drawableDir).createSync(recursive: true);
@@ -98,6 +97,9 @@ $safeItems
 
     if (!writeKotlin) return written;
 
+    final engineId = targetActivity.endsWith('.AudioServiceActivity')
+        ? 'audio_service_engine'
+        : 'splash_engine';
     final splashKt = File(p.join(kotlinDirPath, 'SplashActivity.kt'))
       ..writeAsStringSync('''
 package $packageName
@@ -116,9 +118,12 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import io.flutter.embedding.android.FlutterTextureView
+import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
+import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 import io.flutter.plugin.common.MethodChannel
 import kotlin.math.exp
 import kotlin.math.max
@@ -126,12 +131,27 @@ import kotlin.math.min
 
 class SplashActivity : Activity() {
 
+    companion object {
+        const val ENGINE_ID = "$engineId"
+        const val TARGET_ACTIVITY = "$targetActivity"
+        const val CHANNEL = "${config.channelName}"
+        const val MIN_SPLASH_DURATION_MS = ${config.minDurationMs}L
+        const val MAX_TIMEOUT_MS = ${config.maxTimeoutMs}L
+        const val REVEAL_MS = 150L
+        const val NATIVE_PROGRESS_MAX = ${config.nativeProgressMax}
+const val CONTENT_POLL_MS = 50L
+const val CONTENT_MAX_WAIT_MS = 11000L
+    }
+
+    private var splashContent: View? = null
     private var progressBar: ProgressBar? = null
     private var percentText: TextView? = null
+    private var flutterView: FlutterView? = null
+    private var textureView: FlutterTextureView? = null
     private var splashChannel: MethodChannel? = null
     private var progressTicker: ValueAnimator? = null
     private var currentProgress = 0f
-    private var targetProgress = 8500f
+    private var targetProgress = min(8500f, NATIVE_PROGRESS_MAX * 100f)
     private var lastFrameMs = 0L
     private var lastSentPercent = -1
     private val handler = Handler(Looper.getMainLooper())
@@ -140,13 +160,13 @@ class SplashActivity : Activity() {
     private var flutterReady = false
     private var hasTransitioned = false
 
-    companion object {
-        const val ENGINE_ID = "splash_engine"
-        const val TARGET_ACTIVITY = "$resolvedTarget"
-        const val CHANNEL = "${config.channelName}"
-        const val MIN_SPLASH_DURATION_MS = ${config.minDurationMs}L
-        const val MAX_TIMEOUT_MS = ${config.maxTimeoutMs}L
-        const val PROGRESS_ANIM_MS = ${config.progressAnimMs}L
+    private val uiListener = object : FlutterUiDisplayListener {
+        override fun onFlutterUiDisplayed() {
+            flutterReady = true
+            tryTransition()
+        }
+
+        override fun onFlutterUiNoLongerDisplayed() {}
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -164,38 +184,21 @@ class SplashActivity : Activity() {
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
 
-        setContentView(R.layout.activity_splash)
+        val container = FrameLayout(this)
+container.setBackgroundColor(Color.WHITE)
+        setContentView(container)
+        layoutInflater.inflate(R.layout.activity_splash, container, true)
+        val content = container.getChildAt(0)
+        splashContent = content
         applyPositionedMetrics()
 
         progressBar = ${xmlBody.contains('splash_progress_bar') ? 'findViewById(R.id.splash_progress_bar)' : 'null'}
         percentText = ${xmlBody.contains('splash_percent_text') ? 'findViewById(R.id.splash_percent_text)' : 'null'}
         startProgressTicker()
 
-        val engine = FlutterEngine(this)
-        engine.dartExecutor.executeDartEntrypoint(
-            DartExecutor.DartEntrypoint.createDefault()
-        )
-        FlutterEngineCache.getInstance().put(ENGINE_ID, engine)
-
-        val channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
-        splashChannel = channel
-        channel.setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "setProgress" -> {
-                        val value = (call.arguments as? Int) ?: 0
-                        runOnUiThread { updateProgress(value) }
-                        result.success(null)
-                    }
-                    "hideSplash" -> {
-                        runOnUiThread {
-                            flutterReady = true
-                            tryTransition()
-                        }
-                        result.success(null)
-                    }
-                    else -> result.notImplemented()
-                }
-            }
+        // Start Flutter only after the custom splash has been drawn, so the
+        // splash is on screen before Dart starts using the main thread.
+        content.post { startEngine(container) }
 
         handler.postDelayed({
             minDurationElapsed = true
@@ -203,8 +206,57 @@ class SplashActivity : Activity() {
         }, MIN_SPLASH_DURATION_MS)
 
         handler.postDelayed({
-            forceTransition()
+            if (!hasTransitioned) {
+                hasTransitioned = true
+                switchToTarget()
+            }
         }, MAX_TIMEOUT_MS)
+    }
+
+    private fun startEngine(container: FrameLayout) {
+        if (isFinishing || hasTransitioned) return
+        val cache = FlutterEngineCache.getInstance()
+        val engine = cache.get(ENGINE_ID) ?: FlutterEngine(this).also {
+            it.dartExecutor.executeDartEntrypoint(
+                DartExecutor.DartEntrypoint.createDefault()
+            )
+            cache.put(ENGINE_ID, it)
+        }
+
+        val tv = FlutterTextureView(this)
+        textureView = tv
+        val view = FlutterView(this, tv)
+        container.addView(
+            view,
+            0,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        view.addOnFirstFrameRenderedListener(uiListener)
+        view.attachToFlutterEngine(engine)
+        engine.lifecycleChannel.appIsResumed()
+        window.decorView.requestApplyInsets()
+        view.requestApplyInsets()
+        flutterView = view
+
+        val channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
+        splashChannel = channel
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setProgress" -> {
+                    updateProgress((call.arguments as? Int) ?: 0)
+                    result.success(null)
+                }
+                "hideSplash" -> {
+                    flutterReady = true
+                    tryTransition()
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun applyPositionedMetrics() {
@@ -261,10 +313,11 @@ class SplashActivity : Activity() {
             }
             insets
         }
+        root.requestApplyInsets()
     }
 
     private fun startProgressTicker() {
-        val bar = progressBar ?: return
+        val bar = progressBar
         lastFrameMs = SystemClock.uptimeMillis()
         val ticker = ValueAnimator.ofFloat(0f, 1f)
         ticker.duration = 1000L
@@ -278,16 +331,10 @@ class SplashActivity : Activity() {
                 val step = (targetProgress - currentProgress) * (1f - exp(-rate * dt))
                 val minStep = (if (flutterReady) 4500f else 900f) * dt
                 currentProgress = min(targetProgress, currentProgress + max(step, minStep))
-                bar.progress = currentProgress.toInt()
+                bar?.progress = currentProgress.toInt()
                 val pct = (currentProgress / 100f).toInt()
                 percentText?.text = "\$pct%"
                 dispatchProgress(pct)
-            }
-            if (minDurationElapsed && flutterReady && !hasTransitioned && currentProgress >= 9950f) {
-                bar.progress = 10000
-                percentText?.text = "100%"
-                dispatchProgress(100)
-                transitionToMain()
             }
         }
         progressTicker = ticker
@@ -302,38 +349,80 @@ class SplashActivity : Activity() {
     }
 
     private fun updateProgress(percent: Int) {
-        val scaled = (percent.coerceIn(0, 100)) * 100f
+        val scaled = min(percent.coerceIn(0, 100), NATIVE_PROGRESS_MAX) * 100f
         if (scaled > targetProgress) {
             targetProgress = scaled
         }
     }
 
     private fun tryTransition() {
-        if (flutterReady) {
-            targetProgress = 10000f
-            if (minDurationElapsed && !hasTransitioned && (progressBar == null || currentProgress >= 9950f)) {
-                transitionToMain()
-            }
-        }
-    }
-
-    private fun forceTransition() {
-        if (!hasTransitioned) {
-            transitionToMain()
-        }
-    }
-
-    private fun transitionToMain() {
+        if (!flutterReady || !minDurationElapsed || hasTransitioned) return
         hasTransitioned = true
         progressTicker?.cancel()
+        progressBar?.progress = NATIVE_PROGRESS_MAX * 100
+        percentText?.text = "\$NATIVE_PROGRESS_MAX%"
+        dispatchProgress(NATIVE_PROGRESS_MAX)
+        val content = splashContent
+        if (content == null) {
+            window.decorView.post { switchToTarget() }
+            return
+        }
+        // Reveal the Flutter UI that is already rendering behind the splash,
+        // then hand the engine over to the main activity.
+        val deadline = SystemClock.uptimeMillis() + CONTENT_MAX_WAIT_MS
+        val poll = object : Runnable {
+            override fun run() {
+                if (isFinishing) return
+                if (isFlutterContentReady() || SystemClock.uptimeMillis() >= deadline) {
+                    content.animate()
+                        .alpha(0f)
+                        .setDuration(REVEAL_MS)
+                        .withEndAction { switchToTarget() }
+                        .start()
+                } else {
+                    handler.postDelayed(this, CONTENT_POLL_MS)
+                }
+            }
+        }
+        poll.run()
+    }
+
+    private fun isFlutterContentReady(): Boolean {
+        val tv = textureView ?: return true
+        if (!tv.isAvailable) return false
+        val bmp = tv.getBitmap(32, 64) ?: return false
+        var dark = 0
+        val total = bmp.width * bmp.height
+        for (y in 0 until bmp.height) {
+            for (x in 0 until bmp.width) {
+                val c = bmp.getPixel(x, y)
+                if (Color.alpha(c) < 16 || (Color.red(c) + Color.green(c) + Color.blue(c)) < 30) dark++
+            }
+        }
+        bmp.recycle()
+        return dark * 100 < total * 50
+    }
+
+    private fun switchToTarget() {
+        if (isFinishing) return
+        progressTicker?.cancel()
         handler.removeCallbacksAndMessages(null)
-        val intent = Intent().setClassName(this, TARGET_ACTIVITY)
-        startActivity(intent)
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        splashChannel?.setMethodCallHandler(null)
+        startActivity(Intent().setClassName(this, TARGET_ACTIVITY))
+        detachFlutterView()
+        overridePendingTransition(0, 0)
         finish()
     }
 
+    private fun detachFlutterView() {
+        val view = flutterView ?: return
+        flutterView = null
+        view.removeOnFirstFrameRenderedListener(uiListener)
+        view.detachFromFlutterEngine()
+    }
+
     override fun onDestroy() {
+        detachFlutterView()
         progressTicker?.cancel()
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
@@ -392,8 +481,13 @@ class _AndroidXmlContext {
   final List<String> safeIds = [];
   int _bgCounter = 0;
   int _posCounter = 0;
+  int _blurCounter = 0;
 
-  String renderNode(SplashNode node, {int indent = 1, String? parentAxis}) {
+  String renderNode(
+    SplashNode node, {
+    int indent = 1,
+    String? parentAxis,
+  }) {
     final pad = '    ' * indent;
     switch (node) {
       case SafeAreaNode(:final child):
@@ -410,9 +504,18 @@ $pad</FrameLayout>''';
       case CenterNode(:final child):
       case AlignNode(:final child):
       case ClipRRectNode(:final child):
+        if (child == null) return '';
+        return renderNode(child, indent: indent, parentAxis: parentAxis);
       case BlurNode(:final child):
         if (child == null) return '';
-        return renderNode(child, indent: indent);
+        final idName = 'splash_blur_${_blurCounter++}';
+        return '''
+$pad<FrameLayout
+$pad    android:id="@+id/$idName"
+$pad    android:layout_width="match_parent"
+$pad    android:layout_height="wrap_content">
+${renderNode(child, indent: indent + 1)}
+$pad</FrameLayout>''';
       case ExpandedNode(:final flex, :final child):
         if (parentAxis == 'vertical') {
           if (child == null) {

@@ -15,8 +15,9 @@ class YamlSplashConfig {
     this.flavorConfigs = const {},
     this.percentParam = 'percent',
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
-    this.minDurationMs = 1000,
+    this.minDurationMs = 0,
     this.maxTimeoutMs = 8000,
+    this.nativeProgressMax = 100,
     this.progressAnimMs = 220,
     this.backgroundColorHex = '#FFFFFF',
     this.backgroundImage,
@@ -77,6 +78,10 @@ class YamlSplashConfig {
         base.maxTimeoutMs,
       ),
       progressAnimMs: _intOr(map['progress_anim_ms'], base.progressAnimMs),
+      nativeProgressMax: _intOr(
+        map['native_progress_max'],
+        base.nativeProgressMax,
+      ).clamp(1, 100),
       backgroundColorHex:
           map['background_color']?.toString() ?? base.backgroundColorHex,
       backgroundImage:
@@ -204,6 +209,9 @@ class YamlSplashConfig {
   /// Maximum timeout in milliseconds before auto-dismissing the splash.
   final int maxTimeoutMs;
 
+  /// Highest percent the native progress bar reaches (1-100).
+  final int nativeProgressMax;
+
   /// Progress bar animation duration in milliseconds.
   final int progressAnimMs;
 
@@ -250,6 +258,7 @@ class YamlSplashConfig {
         showPercentText: showPercentText,
         minDurationMs: minDurationMs,
         maxTimeoutMs: maxTimeoutMs,
+        nativeProgressMax: nativeProgressMax,
         progressAnimMs: progressAnimMs,
         channelName: channelName,
         androidPackageName: androidPackageName,
@@ -266,6 +275,7 @@ class YamlSplashConfig {
         channelName: channelName,
         minDurationMs: minDurationMs,
         maxTimeoutMs: maxTimeoutMs,
+        nativeProgressMax: nativeProgressMax,
         progressAnimMs: progressAnimMs,
         backgroundColorHex: backgroundColorHex,
         backgroundImage: backgroundImage,
@@ -295,6 +305,7 @@ class YamlSplashConfig {
         channelName: channelName,
         minDurationMs: minDurationMs,
         maxTimeoutMs: maxTimeoutMs,
+        nativeProgressMax: nativeProgressMax,
         progressAnimMs: progressAnimMs,
         backgroundColorHex: backgroundColorHex,
         backgroundImage: backgroundImage,

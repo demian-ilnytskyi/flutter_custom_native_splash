@@ -145,11 +145,16 @@ channel_name: com.example.demo_app/splash
       final appDelegate = File(
         '${tempRoot.path}/ios/Runner/AppDelegate.swift',
       ).readAsStringSync();
-      expect(appDelegate, contains('UIVisualEffectView'));
+      expect(appDelegate, contains('CIGaussianBlur'));
       expect(appDelegate, contains('UIImage(named: "splash_bg")'));
       expect(appDelegate, contains('UIImage(named: "splash_logo")'));
       expect(appDelegate, contains('Piste Mapper'));
       expect(appDelegate, contains('com.example.demo_app/splash'));
+
+      final storyboard = File(
+        '${tempRoot.path}/ios/Runner/Base.lproj/LaunchScreen.storyboard',
+      ).readAsStringSync();
+      expect(storyboard, isNot(contains('userDefinedRuntimeAttribute')));
 
       final activityXml = File(
         '${tempRoot.path}/android/app/src/main/res/layout/activity_splash.xml',

@@ -9,11 +9,23 @@ import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 
 /// Renders a [SplashScreenIr] tree into Swift `SplashViewController` UIKit code.
 abstract final class IosIrRenderer {
-  static String buildAppDelegateSwift({
+  /// Marks the start of the generated splash overlay block in
+  /// `AppDelegate.swift`.
+  static const overlayBeginMarker =
+      '// BEGIN flutter_custom_native_splash (generated, do not edit)';
+
+  /// Marks the end of the generated splash overlay block.
+  static const overlayEndMarker = '// END flutter_custom_native_splash';
+
+  /// Builds the marker-wrapped Swift splash overlay block for
+  /// `AppDelegate.swift`.
+  static String buildSplashOverlaySwift({
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
     Map<String, ({SplashScreenIr ir, AssetMapping assets})>? flavorIrs,
+    String? prebakedBgName,
+    Map<String, String?>? flavorPrebakedBgNames,
   }) {
     final bg = _uiColor(ir.backgroundColor);
     final minSec = (config.minDurationMs / 1000.0).toStringAsFixed(3);
@@ -24,8 +36,11 @@ abstract final class IosIrRenderer {
     String setupBody;
     if (flavorIrs == null || flavorIrs.length <= 1) {
       final buf = StringBuffer();
-      _SwiftEmitContext(assets: assets, buf: buf)
-          .emitNode(ir.root, parentVar: 'view', isRoot: true);
+      _SwiftEmitContext(
+        assets: assets,
+        buf: buf,
+        prebakedBgName: prebakedBgName,
+      ).emitNode(ir.root, parentVar: 'view', isRoot: true);
       setupBody = '    view.backgroundColor = $bg\n$buf';
     } else {
       final dispatch = StringBuffer();
@@ -38,8 +53,11 @@ abstract final class IosIrRenderer {
         final fnName =
             'setupUI_${entry.key.replaceAll(RegExp('[^a-zA-Z0-9_]'), '_')}';
         final fBuf = StringBuffer();
-        _SwiftEmitContext(assets: entry.value.assets, buf: fBuf)
-            .emitNode(entry.value.ir.root, parentVar: 'view', isRoot: true);
+        _SwiftEmitContext(
+          assets: entry.value.assets,
+          buf: fBuf,
+          prebakedBgName: flavorPrebakedBgNames?[entry.key],
+        ).emitNode(entry.value.ir.root, parentVar: 'view', isRoot: true);
         setupMethods.writeln('  private func $fnName() {');
         setupMethods.writeln(
           '    view.backgroundColor = ${_uiColor(entry.value.ir.backgroundColor)}',
@@ -67,50 +85,58 @@ abstract final class IosIrRenderer {
     }
 
     return '''
-import Flutter
-import UIKit
+$overlayBeginMarker
+enum SplashOverlay {
+  private static var controller: SplashViewController?
+  private static var observer: NSObjectProtocol?
 
-@main
-@objc class AppDelegate: FlutterAppDelegate {
-  var flutterEngine: FlutterEngine?
-
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    let engine = FlutterEngine(name: "splash_engine")
-    engine.run()
-    GeneratedPluginRegistrant.register(with: engine)
-    self.flutterEngine = engine
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  static func install() {
+    guard observer == nil, controller == nil else { return }
+    observer = NotificationCenter.default.addObserver(
+      forName: UIWindow.didBecomeKeyNotification,
+      object: nil,
+      queue: .main
+    ) { note in
+      guard controller == nil,
+            let window = note.object as? UIWindow,
+            let fvc = window.rootViewController as? FlutterViewController else { return }
+      if let token = observer {
+        NotificationCenter.default.removeObserver(token)
+        observer = nil
+      }
+      let splash = SplashViewController(flutterViewController: fvc)
+      controller = splash
+      splash.view.frame = window.bounds
+      splash.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      window.addSubview(splash.view)
+    }
   }
-}
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-  var window: UIWindow?
-
-  func scene(
-    _ scene: UIScene,
-    willConnectTo session: UISceneSession,
-    options connectionOptions: UIScene.ConnectionOptions
-  ) {
-    guard let windowScene = scene as? UIWindowScene else { return }
-    let window = UIWindow(windowScene: windowScene)
-    let splashVC = SplashViewController()
-    window.rootViewController = splashVC
-    self.window = window
-    window.makeKeyAndVisible()
+  fileprivate static func finish() {
+    controller = nil
   }
 }
 
 class SplashViewController: UIViewController {
+  private weak var flutterViewController: FlutterViewController?
+
+  init(flutterViewController: FlutterViewController) {
+    self.flutterViewController = flutterViewController
+    super.init(nibName: nil, bundle: nil)
+  }
+
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
   private var progressTrackView: UIView?
   private var progressFillView: UIView?
   private var progressWidthConstraint: NSLayoutConstraint?
   private var percentLabel: UILabel?
 
   private var currentProgress: CGFloat = 0
-  private var targetProgress: CGFloat = 0.85
+  private let nativeMax: CGFloat = ${config.nativeProgressMax}.0 / 100.0
+  private lazy var targetProgress: CGFloat = min(0.85, nativeMax)
   private var lastTickTime: CFTimeInterval = 0
   private var displayLink: CADisplayLink?
   private var lastSentPercent: Int = -1
@@ -118,6 +144,7 @@ class SplashViewController: UIViewController {
   private var flutterReady = false
   private var hasTransitioned = false
   private var channel: FlutterMethodChannel?
+  private var lastBlurRect: CGRect = .zero
 
   private let minDuration: TimeInterval = $minSec
   private let maxTimeout: TimeInterval = $maxSec
@@ -127,12 +154,61 @@ class SplashViewController: UIViewController {
     super.viewDidLoad()
     setupUI()
     setupChannel()
+    flutterViewController?.setFlutterViewDidRenderCallback { [weak self] in
+      self?.flutterReady = true
+      self?.tryTransition()
+    }
+    startProgressTicker()
     DispatchQueue.main.asyncAfter(deadline: .now() + minDuration) { [weak self] in
       self?.minDurationElapsed = true
       self?.tryTransition()
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + maxTimeout) { [weak self] in
       self?.forceTransition()
+    }
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    applyFrostedBlurIfNeeded()
+  }
+
+  private func applyFrostedBlurIfNeeded() {
+    view.layoutIfNeeded()
+    guard view.bounds.size != .zero else { return }
+    guard let blurView = view.viewWithTag(9001),
+          let bgImgView = blurView.viewWithTag(9002) as? UIImageView else { return }
+    let rect = blurView.convert(blurView.bounds, to: view)
+    guard rect.width > 1, rect.height > 1, rect != lastBlurRect else { return }
+    lastBlurRect = rect
+
+    blurView.isHidden = true
+    let s: CGFloat = 0.25
+    let fmt = UIGraphicsImageRendererFormat()
+    fmt.scale = s
+    let snap = UIGraphicsImageRenderer(bounds: view.bounds, format: fmt).image { _ in
+      view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+    }
+    blurView.isHidden = false
+
+    guard let cgSnap = snap.cgImage,
+          let clamp = CIFilter(name: "CIAffineClamp"),
+          let blur = CIFilter(name: "CIGaussianBlur") else { return }
+    let ciIn = CIImage(cgImage: cgSnap)
+    clamp.setValue(ciIn, forKey: kCIInputImageKey)
+    clamp.setValue(NSValue(cgAffineTransform: .identity), forKey: kCIInputTransformKey)
+    blur.setValue(clamp.outputImage, forKey: kCIInputImageKey)
+    blur.setValue(14.0 * s, forKey: kCIInputRadiusKey)
+    guard let outCi = blur.outputImage else { return }
+    let ctx = CIContext(options: nil)
+    let cropRect = CGRect(
+      x: rect.minX * s,
+      y: (view.bounds.height - rect.maxY) * s,
+      width: rect.width * s,
+      height: rect.height * s
+    )
+    if let outCg = ctx.createCGImage(outCi, from: cropRect) {
+      bgImgView.image = UIImage(cgImage: outCg)
     }
   }
 
@@ -145,11 +221,10 @@ class SplashViewController: UIViewController {
 $setupBody  }
 
 $setupMethods  private func setupChannel() {
-    guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
-          let engine = appDelegate.flutterEngine else { return }
+    guard let messenger = flutterViewController?.binaryMessenger else { return }
     channel = FlutterMethodChannel(
       name: "${config.channelName}",
-      binaryMessenger: engine.binaryMessenger
+      binaryMessenger: messenger
     )
     channel?.setMethodCallHandler { [weak self] call, result in
       if call.method == "setProgress", let value = call.arguments as? Int {
@@ -196,22 +271,22 @@ $setupMethods  private func setupChannel() {
     if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
     }
-    if minDurationElapsed && flutterReady && !hasTransitioned && currentProgress >= 0.995 {
-      currentProgress = 1.0
-      percentLabel?.text = "100%"
+    if minDurationElapsed && flutterReady && !hasTransitioned && currentProgress >= nativeMax - 0.005 {
+      currentProgress = nativeMax
+      percentLabel?.text = "\(Int(nativeMax * 100))%"
       if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
-        widthConstraint.constant = track.bounds.width
+        widthConstraint.constant = track.bounds.width * nativeMax
       }
-      if lastSentPercent != 100 {
-        lastSentPercent = 100
-        channel?.invokeMethod("onProgress", arguments: 100)
+      if lastSentPercent != Int(nativeMax * 100) {
+        lastSentPercent = Int(nativeMax * 100)
+        channel?.invokeMethod("onProgress", arguments: lastSentPercent)
       }
       transitionToFlutter()
     }
   }
 
   private func updateProgress(_ percent: Int) {
-    let clamped = CGFloat(max(0, min(100, percent))) / 100.0
+    let clamped = min(nativeMax, CGFloat(max(0, min(100, percent))) / 100.0)
     if clamped > targetProgress {
       targetProgress = clamped
     }
@@ -219,10 +294,9 @@ $setupMethods  private func setupChannel() {
 
   private func tryTransition() {
     if flutterReady {
-      targetProgress = 1.0
+      targetProgress = nativeMax
     }
-    if minDurationElapsed && flutterReady && !hasTransitioned &&
-        (progressTrackView == nil || currentProgress >= 0.995) {
+    if minDurationElapsed && flutterReady && !hasTransitioned {
       transitionToFlutter()
     }
   }
@@ -233,18 +307,18 @@ $setupMethods  private func setupChannel() {
   }
 
   private func transitionToFlutter() {
+    guard !hasTransitioned else { return }
     hasTransitioned = true
     displayLink?.invalidate()
     displayLink = nil
-    guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
-          let engine = appDelegate.flutterEngine,
-          let window = view.window else { return }
-    let flutterVC = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
-    UIView.transition(
-      with: window,
-      duration: 0.3,
-      options: .transitionCrossDissolve,
-      animations: { window.rootViewController = flutterVC }
+    channel?.setMethodCallHandler(nil)
+    UIView.animate(
+      withDuration: 0.2,
+      animations: { self.view.alpha = 0 },
+      completion: { _ in
+        self.view.removeFromSuperview()
+        SplashOverlay.finish()
+      }
     )
   }
 
@@ -252,6 +326,7 @@ $setupMethods  private func setupChannel() {
     displayLink?.invalidate()
   }
 }
+$overlayEndMarker
 ''';
   }
 
@@ -259,19 +334,30 @@ $setupMethods  private func setupChannel() {
       'UIColor(red: ${c.red} / 255.0, green: ${c.green} / 255.0, '
       'blue: ${c.blue} / 255.0, alpha: ${c.alphaFraction.toStringAsFixed(3)})';
 
+  /// Asset-catalog name of the stretchable rounded-rect image used by the
+  /// Storyboard (Launch screens cannot use runtime `layer.cornerRadius`).
+  static String boxImageName(double radius, SplashColor c) =>
+      'splash_box_r${radius.round()}_${c.value.toRadixString(16).padLeft(8, '0')}';
+
   /// Renders [ir] into a static `LaunchScreen.storyboard` XML representing the
   /// exact 0% initial state before Swift `SplashViewController` takes over.
   static String buildLaunchScreenStoryboard({
     required SplashScreenIr ir,
     required AssetMapping assets,
+    String? prebakedBgName,
   }) {
-    final sb = _StoryboardEmitContext(assets: assets);
+    final sb = _StoryboardEmitContext(
+      assets: assets,
+      prebakedBgName: prebakedBgName,
+    );
     const rootId = 'Ze5-6b-2t3';
     final rootXml = sb.renderChildren([ir.root], superId: rootId);
     final bgColor = _sbColorAttr('backgroundColor', ir.backgroundColor);
-    final resXml = sb.usedImages
-        .map((n) => '        <image name="$n" width="100" height="100"/>')
-        .join('\n');
+    final resXml = sb.usedImages.map((n) {
+      final m = RegExp(r'^splash_box_r(\d+)_').firstMatch(n);
+      final d = m == null ? 100 : int.parse(m.group(1)!) * 2 + 1;
+      return '        <image name="$n" width="$d" height="$d"/>';
+    }).join('\n');
     final allConstraints = sb.constraints.join('\n');
     return '''
 <?xml version="1.0" encoding="UTF-8"?>
@@ -321,9 +407,10 @@ String _sbColorAttr(String key, SplashColor c) =>
     'colorSpace="custom" customColorSpace="sRGB"/>';
 
 class _StoryboardEmitContext {
-  _StoryboardEmitContext({required this.assets});
+  _StoryboardEmitContext({required this.assets, this.prebakedBgName});
 
   final AssetMapping assets;
+  final String? prebakedBgName;
   final List<String> constraints = [];
   final Set<String> usedImages = {};
   int _counter = 0;
@@ -344,18 +431,85 @@ class _StoryboardEmitContext {
     SplashNode node, {
     required String superId,
     bool inStack = false,
+    bool inHorizontalStack = false,
     bool fill = false,
+    double clipRadius = 0,
+    bool skipBoxBg = false,
+    bool safe = false,
   }) {
     switch (node) {
       case SafeAreaNode(:final child):
-      case ExpandedNode(:final child):
-      case CenterNode(:final child):
-      case AlignNode(:final child):
-      case ClipRRectNode(:final child):
-      case BlurNode(:final child):
         if (child == null) return '';
         return _renderNode(child,
-            superId: superId, inStack: inStack, fill: true);
+            superId: superId,
+            inStack: inStack,
+            fill: fill,
+            clipRadius: clipRadius,
+            skipBoxBg: skipBoxBg,
+            safe: true);
+      case AlignNode(:final child):
+        if (child == null) return '';
+        return _renderNode(child,
+            superId: superId,
+            inStack: inStack,
+            fill: fill,
+            clipRadius: clipRadius,
+            skipBoxBg: skipBoxBg,
+            safe: safe);
+      case ClipRRectNode(:final borderRadius, :final child):
+        if (child == null) return '';
+        return _renderNode(child,
+            superId: superId,
+            inStack: inStack,
+            fill: fill,
+            clipRadius: borderRadius > 0 ? borderRadius : clipRadius,
+            skipBoxBg: skipBoxBg,
+            safe: safe);
+      case BlurNode(:final child):
+        if (child == null) return '';
+        if (prebakedBgName != null) {
+          return _renderNode(child,
+              superId: superId,
+              inStack: inStack,
+              fill: fill,
+              clipRadius: clipRadius,
+              skipBoxBg: true);
+        }
+        final id = _nextId();
+        final cvId = _nextId();
+        final inner = _renderNode(child, superId: cvId, fill: true);
+        if (fill && !inStack) _pinEdges(id, superId);
+        if (inStack) _pinHorizontal(id, superId);
+        _lastId = id;
+        return '<visualEffectView opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="$cvId"><subviews>$inner</subviews></view><blurEffect style="systemUltraThinMaterialLight"/></visualEffectView>';
+      case ExpandedNode(:final child):
+        if (child == null) return '';
+        if (inStack) {
+          final id = _nextId();
+          final inner =
+              _renderNode(child, superId: id, fill: child is! CenterNode);
+          if (!inHorizontalStack) {
+            _pinHorizontal(id, superId);
+          }
+          _lastId = id;
+          return '<view contentMode="scaleToFill" verticalHuggingPriority="249" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></view>';
+        }
+        return _renderNode(child, superId: superId, inStack: false, fill: true);
+      case CenterNode(:final child):
+        if (child == null) return '';
+        final xml =
+            _renderNode(child, superId: superId, inStack: false, fill: false);
+        final cid = _lastId;
+        if (cid != null) {
+          constraints.addAll([
+            '<constraint firstItem="$cid" firstAttribute="centerX" secondItem="$superId" secondAttribute="centerX" id="cx-$cid"/>',
+            '<constraint firstItem="$cid" firstAttribute="centerY" secondItem="$superId" secondAttribute="centerY" id="cy-$cid"/>',
+          ]);
+          if (_SwiftEmitContext._wantsFullWidth(child)) {
+            _pinHorizontal(cid, superId);
+          }
+        }
+        return xml;
       case PaddingNode(:final padding, :final child):
         if (child == null) return '';
         final id = _nextId();
@@ -421,50 +575,82 @@ class _StoryboardEmitContext {
         return xml;
       case ColumnNode(:final children):
       case RowNode(:final children):
-        final axis = node is RowNode ? 'horizontal' : 'vertical';
-        final align = node is RowNode ? 'center' : 'center';
+        final isRow = node is RowNode;
+        final axis = isRow ? 'horizontal' : 'vertical';
+        final align = 'center';
         final id = _nextId();
-        final inner = renderChildren(children, superId: id, inStack: true);
-        if (fill && !inStack) _pinEdges(id, superId);
+        final inner = children
+            .map((c) => _renderNode(
+                  c,
+                  superId: id,
+                  inStack: true,
+                  inHorizontalStack: isRow,
+                ))
+            .where((s) => s.isNotEmpty)
+            .join('\n');
+        if (fill && !inStack) _pinEdges(id, superId, safe: safe);
         _lastId = id;
         return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" alignment="$align" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
-      case DecoratedBoxNode(:final color, :final child):
+      case DecoratedBoxNode(:final color, :final borderRadius, :final child):
         final id = _nextId();
-        final bg = color != null ? _sbColorAttr('backgroundColor', color) : '';
+        final roundedImg = (!skipBoxBg && color != null && borderRadius > 0)
+            ? IosIrRenderer.boxImageName(borderRadius, color)
+            : null;
+        final bg = (!skipBoxBg && color != null && roundedImg == null)
+            ? _sbColorAttr('backgroundColor', color)
+            : '';
+        var bgImgXml = '';
+        if (roundedImg != null) {
+          usedImages.add(roundedImg);
+          final bgId = _nextId();
+          bgImgXml =
+              '<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="$roundedImg" translatesAutoresizingMaskIntoConstraints="NO" id="$bgId"/>';
+          _pinEdges(bgId, id);
+        }
         final inner =
             child != null ? _renderNode(child, superId: id, fill: true) : '';
-        if (fill && !inStack) _pinEdges(id, superId);
+        if (fill && !inStack) _pinEdges(id, superId, safe: safe);
+        if (inStack) _pinHorizontal(id, superId);
         _lastId = id;
-        return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews>$bg</view>';
+        return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$bgImgXml$inner</subviews>$bg</view>';
       case SizedBoxNode(:final width, :final height, :final child):
         final id = _nextId();
         final inner =
             child != null ? _renderNode(child, superId: id, fill: true) : '';
         final cList = <String>[
-          if (width != null)
+          if (width != null && width.isFinite)
             '<constraint firstAttribute="width" constant="$width" id="sw-$id"/>',
-          if (height != null)
+          if (height != null && height.isFinite)
             '<constraint firstAttribute="height" constant="$height" id="sh-$id"/>',
         ].join();
+        if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
         return '<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews><constraints>$cList</constraints></view>';
       case ImageAssetNode(:final assetPath, :final width, :final height):
       case SvgAssetNode(:final assetPath, :final width, :final height):
         final id = _nextId();
-        final name = assets.iosNames[assetPath] ?? 'LaunchImage';
+        final isCoverBg = node is ImageAssetNode && node.fit == 'cover';
+        final name = (isCoverBg && prebakedBgName != null)
+            ? prebakedBgName!
+            : (assets.iosNames[assetPath] ?? 'LaunchImage');
         usedImages.add(name);
         final mode = (node is ImageAssetNode && node.fit == 'cover')
             ? 'scaleAspectFill'
             : 'scaleAspectFit';
+        final effW = width ?? (node is SvgAssetNode ? 24.0 : null);
+        final effH = height ?? (node is SvgAssetNode ? 24.0 : null);
         final cList = <String>[
-          if (width != null)
-            '<constraint firstAttribute="width" constant="$width" id="iw-$id"/>',
-          if (height != null)
-            '<constraint firstAttribute="height" constant="$height" id="ih-$id"/>',
+          if (effW != null)
+            '<constraint firstAttribute="width" constant="$effW" id="iw-$id"/>',
+          if (effH != null)
+            '<constraint firstAttribute="height" constant="$effH" id="ih-$id"/>',
         ].join();
         if (fill && !inStack) _pinEdges(id, superId);
+        final hugAttr = inStack
+            ? ' horizontalHuggingPriority="252" horizontalCompressionResistancePriority="752"'
+            : '';
         _lastId = id;
-        return '<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="$mode" image="$name" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints>$cList</constraints></imageView>';
+        return '<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="$mode"$hugAttr image="$name" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints>$cList</constraints></imageView>';
       case TextNode(:final text, :final style, :final textAlign):
         final id = _nextId();
         final esc = text
@@ -477,6 +663,7 @@ class _StoryboardEmitContext {
             ? 'bold'
             : (style.fontWeight >= 600 ? 'semibold' : 'regular');
         final colorXml = _sbColorAttr('textColor', style.color);
+        if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
         return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="$esc" textAlignment="$align" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" weight="$weight" pointSize="${style.fontSize}"/><nil key="highlightedColor"/>$colorXml</label>';
       case ProgressBarNode(:final trackColor, :final height):
@@ -495,12 +682,13 @@ class _StoryboardEmitContext {
 
   String? _lastId;
 
-  void _pinEdges(String id, String superId) {
+  void _pinEdges(String id, String superId, {bool safe = false}) {
+    final t = safe ? 'Bcu-3y-fUS' : superId;
     constraints.addAll([
-      '<constraint firstItem="$id" firstAttribute="leading" secondItem="$superId" secondAttribute="leading" id="el-$id"/>',
-      '<constraint firstItem="$id" firstAttribute="trailing" secondItem="$superId" secondAttribute="trailing" id="er-$id"/>',
-      '<constraint firstItem="$id" firstAttribute="top" secondItem="$superId" secondAttribute="top" id="et-$id"/>',
-      '<constraint firstItem="$id" firstAttribute="bottom" secondItem="$superId" secondAttribute="bottom" id="eb-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="leading" secondItem="$t" secondAttribute="leading" id="el-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="trailing" secondItem="$t" secondAttribute="trailing" id="er-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="top" secondItem="$t" secondAttribute="top" id="et-$id"/>',
+      '<constraint firstItem="$id" firstAttribute="bottom" secondItem="$t" secondAttribute="bottom" id="eb-$id"/>',
     ]);
   }
 
@@ -520,11 +708,17 @@ extension _ScopeExt<T> on T {
 }
 
 class _SwiftEmitContext {
-  _SwiftEmitContext({required this.assets, required this.buf});
+  _SwiftEmitContext({
+    required this.assets,
+    required this.buf,
+    this.prebakedBgName,
+  });
 
   final AssetMapping assets;
   final StringBuffer buf;
+  final String? prebakedBgName;
   int _counter = 0;
+  bool _pendingSafe = false;
 
   String _nextVar(String prefix) => '$prefix${_counter++}';
 
@@ -534,12 +728,15 @@ class _SwiftEmitContext {
     bool isRoot = false,
     bool fillParent = false,
     bool isArranged = false,
+    bool skipBoxBg = false,
   }) {
     switch (node) {
       case SafeAreaNode(:final child):
         if (child != null) {
+          _pendingSafe = true;
           emitNode(child,
               parentVar: parentVar, isRoot: isRoot, fillParent: true);
+          _pendingSafe = false;
         }
       case CenterNode(:final child):
         if (child != null) {
@@ -579,6 +776,9 @@ class _SwiftEmitContext {
           _attach(v, parentVar, isArranged: true);
           if (parentVar.startsWith('stackView')) {
             if (_stackAxes[parentVar] == '.horizontal') {
+              buf.writeln(
+                '    $v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)',
+              );
               buf.writeln(
                 '    NSLayoutConstraint.activate(['
                 '$v.topAnchor.constraint(equalTo: $parentVar.topAnchor), '
@@ -692,20 +892,41 @@ class _SwiftEmitContext {
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
       case BlurNode(:final child):
+        if (prebakedBgName != null) {
+          if (child != null) {
+            emitNode(child,
+                parentVar: parentVar, fillParent: true, skipBoxBg: true);
+          }
+          break;
+        }
         final v = _nextVar('blur');
-        buf.writeln(
-          '    let $v = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialLight))',
-        );
+        final vBg = '${v}Bg';
+        buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
+        buf.writeln('    $v.clipsToBounds = true');
+        buf.writeln('    $v.tag = 9001');
         _attach(v, parentVar, fillParent: true);
+        buf.writeln('    let $vBg = UIImageView()');
+        buf.writeln(
+            '    $vBg.translatesAutoresizingMaskIntoConstraints = false');
+        buf.writeln('    $vBg.contentMode = .scaleToFill');
+        buf.writeln('    $vBg.tag = 9002');
+        buf.writeln('    $v.addSubview($vBg)');
+        buf.writeln(
+          '    NSLayoutConstraint.activate(['
+          '$vBg.leadingAnchor.constraint(equalTo: $v.leadingAnchor), '
+          '$vBg.trailingAnchor.constraint(equalTo: $v.trailingAnchor), '
+          '$vBg.topAnchor.constraint(equalTo: $v.topAnchor), '
+          '$vBg.bottomAnchor.constraint(equalTo: $v.bottomAnchor)])',
+        );
         if (child != null) {
-          emitNode(child, parentVar: '$v.contentView', fillParent: true);
+          emitNode(child, parentVar: v, fillParent: true);
         }
       case DecoratedBoxNode(:final color, :final borderRadius, :final child):
         final v = _nextVar('box');
         buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
-        if (color != null) {
+        if (!skipBoxBg && color != null) {
           buf.writeln(
               '    $v.backgroundColor = ${IosIrRenderer._uiColor(color)}');
         }
@@ -736,7 +957,9 @@ class _SwiftEmitContext {
           :final fit
         ):
         final v = _nextVar('img');
-        final name = assets.iosNames[assetPath] ?? 'LaunchImage';
+        final name = (fit == 'cover' && prebakedBgName != null)
+            ? prebakedBgName!
+            : (assets.iosNames[assetPath] ?? 'LaunchImage');
         final mode = fit == 'cover' ? '.scaleAspectFill' : '.scaleAspectFit';
         buf.writeln('    let $v = UIImageView(image: UIImage(named: "$name"))');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
@@ -776,7 +999,9 @@ class _SwiftEmitContext {
             '    $v.textColor = ${IosIrRenderer._uiColor(style.color)}');
         buf.writeln(
             '    $v.font = .systemFont(ofSize: ${style.fontSize}, weight: $weight)');
-        _attach(v, parentVar);
+        buf.writeln(
+            '    $v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)');
+        _attach(v, parentVar, fillParent: fillParent);
       case ProgressBarNode(
           :final trackColor,
           :final fillColor,
@@ -906,13 +1131,16 @@ class _SwiftEmitContext {
     } else {
       buf.writeln('    $parentVar.addSubview($childVar)');
     }
+    final useSafe = _pendingSafe;
+    _pendingSafe = false;
     if (fillParent && !isArranged && !parentVar.startsWith('stackView')) {
+      final g = useSafe ? '$parentVar.safeAreaLayoutGuide' : parentVar;
       buf.writeln(
         '    NSLayoutConstraint.activate(['
-        '$childVar.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor), '
-        '$childVar.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor), '
-        '$childVar.topAnchor.constraint(equalTo: $parentVar.topAnchor), '
-        '$childVar.bottomAnchor.constraint(equalTo: $parentVar.bottomAnchor)])',
+        '$childVar.leadingAnchor.constraint(equalTo: $g.leadingAnchor), '
+        '$childVar.trailingAnchor.constraint(equalTo: $g.trailingAnchor), '
+        '$childVar.topAnchor.constraint(equalTo: $g.topAnchor), '
+        '$childVar.bottomAnchor.constraint(equalTo: $g.bottomAnchor)])',
       );
     }
   }

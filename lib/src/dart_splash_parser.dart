@@ -361,6 +361,8 @@ class _ParseContext {
     SplashNode? evalChild([String key = 'child']) =>
         named[key] != null ? _evalWidget(named[key]!, scope) : null;
 
+    if (typeName == 'SplashIgnore') return const SizedBoxNode();
+
     // Non-visual wrapper widgets -> unwrap child/body
     if (const {'BlocListener', 'Theme', 'Material', 'Builder'}
         .contains(typeName)) {
@@ -767,12 +769,20 @@ class _ParseContext {
     return out;
   }
 
+  bool _isSplashIgnore(Expression expr) =>
+      (expr is InstanceCreationExpression &&
+          _splitConstructorName(expr.constructorName).$1 == 'SplashIgnore') ||
+      (expr is MethodInvocation &&
+          expr.target == null &&
+          expr.methodName.name == 'SplashIgnore');
+
   void _collectListElement(
     CollectionElement elem,
     Map<String, Object?> scope,
     List<SplashNode> out,
   ) {
     if (elem is Expression) {
+      if (_isSplashIgnore(elem)) return;
       out.add(_evalWidget(elem, scope));
     } else if (elem is IfElement) {
       final cond = _evalExpr(elem.expression, scope);

@@ -320,6 +320,54 @@ class VarsitySplash extends StatelessWidget {
       expect(_flatten(ir.root).whereType<ProgressBarNode>().length, 1);
     });
 
+    test('skips SplashIgnore subtrees', () {
+      const splashPath = 'lib/pages/splash_page/ignore_splash.dart';
+      File('${projectDir.path}/$splashPath').writeAsStringSync('''
+import 'package:flutter/material.dart';
+
+class IgnoreSplash extends StatelessWidget {
+  const IgnoreSplash({super.key});
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          const Text('Keep'),
+          SplashIgnore(child: const Text('Drop')),
+          const SplashIgnore(child: Text('Drop2')),
+        ],
+      );
+}
+''');
+      final ir = DartSplashParser.parseFile(
+        projectRoot: projectDir.path,
+        filePath: splashPath,
+      );
+      final column = ir.root as ColumnNode;
+      expect(column.children, hasLength(1));
+      expect(
+        DartSplashParser.parseFile(
+          projectRoot: projectDir.path,
+          filePath: splashPath,
+        ).collectAssets(),
+        isEmpty,
+      );
+
+      File('${projectDir.path}/$splashPath').writeAsStringSync('''
+import 'package:flutter/material.dart';
+
+class IgnoreSplash extends StatelessWidget {
+  const IgnoreSplash({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      const SplashIgnore(child: Text('Drop'));
+}
+''');
+      final single = DartSplashParser.parseFile(
+        projectRoot: projectDir.path,
+        filePath: splashPath,
+      );
+      expect(single.root, isA<SizedBoxNode>());
+    });
+
     test('throws StateError when file or widget class is missing', () {
       expect(
         () => DartSplashParser.parseFile(

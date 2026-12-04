@@ -94,7 +94,13 @@ abstract final class AssetCopier {
                 _svgToVectorDrawable(srcFile.readAsStringSync()));
           copied.add(xmlFile.path);
         } else {
-          final destFile = File(p.join(drawableDir, '$resourceName$ext'));
+          // Raster images go to drawable-nodpi so Android does not upscale
+          // them from mdpi on the main thread before the splash can draw.
+          final legacy = File(p.join(drawableDir, '$resourceName$ext'));
+          if (legacy.existsSync()) legacy.deleteSync();
+          final nodpiDir = Directory('$drawableDir-nodpi')
+            ..createSync(recursive: true);
+          final destFile = File(p.join(nodpiDir.path, '$resourceName$ext'));
           srcFile.copySync(destFile.path);
           copied.add(destFile.path);
         }

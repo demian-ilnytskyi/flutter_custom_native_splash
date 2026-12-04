@@ -82,7 +82,7 @@ void main() {
 
       expect(
         File(
-          '${tempRoot.path}/android/app/src/main/res/drawable/splash_welcome_bg.jpg',
+          '${tempRoot.path}/android/app/src/main/res/drawable-nodpi/splash_welcome_bg.jpg',
         ).existsSync(),
         isTrue,
       );

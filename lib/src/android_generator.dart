@@ -136,6 +136,19 @@ abstract final class AndroidSplashGenerator {
 ''';
   }
 
+  static List<String> _writeThemes(String resDir, SplashConfig themeConfig) {
+    final theme = File('$resDir/values/splash_theme.xml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(buildSplashThemeXml(themeConfig));
+    for (final stale in [
+      File('$resDir/values-v31/splash_theme.xml'),
+      File('$resDir/drawable/splash_transparent.xml'),
+    ]) {
+      if (stale.existsSync()) stale.deleteSync();
+    }
+    return [theme.path];
+  }
+
   static String buildProgressDrawable(SplashConfig config) {
     return '''
 <?xml version="1.0" encoding="utf-8"?>
@@ -280,6 +293,7 @@ class SplashActivity : Activity() {
         setContentView(R.layout.activity_splash)
         progressBar = findViewById(R.id.splash_progress)
         percentText = findViewById(R.id.splash_percent)
+        applyFrostedBlurBackdrops()
 
         val cache = FlutterEngineCache.getInstance()
         val existingEngine = cache.get(ENGINE_ID)
@@ -375,6 +389,72 @@ class SplashActivity : Activity() {
         finish()
     }
 
+    private fun applyFrostedBlurBackdrops() {
+        val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) ?: return
+        root.post {
+            val blurId = resources.getIdentifier("splash_blur_0", "id", packageName)
+            if (blurId == 0) return@post
+            val blurView = findViewById<android.view.ViewGroup>(blurId) ?: return@post
+            if (blurView.width <= 0 || blurView.height <= 0) return@post
+            blurView.visibility = android.view.View.INVISIBLE
+            val full = android.graphics.Bitmap.createBitmap(
+                root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val c = android.graphics.Canvas(full)
+            root.draw(c)
+            blurView.visibility = android.view.View.VISIBLE
+
+            val locRoot = IntArray(2)
+            val locBlur = IntArray(2)
+            root.getLocationOnScreen(locRoot)
+            blurView.getLocationOnScreen(locBlur)
+            val left = (locBlur[0] - locRoot[0]).coerceIn(0, full.width - 1)
+            val top = (locBlur[1] - locRoot[1]).coerceIn(0, full.height - 1)
+            val cropW = blurView.width.coerceAtMost(full.width - left)
+            val cropH = blurView.height.coerceAtMost(full.height - top)
+            if (cropW <= 0 || cropH <= 0) {
+                full.recycle()
+                return@post
+            }
+            val cropped = android.graphics.Bitmap.createBitmap(full, left, top, cropW, cropH)
+            full.recycle()
+            val smallW = (cropW / 8).coerceAtLeast(1)
+            val smallH = (cropH / 8).coerceAtLeast(1)
+            val scaled = android.graphics.Bitmap.createScaledBitmap(cropped, smallW, smallH, true)
+            cropped.recycle()
+            val blurred = android.graphics.Bitmap.createScaledBitmap(scaled, cropW, cropH, true)
+            scaled.recycle()
+
+            val radiusPx = 38f * resources.displayMetrics.density
+            val rounded = android.graphics.Bitmap.createBitmap(
+                cropW, cropH, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val rc = android.graphics.Canvas(rounded)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            paint.shader = android.graphics.BitmapShader(
+                blurred,
+                android.graphics.Shader.TileMode.CLAMP,
+                android.graphics.Shader.TileMode.CLAMP
+            )
+            rc.drawRoundRect(
+                android.graphics.RectF(0f, 0f, cropW.toFloat(), cropH.toFloat()),
+                radiusPx,
+                radiusPx,
+                paint
+            )
+            blurred.recycle()
+            val bgImage = android.widget.ImageView(this).apply {
+                setImageBitmap(rounded)
+                scaleType = android.widget.ImageView.ScaleType.FIT_XY
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            }
+            blurView.addView(bgImage, 0)
+        }
+    }
+
     override fun onDestroy() {
         clearCallbacks()
         splashChannel?.setMethodCallHandler(null)
@@ -463,6 +543,15 @@ class MainActivity : FlutterActivity() {
     );
   }
 
+  /// Removes the `SplashOverlayInitializer` provider written by the
+  /// overlay-based variant of this package.
+  static String removeOverlayProvider(String manifest) => manifest.replaceAll(
+        RegExp(
+          r'\s*<provider\s[^>]*SplashOverlayInitializer[^>]*/>',
+        ),
+        '',
+      );
+
   static String _androidColorInt(String hex) {
     final cleaned = hex.trim().replaceFirst('#', '').toUpperCase();
     return '0xFF$cleaned.toInt()';
@@ -488,10 +577,7 @@ class MainActivity : FlutterActivity() {
     final themeConfig = SplashConfig(
       backgroundColorHex: ir.backgroundColor.toHexRgb(),
     );
-    final themeFile = File('${mainDir.path}/res/values/splash_theme.xml')
-      ..parent.createSync(recursive: true)
-      ..writeAsStringSync(buildSplashThemeXml(themeConfig));
-    written.add(themeFile.path);
+    written.addAll(_writeThemes('${mainDir.path}/res', themeConfig));
 
     final kotlinDir = Directory('${mainDir.path}/kotlin/$packagePath')
       ..createSync(recursive: true);
@@ -518,10 +604,13 @@ class MainActivity : FlutterActivity() {
       written.add(mainActivityFile.path);
     }
 
+    final overlayKt = File('${kotlinDir.path}/SplashOverlay.kt');
+    if (overlayKt.existsSync()) overlayKt.deleteSync();
+
     if (manifestFile.existsSync()) {
       manifestFile.writeAsStringSync(
         updateAndroidManifest(
-          manifestFile.readAsStringSync(),
+          removeOverlayProvider(manifestFile.readAsStringSync()),
           packageName: packageName,
         ),
       );
@@ -544,11 +633,8 @@ class MainActivity : FlutterActivity() {
     final themeConfig = SplashConfig(
       backgroundColorHex: ir.backgroundColor.toHexRgb(),
     );
-    final themeFile = File('$flavorDir/res/values/splash_theme.xml')
-      ..parent.createSync(recursive: true)
-      ..writeAsStringSync(buildSplashThemeXml(themeConfig));
     return [
-      themeFile.path,
+      ..._writeThemes('$flavorDir/res', themeConfig),
       ...AndroidIrRenderer.writeFiles(
         mainDirPath: flavorDir,
         kotlinDirPath: '',

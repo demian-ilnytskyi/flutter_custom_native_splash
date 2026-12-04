@@ -22,19 +22,16 @@ Future<void> main() async {
   FlutterCustomNativeSplash.channelName = 'com.example.example/splash';
 
   // Report staged initialization progress to the native splash UI.
-  await FlutterCustomNativeSplash.setProgress(15);
+  FlutterCustomNativeSplash.setProgress(15);
   await _initializeDependencies();
-  await FlutterCustomNativeSplash.setProgress(50);
+  FlutterCustomNativeSplash.setProgress(50);
   await _warmUpCaches();
-  await FlutterCustomNativeSplash.setProgress(80);
+  FlutterCustomNativeSplash.setProgress(80);
 
   runApp(const ExampleApp());
 
-  // Wait for the first Flutter frame, ramp 80% -> 100%, then hide splash.
-  FlutterCustomNativeSplash.completeAfterFirstFrame(
-    stepPercent: 5,
-    tickInterval: const Duration(milliseconds: 50),
-  );
+  // Hide native splash as soon as the first Flutter frame is ready.
+  FlutterCustomNativeSplash.completeAfterFirstFrame();
 }
 
 Future<void> _initializeDependencies() =>
@@ -76,14 +73,14 @@ class _SplashDemoPageState extends State<SplashDemoPage> {
       _progress = value.toDouble();
       _status = 'Sent setProgress($value) to native channel.';
     });
-    await FlutterCustomNativeSplash.setProgress(value);
+    FlutterCustomNativeSplash.setProgress(value);
   }
 
   Future<void> _hideSplash() async {
     setState(() {
       _status = 'Sent hideSplash to native channel.';
     });
-    await FlutterCustomNativeSplash.hide();
+    FlutterCustomNativeSplash.hide();
   }
 
   @override
