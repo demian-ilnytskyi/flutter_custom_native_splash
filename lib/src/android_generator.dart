@@ -125,7 +125,8 @@ abstract final class AndroidSplashGenerator {
 <resources>
     <style name="CustomSplashTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">${config.backgroundColorHex}</item>
-        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowFullscreen">false</item>
         <item name="android:statusBarColor">${config.backgroundColorHex}</item>
         <item name="android:navigationBarColor">${config.backgroundColorHex}</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -136,17 +137,43 @@ abstract final class AndroidSplashGenerator {
 ''';
   }
 
+  static const _transparentDrawableXml = '''
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#00000000" />
+</shape>
+''';
+
+  static String buildSplashThemeV31Xml(SplashConfig config) {
+    return '''
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CustomSplashTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">${config.backgroundColorHex}</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:statusBarColor">${config.backgroundColorHex}</item>
+        <item name="android:navigationBarColor">${config.backgroundColorHex}</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowSplashScreenBackground">${config.backgroundColorHex}</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">${config.backgroundColorHex}</item>
+    </style>
+</resources>
+''';
+  }
+
   static List<String> _writeThemes(String resDir, SplashConfig themeConfig) {
     final theme = File('$resDir/values/splash_theme.xml')
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(buildSplashThemeXml(themeConfig));
-    for (final stale in [
-      File('$resDir/values-v31/splash_theme.xml'),
-      File('$resDir/drawable/splash_transparent.xml'),
-    ]) {
-      if (stale.existsSync()) stale.deleteSync();
-    }
-    return [theme.path];
+    final v31 = File('$resDir/values-v31/splash_theme.xml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(buildSplashThemeV31Xml(themeConfig));
+    final transparent = File('$resDir/drawable/splash_transparent.xml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(_transparentDrawableXml);
+    return [theme.path, v31.path, transparent.path];
   }
 
   static String buildProgressDrawable(SplashConfig config) {

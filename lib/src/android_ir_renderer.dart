@@ -121,6 +121,7 @@ import android.widget.TextView
 import io.flutter.embedding.android.FlutterTextureView
 import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterShellArgs
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
@@ -216,7 +217,7 @@ container.setBackgroundColor(Color.WHITE)
     private fun startEngine(container: FrameLayout) {
         if (isFinishing || hasTransitioned) return
         val cache = FlutterEngineCache.getInstance()
-        val engine = cache.get(ENGINE_ID) ?: FlutterEngine(this).also {
+        val engine = cache.get(ENGINE_ID) ?: FlutterEngine(this, FlutterShellArgs.fromIntent(intent).toArray()).also {
             it.dartExecutor.executeDartEntrypoint(
                 DartExecutor.DartEntrypoint.createDefault()
             )

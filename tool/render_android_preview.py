@@ -79,13 +79,15 @@ class AndroidResLoader:
             return None
         name = ref.split("/", 1)[1]
         for d in self.res_dirs:
-            dd = os.path.join(d, "drawable")
-            if not os.path.isdir(dd):
-                continue
-            for ext in (".png", ".jpg", ".jpeg", ".webp", ".xml"):
-                p = os.path.join(dd, name + ext)
-                if os.path.exists(p):
-                    return p
+            dirs = ["drawable", "drawable-nodpi", "drawable-xxxhdpi", "drawable-xxhdpi", "drawable-xhdpi", "drawable-hdpi", "drawable-mdpi"]
+            for sub in dirs:
+                dd = os.path.join(d, sub)
+                if not os.path.isdir(dd):
+                    continue
+                for ext in (".png", ".jpg", ".jpeg", ".webp", ".xml"):
+                    p = os.path.join(dd, name + ext)
+                    if os.path.exists(p):
+                        return p
         return None
 
     def load_metrics(self):

@@ -46,12 +46,12 @@ void main() {
     expect(swift, isNot(contains('FlutterEngine(name:')));
   });
 
-  test('Android splash theme is translucent so no system starting window shows',
+  test('Android splash theme is opaque so the app opens instantly',
       () {
     final xml = AndroidSplashGenerator.buildSplashThemeXml(
       const SplashConfig(),
     );
-    expect(xml, contains('<item name="android:windowIsTranslucent">true</item>'));
+    expect(xml, contains('<item name="android:windowIsTranslucent">false</item>'));
   });
 
   test('Android draws the splash before starting Flutter', () {

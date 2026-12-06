@@ -271,18 +271,22 @@ $setupMethods  private func setupChannel() {
     if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
     }
-    if minDurationElapsed && flutterReady && !hasTransitioned && currentProgress >= nativeMax - 0.005 {
-      currentProgress = nativeMax
-      percentLabel?.text = "\(Int(nativeMax * 100))%"
-      if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
-        widthConstraint.constant = track.bounds.width * nativeMax
-      }
-      if lastSentPercent != Int(nativeMax * 100) {
-        lastSentPercent = Int(nativeMax * 100)
-        channel?.invokeMethod("onProgress", arguments: lastSentPercent)
-      }
-      transitionToFlutter()
+    if minDurationElapsed && flutterReady && !hasTransitioned {
+      completeAndTransition()
     }
+  }
+
+  private func completeAndTransition() {
+    currentProgress = nativeMax
+    percentLabel?.text = "\\(Int(nativeMax * 100))%"
+    if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
+      widthConstraint.constant = track.bounds.width * nativeMax
+    }
+    if lastSentPercent != Int(nativeMax * 100) {
+      lastSentPercent = Int(nativeMax * 100)
+      channel?.invokeMethod("onProgress", arguments: lastSentPercent)
+    }
+    transitionToFlutter()
   }
 
   private func updateProgress(_ percent: Int) {
@@ -297,7 +301,7 @@ $setupMethods  private func setupChannel() {
       targetProgress = nativeMax
     }
     if minDurationElapsed && flutterReady && !hasTransitioned {
-      transitionToFlutter()
+      completeAndTransition()
     }
   }
 
@@ -313,7 +317,7 @@ $setupMethods  private func setupChannel() {
     displayLink = nil
     channel?.setMethodCallHandler(nil)
     UIView.animate(
-      withDuration: 0.2,
+      withDuration: 0.15,
       animations: { self.view.alpha = 0 },
       completion: { _ in
         self.view.removeFromSuperview()
