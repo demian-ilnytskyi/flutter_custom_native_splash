@@ -410,9 +410,16 @@ flutter:
           '${color[0].toRadixString(16).padLeft(2, '0')}'
           '${color[1].toRadixString(16).padLeft(2, '0')}'
           '${color[2].toRadixString(16).padLeft(2, '0')}';
+      final vbParts = viewBox.split(RegExp(r'\s+'));
+      final vw = double.tryParse(vbParts.length >= 4 ? vbParts[2] : '') ?? 64;
+      final vh = double.tryParse(vbParts.length >= 4 ? vbParts[3] : '') ?? 64;
+      final x0 = (vw * 0.1).toStringAsFixed(1);
+      final y0 = (vh * 0.1).toStringAsFixed(1);
+      final x1 = (vw * 0.9).toStringAsFixed(1);
+      final y1 = (vh * 0.9).toStringAsFixed(1);
       outFile.writeAsStringSync(
         '<svg viewBox="$viewBox">'
-        ' <rect x="4" y="4" width="90%" height="90%" rx="8" fill="$hex"/>'
+        ' <path d="M $x0 $y0 H $x1 V $y1 H $x0 Z" fill="$hex"/>'
         ' </svg>\n',
       );
     } else {

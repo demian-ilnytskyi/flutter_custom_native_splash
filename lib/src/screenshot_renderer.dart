@@ -177,7 +177,8 @@ abstract final class ScreenshotRenderer {
         );
       }
     } else {
-      throw ArgumentError.value(platform, 'platform', 'Expected android or ios');
+      throw ArgumentError.value(
+          platform, 'platform', 'Expected android or ios');
     }
   }
 
@@ -536,7 +537,7 @@ for pct in range(0, 101, 5):
 print(f"Rendered Flutter previews in {out_dir}")
 ''';
   for (final plat in ['ios', 'android']) {
-    final res = Process.runSync('python3', [
+    final res = Process.runSync(ScreenshotRenderer._pythonExecutable(pkgRoot), [
       '-c',
       pyScript,
       specPath,
@@ -755,8 +756,12 @@ if failures:
     print("PIXEL CHECK FAILED:\n  " + "\n  ".join(failures))
     sys.exit(1)
 ''';
-  final res =
-      Process.runSync('python3', ['-c', py, outDir, projectName, flavor]);
+  final res = Process.runSync(
+    ScreenshotRenderer._pythonExecutable(
+      ScreenshotRenderer.packageRoot(),
+    ),
+    ['-c', py, outDir, projectName, flavor],
+  );
   stdout.write(res.stdout);
   if (res.exitCode != 0) stderr.writeln(res.stderr);
   return res.exitCode;

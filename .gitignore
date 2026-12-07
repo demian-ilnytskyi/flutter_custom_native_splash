@@ -10,3 +10,4 @@ coverage/
 
 screens/
 tool/real_capture/private_corpus.yaml
+.venv/

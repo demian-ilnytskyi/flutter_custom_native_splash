@@ -324,6 +324,12 @@ abstract final class AssetCopier {
         'android:pathData="${dMatch.group(1)}"/>',
       );
     }
+    if (paths.isEmpty) {
+      paths.writeln(
+        '    <path android:fillColor="#FF000000" '
+        'android:pathData="M0,0 L$w,0 L$w,$h L0,$h Z"/>',
+      );
+    }
 
     return '''
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show Brightness;
 
 import 'package:flutter_custom_native_splash/src/android_generator.dart';
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';

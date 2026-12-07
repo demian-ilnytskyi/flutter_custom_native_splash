@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter_custom_native_splash/src/android_ir_renderer.dart';
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
@@ -789,7 +788,7 @@ class ParamSplash extends StatelessWidget {
       final darkIr = DartSplashParser.parseFile(
         projectRoot: '.',
         filePath: 'test/fixtures/themed_splash.dart',
-        brightness: ui.Brightness.dark,
+        brightness: Brightness.dark,
       );
       expect(lightIr.backgroundColor.value, 0xFFFFFFFF);
       expect(darkIr.backgroundColor.value, 0xFF0A0A0B);
@@ -884,7 +883,7 @@ class BeneficialPage extends StatelessWidget {
       final pDark = DartSplashParser.parseFile(
         projectRoot: dir.path,
         filePath: 'lib/planner_page.dart',
-        brightness: ui.Brightness.dark,
+        brightness: Brightness.dark,
       );
       expect(pLight.backgroundColor.value, 0xFFF5F5F5);
       expect(pDark.backgroundColor.value, 0xFF1A1A1A);
@@ -896,7 +895,7 @@ class BeneficialPage extends StatelessWidget {
       final bDark = DartSplashParser.parseFile(
         projectRoot: dir.path,
         filePath: 'lib/beneficial_page.dart',
-        brightness: ui.Brightness.dark,
+        brightness: Brightness.dark,
       );
       expect(bLight.backgroundColor.value, 0xFFFFFFFF);
       expect(bDark.backgroundColor.value, 0xFF0A0A0B);

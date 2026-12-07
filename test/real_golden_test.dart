@@ -24,7 +24,8 @@ void main() {
 
     final tmp = Directory.systemTemp.createTempSync('real_golden_check_');
     addTearDown(() => tmp.deleteSync(recursive: true));
-    final previewDir = p.join(tmp.path, 'previews');
+    final previewDir = p.join('build', 'real_golden_report');
+    Directory(previewDir).createSync(recursive: true);
     final hostWorkDir = p.join(tmp.path, 'host');
 
     final metas = goldensRoot

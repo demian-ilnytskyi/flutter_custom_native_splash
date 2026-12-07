@@ -141,8 +141,7 @@ Future<CompareSummary> compareAll({
     ..writeln()
     ..writeln('| Entry | Platform | Theme | Pct | Diff Ratio | Pass |')
     ..writeln('|---|---|---|---:|---:|:---:|');
-  final sorted = [...rows]
-    ..sort((a, b) => b.diffRatio.compareTo(a.diffRatio));
+  final sorted = [...rows]..sort((a, b) => b.diffRatio.compareTo(a.diffRatio));
   for (final r in sorted) {
     final pctStr = '${(r.diffRatio * 100).toStringAsFixed(3)}%';
     buf.writeln(

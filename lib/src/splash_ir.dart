@@ -1,5 +1,8 @@
 import 'package:flutter_custom_native_splash/src/yaml_config.dart';
 
+/// Platform-agnostic brightness for light/dark splash parsing.
+enum Brightness { light, dark }
+
 /// Platform-agnostic ARGB color value.
 class SplashColor {
   const SplashColor(this.value);
@@ -97,6 +100,93 @@ class SplashScreenIr {
     final assets = <String>{};
     _collect(root, assets);
     return assets;
+  }
+
+  /// Largest explicit layout width (logical px) per asset; `null` when any
+  /// usage has no explicit width (e.g. a full-screen background).
+  Map<String, double?> collectAssetWidths() {
+    final widths = <String, double?>{};
+    _collectWidths(root, widths);
+    return widths;
+  }
+
+  static void _addWidth(Map<String, double?> out, String path, double? w) {
+    if (!out.containsKey(path)) {
+      out[path] = w;
+    } else if (out[path] != null) {
+      out[path] = w == null ? null : (w > out[path]! ? w : out[path]);
+    }
+  }
+
+  static void _collectWidths(SplashNode node, Map<String, double?> out) {
+    switch (node) {
+      case ImageAssetNode(:final assetPath, :final width):
+        _addWidth(out, assetPath, width);
+      case SvgAssetNode(:final assetPath, :final width):
+        _addWidth(out, assetPath, width);
+      case StackNode(:final children):
+      case ColumnNode(:final children):
+      case RowNode(:final children):
+        for (final child in children) {
+          _collectWidths(child, out);
+        }
+      case PositionedNode(:final child):
+        _collectWidths(child, out);
+      case CenterNode(:final child):
+      case AlignNode(:final child):
+      case PaddingNode(:final child):
+      case ExpandedNode(:final child):
+      case SafeAreaNode(:final child):
+      case DecoratedBoxNode(:final child):
+      case ClipRRectNode(:final child):
+      case BlurNode(:final child):
+      case SizedBoxNode(:final child):
+        if (child != null) _collectWidths(child, out);
+      case TextNode():
+      case ProgressBarNode():
+      case PercentTextNode():
+        break;
+    }
+  }
+
+  /// Characters used per custom font face (`family|weight`) in [root].
+  Map<String, Set<int>> collectFontUsage() {
+    final out = <String, Set<int>>{};
+    _collectFonts(root, out);
+    return out;
+  }
+
+  static void _collectFonts(SplashNode node, Map<String, Set<int>> out) {
+    switch (node) {
+      case TextNode(:final text, :final style):
+        final family = style.fontFamily;
+        if (family != null && family.isNotEmpty) {
+          (out['$family|${style.fontWeight}'] ??= <int>{}).addAll(text.runes);
+        }
+      case StackNode(:final children):
+      case ColumnNode(:final children):
+      case RowNode(:final children):
+        for (final child in children) {
+          _collectFonts(child, out);
+        }
+      case PositionedNode(:final child):
+        _collectFonts(child, out);
+      case CenterNode(:final child):
+      case AlignNode(:final child):
+      case PaddingNode(:final child):
+      case ExpandedNode(:final child):
+      case SafeAreaNode(:final child):
+      case DecoratedBoxNode(:final child):
+      case ClipRRectNode(:final child):
+      case BlurNode(:final child):
+      case SizedBoxNode(:final child):
+        if (child != null) _collectFonts(child, out);
+      case ImageAssetNode():
+      case SvgAssetNode():
+      case ProgressBarNode():
+      case PercentTextNode():
+        break;
+    }
   }
 
   static void _collect(SplashNode node, Set<String> out) {

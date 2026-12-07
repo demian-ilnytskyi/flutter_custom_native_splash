@@ -1,11 +1,11 @@
 import 'dart:io';
-import 'dart:ui' show Brightness;
 
 import 'package:flutter_custom_native_splash/src/android_generator.dart';
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/dart_splash_parser.dart';
 import 'package:flutter_custom_native_splash/src/ios_generator.dart';
 import 'package:flutter_custom_native_splash/src/real_capture/corpus.dart';
+import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:flutter_custom_native_splash/src/yaml_config.dart';
 import 'package:path/path.dart' as p;
 
