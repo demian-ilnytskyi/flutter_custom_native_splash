@@ -8,6 +8,14 @@ import 'package:path/path.dart' as p;
 /// Renders a [SplashScreenIr] tree into Android XML layouts, shape drawables,
 /// and `SplashActivity.kt`.
 abstract final class AndroidIrRenderer {
+  /// Keeps splash resources that are only looked up by name at runtime, so
+  /// release resource shrinking does not remove them.
+  static const _keepXml = '''
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/splash_*,@array/splash_*,@id/splash_*,@string/splash_*,@dimen/splash_*" />
+''';
+
   static List<String> writeFiles({
     required String mainDirPath,
     required String kotlinDirPath,
@@ -79,6 +87,16 @@ $xmlBody
         ctx.posRules.map((r) => '        <item>$r</item>').join('\n');
     final safeItems =
         ctx.safeIds.map((id) => '        <item>$id</item>').join('\n');
+    if (writeKotlin) {
+      written.add(
+        (File(p.join(mainDirPath, 'res/raw/splash_keep.xml'))
+              ..parent.createSync(recursive: true)
+              ..writeAsStringSync(_keepXml))
+            .path,
+      );
+    }
+    final blurItems =
+        ctx.blurItems.map((id) => '        <item>$id</item>').join('\n');
     final metricsFile =
         File(p.join(mainDirPath, 'res/values/splash_metrics.xml'))
           ..parent.createSync(recursive: true)
@@ -90,6 +108,9 @@ $posItems
     </string-array>
     <string-array name="splash_safe_ids">
 $safeItems
+    </string-array>
+    <string-array name="splash_blur_images">
+$blurItems
     </string-array>
 </resources>
 ''');
@@ -140,6 +161,7 @@ class SplashActivity : Activity() {
         const val MAX_TIMEOUT_MS = ${config.maxTimeoutMs}L
         const val REVEAL_MS = 150L
         const val NATIVE_PROGRESS_MAX = ${config.nativeProgressMax}
+        const val BLUR_FADE_MS = ${config.imageOptimizer.blurFadeMs}L
 const val CONTENT_POLL_MS = 50L
 const val CONTENT_MAX_WAIT_MS = 11000L
     }
@@ -160,6 +182,7 @@ const val CONTENT_MAX_WAIT_MS = 11000L
     private var minDurationElapsed = false
     private var flutterReady = false
     private var hasTransitioned = false
+    private var isPreviewFrozen = false
 
     private val uiListener = object : FlutterUiDisplayListener {
         override fun onFlutterUiDisplayed() {
@@ -195,11 +218,35 @@ container.setBackgroundColor(Color.WHITE)
 
         progressBar = ${xmlBody.contains('splash_progress_bar') ? 'findViewById(R.id.splash_progress_bar)' : 'null'}
         percentText = ${xmlBody.contains('splash_percent_text') ? 'findViewById(R.id.splash_percent_text)' : 'null'}
+
+        val frozenRaw = if (BuildConfig.DEBUG) intent.getIntExtra("splash_preview_percent", -1) else -1
+        if (frozenRaw >= 0) {
+            isPreviewFrozen = true
+            val frozen = min(frozenRaw.coerceIn(0, 100), NATIVE_PROGRESS_MAX)
+            targetProgress = frozen * 100f
+            currentProgress = targetProgress
+            progressBar?.progress = targetProgress.toInt()
+            percentText?.text = "\$frozen%"
+            content.post { loadFullImages() }
+            return
+        }
+
         startProgressTicker()
 
         // Start Flutter only after the custom splash has been drawn, so the
         // splash is on screen before Dart starts using the main thread.
-        content.post { startEngine(container) }
+        content.post {
+            loadFullImages()
+            android.view.Choreographer.getInstance().postFrameCallback {
+                android.view.Choreographer.getInstance().postFrameCallback {
+                    if (BLUR_FADE_MS > 0) {
+                        handler.postDelayed({ startEngine(container) }, BLUR_FADE_MS)
+                    } else {
+                        startEngine(container)
+                    }
+                }
+            }
+        }
 
         handler.postDelayed({
             minDurationElapsed = true
@@ -256,6 +303,30 @@ container.setBackgroundColor(Color.WHITE)
                     result.success(null)
                 }
                 else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun loadFullImages() {
+        val arrId = resources.getIdentifier("splash_blur_images", "array", packageName)
+        if (arrId == 0) return
+        for (rule in resources.getStringArray(arrId)) {
+            val parts = rule.split("|")
+            if (parts.size < 2) continue
+            val viewId = resources.getIdentifier(parts[0], "id", packageName)
+            val resId = resources.getIdentifier(parts[1], "drawable", packageName)
+            if (viewId == 0 || resId == 0) continue
+            val imageView = findViewById<android.widget.ImageView>(viewId) ?: continue
+            val bitmap = android.graphics.BitmapFactory.decodeResource(resources, resId)
+                ?: continue
+            val from = imageView.drawable
+            val to = android.graphics.drawable.BitmapDrawable(resources, bitmap)
+            if (from == null || BLUR_FADE_MS <= 0) {
+                imageView.setImageDrawable(to)
+            } else {
+                val fade = android.graphics.drawable.TransitionDrawable(arrayOf(from, to))
+                imageView.setImageDrawable(fade)
+                fade.startTransition(BLUR_FADE_MS.toInt())
             }
         }
     }
@@ -350,6 +421,7 @@ container.setBackgroundColor(Color.WHITE)
     }
 
     private fun updateProgress(percent: Int) {
+        if (isPreviewFrozen) return
         val scaled = min(percent.coerceIn(0, 100), NATIVE_PROGRESS_MAX) * 100f
         if (scaled > targetProgress) {
             targetProgress = scaled
@@ -357,7 +429,7 @@ container.setBackgroundColor(Color.WHITE)
     }
 
     private fun tryTransition() {
-        if (!flutterReady || !minDurationElapsed || hasTransitioned) return
+        if (isPreviewFrozen || !flutterReady || !minDurationElapsed || hasTransitioned) return
         hasTransitioned = true
         progressTicker?.cancel()
         progressBar?.progress = NATIVE_PROGRESS_MAX * 100
@@ -480,6 +552,8 @@ class _AndroidXmlContext {
   final List<String> written;
   final List<String> posRules = [];
   final List<String> safeIds = [];
+  final List<String> blurItems = [];
+  int _imgCounter = 0;
   int _bgCounter = 0;
   int _posCounter = 0;
   int _blurCounter = 0;
@@ -507,12 +581,13 @@ $pad</FrameLayout>''';
       case ClipRRectNode(:final child):
         if (child == null) return '';
         return renderNode(child, indent: indent, parentAxis: parentAxis);
-      case BlurNode(:final child):
+      case BlurNode(:final child, :final sigmaX):
         if (child == null) return '';
         final idName = 'splash_blur_${_blurCounter++}';
         return '''
 $pad<FrameLayout
 $pad    android:id="@+id/$idName"
+$pad    android:tag="$sigmaX"
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="wrap_content">
 ${renderNode(child, indent: indent + 1)}
@@ -687,12 +762,21 @@ $pad    android:layout_height="${height?.round() ?? 0}dp"/>''';
         final w = width != null ? '${width.round()}dp' : 'match_parent';
         final h = height != null ? '${height.round()}dp' : 'match_parent';
         final scale = fit == 'cover' ? 'centerCrop' : 'fitCenter';
+        final blur = assets.androidBlurDrawables[assetPath];
+        var idAttr = '';
+        var src = res;
+        if (blur != null) {
+          final idName = 'splash_img_${_imgCounter++}';
+          blurItems.add('$idName|${res.replaceFirst('@drawable/', '')}');
+          idAttr = '\n$pad    android:id="@+id/$idName"';
+          src = blur;
+        }
         return '''
-$pad<ImageView
+$pad<ImageView$idAttr
 $pad    android:layout_width="$w"
 $pad    android:layout_height="$h"
 $pad    android:scaleType="$scale"
-$pad    android:src="$res"/>''';
+$pad    android:src="$src"/>''';
       case SvgAssetNode(:final assetPath, :final width, :final height):
         final res = assets.androidDrawables[assetPath] ?? '@mipmap/ic_launcher';
         return '''
@@ -707,8 +791,21 @@ $pad    android:src="$res"/>''';
             .replaceAll('>', '&gt;')
             .replaceAll('"', '&quot;');
         final grav = textAlign.contains('center') ? 'center' : 'start';
-        final styleAttr =
-            style.fontWeight >= 600 ? '\n$pad    android:textStyle="bold"' : '';
+        final lineHeightPx = style.height != null && style.height! > 0
+            ? (style.fontSize * style.height!).toStringAsFixed(1)
+            : null;
+        final lineHeightAttr = lineHeightPx == null
+            ? ''
+            : '\n$pad    android:lineHeight="${lineHeightPx}sp"';
+        final fontRes =
+            assets.androidFonts['${style.fontFamily}|${style.fontWeight}'];
+        final styleAttr = fontRes != null
+            ? '\n$pad    android:fontFamily="$fontRes"'
+            : style.fontWeight >= 600
+                ? '\n$pad    android:textStyle="bold"'
+                : style.fontWeight >= 500
+                    ? '\n$pad    android:fontFamily="sans-serif-medium"'
+                    : '';
         return '''
 $pad<TextView
 $pad    android:layout_width="wrap_content"
@@ -716,7 +813,7 @@ $pad    android:layout_height="wrap_content"
 $pad    android:gravity="$grav"
 $pad    android:text="$escaped"
 $pad    android:textColor="${style.color.toHexArgb()}"
-$pad    android:textSize="${style.fontSize.round()}sp"$styleAttr/>''';
+$pad    android:textSize="${style.fontSize.round()}sp"$lineHeightAttr$styleAttr/>''';
       case ProgressBarNode(:final height):
         return '''
 $pad<ProgressBar

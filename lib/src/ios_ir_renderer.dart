@@ -24,8 +24,6 @@ abstract final class IosIrRenderer {
     required SplashScreenIr ir,
     required AssetMapping assets,
     Map<String, ({SplashScreenIr ir, AssetMapping assets})>? flavorIrs,
-    String? prebakedBgName,
-    Map<String, String?>? flavorPrebakedBgNames,
   }) {
     final bg = _uiColor(ir.backgroundColor);
     final minSec = (config.minDurationMs / 1000.0).toStringAsFixed(3);
@@ -39,7 +37,6 @@ abstract final class IosIrRenderer {
       _SwiftEmitContext(
         assets: assets,
         buf: buf,
-        prebakedBgName: prebakedBgName,
       ).emitNode(ir.root, parentVar: 'view', isRoot: true);
       setupBody = '    view.backgroundColor = $bg\n$buf';
     } else {
@@ -56,7 +53,6 @@ abstract final class IosIrRenderer {
         _SwiftEmitContext(
           assets: entry.value.assets,
           buf: fBuf,
-          prebakedBgName: flavorPrebakedBgNames?[entry.key],
         ).emitNode(entry.value.ir.root, parentVar: 'view', isRoot: true);
         setupMethods.writeln('  private func $fnName() {');
         setupMethods.writeln(
@@ -143,6 +139,7 @@ class SplashViewController: UIViewController {
   private var minDurationElapsed = false
   private var flutterReady = false
   private var hasTransitioned = false
+  private var isPreviewFrozen = false
   private var channel: FlutterMethodChannel?
   private var lastBlurRect: CGRect = .zero
 
@@ -153,6 +150,19 @@ class SplashViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     setupUI()
+#if DEBUG
+    if let rawObj = UserDefaults.standard.object(forKey: "splashPreviewPercent") {
+      let rawInt: Int? = (rawObj as? NSNumber)?.intValue ?? (rawObj as? String).flatMap(Int.init)
+      if let raw = rawInt, raw >= 0 {
+        isPreviewFrozen = true
+        let clamped = min(max(0, min(100, raw)), Int(nativeMax * 100))
+        currentProgress = CGFloat(clamped) / 100.0
+        targetProgress = currentProgress
+        percentLabel?.text = "\\(clamped)%"
+        return
+      }
+    }
+#endif
     setupChannel()
     flutterViewController?.setFlutterViewDidRenderCallback { [weak self] in
       self?.flutterReady = true
@@ -171,6 +181,56 @@ class SplashViewController: UIViewController {
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     applyFrostedBlurIfNeeded()
+    if isPreviewFrozen, let track = progressTrackView, let widthConstraint = progressWidthConstraint {
+      widthConstraint.constant = track.bounds.width * currentProgress
+    }
+  }
+
+  private static var splashFontNames: [String: String] = [:]
+
+  static func splashFont(_ asset: String, size: CGFloat, fallbackWeight: UIFont.Weight) -> UIFont {
+    if splashFontNames[asset] == nil {
+      if let data = NSDataAsset(name: asset)?.data,
+         let provider = CGDataProvider(data: data as CFData),
+         let cg = CGFont(provider) {
+        CTFontManagerRegisterGraphicsFont(cg, nil)
+        splashFontNames[asset] = (cg.postScriptName as String?) ?? ""
+      } else {
+        splashFontNames[asset] = ""
+      }
+    }
+    if let name = splashFontNames[asset], !name.isEmpty, let f = UIFont(name: name, size: size) {
+      return f
+    }
+    return .systemFont(ofSize: size, weight: fallbackWeight)
+  }
+
+  private var frostedBlurSigma: CGFloat = 14.0
+
+  private let blurFadeDuration: TimeInterval = ${config.imageOptimizer.blurFadeMs / 1000.0}
+
+  private func loadFullImage(_ imageView: UIImageView, named name: String) {
+    DispatchQueue.global(qos: .userInitiated).async { [weak imageView] in
+      guard let full = UIImage(named: name) else { return }
+      var decoded = full
+      if #available(iOS 15.0, *) {
+        decoded = full.preparingForDisplay() ?? full
+      }
+      DispatchQueue.main.async {
+        guard let imageView = imageView else { return }
+        if self.blurFadeDuration <= 0 {
+          imageView.image = decoded
+          return
+        }
+        UIView.transition(
+          with: imageView,
+          duration: self.blurFadeDuration,
+          options: .transitionCrossDissolve,
+          animations: { imageView.image = decoded },
+          completion: nil
+        )
+      }
+    }
   }
 
   private func applyFrostedBlurIfNeeded() {
@@ -198,7 +258,7 @@ class SplashViewController: UIViewController {
     clamp.setValue(ciIn, forKey: kCIInputImageKey)
     clamp.setValue(NSValue(cgAffineTransform: .identity), forKey: kCIInputTransformKey)
     blur.setValue(clamp.outputImage, forKey: kCIInputImageKey)
-    blur.setValue(14.0 * s, forKey: kCIInputRadiusKey)
+    blur.setValue(frostedBlurSigma * s, forKey: kCIInputRadiusKey)
     guard let outCi = blur.outputImage else { return }
     let ctx = CIContext(options: nil)
     let cropRect = CGRect(
@@ -290,6 +350,7 @@ $setupMethods  private func setupChannel() {
   }
 
   private func updateProgress(_ percent: Int) {
+    if isPreviewFrozen { return }
     let clamped = min(nativeMax, CGFloat(max(0, min(100, percent))) / 100.0)
     if clamped > targetProgress {
       targetProgress = clamped
@@ -297,6 +358,7 @@ $setupMethods  private func setupChannel() {
   }
 
   private func tryTransition() {
+    if isPreviewFrozen { return }
     if flutterReady {
       targetProgress = nativeMax
     }
@@ -306,7 +368,7 @@ $setupMethods  private func setupChannel() {
   }
 
   private func forceTransition() {
-    guard !hasTransitioned else { return }
+    guard !isPreviewFrozen, !hasTransitioned else { return }
     transitionToFlutter()
   }
 
@@ -498,11 +560,10 @@ class _StoryboardEmitContext {
           _lastId = id;
           return '<view contentMode="scaleToFill" verticalHuggingPriority="249" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></view>';
         }
-        return _renderNode(child, superId: superId, inStack: false, fill: true);
+        return _renderNode(child, superId: superId, fill: true);
       case CenterNode(:final child):
         if (child == null) return '';
-        final xml =
-            _renderNode(child, superId: superId, inStack: false, fill: false);
+        final xml = _renderNode(child, superId: superId);
         final cid = _lastId;
         if (cid != null) {
           constraints.addAll([
@@ -581,7 +642,7 @@ class _StoryboardEmitContext {
       case RowNode(:final children):
         final isRow = node is RowNode;
         final axis = isRow ? 'horizontal' : 'vertical';
-        final align = 'center';
+        const align = 'center';
         final id = _nextId();
         final inner = children
             .map((c) => _renderNode(
@@ -715,12 +776,10 @@ class _SwiftEmitContext {
   _SwiftEmitContext({
     required this.assets,
     required this.buf,
-    this.prebakedBgName,
   });
 
   final AssetMapping assets;
   final StringBuffer buf;
-  final String? prebakedBgName;
   int _counter = 0;
   bool _pendingSafe = false;
 
@@ -895,14 +954,8 @@ class _SwiftEmitContext {
         buf.writeln('    $v.clipsToBounds = true');
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
-      case BlurNode(:final child):
-        if (prebakedBgName != null) {
-          if (child != null) {
-            emitNode(child,
-                parentVar: parentVar, fillParent: true, skipBoxBg: true);
-          }
-          break;
-        }
+      case BlurNode(:final child, :final sigmaX):
+        buf.writeln('    self.frostedBlurSigma = $sigmaX');
         final v = _nextVar('blur');
         final vBg = '${v}Bg';
         buf.writeln('    let $v = UIView()');
@@ -961,14 +1014,20 @@ class _SwiftEmitContext {
           :final fit
         ):
         final v = _nextVar('img');
-        final name = (fit == 'cover' && prebakedBgName != null)
-            ? prebakedBgName!
-            : (assets.iosNames[assetPath] ?? 'LaunchImage');
+        final name = assets.iosNames[assetPath] ?? 'LaunchImage';
         final mode = fit == 'cover' ? '.scaleAspectFill' : '.scaleAspectFit';
-        buf.writeln('    let $v = UIImageView(image: UIImage(named: "$name"))');
+        final blurName = name == assets.iosNames[assetPath]
+            ? assets.iosBlurNames[assetPath]
+            : null;
+        buf.writeln(
+          '    let $v = UIImageView(image: UIImage(named: "${blurName ?? name}"))',
+        );
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
         buf.writeln('    $v.contentMode = $mode');
         buf.writeln('    $v.clipsToBounds = true');
+        if (blurName != null) {
+          buf.writeln('    loadFullImage($v, named: "$name")');
+        }
         _attach(v, parentVar, fillParent: fillParent);
         if (width != null) {
           buf.writeln(
@@ -1001,8 +1060,28 @@ class _SwiftEmitContext {
         buf.writeln('    $v.numberOfLines = 0');
         buf.writeln(
             '    $v.textColor = ${IosIrRenderer._uiColor(style.color)}');
-        buf.writeln(
-            '    $v.font = .systemFont(ofSize: ${style.fontSize}, weight: $weight)');
+        final fontAsset =
+            assets.iosFonts['${style.fontFamily}|${style.fontWeight}'];
+        buf.writeln(fontAsset != null
+            ? '    $v.font = SplashViewController.splashFont("$fontAsset", size: ${style.fontSize}, fallbackWeight: $weight)'
+            : '    $v.font = .systemFont(ofSize: ${style.fontSize}, weight: $weight)');
+        final lineHeight = style.height;
+        final hasLh = lineHeight != null && lineHeight > 0;
+        if (hasLh || fontAsset == null) {
+          final lh = hasLh ? style.fontSize * lineHeight : 0.0;
+          buf.writeln('    do {');
+          buf.writeln('      let ps = NSMutableParagraphStyle()');
+          if (hasLh) {
+            buf.writeln('      ps.minimumLineHeight = $lh');
+            buf.writeln('      ps.maximumLineHeight = $lh');
+          }
+          buf.writeln('      ps.alignment = $align');
+          final baseline =
+              hasLh ? ', .baselineOffset: ($lh - $v.font.lineHeight) / 4' : '';
+          buf.writeln(
+              '      $v.attributedText = NSAttributedString(string: "$escaped", attributes: [.font: $v.font as Any, .foregroundColor: $v.textColor as Any, .paragraphStyle: ps, .kern: 0$baseline])');
+          buf.writeln('    }');
+        }
         buf.writeln(
             '    $v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)');
         _attach(v, parentVar, fillParent: fillParent);

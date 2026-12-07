@@ -46,20 +46,47 @@ void main() {
     expect(swift, isNot(contains('FlutterEngine(name:')));
   });
 
-  test('Android splash theme is opaque so the app opens instantly',
-      () {
+  test(
+      'Android splash theme is translucent by default, '
+      'opaque with a launch color', () {
     final xml = AndroidSplashGenerator.buildSplashThemeXml(
       const SplashConfig(),
     );
-    expect(xml, contains('<item name="android:windowIsTranslucent">false</item>'));
+    expect(
+        xml, contains('<item name="android:windowIsTranslucent">true</item>'));
+    final opaque = AndroidSplashGenerator.buildSplashThemeXml(
+      const SplashConfig(launchBackgroundHex: '#112233'),
+    );
+    expect(opaque,
+        contains('<item name="android:windowIsTranslucent">false</item>'));
+    expect(opaque, contains('#112233'));
+    expect(opaque, isNot(contains('windowDisablePreview')));
+  });
+
+  test('launch icon, icon background and branding go to the v31 theme', () {
+    final xml = AndroidSplashGenerator.buildSplashThemeV31Xml(
+      const SplashConfig(
+        launchBackgroundHex: '#112233',
+        launchIconPath: 'assets/icon.png',
+        launchIconBackgroundHex: '#445566',
+        launchBrandingPath: 'assets/brand.png',
+      ),
+    );
+    expect(xml, contains('@drawable/splash_launch_icon'));
+    expect(xml, contains('IconBackgroundColor">#445566'));
+    expect(xml, contains('@drawable/splash_launch_branding'));
+    expect(xml, contains('windowSplashScreenBackground">#112233'));
   });
 
   test('Android draws the splash before starting Flutter', () {
     final kt = _splashActivityFor('com.example.app.MainActivity');
-    expect(kt, contains('content.post { startEngine(container) }'));
+    expect(kt, contains('startEngine(container)'));
+    expect(kt, contains('content.post {'));
+    expect(kt, contains('postFrameCallback'));
+    expect(kt, isNot(contains('Thread {')));
     expect(
       kt.indexOf('setContentView(container)'),
-      lessThan(kt.indexOf('FlutterEngine(this)')),
+      lessThan(kt.indexOf('FlutterEngine(this')),
     );
   });
 
@@ -136,15 +163,46 @@ import UIKit
   });
 
   test('iOS Info.plist restores FlutterSceneDelegate from legacy output', () {
-    const plist = '''
+    const plist = r'''
 <key>UIMainStoryboardFile</key>
 <string>Main</string>
 <key>UISceneDelegateClassName</key>
-<string>\$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
 ''';
     final out = IosSplashGenerator.revertLegacySceneDelegate(plist);
     expect(out, contains('<string>FlutterSceneDelegate</string>'));
     expect(out, contains('<key>UISceneStoryboardFile</key>'));
     expect(IosSplashGenerator.revertLegacySceneDelegate(out), out);
+  });
+
+  test(
+      'android template pins progress when splash_preview_percent '
+      'extra is set in debug', () {
+    final kt = _splashActivityFor('com.example.app.MainActivity');
+    expect(kt, contains('BuildConfig.DEBUG'));
+    expect(kt, contains('getIntExtra("splash_preview_percent", -1)'));
+    expect(kt, contains('isPreviewFrozen'));
+    expect(
+      kt,
+      contains(
+        'if (isPreviewFrozen || !flutterReady || '
+        '!minDurationElapsed || hasTransitioned) return',
+      ),
+    );
+  });
+
+  test('ios template pins progress for -splashPreviewPercent under #if DEBUG',
+      () {
+    final swift = IosIrRenderer.buildSplashOverlaySwift(
+      config: const SplashConfig(),
+      ir: const SplashScreenIr(root: SizedBoxNode()),
+      assets: _noAssets,
+    );
+    expect(swift, contains('#if DEBUG'));
+    expect(
+      swift,
+      contains('UserDefaults.standard.object(forKey: "splashPreviewPercent")'),
+    );
+    expect(swift, contains('isPreviewFrozen'));
   });
 }
