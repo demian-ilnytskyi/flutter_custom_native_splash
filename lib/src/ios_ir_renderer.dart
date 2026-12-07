@@ -235,6 +235,7 @@ class SplashViewController: UIViewController {
     applyFrostedBlurIfNeeded()
     if isPreviewFrozen, let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
+      track.layoutIfNeeded()
     }
   }
 
@@ -286,6 +287,7 @@ class SplashViewController: UIViewController {
   }
 
   private func applyFrostedBlurIfNeeded() {
+    guard view.window != nil else { return }
     view.layoutIfNeeded()
     guard view.bounds.size != .zero else { return }
     guard let blurView = view.viewWithTag(9001),
@@ -326,6 +328,11 @@ class SplashViewController: UIViewController {
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
+    applyFrostedBlurIfNeeded()
+    if isPreviewFrozen, let track = progressTrackView, let widthConstraint = progressWidthConstraint {
+      widthConstraint.constant = track.bounds.width * currentProgress
+      track.layoutIfNeeded()
+    }
     startProgressTicker()
   }
 

@@ -108,10 +108,20 @@ for root_d, _, files in os.walk(assets_dir):
             sd = ImageDraw.Draw(im)
             for pel in sroot.iter():
                 if pel.tag.endswith("path") and pel.attrib.get("d"):
+                    fill_s = (pel.attrib.get("fill") or "").strip()
+                    fill_c = None
+                    if fill_s.startswith("#") and len(fill_s) in (7, 9):
+                        h = fill_s[1:]
+                        if len(h) == 6:
+                            fill_c = (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
+                        else:
+                            fill_c = (int(h[2:4], 16), int(h[4:6], 16), int(h[6:8], 16), int(h[0:2], 16))
                     sw = max(1, int(round(float(pel.attrib.get("stroke-width", "1.5")) * 2)))
                     for sp in parse_d(pel.attrib["d"]):
                         pts = [(px * 2, py * 2) for px, py in sp]
-                        if len(pts) >= 2:
+                        if fill_c and fill_c[3] > 0 and len(pts) >= 3:
+                            sd.polygon(pts, fill=fill_c)
+                        elif len(pts) >= 2:
                             sd.line(pts, fill=(0, 0, 0, 255), width=sw, joint="curve")
             png_name = f"{base}@2x.png"
             im.save(os.path.join(root_d, png_name))
@@ -249,13 +259,14 @@ class PreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {{
     vc.displayLink = nil
 
     for pct in [{pct_swift}] {{
-      let frac = CGFloat(pct) / 100.0
+      let clamped = min(max(0, min(100, pct)), Int(vc.nativeMax * 100))
+      let frac = CGFloat(clamped) / 100.0
       vc.currentProgress = frac
-      vc.percentLabel?.text = "\\(pct)%"
+      vc.percentLabel?.text = "\\(clamped)%"
       if let track = vc.progressTrackView, let wc = vc.progressWidthConstraint {{
         wc.constant = track.bounds.width * frac
       }}
-      vc.progressFillView?.isHidden = (pct == 0)
+      vc.progressFillView?.isHidden = (clamped == 0)
       vc.view.setNeedsLayout()
       vc.view.layoutIfNeeded()
       RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
@@ -264,13 +275,19 @@ class PreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {{
         if "{status_bar_s}" == "demo" {{
           let fg: UIColor = ("{theme_s}" == "dark") ? .white : .black
           let attrs: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 15, weight: .semibold),
+            .font: UIFont.systemFont(ofSize: 17, weight: .semibold),
             .foregroundColor: fg,
           ]
-          NSAttributedString(string: "9:41", attributes: attrs).draw(at: CGPoint(x: 34, y: 18))
+          NSAttributedString(string: "9:41", attributes: attrs).draw(at: CGPoint(x: 56, y: 21))
+          let symCfg = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+          if let cell = UIImage(systemName: "cellularbars", withConfiguration: symCfg)?.withTintColor(fg, renderingMode: .alwaysOriginal) {{
+            cell.draw(at: CGPoint(x: win.bounds.width - 114, y: 24))
+          }}
+          if let wifi = UIImage(systemName: "wifi", withConfiguration: symCfg)?.withTintColor(fg, renderingMode: .alwaysOriginal) {{
+            wifi.draw(at: CGPoint(x: win.bounds.width - 89, y: 24))
+          }}
           fg.setFill()
-          UIBezierPath(roundedRect: CGRect(x: win.bounds.width - 54, y: 21, width: 24, height: 11), cornerRadius: 3).fill()
-          UIBezierPath(roundedRect: CGRect(x: (win.bounds.width - 134) / 2, y: win.bounds.height - 13, width: 134, height: 5), cornerRadius: 2.5).fill()
+          UIBezierPath(roundedRect: CGRect(x: win.bounds.width - 62, y: 26, width: 24, height: 11), cornerRadius: 3).fill()
         }}
       }}
       try? img.pngData()?.write(to: docs.appendingPathComponent("ios_native_\\(pct).png"))

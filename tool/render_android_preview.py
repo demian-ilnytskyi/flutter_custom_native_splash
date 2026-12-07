@@ -222,6 +222,9 @@ def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
         pr = parse_dp(attr(el, "paddingRight", "0"))
         pt = parse_dp(attr(el, "paddingTop", "0"))
         pb = parse_dp(attr(el, "paddingBottom", "0"))
+        if view_id(el) in getattr(res, "safe_ids", ()):
+            pt += getattr(res, "sys_top", 44.0)
+            pb += getattr(res, "sys_bottom", 34.0)
         inner_w = max(0, avail_w - pl - pr)
         w_raw = attr(el, "layout_width", "wrap_content")
         h_raw = attr(el, "layout_height", "wrap_content")
@@ -237,7 +240,7 @@ def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
             orient = attr(el, "orientation", "horizontal")
             if orient == "vertical":
                 for c in el:
-                    if attr(c, "layout_weight"):
+                    if attr(c, "layout_weight") and not child_wrap_h:
                         continue
                     mw, mh = measure_node(c, inner_w, avail_h, res, child_wrap_h)
                     cw = max(cw, mw + pl + pr)
@@ -246,7 +249,7 @@ def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
             else:
                 fixed_w = 0
                 for c in el:
-                    if attr(c, "layout_weight"):
+                    if attr(c, "layout_weight") and not child_wrap_h:
                         continue
                     mw, _ = measure_node(c, inner_w, avail_h, res, child_wrap_h)
                     fixed_w += mw
@@ -578,6 +581,9 @@ def render_android(
     h = height_px / scale
     sys_top = 48.0 if h > 900 else 44.0
     sys_bottom = 24.0 if h > 900 else 34.0
+    res.safe_ids = safe_ids
+    res.sys_top = sys_top
+    res.sys_bottom = sys_bottom
     pcts = percents if percents is not None else list(range(0, 101, 5))
     os.makedirs(out_dir, exist_ok=True)
     for pct in pcts:
