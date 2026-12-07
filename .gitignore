@@ -9,3 +9,4 @@ example/build/
 coverage/
 
 screens/
+tool/real_capture/private_corpus.yaml

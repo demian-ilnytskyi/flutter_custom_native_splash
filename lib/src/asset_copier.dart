@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter_custom_native_splash/src/font_embedder.dart';
+import 'package:flutter_custom_native_splash/src/image_optimizer.dart';
 import 'package:path/path.dart' as p;
 
 /// Result of copying splash assets to native iOS and Android resource folders.
@@ -8,6 +10,10 @@ class AssetMapping {
     required this.iosNames,
     required this.androidDrawables,
     required this.copiedFiles,
+    this.androidBlurDrawables = const {},
+    this.iosBlurNames = const {},
+    this.androidFonts = const {},
+    this.iosFonts = const {},
   });
 
   /// Maps Flutter asset path -> iOS `Assets.xcassets` image set name.
@@ -15,6 +21,18 @@ class AssetMapping {
 
   /// Maps Flutter asset path -> Android `@drawable/<name>` resource ref.
   final Map<String, String> androidDrawables;
+
+  /// Maps Flutter asset path -> Android blur placeholder `@drawable/<name>`.
+  final Map<String, String> androidBlurDrawables;
+
+  /// Maps Flutter asset path -> iOS blur placeholder image set name.
+  final Map<String, String> iosBlurNames;
+
+  /// Maps `family|weight` -> Android `@font/<name>` resource ref.
+  final Map<String, String> androidFonts;
+
+  /// Maps `family|weight` -> iOS data asset name holding the font file.
+  final Map<String, String> iosFonts;
 
   /// All files written during asset copying.
   final List<String> copiedFiles;
@@ -34,15 +52,24 @@ abstract final class AssetCopier {
     required Set<String> assetPaths,
     required bool includeIos,
     required bool includeAndroid,
+    String? sourceProjectRoot,
     String androidSourceSet = 'main',
+    ImageOptimizerOptions imageOptimizer = const ImageOptimizerOptions(),
+    Map<String, double?> assetWidths = const {},
+    Map<String, Set<int>> fontUsage = const {},
   }) {
+    final srcRoot = sourceProjectRoot ?? projectRoot;
     final iosNames = <String, String>{};
     final androidDrawables = <String, String>{};
+    final androidBlur = <String, String>{};
+    final iosBlur = <String, String>{};
     final copied = <String>[];
     final usedNames = <String>{};
+    final androidFonts = <String, String>{};
+    final iosFonts = <String, String>{};
 
     for (final relPath in assetPaths) {
-      final srcFile = File(p.join(projectRoot, relPath));
+      final srcFile = File(p.join(srcRoot, relPath));
       if (!srcFile.existsSync()) continue;
 
       var resourceName = sanitizeAndroidName(relPath);
@@ -61,14 +88,30 @@ abstract final class AssetCopier {
           '$resourceName.imageset',
         );
         Directory(xcassetsDir).createSync(recursive: true);
-        final destFile = File(p.join(xcassetsDir, '$resourceName$ext'));
-        srcFile.copySync(destFile.path);
+        final iosOpt = ImageOptimizer.optimize(
+          srcFile,
+          imageOptimizer.forAsset(relPath),
+          android: false,
+          layoutWidth: assetWidths[relPath],
+        );
+        final iosExt = iosOpt?.extension ?? ext;
+        for (final stale in Directory(xcassetsDir).listSync()) {
+          if (stale is File && p.basename(stale.path) != 'Contents.json') {
+            stale.deleteSync();
+          }
+        }
+        final destFile = File(p.join(xcassetsDir, '$resourceName$iosExt'));
+        if (iosOpt != null) {
+          destFile.writeAsBytesSync(iosOpt.bytes);
+        } else {
+          srcFile.copySync(destFile.path);
+        }
         final contentsFile = File(p.join(xcassetsDir, 'Contents.json'))
           ..writeAsStringSync('''
 {
   "images" : [
     {
-      "filename" : "$resourceName$ext",
+      "filename" : "$resourceName$iosExt",
       "idiom" : "universal"
     }
   ],
@@ -79,6 +122,35 @@ abstract final class AssetCopier {
 }
 ''');
         iosNames[relPath] = resourceName;
+        final blurOpt = imageOptimizer.forAsset(relPath);
+        final iosBlurDir = Directory(
+          p.join(
+            projectRoot,
+            'ios/Runner/Assets.xcassets',
+            '${resourceName}_blur.imageset',
+          ),
+        );
+        if (iosBlurDir.existsSync()) iosBlurDir.deleteSync(recursive: true);
+        final iosBlurImg = ImageOptimizer.blurPlaceholder(
+          srcFile,
+          blurOpt,
+          layoutWidth: assetWidths[relPath],
+        );
+        if (iosBlurImg != null) {
+          iosBlurDir.createSync(recursive: true);
+          final blurName = '${resourceName}_blur';
+          final blurFile = File(
+            p.join(iosBlurDir.path, '$blurName${iosBlurImg.extension}'),
+          )..writeAsBytesSync(iosBlurImg.bytes);
+          File(p.join(iosBlurDir.path, 'Contents.json')).writeAsStringSync(
+            _catalogContents(
+              'images',
+              '$blurName${iosBlurImg.extension}',
+            ),
+          );
+          iosBlur[relPath] = blurName;
+          copied.add(blurFile.path);
+        }
         copied.addAll([destFile.path, contentsFile.path]);
       }
 
@@ -100,19 +172,134 @@ abstract final class AssetCopier {
           if (legacy.existsSync()) legacy.deleteSync();
           final nodpiDir = Directory('$drawableDir-nodpi')
             ..createSync(recursive: true);
-          final destFile = File(p.join(nodpiDir.path, '$resourceName$ext'));
-          srcFile.copySync(destFile.path);
+          final androidOpt = ImageOptimizer.optimize(
+            srcFile,
+            imageOptimizer.forAsset(relPath),
+            android: true,
+            layoutWidth: assetWidths[relPath],
+          );
+          final androidExt = androidOpt?.extension ?? ext;
+          for (final other in ['.png', '.jpg', '.jpeg', '.webp']) {
+            final stale = File(p.join(nodpiDir.path, '$resourceName$other'));
+            if (stale.existsSync()) stale.deleteSync();
+          }
+          final destFile =
+              File(p.join(nodpiDir.path, '$resourceName$androidExt'));
+          if (androidOpt != null) {
+            destFile.writeAsBytesSync(androidOpt.bytes);
+          } else {
+            srcFile.copySync(destFile.path);
+          }
           copied.add(destFile.path);
         }
         androidDrawables[relPath] = '@drawable/$resourceName';
+        if (ext != '.svg') {
+          final nodpi = Directory('$drawableDir-nodpi')
+            ..createSync(recursive: true);
+          for (final other in ['.png', '.jpg']) {
+            final stale =
+                File(p.join(nodpi.path, '${resourceName}_blur$other'));
+            if (stale.existsSync()) stale.deleteSync();
+          }
+          final blurImg = ImageOptimizer.blurPlaceholder(
+            srcFile,
+            imageOptimizer.forAsset(relPath),
+            layoutWidth: assetWidths[relPath],
+          );
+          if (blurImg != null) {
+            final f = File(
+              p.join(nodpi.path, '${resourceName}_blur${blurImg.extension}'),
+            )..writeAsBytesSync(blurImg.bytes);
+            androidBlur[relPath] = '@drawable/${resourceName}_blur';
+            copied.add(f.path);
+          }
+        }
       }
     }
+
+    _copyFonts(
+      projectRoot: projectRoot,
+      sourceProjectRoot: srcRoot,
+      fontUsage: fontUsage,
+      includeIos: includeIos,
+      includeAndroid: includeAndroid,
+      androidSourceSet: androidSourceSet,
+      androidFonts: androidFonts,
+      iosFonts: iosFonts,
+      copied: copied,
+    );
 
     return AssetMapping(
       iosNames: iosNames,
       androidDrawables: androidDrawables,
       copiedFiles: copied,
+      androidBlurDrawables: androidBlur,
+      iosBlurNames: iosBlur,
+      androidFonts: androidFonts,
+      iosFonts: iosFonts,
     );
+  }
+
+  static String _catalogContents(String key, String filename) =>
+      '{\n  "$key" : [\n    {\n      "filename" : "$filename",\n'
+      '      "idiom" : "universal"\n    }\n  ],\n'
+      '  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n';
+
+  static void _copyFonts({
+    required String projectRoot,
+    required String sourceProjectRoot,
+    required Map<String, Set<int>> fontUsage,
+    required bool includeIos,
+    required bool includeAndroid,
+    required String androidSourceSet,
+    required Map<String, String> androidFonts,
+    required Map<String, String> iosFonts,
+    required List<String> copied,
+  }) {
+    final byAsset = <String, Set<int>>{};
+    final assetOf = <String, String>{};
+    for (final entry in fontUsage.entries) {
+      final sep = entry.key.lastIndexOf('|');
+      final family = entry.key.substring(0, sep);
+      final weight = int.parse(entry.key.substring(sep + 1));
+      final asset =
+          FontEmbedder.resolveAssetPath(sourceProjectRoot, family, weight);
+      if (asset == null ||
+          !File(p.join(sourceProjectRoot, asset)).existsSync()) {
+        continue;
+      }
+      assetOf[entry.key] = asset;
+      (byAsset[asset] ??= <int>{}).addAll(entry.value);
+    }
+    for (final entry in byAsset.entries) {
+      final name = FontEmbedder.resourceName(entry.key);
+      final ext = p.extension(entry.key).toLowerCase();
+      final bytes = FontEmbedder.subsetBytes(
+        File(p.join(sourceProjectRoot, entry.key)),
+        entry.value,
+      );
+      if (includeAndroid) {
+        final dir = Directory(
+          p.join(projectRoot, 'android/app/src/$androidSourceSet/res/font'),
+        )..createSync(recursive: true);
+        final f = File(p.join(dir.path, '$name$ext'))..writeAsBytesSync(bytes);
+        copied.add(f.path);
+      }
+      if (includeIos) {
+        final dir = Directory(
+          p.join(projectRoot, 'ios/Runner/Assets.xcassets/$name.dataset'),
+        )..createSync(recursive: true);
+        final f = File(p.join(dir.path, '$name$ext'))..writeAsBytesSync(bytes);
+        final c = File(p.join(dir.path, 'Contents.json'))
+          ..writeAsStringSync(_catalogContents('data', '$name$ext'));
+        copied.addAll([f.path, c.path]);
+      }
+    }
+    for (final entry in assetOf.entries) {
+      final name = FontEmbedder.resourceName(entry.value);
+      androidFonts[entry.key] = '@font/$name';
+      iosFonts[entry.key] = name;
+    }
   }
 
   static String _svgToVectorDrawable(String svgContent) {
