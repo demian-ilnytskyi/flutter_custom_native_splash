@@ -4,6 +4,7 @@ import 'package:flutter_custom_native_splash/src/android_ir_renderer.dart';
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
+import 'package:image/image.dart' as img;
 
 /// Generates Android native splash files (`SplashActivity.kt`,
 /// `MainActivity.kt`, XML progress drawable & layout, `AndroidManifest.xml`).
@@ -120,15 +121,16 @@ abstract final class AndroidSplashGenerator {
   }
 
   static String buildSplashThemeXml(SplashConfig config) {
+    final launch = config.launchBackgroundHex;
+    final bg = launch ?? config.backgroundColorHex;
     return '''
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="CustomSplashTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">${config.backgroundColorHex}</item>
-        <item name="android:windowIsTranslucent">false</item>
-        <item name="android:windowFullscreen">false</item>
-        <item name="android:statusBarColor">${config.backgroundColorHex}</item>
-        <item name="android:navigationBarColor">${config.backgroundColorHex}</item>
+        <item name="android:windowBackground">$bg</item>
+        <item name="android:windowIsTranslucent">${launch == null}</item>
+        <item name="android:statusBarColor">$bg</item>
+        <item name="android:navigationBarColor">$bg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowTranslucentStatus">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
@@ -145,35 +147,163 @@ abstract final class AndroidSplashGenerator {
 ''';
 
   static String buildSplashThemeV31Xml(SplashConfig config) {
+    final launch = config.launchBackgroundHex;
+    final bg = launch ?? config.backgroundColorHex;
     return '''
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="CustomSplashTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">${config.backgroundColorHex}</item>
+        <item name="android:windowBackground">$bg</item>
         <item name="android:windowIsTranslucent">false</item>
-        <item name="android:statusBarColor">${config.backgroundColorHex}</item>
-        <item name="android:navigationBarColor">${config.backgroundColorHex}</item>
+        <item name="android:statusBarColor">$bg</item>
+        <item name="android:navigationBarColor">$bg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:windowSplashScreenBackground">${config.backgroundColorHex}</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">${config.backgroundColorHex}</item>
+        <item name="android:windowSplashScreenBackground">$bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/${config.launchIconPath == null ? 'splash_transparent' : 'splash_launch_icon'}</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">${config.launchIconBackgroundHex ?? bg}</item>${config.launchBrandingPath == null ? '' : '\n        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_launch_branding</item>'}
     </style>
 </resources>
 ''';
   }
 
-  static List<String> _writeThemes(String resDir, SplashConfig themeConfig) {
-    final theme = File('$resDir/values/splash_theme.xml')
+  static String? _copyLaunchAsset(
+    String? source,
+    String projectRoot,
+    String resDir,
+    String name,
+  ) {
+    final dir = Directory('$resDir/drawable-nodpi')
+      ..createSync(recursive: true);
+    for (final f in dir.listSync().whereType<File>()) {
+      if (f.uri.pathSegments.last.split('.').first == name) f.deleteSync();
+    }
+    if (source == null) return null;
+    if (source == 'auto') return _writeBlurIcon(resDir, dir, name);
+    final src = File(source.startsWith('/') ? source : '$projectRoot/$source');
+    if (!src.existsSync()) return null;
+    final ext = src.path.split('.').last.toLowerCase();
+    return src.copySync('${dir.path}/$name.$ext').path;
+  }
+
+  static String? _writeBlurIcon(String resDir, Directory dir, String name) {
+    for (final f in dir.listSync().whereType<File>()) {
+      final base = f.uri.pathSegments.last;
+      if (!base.startsWith('splash_background_') || !base.contains('_blur.')) {
+        continue;
+      }
+      final image = img.decodeImage(f.readAsBytesSync());
+      if (image == null) return null;
+      final side = image.width < image.height ? image.width : image.height;
+      final square = img.copyCrop(
+        image,
+        x: (image.width - side) ~/ 2,
+        y: (image.height - side) ~/ 2,
+        width: side,
+        height: side,
+      );
+      final out = File('${dir.path}/$name.png')
+        ..writeAsBytesSync(
+          img.encodePng(
+            img.copyResize(
+              square,
+              width: 256,
+              height: 256,
+              interpolation: img.Interpolation.cubic,
+            ),
+          ),
+        );
+      return out.path;
+    }
+    return null;
+  }
+
+  static String? _averageBlurColor(String resDir) {
+    final nodpi = Directory('$resDir/drawable-nodpi');
+    if (!nodpi.existsSync()) return null;
+    for (final f in nodpi.listSync().whereType<File>()) {
+      final name = f.uri.pathSegments.last;
+      if (!name.startsWith('splash_background_') || !name.contains('_blur.')) {
+        continue;
+      }
+      final image = img.decodeImage(f.readAsBytesSync());
+      if (image == null) return null;
+      var r = 0;
+      var g = 0;
+      var b = 0;
+      var n = 0;
+      for (final px in image) {
+        r += px.r.toInt();
+        g += px.g.toInt();
+        b += px.b.toInt();
+        n++;
+      }
+      if (n == 0) return null;
+      String hex(int v) => (v ~/ n).toRadixString(16).padLeft(2, '0');
+      return '#${hex(r)}${hex(g)}${hex(b)}'.toUpperCase();
+    }
+    return null;
+  }
+
+  static List<String> _writeThemes(
+    String resDir,
+    SplashConfig requested,
+    String projectRoot, {
+    String valuesSuffix = '',
+  }) {
+    var themeConfig = requested;
+    if (requested.launchBackgroundHex == 'auto') {
+      themeConfig = SplashConfig(
+        backgroundColorHex: requested.backgroundColorHex,
+        launchBackgroundHex:
+            _averageBlurColor(resDir) ?? requested.backgroundColorHex,
+        launchIconPath: requested.launchIconPath,
+        launchIconBackgroundHex: requested.launchIconBackgroundHex,
+        launchBrandingPath: requested.launchBrandingPath,
+      );
+    }
+    final theme = File('$resDir/values$valuesSuffix/splash_theme.xml')
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(buildSplashThemeXml(themeConfig));
-    final v31 = File('$resDir/values-v31/splash_theme.xml')
+    final staleBg = File('$resDir/drawable/splash_window_bg.xml');
+    if (staleBg.existsSync()) {
+      staleBg.deleteSync();
+    }
+    final v31 = File('$resDir/values-v31/splash_theme.xml');
+    final transparent = File('$resDir/drawable/splash_transparent.xml');
+    if (themeConfig.launchBackgroundHex == null) {
+      for (final stale in [v31, transparent, staleBg]) {
+        if (stale.existsSync()) stale.deleteSync();
+      }
+      _copyLaunchAsset(null, projectRoot, resDir, 'splash_launch_icon');
+      _copyLaunchAsset(null, projectRoot, resDir, 'splash_launch_branding');
+      return [theme.path];
+    }
+    v31
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(buildSplashThemeV31Xml(themeConfig));
-    final transparent = File('$resDir/drawable/splash_transparent.xml')
+    transparent
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(_transparentDrawableXml);
-    return [theme.path, v31.path, transparent.path];
+    final icon = _copyLaunchAsset(
+      themeConfig.launchIconPath,
+      projectRoot,
+      resDir,
+      'splash_launch_icon',
+    );
+    final branding = _copyLaunchAsset(
+      themeConfig.launchBrandingPath,
+      projectRoot,
+      resDir,
+      'splash_launch_branding',
+    );
+    return [
+      theme.path,
+      v31.path,
+      transparent.path,
+      if (icon != null) icon,
+      if (branding != null) branding,
+    ];
   }
 
   static String buildProgressDrawable(SplashConfig config) {
@@ -416,6 +546,58 @@ class SplashActivity : Activity() {
         finish()
     }
 
+    private fun gaussianBlur(src: android.graphics.Bitmap, sigma: Float): android.graphics.Bitmap {
+        val w = src.width
+        val h = src.height
+        var a = IntArray(w * h)
+        src.getPixels(a, 0, w, 0, 0, w, h)
+        var b = IntArray(w * h)
+        val n = 3
+        val wIdeal = Math.sqrt(12.0 * sigma * sigma / n + 1.0)
+        var wl = Math.floor(wIdeal).toInt()
+        if (wl % 2 == 0) wl--
+        val wu = wl + 2
+        val mIdeal = (12.0 * sigma * sigma - n * wl * wl - 4.0 * n * wl - 3.0 * n) / (-4.0 * wl - 4.0)
+        val m = Math.round(mIdeal).toInt()
+        for (i in 0 until n) {
+            val r = ((if (i < m) wl else wu) - 1) / 2
+            boxPass(a, b, w, h, r, true)
+            boxPass(b, a, w, h, r, false)
+        }
+        val out = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        out.setPixels(a, 0, w, 0, 0, w, h)
+        return out
+    }
+
+    private fun boxPass(src: IntArray, dst: IntArray, w: Int, h: Int, r: Int, horizontal: Boolean) {
+        val len = if (horizontal) w else h
+        val lines = if (horizontal) h else w
+        val d = 2 * r + 1
+        for (l in 0 until lines) {
+            fun idx(k: Int): Int {
+                val c = k.coerceIn(0, len - 1)
+                return if (horizontal) l * w + c else c * w + l
+            }
+            var sr = 0
+            var sg = 0
+            var sb = 0
+            for (k in -r..r) {
+                val p = src[idx(k)]
+                sr += (p shr 16) and 0xFF
+                sg += (p shr 8) and 0xFF
+                sb += p and 0xFF
+            }
+            for (k in 0 until len) {
+                dst[idx(k)] = (0xFF shl 24) or ((sr / d) shl 16) or ((sg / d) shl 8) or (sb / d)
+                val add = src[idx(k + r + 1)]
+                val rem = src[idx(k - r)]
+                sr += ((add shr 16) and 0xFF) - ((rem shr 16) and 0xFF)
+                sg += ((add shr 8) and 0xFF) - ((rem shr 8) and 0xFF)
+                sb += (add and 0xFF) - (rem and 0xFF)
+            }
+        }
+    }
+
     private fun applyFrostedBlurBackdrops() {
         val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) ?: return
         root.post {
@@ -443,14 +625,31 @@ class SplashActivity : Activity() {
                 full.recycle()
                 return@post
             }
-            val cropped = android.graphics.Bitmap.createBitmap(full, left, top, cropW, cropH)
+            val sigmaDp = (blurView.tag as? String)?.toFloatOrNull() ?: 16f
+            val margin = (sigmaDp * resources.displayMetrics.density * 1.5f).toInt()
+            val eLeft = (left - margin).coerceAtLeast(0)
+            val eTop = (top - margin).coerceAtLeast(0)
+            val eRight = (left + cropW + margin).coerceAtMost(full.width)
+            val eBottom = (top + cropH + margin).coerceAtMost(full.height)
+            val eW = eRight - eLeft
+            val eH = eBottom - eTop
+            val cropped = android.graphics.Bitmap.createBitmap(full, eLeft, eTop, eW, eH)
             full.recycle()
-            val smallW = (cropW / 8).coerceAtLeast(1)
-            val smallH = (cropH / 8).coerceAtLeast(1)
-            val scaled = android.graphics.Bitmap.createScaledBitmap(cropped, smallW, smallH, true)
+            var small = cropped
+            for (i in 0 until 2) {
+                val next = android.graphics.Bitmap.createScaledBitmap(
+                    small, (small.width / 2).coerceAtLeast(1), (small.height / 2).coerceAtLeast(1), true
+                )
+                if (small !== cropped) small.recycle()
+                small = next
+            }
+            val blurredSmall = gaussianBlur(small, sigmaDp * resources.displayMetrics.density / 4f)
+            if (small !== cropped) small.recycle()
+            val blurredFull = android.graphics.Bitmap.createScaledBitmap(blurredSmall, eW, eH, true)
+            blurredSmall.recycle()
             cropped.recycle()
-            val blurred = android.graphics.Bitmap.createScaledBitmap(scaled, cropW, cropH, true)
-            scaled.recycle()
+            val blurred = android.graphics.Bitmap.createBitmap(blurredFull, left - eLeft, top - eTop, cropW, cropH)
+            blurredFull.recycle()
 
             val radiusPx = 38f * resources.displayMetrics.density
             val rounded = android.graphics.Bitmap.createBitmap(
@@ -590,6 +789,7 @@ class MainActivity : FlutterActivity() {
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
+    SplashScreenIr? darkIr,
   }) {
     final mainDir = Directory('$projectRoot/android/app/src/main');
     if (!mainDir.existsSync()) {
@@ -603,8 +803,30 @@ class MainActivity : FlutterActivity() {
 
     final themeConfig = SplashConfig(
       backgroundColorHex: ir.backgroundColor.toHexRgb(),
+      launchBackgroundHex: config.launchBackgroundHex,
+      launchIconPath: config.launchIconPath,
+      launchIconBackgroundHex: config.launchIconBackgroundHex,
+      launchBrandingPath: config.launchBrandingPath,
     );
-    written.addAll(_writeThemes('${mainDir.path}/res', themeConfig));
+    written
+        .addAll(_writeThemes('${mainDir.path}/res', themeConfig, projectRoot));
+    if (darkIr != null) {
+      final darkThemeConfig = SplashConfig(
+        backgroundColorHex: darkIr.backgroundColor.toHexRgb(),
+        launchBackgroundHex: config.launchBackgroundHex,
+        launchIconPath: config.launchIconPath,
+        launchIconBackgroundHex: config.launchIconBackgroundHex,
+        launchBrandingPath: config.launchBrandingPath,
+      );
+      written.addAll(
+        _writeThemes(
+          '${mainDir.path}/res',
+          darkThemeConfig,
+          projectRoot,
+          valuesSuffix: '-night',
+        ),
+      );
+    }
 
     final kotlinDir = Directory('${mainDir.path}/kotlin/$packagePath')
       ..createSync(recursive: true);
@@ -622,6 +844,7 @@ class MainActivity : FlutterActivity() {
         config: config,
         ir: ir,
         assets: assets,
+        darkIr: darkIr,
       ),
     );
 
@@ -659,19 +882,25 @@ class MainActivity : FlutterActivity() {
     final flavorDir = '$projectRoot/android/app/src/$androidSourceSet';
     final themeConfig = SplashConfig(
       backgroundColorHex: ir.backgroundColor.toHexRgb(),
+      launchBackgroundHex: config.launchBackgroundHex,
+      launchIconPath: config.launchIconPath,
+      launchIconBackgroundHex: config.launchIconBackgroundHex,
+      launchBrandingPath: config.launchBrandingPath,
+    );
+    final themes = _writeThemes('$flavorDir/res', themeConfig, projectRoot);
+    final rendered = AndroidIrRenderer.writeFiles(
+      mainDirPath: flavorDir,
+      kotlinDirPath: '',
+      packageName: '',
+      targetActivity: '',
+      config: config,
+      ir: ir,
+      assets: assets,
+      writeKotlin: false,
     );
     return [
-      ..._writeThemes('$flavorDir/res', themeConfig),
-      ...AndroidIrRenderer.writeFiles(
-        mainDirPath: flavorDir,
-        kotlinDirPath: '',
-        packageName: '',
-        targetActivity: '',
-        config: config,
-        ir: ir,
-        assets: assets,
-        writeKotlin: false,
-      ),
+      ...themes,
+      ...rendered,
     ];
   }
 

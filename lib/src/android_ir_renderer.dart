@@ -24,6 +24,7 @@ abstract final class AndroidIrRenderer {
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
+    SplashScreenIr? darkIr,
     bool writeKotlin = true,
   }) {
     final written = <String>[];
@@ -115,6 +116,30 @@ $blurItems
 </resources>
 ''');
     written.add(metricsFile.path);
+
+    if (darkIr != null) {
+      final nightDrawableDir = p.join(mainDirPath, 'res/drawable-night');
+      Directory(nightDrawableDir).createSync(recursive: true);
+      final nightCtx = _AndroidXmlContext(
+        assets: assets,
+        drawableDir: nightDrawableDir,
+        written: written,
+      );
+      final nightXmlBody = nightCtx.renderNode(darkIr.root);
+      final nightLayoutFile =
+          File(p.join(mainDirPath, 'res/layout-night/activity_splash.xml'))
+            ..parent.createSync(recursive: true)
+            ..writeAsStringSync('''
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="${darkIr.backgroundColor.toHexArgb()}">
+$nightXmlBody
+</FrameLayout>
+''');
+      written.add(nightLayoutFile.path);
+    }
 
     if (!writeKotlin) return written;
 
@@ -219,7 +244,8 @@ container.setBackgroundColor(Color.WHITE)
         progressBar = ${xmlBody.contains('splash_progress_bar') ? 'findViewById(R.id.splash_progress_bar)' : 'null'}
         percentText = ${xmlBody.contains('splash_percent_text') ? 'findViewById(R.id.splash_percent_text)' : 'null'}
 
-        val frozenRaw = if (BuildConfig.DEBUG) intent.getIntExtra("splash_preview_percent", -1) else -1
+        val isDebug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val frozenRaw = if (isDebug) intent.getIntExtra("splash_preview_percent", -1) else -1
         if (frozenRaw >= 0) {
             isPreviewFrozen = true
             val frozen = min(frozenRaw.coerceIn(0, 100), NATIVE_PROGRESS_MAX)

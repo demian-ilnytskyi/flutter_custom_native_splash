@@ -23,6 +23,7 @@ abstract final class IosIrRenderer {
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
+    SplashScreenIr? darkIr,
     Map<String, ({SplashScreenIr ir, AssetMapping assets})>? flavorIrs,
   }) {
     final bg = _uiColor(ir.backgroundColor);
@@ -38,7 +39,31 @@ abstract final class IosIrRenderer {
         assets: assets,
         buf: buf,
       ).emitNode(ir.root, parentVar: 'view', isRoot: true);
-      setupBody = '    view.backgroundColor = $bg\n$buf';
+      if (darkIr != null) {
+        final darkBg = _uiColor(darkIr.backgroundColor);
+        final darkBuf = StringBuffer();
+        _SwiftEmitContext(
+          assets: assets,
+          buf: darkBuf,
+        ).emitNode(darkIr.root, parentVar: 'view', isRoot: true);
+        setupMethods.writeln('  private func setupLightUI() {');
+        setupMethods.writeln('    view.backgroundColor = $bg');
+        setupMethods.write(buf.toString());
+        setupMethods.writeln('  }\n');
+        setupMethods.writeln('  private func setupDarkUI() {');
+        setupMethods.writeln('    view.backgroundColor = $darkBg');
+        setupMethods.write(darkBuf.toString());
+        setupMethods.writeln('  }\n');
+        setupBody = '''
+    if #available(iOS 13.0, *), traitCollection.userInterfaceStyle == .dark {
+      setupDarkUI()
+    } else {
+      setupLightUI()
+    }
+''';
+      } else {
+        setupBody = '    view.backgroundColor = $bg\n$buf';
+      }
     } else {
       final dispatch = StringBuffer();
       dispatch.writeln(
@@ -84,28 +109,55 @@ abstract final class IosIrRenderer {
 $overlayBeginMarker
 enum SplashOverlay {
   private static var controller: SplashViewController?
-  private static var observer: NSObjectProtocol?
+  private static var observers: [NSObjectProtocol] = []
 
   static func install() {
-    guard observer == nil, controller == nil else { return }
-    observer = NotificationCenter.default.addObserver(
-      forName: UIWindow.didBecomeKeyNotification,
-      object: nil,
-      queue: .main
-    ) { note in
-      guard controller == nil,
-            let window = note.object as? UIWindow,
-            let fvc = window.rootViewController as? FlutterViewController else { return }
-      if let token = observer {
-        NotificationCenter.default.removeObserver(token)
-        observer = nil
+    guard observers.isEmpty, controller == nil else { return }
+    let attach: () -> Void = {
+      guard controller == nil else { return }
+      let windows: [UIWindow]
+      if #available(iOS 13.0, *) {
+        windows = UIApplication.shared.connectedScenes
+          .compactMap { \$0 as? UIWindowScene }
+          .flatMap { \$0.windows }
+      } else {
+        windows = UIApplication.shared.windows
       }
+      guard let window = windows.first(where: { \$0.rootViewController is FlutterViewController })
+              ?? windows.first(where: { \$0.isKeyWindow }),
+            let fvc = window.rootViewController as? FlutterViewController else { return }
+      for token in observers {
+        NotificationCenter.default.removeObserver(token)
+      }
+      observers.removeAll()
       let splash = SplashViewController(flutterViewController: fvc)
       controller = splash
       splash.view.frame = window.bounds
       splash.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
       window.addSubview(splash.view)
+      DispatchQueue.main.async {
+        window.bringSubviewToFront(splash.view)
+      }
     }
+    let names: [Notification.Name] = {
+      if #available(iOS 13.0, *) {
+        return [UIWindow.didBecomeKeyNotification, UIScene.didActivateNotification]
+      }
+      return [UIWindow.didBecomeKeyNotification]
+    }()
+    for name in names {
+      observers.append(
+        NotificationCenter.default.addObserver(
+          forName: name,
+          object: nil,
+          queue: .main
+        ) { _ in
+          attach()
+          DispatchQueue.main.async { attach() }
+        }
+      )
+    }
+    DispatchQueue.main.async { attach() }
   }
 
   fileprivate static func finish() {
@@ -305,7 +357,7 @@ $setupMethods  private func setupChannel() {
   }
 
   private func startProgressTicker() {
-    guard displayLink == nil else { return }
+    guard !isPreviewFrozen, displayLink == nil else { return }
     lastTickTime = CACurrentMediaTime()
     let link = CADisplayLink(target: self, selector: #selector(tickProgress(_:)))
     link.add(to: .main, forMode: .common)

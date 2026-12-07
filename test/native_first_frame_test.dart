@@ -179,7 +179,7 @@ import UIKit
       'android template pins progress when splash_preview_percent '
       'extra is set in debug', () {
     final kt = _splashActivityFor('com.example.app.MainActivity');
-    expect(kt, contains('BuildConfig.DEBUG'));
+    expect(kt, contains('FLAG_DEBUGGABLE'));
     expect(kt, contains('getIntExtra("splash_preview_percent", -1)'));
     expect(kt, contains('isPreviewFrozen'));
     expect(
@@ -204,5 +204,61 @@ import UIKit
       contains('UserDefaults.standard.object(forKey: "splashPreviewPercent")'),
     );
     expect(swift, contains('isPreviewFrozen'));
+  });
+
+  test('darkIr generates Android layout-night and iOS dark branching', () {
+    final tmp = Directory.systemTemp.createTempSync('dark_native_');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    Directory('${tmp.path}/android/app/src/main/res/values')
+        .createSync(recursive: true);
+    Directory('${tmp.path}/ios/Runner/Base.lproj').createSync(recursive: true);
+    Directory('${tmp.path}/ios/Runner/Assets.xcassets')
+        .createSync(recursive: true);
+    File('${tmp.path}/android/app/src/main/AndroidManifest.xml')
+        .writeAsStringSync(
+      '<manifest package="com.example.app"><application/></manifest>',
+    );
+    File('${tmp.path}/ios/Runner/AppDelegate.swift').writeAsStringSync(
+      'import UIKit\nclass AppDelegate { '
+      'func application() -> Bool { return true } }\n',
+    );
+
+    const lightIr = SplashScreenIr(
+      root: DecoratedBoxNode(color: SplashColor(0xFFFFFFFF)),
+    );
+    const darkIr = SplashScreenIr(
+      backgroundColor: SplashColor(0xFF0A0A0B),
+      root: DecoratedBoxNode(color: SplashColor(0xFF0A0A0B)),
+    );
+
+    AndroidSplashGenerator.generateFromIr(
+      projectRoot: tmp.path,
+      config: const SplashConfig(androidPackageName: 'com.example.app'),
+      ir: lightIr,
+      darkIr: darkIr,
+      assets: _noAssets,
+    );
+    final nightXml = File(
+      '${tmp.path}/android/app/src/main/res/layout-night/activity_splash.xml',
+    );
+    expect(nightXml.existsSync(), isTrue);
+    expect(nightXml.readAsStringSync(), contains('#FF0A0A0B'));
+
+    IosSplashGenerator.generateFromIr(
+      projectRoot: tmp.path,
+      config: const SplashConfig(),
+      ir: lightIr,
+      darkIr: darkIr,
+      assets: _noAssets,
+    );
+    final swift =
+        File('${tmp.path}/ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(swift, contains('userInterfaceStyle == .dark'));
+    final colorset = File(
+      '${tmp.path}/ios/Runner/Assets.xcassets/splash_bg.colorset/Contents.json',
+    );
+    expect(colorset.existsSync(), isTrue);
+    expect(colorset.readAsStringSync(), contains('"luminosity"'));
+    expect(colorset.readAsStringSync(), contains('"dark"'));
   });
 }

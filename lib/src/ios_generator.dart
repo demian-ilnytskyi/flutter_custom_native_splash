@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
+import 'package:flutter_custom_native_splash/src/image_optimizer.dart';
 import 'package:flutter_custom_native_splash/src/ios_ir_renderer.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:image/image.dart' as img;
@@ -551,6 +552,7 @@ private final class SplashViewController: UIViewController {
     required SplashConfig config,
     required SplashScreenIr ir,
     required AssetMapping assets,
+    SplashScreenIr? darkIr,
     Map<String, ({SplashScreenIr ir, AssetMapping assets})>? flavorIrs,
   }) {
     final iosDir = Directory('$projectRoot/ios/Runner');
@@ -572,6 +574,7 @@ private final class SplashViewController: UIViewController {
       ir: ir,
       flavorTag: 'default',
       written: written,
+      imageOptimizer: config.imageOptimizer,
     );
     final storyboardFile =
         File('${iosDir.path}/Base.lproj/LaunchScreen.storyboard')
@@ -585,7 +588,6 @@ private final class SplashViewController: UIViewController {
           );
     written.add(storyboardFile.path);
 
-    final flavorPrebakedMap = <String, String?>{};
     if (flavorIrs != null) {
       for (final entry in flavorIrs.entries) {
         final flavorSb = File(
@@ -602,8 +604,8 @@ private final class SplashViewController: UIViewController {
           ir: entry.value.ir,
           flavorTag: entry.key,
           written: written,
+          imageOptimizer: config.imageOptimizer,
         );
-        flavorPrebakedMap[entry.key] = flavorPrebaked;
         if (flavorSb.existsSync()) {
           flavorSb.writeAsStringSync(
             IosIrRenderer.buildLaunchScreenStoryboard(
@@ -621,10 +623,58 @@ private final class SplashViewController: UIViewController {
       config: config,
       ir: ir,
       assets: assets,
+      darkIr: darkIr,
       flavorIrs: flavorIrs,
-      prebakedBgName: defaultPrebaked,
-      flavorPrebakedBgNames: flavorPrebakedMap,
     );
+    if (darkIr != null) {
+      final colorsetDir =
+          Directory('${iosDir.path}/Assets.xcassets/splash_bg.colorset')
+            ..createSync(recursive: true);
+      final lightHex = ir.backgroundColor;
+      final darkHex = darkIr.backgroundColor;
+      final colorsetFile = File('${colorsetDir.path}/Contents.json')
+        ..writeAsStringSync('''
+{
+  "colors": [
+    {
+      "color": {
+        "color-space": "srgb",
+        "components": {
+          "alpha": "${(lightHex.alpha / 255.0).toStringAsFixed(3)}",
+          "blue": "${(lightHex.blue / 255.0).toStringAsFixed(3)}",
+          "green": "${(lightHex.green / 255.0).toStringAsFixed(3)}",
+          "red": "${(lightHex.red / 255.0).toStringAsFixed(3)}"
+        }
+      },
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "color": {
+        "color-space": "srgb",
+        "components": {
+          "alpha": "${(darkHex.alpha / 255.0).toStringAsFixed(3)}",
+          "blue": "${(darkHex.blue / 255.0).toStringAsFixed(3)}",
+          "green": "${(darkHex.green / 255.0).toStringAsFixed(3)}",
+          "red": "${(darkHex.red / 255.0).toStringAsFixed(3)}"
+        }
+      },
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
+''');
+      written.add(colorsetFile.path);
+    }
     final appDelegateFile = File('${iosDir.path}/AppDelegate.swift');
     appDelegateFile.writeAsStringSync(
       injectSplashOverlay(
@@ -703,7 +753,7 @@ import UIKit
   /// Restores `FlutterSceneDelegate` if an older version of this package
   /// replaced it with a generated `SceneDelegate`.
   static String revertLegacySceneDelegate(String plist) {
-    const legacy = '<string>\$(PRODUCT_MODULE_NAME).SceneDelegate</string>';
+    const legacy = r'<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>';
     if (!plist.contains(legacy)) return plist;
     final storyboard = plist.contains('<key>UIMainStoryboardFile</key>')
         ? '\n\t\t\t\t\t<key>UISceneStoryboardFile</key>\n'
@@ -727,7 +777,7 @@ import UIKit
         case DecoratedBoxNode(:final color, :final borderRadius, :final child):
           if (color != null && borderRadius > 0) {
             found[IosIrRenderer.boxImageName(borderRadius, color)] =
-                (radius: borderRadius.toDouble(), color: color);
+                (radius: borderRadius, color: color);
           }
           if (child != null) walk(child);
         case SafeAreaNode(:final child):
@@ -780,7 +830,8 @@ import UIKit
         ..createSync(recursive: true);
       final png = File('${setDir.path}/$name.png')
         ..writeAsBytesSync(img.encodePng(small));
-      final json = File('${setDir.path}/Contents.json')..writeAsStringSync('''{
+      final json = File('${setDir.path}/Contents.json')..writeAsStringSync('''
+{
   "images" : [
     {
       "filename" : "$name.png",
@@ -808,8 +859,9 @@ import UIKit
   }
 }
 ''');
-      written.add(png.path);
-      written.add(json.path);
+      written
+        ..add(png.path)
+        ..add(json.path);
     }
   }
 
@@ -819,6 +871,7 @@ import UIKit
     required SplashScreenIr ir,
     required String flavorTag,
     required List<String> written,
+    ImageOptimizerOptions imageOptimizer = const ImageOptimizerOptions(),
   }) {
     ImageAssetNode? bgNode;
     BlurNode? blurNode;
@@ -873,9 +926,9 @@ import UIKit
     final decoded = img.decodeImage(bgFile.readAsBytesSync());
     if (decoded == null) return null;
 
-    const s = 2;
-    const w = 393 * s;
-    const h = 852 * s;
+    const s = 3;
+    const w = 402 * s;
+    const h = 874 * s;
     // Center-crop cover resize to 786x1704
     final scale = math.max(w / decoded.width, h / decoded.height);
     final rw = (decoded.width * scale).round();
@@ -894,11 +947,12 @@ import UIKit
       height: h,
     );
 
-    // Compute card rect (matching Flutter SafeArea + 48 top + Expanded Center + bottom tip)
+    // Compute card rect (matching Flutter SafeArea + 48 top + Expanded
+    // Center + bottom tip)
     final cardX = (padLeft * s).round();
     final cardW = w - ((padLeft + padRight) * s).round();
-    final cardH = (278 * s).round();
-    final cardY = (278 * s).round();
+    const cardH = 278 * s;
+    const cardY = 299 * s;
     final rad = (math.max(clipRadius, boxNode?.borderRadius ?? 0) * s).round();
 
     const margin = 48;
@@ -913,7 +967,10 @@ import UIKit
       height: math.max(1, mh ~/ 4),
       interpolation: img.Interpolation.linear,
     );
-    final smallBlur = img.gaussianBlur(small, radius: 12);
+    final smallBlur = img.gaussianBlur(
+      small,
+      radius: math.max(1, ((blurNode?.sigmaX ?? 16) * s * 2 / 4).round()),
+    );
     final blurred = img.copyResize(
       smallBlur,
       width: mw,
@@ -951,17 +1008,33 @@ import UIKit
       }
     }
 
-    final cleanTag = flavorTag.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+    final cleanTag = flavorTag.replaceAll(RegExp('[^a-zA-Z0-9_]'), '_');
     final imgName = 'splash_sb_bg_$cleanTag';
     final imgSetDir = Directory('$iosDirPath/Assets.xcassets/$imgName.imageset')
       ..createSync(recursive: true);
-    final outFile = File('${imgSetDir.path}/$imgName.png')
-      ..writeAsBytesSync(img.encodePng(canvas));
+    final asJpeg = imageOptimizer.enabled &&
+        imageOptimizer.iosFormat != 'png' &&
+        (!canvas.hasAlpha || !canvas.any((px) => px.a < px.maxChannelValue));
+    final fileExt = asJpeg ? 'jpg' : 'png';
+    for (final stale in ['png', 'jpg']) {
+      final f = File('${imgSetDir.path}/$imgName.$stale');
+      if (f.existsSync()) f.deleteSync();
+    }
+    final outFile = File('${imgSetDir.path}/$imgName.$fileExt')
+      ..writeAsBytesSync(
+        asJpeg
+            ? img.encodeJpg(
+                canvas,
+                quality: imageOptimizer.iosQuality ?? imageOptimizer.quality,
+              )
+            : img.encodePng(canvas),
+      );
     final jsonFile = File('${imgSetDir.path}/Contents.json')
-      ..writeAsStringSync('''{
+      ..writeAsStringSync('''
+{
   "images" : [
     {
-      "filename" : "$imgName.png",
+      "filename" : "$imgName.$fileExt",
       "idiom" : "universal",
       "scale" : "2x"
     }
@@ -972,8 +1045,9 @@ import UIKit
   }
 }
 ''');
-    written.add(outFile.path);
-    written.add(jsonFile.path);
+    written
+      ..add(outFile.path)
+      ..add(jsonFile.path);
     return imgName;
   }
 }
