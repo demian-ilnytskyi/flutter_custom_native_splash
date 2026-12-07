@@ -411,7 +411,7 @@ class IosSimCapture implements DeviceCapture {
         'xcrun',
         ['simctl', 'io', udid, 'screenshot', outPath],
         binaryStdout: true,
-      );
+      ).timeout(const Duration(seconds: 20));
       final file = File(outPath);
       if (file.existsSync()) {
         return file.readAsBytesSync();
@@ -429,12 +429,13 @@ Future<Uint8List> captureStableFrame(
   DeviceCapture device, {
   Duration timeout = const Duration(seconds: 5),
 }) async {
+  await Future<void>.delayed(const Duration(milliseconds: 700));
   final deadline = DateTime.now().add(timeout);
   var prev = await device.screenshot();
   while (DateTime.now().isBefore(deadline)) {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     final next = await device.screenshot();
-    if (_bytesEqual(prev, next)) return next;
+    if (next.isNotEmpty && _bytesEqual(prev, next)) return next;
     prev = next;
   }
   return prev;
@@ -490,11 +491,14 @@ Future<int> runRealCaptureCli(
   String? entryFilter;
   String? themeFilter;
   var checkMode = false;
+  var skipExisting = false;
   var goldensDir = 'test/goldens/real';
 
   for (final arg in args) {
     if (arg == '--check') {
       checkMode = true;
+    } else if (arg == '--skip-existing') {
+      skipExisting = true;
     } else if (arg.startsWith('--corpus=')) {
       corpusPath = arg.substring('--corpus='.length);
     } else if (arg.startsWith('--out=')) {
@@ -534,6 +538,29 @@ Future<int> runRealCaptureCli(
 
       for (var i = 0; i < entries.length; i++) {
         final entry = entries[i];
+        final maxPct =
+            (entry.yamlOverrides['native_progress_max'] as int?) ?? 100;
+        final percents = <int>{0, 25, 50.clamp(0, maxPct), maxPct}.toList()
+          ..sort();
+        final themes = entry.themes
+            .where((t) => themeFilter == null || t == themeFilter)
+            .toList();
+
+        if (skipExisting &&
+            themes.every((theme) {
+              final dir = p.join(outDir, entry.id, platform, theme);
+              return File(p.join(dir, 'meta.json')).existsSync() &&
+                  percents.every((pct) {
+                    final f = File(p.join(dir, '$pct.png'));
+                    return f.existsSync() && f.lengthSync() > 0;
+                  });
+            })) {
+          stdout.writeln(
+            '[${i + 1}/${entries.length}] ${entry.id} ($platform) [skipped]',
+          );
+          continue;
+        }
+
         stdout.writeln('[${i + 1}/${entries.length}] ${entry.id} ($platform)');
         final hostRoot = await HostApp.prepare(
           entry,
@@ -541,15 +568,6 @@ Future<int> runRealCaptureCli(
           reuseHost: true,
         );
         await device.install(hostRoot);
-
-        final maxPct =
-            (entry.yamlOverrides['native_progress_max'] as int?) ?? 100;
-        final percents = <int>{0, 25, 50.clamp(0, maxPct), maxPct}.toList()
-          ..sort();
-
-        final themes = entry.themes
-            .where((t) => themeFilter == null || t == themeFilter)
-            .toList();
 
         for (final theme in themes) {
           await device.setTheme(theme);
