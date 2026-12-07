@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter_custom_native_splash/src/android_ir_renderer.dart';
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
@@ -449,7 +450,7 @@ class _MyStatefulSplashState extends State<MyStatefulSplash> {
           .deleteSync(recursive: true);
       Directory('${projectDir.path}/assets/l10n').createSync(recursive: true);
       File('${projectDir.path}/assets/l10n/uk.json')
-          .writeAsStringSync('{"hi": "Привіт"}');
+          .writeAsStringSync('{"hi": "Héllo"}');
 
       const splashPath = 'lib/pages/splash_page/extra.dart';
       File('${projectDir.path}/$splashPath').writeAsStringSync('''
@@ -508,7 +509,7 @@ class ExtraSplash extends StatelessWidget {
         filePath: splashPath,
       );
       final texts = _flatten(ir.root).whereType<TextNode>().map((t) => t.text);
-      expect(texts, contains('Привіт'));
+      expect(texts, contains('Héllo'));
     });
     test(
       'parses flavor, static getters, switch, interpolation, DecorationImage',
@@ -778,6 +779,127 @@ class ParamSplash extends StatelessWidget {
       final pct = nodes.whereType<PercentTextNode>().elementAt(1);
       expect(pct.fontSize, 16);
       expect(pct.color.value, 0xFFEEEEEE);
+    });
+
+    test('parses themed_splash for light and dark brightness', () {
+      final lightIr = DartSplashParser.parseFile(
+        projectRoot: '.',
+        filePath: 'test/fixtures/themed_splash.dart',
+      );
+      final darkIr = DartSplashParser.parseFile(
+        projectRoot: '.',
+        filePath: 'test/fixtures/themed_splash.dart',
+        brightness: ui.Brightness.dark,
+      );
+      expect(lightIr.backgroundColor.value, 0xFFFFFFFF);
+      expect(darkIr.backgroundColor.value, 0xFF0A0A0B);
+      final lightText = _flatten(lightIr.root).whereType<TextNode>().first;
+      final darkText = _flatten(darkIr.root).whereType<TextNode>().first;
+      expect(lightText.style.color.value, 0xFF111827);
+      expect(darkText.style.color.value, 0xFF111827);
+    });
+
+    test('resolves planner darkTheme() and beneficial AppColors.darkTheme', () {
+      final dir = Directory.systemTemp.createTempSync('theme_patterns_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/pubspec.yaml').writeAsStringSync('name: theme_app\n');
+      Directory('${dir.path}/lib/theme').createSync(recursive: true);
+
+      File('${dir.path}/lib/theme/app_theme.dart').writeAsStringSync('''
+import 'package:flutter/material.dart';
+class AppThemeExtension {
+  const AppThemeExtension({required this.surface, required this.textPrimary});
+  final Color surface;
+  final Color textPrimary;
+}
+ThemeData lightTheme() => ThemeData(
+  extensions: const [
+    AppThemeExtension(surface: Color(0xFFF5F5F5), textPrimary: Color(0xFF111111)),
+  ],
+);
+ThemeData darkTheme() => ThemeData(
+  extensions: const [
+    AppThemeExtension(surface: Color(0xFF1A1A1A), textPrimary: Color(0xFFEEEEEE)),
+  ],
+);
+''');
+
+      File('${dir.path}/lib/theme/app_colors.dart').writeAsStringSync('''
+import 'package:flutter/material.dart';
+class CustomTheme {
+  const CustomTheme({required this.accentBG1, required this.textText1Inverse});
+  final Color accentBG1;
+  final Color textText1Inverse;
+}
+abstract class AppColors {
+  static const lightTheme = CustomTheme(
+    accentBG1: Color(0xFFFFFFFF),
+    textText1Inverse: Color(0xFF000000),
+  );
+  static const darkTheme = CustomTheme(
+    accentBG1: Color(0xFF0A0A0B),
+    textText1Inverse: Color(0xFFFFFFFF),
+  );
+}
+''');
+
+      File('${dir.path}/lib/planner_page.dart').writeAsStringSync('''
+import 'package:flutter/material.dart';
+import 'theme/app_theme.dart';
+class PlannerPage extends StatelessWidget {
+  const PlannerPage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).extension<AppThemeExtension>()!;
+    return Scaffold(
+      backgroundColor: t.surface,
+      body: Text('Hi', style: TextStyle(color: t.textPrimary)),
+    );
+  }
+}
+''');
+
+      File('${dir.path}/lib/beneficial_page.dart').writeAsStringSync('''
+import 'package:flutter/material.dart';
+import 'theme/app_colors.dart';
+class BeneficialPage extends StatelessWidget {
+  const BeneficialPage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.darkTheme
+        : AppColors.lightTheme;
+    return Scaffold(
+      backgroundColor: c.accentBG1,
+      body: Text('Hi', style: TextStyle(color: c.textText1Inverse)),
+    );
+  }
+}
+''');
+
+      final pLight = DartSplashParser.parseFile(
+        projectRoot: dir.path,
+        filePath: 'lib/planner_page.dart',
+      );
+      final pDark = DartSplashParser.parseFile(
+        projectRoot: dir.path,
+        filePath: 'lib/planner_page.dart',
+        brightness: ui.Brightness.dark,
+      );
+      expect(pLight.backgroundColor.value, 0xFFF5F5F5);
+      expect(pDark.backgroundColor.value, 0xFF1A1A1A);
+
+      final bLight = DartSplashParser.parseFile(
+        projectRoot: dir.path,
+        filePath: 'lib/beneficial_page.dart',
+      );
+      final bDark = DartSplashParser.parseFile(
+        projectRoot: dir.path,
+        filePath: 'lib/beneficial_page.dart',
+        brightness: ui.Brightness.dark,
+      );
+      expect(bLight.backgroundColor.value, 0xFFFFFFFF);
+      expect(bDark.backgroundColor.value, 0xFF0A0A0B);
     });
   });
 }

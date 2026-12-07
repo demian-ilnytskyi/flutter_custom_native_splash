@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_custom_native_splash/src/config.dart';
+import 'package:flutter_custom_native_splash/src/image_optimizer.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
@@ -30,6 +31,13 @@ class YamlSplashConfig {
     this.progressFillColorHex = '#111827',
     this.percentTextColorHex = '#111827',
     this.androidPackageName,
+    this.imageOptimizer = const ImageOptimizerOptions(),
+    this.screenshots,
+    this.launchBackgroundHex,
+    this.launchIconPath,
+    this.launchIconBackgroundHex,
+    this.launchBrandingPath,
+    this.darkMode = 'auto',
   });
 
   /// Parses [YamlSplashConfig] from a YAML string.
@@ -78,6 +86,7 @@ class YamlSplashConfig {
         base.maxTimeoutMs,
       ),
       progressAnimMs: _intOr(map['progress_anim_ms'], base.progressAnimMs),
+      screenshots: map['screenshots']?.toString() ?? base.screenshots,
       nativeProgressMax: _intOr(
         map['native_progress_max'],
         base.nativeProgressMax,
@@ -99,6 +108,19 @@ class YamlSplashConfig {
           map['percent_text_color']?.toString() ?? base.percentTextColorHex,
       androidPackageName:
           map['android_package']?.toString() ?? base.androidPackageName,
+      launchBackgroundHex: _hexOrNull(map['launch_background_color']) ??
+          base.launchBackgroundHex,
+      launchIconPath: map['launch_icon']?.toString() ?? base.launchIconPath,
+      launchIconBackgroundHex:
+          _hexOrNull(map['launch_icon_background_color']) ??
+              base.launchIconBackgroundHex,
+      launchBrandingPath:
+          map['launch_branding']?.toString() ?? base.launchBrandingPath,
+      darkMode: _darkModeOr(map['dark'], base.darkMode),
+      imageOptimizer: ImageOptimizerOptions.fromYaml(
+        map['image_optimization'] ?? map['optimize_images'],
+        fallback: base.imageOptimizer,
+      ),
     );
 
     final rawFlavors = map['flavors'];
@@ -215,6 +237,10 @@ class YamlSplashConfig {
   /// Progress bar animation duration in milliseconds.
   final int progressAnimMs;
 
+  /// Folder (relative to the project) where `generate` writes comparison
+  /// screenshots (`screenshots` in YAML); `null` disables them.
+  final String? screenshots;
+
   /// Background color (6-digit hex) for Mode 2 or fallback.
   final String backgroundColorHex;
 
@@ -248,6 +274,18 @@ class YamlSplashConfig {
   /// Optional Android package name override.
   final String? androidPackageName;
 
+  /// Android system splash background; `null` keeps the translucent window.
+  final String? launchBackgroundHex;
+  final String? launchIconPath;
+  final String? launchIconBackgroundHex;
+  final String? launchBrandingPath;
+
+  /// Dark theme mode (`'auto'`, `'true'`, or `'false'`).
+  final String darkMode;
+
+  /// Automatic image optimization settings (`image_optimization` in YAML).
+  final ImageOptimizerOptions imageOptimizer;
+
   /// Converts timing, color, and channel settings into a [SplashConfig].
   SplashConfig toSplashConfig() => SplashConfig(
         backgroundColorHex: backgroundColorHex,
@@ -262,6 +300,11 @@ class YamlSplashConfig {
         progressAnimMs: progressAnimMs,
         channelName: channelName,
         androidPackageName: androidPackageName,
+        launchBackgroundHex: launchBackgroundHex,
+        launchIconPath: launchIconPath,
+        launchIconBackgroundHex: launchIconBackgroundHex,
+        launchBrandingPath: launchBrandingPath,
+        imageOptimizer: imageOptimizer,
       );
 
   YamlSplashConfig _withFlavor(String dartFlavor) => YamlSplashConfig(
@@ -288,6 +331,12 @@ class YamlSplashConfig {
         progressFillColorHex: progressFillColorHex,
         percentTextColorHex: percentTextColorHex,
         androidPackageName: androidPackageName,
+        imageOptimizer: imageOptimizer,
+        launchBackgroundHex: launchBackgroundHex,
+        launchIconPath: launchIconPath,
+        launchIconBackgroundHex: launchIconBackgroundHex,
+        launchBrandingPath: launchBrandingPath,
+        darkMode: darkMode,
       );
 
   YamlSplashConfig _withFlavors(
@@ -318,11 +367,33 @@ class YamlSplashConfig {
         progressFillColorHex: progressFillColorHex,
         percentTextColorHex: percentTextColorHex,
         androidPackageName: androidPackageName,
+        imageOptimizer: imageOptimizer,
+        launchBackgroundHex: launchBackgroundHex,
+        launchIconPath: launchIconPath,
+        launchIconBackgroundHex: launchIconBackgroundHex,
+        launchBrandingPath: launchBrandingPath,
+        darkMode: darkMode,
       );
+
+  static String? _hexOrNull(Object? value) {
+    if (value == null) return null;
+    final v = value.toString().trim();
+    if (v == 'auto') return v;
+    return v.startsWith('#') ? v : '#$v';
+  }
 
   static bool _boolOr(Object? value, bool fallback) =>
       value is bool ? value : fallback;
 
   static int _intOr(Object? value, int fallback) =>
       value is int ? value : fallback;
+
+  static String _darkModeOr(Object? value, String fallback) {
+    if (value is bool) return value ? 'true' : 'false';
+    if (value is String) {
+      final v = value.trim().toLowerCase();
+      if (v == 'auto' || v == 'true' || v == 'false') return v;
+    }
+    return fallback;
+  }
 }

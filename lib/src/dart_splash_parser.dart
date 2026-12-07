@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Brightness;
 
 // Keep `ClassDeclaration.name` / `.members` for analyzer 6.x (Flutter 3.16).
 // ignore_for_file: deprecated_member_use
@@ -17,6 +18,7 @@ abstract final class DartSplashParser {
     required String filePath,
     String? flavor,
     String percentParam = 'percent',
+    Brightness brightness = Brightness.light,
   }) {
     final absEntry = p.isAbsolute(filePath)
         ? p.normalize(filePath)
@@ -33,6 +35,7 @@ abstract final class DartSplashParser {
       translations: translations,
       flavor: flavor,
       percentParam: percentParam,
+      brightness: brightness,
     )..loadFileRecursive(absEntry);
 
     final entryUnit = ctx.units[absEntry]!;
@@ -111,6 +114,7 @@ class _ParseContext {
     required this.translations,
     this.flavor,
     this.percentParam = 'percent',
+    this.brightness = Brightness.light,
   });
 
   final String projectRoot;
@@ -118,10 +122,12 @@ class _ParseContext {
   final Map<String, dynamic> translations;
   final String? flavor;
   final String percentParam;
+  final Brightness brightness;
 
   final Map<String, CompilationUnit> units = {};
   final Map<String, ClassDeclaration> classes = {};
   final Map<String, Object?> topLevelVars = {};
+  final Map<String, FunctionDeclaration> topLevelFunctions = {};
   final Map<String, Map<String, Object?>> classStatics = {};
   final Map<String, Map<String, MethodDeclaration>> classGetters = {};
   final Map<String, Map<String, MethodDeclaration>> classMethods = {};
@@ -150,7 +156,9 @@ class _ParseContext {
     }
 
     for (final decl in unit.declarations) {
-      if (decl is TopLevelVariableDeclaration) {
+      if (decl is FunctionDeclaration) {
+        topLevelFunctions[decl.name.lexeme] = decl;
+      } else if (decl is TopLevelVariableDeclaration) {
         for (final v in decl.variables.variables) {
           if (v.initializer != null) {
             topLevelVars[v.name.lexeme] = _evalExpr(v.initializer!, const {});
@@ -834,6 +842,23 @@ class _ParseContext {
       final inner = _evalExpr(expr.operand, scope);
       if (inner is num) return -inner;
     }
+    if (expr is PostfixExpression && expr.operator.lexeme == '!') {
+      return _evalExpr(expr.operand, scope);
+    }
+    if (expr is InstanceCreationExpression) {
+      final typeName = expr.constructorName.type.name.lexeme;
+      return _evalCtorOrCall(typeName, expr.argumentList.arguments, scope);
+    }
+    if (expr is MethodInvocation &&
+        expr.target == null &&
+        expr.methodName.name.isNotEmpty &&
+        expr.methodName.name[0] == expr.methodName.name[0].toUpperCase()) {
+      return _evalCtorOrCall(
+        expr.methodName.name,
+        expr.argumentList.arguments,
+        scope,
+      );
+    }
     if (expr is SimpleIdentifier) {
       if (scope.containsKey(expr.name)) return scope[expr.name];
       if (topLevelVars.containsKey(expr.name)) return topLevelVars[expr.name];
@@ -845,7 +870,11 @@ class _ParseContext {
       final clsName = expr.prefix.name;
       final prop = expr.identifier.name;
       if (scope.containsKey(clsName)) {
-        final targetVal = scope[clsName]?.toString() ?? '';
+        final target = scope[clsName];
+        if (target is Map<String, Object?> && target.containsKey(prop)) {
+          return target[prop];
+        }
+        final targetVal = target?.toString() ?? '';
         if (prop == 'name' && targetVal.contains('.')) {
           return targetVal.split('.').last;
         }
@@ -876,13 +905,39 @@ class _ParseContext {
     }
     if (expr is PropertyAccess) {
       final name = expr.propertyName.name;
+      final src = expr.toSource();
+      if (src == 'Theme.of(context).brightness' ||
+          src == 'MediaQuery.of(context).platformBrightness') {
+        return brightness == Brightness.dark
+            ? 'Brightness.dark'
+            : 'Brightness.light';
+      }
       if (const {'w', 'h', 'r', 'sp'}.contains(name) && expr.target != null) {
         return _evalExpr(expr.target!, scope);
       }
-      if (name == 'name' && expr.target != null) {
-        final targetVal = _evalExpr(expr.target!, scope)?.toString() ?? '';
-        if (targetVal.contains('.')) return targetVal.split('.').last;
+      if (expr.target != null) {
+        final target = _evalExpr(expr.target!, scope);
+        if (target is Map<String, Object?> && target.containsKey(name)) {
+          return target[name];
+        }
+        if (name == 'name') {
+          final targetVal = target?.toString() ?? '';
+          if (targetVal.contains('.')) return targetVal.split('.').last;
+        }
       }
+    }
+    if (expr is MethodInvocation &&
+        expr.methodName.name == 'platformBrightnessOf' &&
+        expr.target?.toSource() == 'MediaQuery') {
+      return brightness == Brightness.dark
+          ? 'Brightness.dark'
+          : 'Brightness.light';
+    }
+    if (expr is MethodInvocation &&
+        expr.methodName.name == 'extension' &&
+        expr.target?.toSource() == 'Theme.of(context)') {
+      final extType = expr.typeArguments?.arguments.firstOrNull?.toSource();
+      return _resolveThemeExtension(extType);
     }
     if (expr is MethodInvocation && expr.methodName.name == 'tr') {
       final key = expr.target != null
@@ -964,11 +1019,83 @@ class _ParseContext {
     return _evalDouble(expr, scope) ?? 0;
   }
 
+  Object? _evalCtorOrCall(
+    String typeName,
+    NodeList<Expression> args,
+    Map<String, Object?> scope,
+  ) {
+    if (typeName == 'Color' && args.isNotEmpty) {
+      final first = args.first;
+      if (first is IntegerLiteral && first.value != null) {
+        return SplashColor(first.value!);
+      }
+    }
+    final fields = <String, Object?>{};
+    for (final arg in args) {
+      if (arg is NamedExpression) {
+        fields[arg.name.label.name] = _evalExpr(arg.expression, scope);
+      }
+    }
+    return fields.isNotEmpty ? fields : null;
+  }
+
+  Map<String, Object?>? _resolveThemeExtension(String? extType) {
+    final fn = (brightness == Brightness.dark
+            ? topLevelFunctions['darkTheme']
+            : null) ??
+        topLevelFunctions['lightTheme'];
+    if (fn == null) return null;
+    final body = fn.functionExpression.body;
+    Expression? retExpr;
+    if (body is ExpressionFunctionBody) {
+      retExpr = body.expression;
+    } else if (body is BlockFunctionBody) {
+      for (final stmt in body.block.statements) {
+        if (stmt is ReturnStatement && stmt.expression != null) {
+          retExpr = stmt.expression;
+          break;
+        }
+      }
+    }
+    final themeArgs = retExpr is InstanceCreationExpression
+        ? retExpr.argumentList.arguments
+        : (retExpr is MethodInvocation ? retExpr.argumentList.arguments : null);
+    if (themeArgs == null) return null;
+    for (final arg in themeArgs) {
+      if (arg is NamedExpression && arg.name.label.name == 'extensions') {
+        final exts = arg.expression;
+        if (exts is ListLiteral) {
+          for (final elem in exts.elements) {
+            if (elem is Expression) {
+              final typeName = elem is InstanceCreationExpression
+                  ? elem.constructorName.type.name.lexeme
+                  : (elem is MethodInvocation ? elem.methodName.name : null);
+              if (extType == null || typeName == extType) {
+                final val = _evalExpr(elem, const {});
+                if (val is Map<String, Object?>) return val;
+              }
+            }
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   SplashColor _evalColor(Expression expr, Map<String, Object?> scope) {
+    if (expr is ConditionalExpression) {
+      final cond = _evalExpr(expr.condition, scope);
+      return _evalColor(
+        cond == true ? expr.thenExpression : expr.elseExpression,
+        scope,
+      );
+    }
     final src = expr.toSource();
     if (src == 'Colors.white') return const SplashColor(0xFFFFFFFF);
     if (src == 'Colors.black') return const SplashColor(0xFF000000);
     if (src == 'Colors.transparent') return const SplashColor(0x00000000);
+    final evaluated = _evalExpr(expr, scope);
+    if (evaluated is SplashColor) return evaluated;
     final args = expr is InstanceCreationExpression &&
             expr.constructorName.type.name.lexeme == 'Color'
         ? expr.argumentList.arguments
