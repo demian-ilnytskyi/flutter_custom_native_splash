@@ -1,0 +1,15 @@
+name: Publish Package
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  publish:
+    uses: demian-ilnytskyi/workflows/.github/workflows/package_publish.yml@main
+    secrets: inherit
+    with:
+      project_type: flutter
+      run_native_splash_pixel_check: true

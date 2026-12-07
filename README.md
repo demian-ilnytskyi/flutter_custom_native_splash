@@ -83,6 +83,21 @@ Supported CLI flags:
 - `--bg=<#RRGGBB>` — 6-digit hex background color
 - `--ios-only` — generate iOS files only
 - `--android-only` — generate Android files only
+- `--screenshots[=<folder>]` — after generating, render Flutter / Android / iOS
+  comparison screenshots (0%…100% frames + animated flows) into `<folder>`
+  (default `screenshots`) and pixel-compare them. Can also be set in the YAML
+  with `screenshots: screenshots`.
+
+### Screenshots only
+
+```sh
+dart run flutter_custom_native_splash:screenshots --out=docs/splash --flavor=all
+```
+
+Options: `--root=<project>`, `--out=<folder>` (default `screenshots`),
+`--flavor=<name|all>`. Output goes to `<out>/<project>/<flavor>/{flutter,android,ios}`.
+Needs `python3` with Pillow; iOS frames need macOS + Xcode (skipped elsewhere).
+
 
 #### Option B: Dart script (full configuration)
 
@@ -113,6 +128,56 @@ Run:
 ```sh
 dart run tool/splash_config.dart
 ```
+
+#### Android launch mode
+
+Two ways to open the app on Android:
+
+1. **Delay (default)** – no system splash. The window stays translucent until the native splash (with blurred or full images) is ready.
+2. **System splash** – like `flutter_native_splash`. Set a background color to draw the launch window immediately:
+
+```yaml
+launch_background_color: "#FFFFFF"                  # or `auto`: average color of the blurred background image
+launch_icon: assets/launcher/splash_icon.png        # Android 12+ icon
+launch_icon_background_color: "#FFFFFF"             # Android 12+ icon background
+launch_branding: assets/launcher/branding.png       # Android 12+ branding image
+```
+
+Image loading speed is separate: `image_optimization.blur_placeholder: true` shows tiny blurred images first, so the delay mode opens almost instantly.
+
+#### Automatic image optimization
+
+Splash images (PNG/JPG) are downscaled and recompressed when copied to the native projects. Android gets WebP (needs `cwebp`, e.g. `brew install webp`; otherwise PNG/JPEG), iOS gets JPEG for opaque images and PNG for transparent ones. SVGs are left untouched. Images used at a small fixed size (a 70dp logo) are shrunk to that size, because Android decodes bitmaps by pixel size, not file size. Enabled by default; disable or tune it in `flutter_custom_native_splash.yaml`:
+
+```yaml
+image_optimization: false      # disable completely
+# or
+image_optimization:
+  enabled: true
+  quality: 80                  # 1-100, WebP and JPEG
+  ios_quality: 80              # JPEG quality on iOS (default: quality)
+  max_width: 1920              # px; false keeps original dimensions
+  fit_to_layout: true          # shrink images used at a small explicit size
+  density_scale: 4             # px per dp assumed for fit_to_layout (1-8)
+  android_webp: true           # false: keep PNG/JPEG on Android
+  ios_format: auto             # auto | jpeg | png | original
+  effort: 6                    # cwebp -m, 0 (fast) .. 6 (smallest)
+  preset: photo                # default | photo | picture | drawing | icon | text
+  lossless: false              # lossless WebP (much larger)
+  alpha_quality: 100           # WebP transparency quality 0-100
+  sharp_yuv: false             # sharper but slower color conversion
+  blur_placeholder: false      # show a tiny blurred copy first, cross-fade to the full image
+  blur_size: 32                # longest side of the placeholder in px
+  blur_fade_ms: 0              # cross-fade ms; >0 delays the Flutter engine start by that long
+  exclude:                     # copied untouched
+    - assets/images/logo.png
+  overrides:                   # per image, same keys as above
+    assets/images/background.png:
+      quality: 60
+      max_width: 720
+```
+
+How small can it get? A full-screen photo is the floor: a 750x1620 background goes from 2.4 MB PNG to ~200 KB WebP at quality 80, ~140 KB at 60, ~110 KB at 720 px wide. Use `quality` or `max_width` (globally or per image) to go further.
 
 #### Skipping widgets in the native splash
 
@@ -189,6 +254,49 @@ dart format --line-length 80 --output=none --set-exit-if-changed lib test
 flutter analyze lib test
 flutter test --coverage
 ```
+
+---
+
+## Verify previews against real devices
+
+Simulated previews (`dart run flutter_custom_native_splash:screenshots`) are verified against real screenshots captured from a booted Android emulator and iOS simulator (`PixelDiff` channel tolerance `8`, `maxDiffRatio <= 0.005`), in both light and dark themes.
+
+### Requirements
+
+- A booted Android emulator (`adb devices`) and/or booted iOS simulator (`xcrun simctl list devices booted`)
+- Python 3 with Pillow (`pip install pillow`) for preview rendering
+
+### Local manual run
+
+```sh
+# Check all neutral corpus entries on both platforms
+dart run flutter_custom_native_splash:real_capture --check
+
+# Filter by entry, platform, or theme
+dart run flutter_custom_native_splash:real_capture --check --entry=a1_tignes --platform=android --theme=light
+```
+
+`real_capture --check` builds the minimal host app in `tool/real_capture/host_app/`, launches it with the debug-only freeze hook (`splash_preview_percent` on Android under `FLAG_DEBUGGABLE`, `-splashPreviewPercent` on iOS under `#if DEBUG`), captures screenshots into `build/real/`, renders simulated previews at the captured device geometry (`meta.json`), and writes `build/real/previews/report.md` plus `*_diff.png` heatmaps (red pixels = delta > 8). It exits non-zero if any frame fails.
+
+### Refreshing goldens & neutral corpus
+
+```sh
+# Refresh committed goldens in test/goldens/real/
+dart run flutter_custom_native_splash:real_capture --out=test/goldens/real
+
+# Refresh the neutral corpus in test/corpus/ from a local private manifest
+dart run flutter_custom_native_splash:neutralize_corpus --from=tool/real_capture/private_corpus.yaml --to=test/corpus
+```
+
+### Dark mode
+
+Configure `dark: auto | true | false` (default `auto`, enabled when the splash page reads `Theme.of(context)` or `Brightness`) in `flutter_custom_native_splash.yaml`. Dark mode generates `res/layout-night/activity_splash.xml` + `values-night/` on Android and `traitCollection.userInterfaceStyle == .dark` branching + `Assets.xcassets/splash_bg.colorset` on iOS.
+
+### GitHub Actions & publish gate
+
+- Manual run: **Actions → Real preview check → Run workflow** (optional `entry` and `platform` inputs).
+- Inspect the uploaded `real-preview-report-*` artifact for `report.md` and `*_diff.png` heatmaps.
+- Consumer projects using `demian-ilnytskyi/workflows` can enable the gate in their CI or publish workflow with `run_native_splash_pixel_check: true`.
 
 ---
 

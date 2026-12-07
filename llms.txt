@@ -171,3 +171,7 @@ Image resolution (`_resolveIosImageName`):
 - Formatter: `dart format --line-length 80 --output=none --set-exit-if-changed lib test`
 - Analyzer: `flutter analyze lib test` (uses `package:very_good_analysis/analysis_options.yaml`)
 - Tests + Coverage: `flutter test --coverage` — 100% line coverage on `lib/` enforced by `.github/workflows/ci.yaml` and `.github/workflows/generate_code_coverate.yaml`.
+- Real-device preview verification: `dart run flutter_custom_native_splash:real_capture --check` (requires booted Android emulator / iOS simulator; uses debug-only freeze hook `splash_preview_percent` / `-splashPreviewPercent`; writes `build/real/previews/report.md` + `*_diff.png` heatmaps; `PixelDiff` tolerance `8`, `maxDiffRatio <= 0.005`).
+- Golden refresh: `dart run flutter_custom_native_splash:real_capture --out=test/goldens/real`; corpus refresh: `dart run flutter_custom_native_splash:neutralize_corpus --from=tool/real_capture/private_corpus.yaml --to=test/corpus`.
+- Dark mode YAML key: `dark: auto | true | false` (default `auto`). Generates `layout-night` / `values-night` on Android and `userInterfaceStyle == .dark` + `splash_bg.colorset` on iOS.
+- CI gate: `run_native_splash_pixel_check: true` in `demian-ilnytskyi/workflows` (`native_splash_pixel_check.yml`, `package_publish.yml`, `package_ci_build_and_test.yml`).

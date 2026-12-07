@@ -1,0 +1,34 @@
+name: Real preview check
+
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: Optional corpus entry id filter (comma-separated)
+        required: false
+        type: string
+        default: ""
+      platform:
+        description: Target platform (android, ios, or both)
+        required: false
+        type: choice
+        options:
+          - both
+          - android
+          - ios
+        default: "both"
+  pull_request:
+    paths:
+      - "lib/**"
+      - "tool/**"
+      - "test/corpus/**"
+      - "test/goldens/**"
+    branches: [main]
+
+jobs:
+  pixel_check:
+    uses: demian-ilnytskyi/workflows/.github/workflows/native_splash_pixel_check.yml@main
+    secrets: inherit
+    with:
+      entry: ${{ inputs.entry || '' }}
+      platform: ${{ inputs.platform || 'both' }}
