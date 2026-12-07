@@ -4,6 +4,10 @@ analyzer:
   errors:
     only_throw_errors: ignore
     unused_shown_name: ignore
+  exclude:
+    - build/**
+    - test/corpus/**
+    - tool/real_capture/host_app/**
 
 linter:
   rules:

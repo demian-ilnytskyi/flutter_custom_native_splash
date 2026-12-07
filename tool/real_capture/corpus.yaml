@@ -1,1 +1,429 @@
-entries: []
+entries:
+  - id: a1_default
+    project_root: test/corpus
+    page_path: lib/pages/a1_default/a1_default.dart
+    flavor: default
+    themes: [light]
+    yaml_overrides:
+      native_progress_max: 50
+  - id: a1_item9
+    project_root: test/corpus
+    page_path: lib/pages/a1_item9/a1_item9.dart
+    flavor: flavor_a
+    themes: [light]
+    yaml_overrides:
+      native_progress_max: 50
+  - id: a1_item8
+    project_root: test/corpus
+    page_path: lib/pages/a1_item8/a1_item8.dart
+    flavor: flavor_b
+    themes: [light]
+    yaml_overrides:
+      native_progress_max: 50
+  - id: a1_lesarcs
+    project_root: test/corpus
+    page_path: lib/pages/a1_lesarcs/a1_lesarcs.dart
+    flavor: flavor_c
+    themes: [light]
+    yaml_overrides:
+      native_progress_max: 50
+  - id: a1_login_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_login_page/a1_login_page.dart
+    themes: [light]
+  - id: a1_lift_selector_listview
+    project_root: test/corpus
+    page_path: lib/pages/a1_lift_selector_listview/a1_lift_selector_listview.dart
+    themes: [light]
+  - id: a1_onboarding_preferences_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_onboarding_preferences_view/a1_onboarding_preferences_view.dart
+    themes: [light]
+  - id: a1_skill_selector_listview
+    project_root: test/corpus
+    page_path: lib/pages/a1_skill_selector_listview/a1_skill_selector_listview.dart
+    themes: [light]
+  - id: a1_onboarding_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_onboarding_page/a1_onboarding_page.dart
+    themes: [light]
+  - id: a1_phone_verification_page_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_phone_verification_page_view/a1_phone_verification_page_view.dart
+    themes: [light]
+  - id: a1_flutter_map_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_flutter_map_page/a1_flutter_map_page.dart
+    themes: [light]
+  - id: a1_out_of_resort_screen
+    project_root: test/corpus
+    page_path: lib/pages/a1_out_of_resort_screen/a1_out_of_resort_screen.dart
+    themes: [light]
+  - id: a1_food_and_drink_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_food_and_drink_page/a1_food_and_drink_page.dart
+    themes: [light]
+  - id: a1_forgot_password_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_forgot_password_view/a1_forgot_password_view.dart
+    themes: [light]
+  - id: a1_industry_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_industry_page/a1_industry_page.dart
+    themes: [light]
+  - id: a1_itinerary_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_itinerary_page/a1_itinerary_page.dart
+    themes: [light]
+  - id: a1_notification_admin_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_notification_admin_page/a1_notification_admin_page.dart
+    themes: [light]
+  - id: a1_admin_history_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_admin_history_view/a1_admin_history_view.dart
+    themes: [light]
+  - id: a1_admin_send_push_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_admin_send_push_view/a1_admin_send_push_view.dart
+    themes: [light]
+  - id: a1_notifications_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_notifications_page/a1_notifications_page.dart
+    themes: [light]
+  - id: a1_account_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_account_page/a1_account_page.dart
+    themes: [light]
+  - id: a1_delete_account_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_delete_account_page/a1_delete_account_page.dart
+    themes: [light]
+  - id: a1_delete_account_page_2
+    project_root: test/corpus
+    page_path: lib/pages/a1_delete_account_page_2/a1_delete_account_page_2.dart
+    themes: [light]
+  - id: a1_profile_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_profile_page/a1_profile_page.dart
+    themes: [light]
+  - id: a1_stats_details_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_stats_details_page/a1_stats_details_page.dart
+    themes: [light]
+  - id: a1_group_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_group_view/a1_group_view.dart
+    themes: [light]
+  - id: a1_no_group_state_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_no_group_state_view/a1_no_group_state_view.dart
+    themes: [light]
+  - id: a1_profile_group_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_profile_group_view/a1_profile_group_view.dart
+    themes: [light]
+  - id: a1_profile_history_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_profile_history_view/a1_profile_history_view.dart
+    themes: [light]
+  - id: a1_profile_settings_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_profile_settings_view/a1_profile_settings_view.dart
+    themes: [light]
+  - id: a1_profile_stats_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_profile_stats_view/a1_profile_stats_view.dart
+    themes: [light]
+  - id: a1_edit_username_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_edit_username_page/a1_edit_username_page.dart
+    themes: [light]
+  - id: a1_edit_name_view
+    project_root: test/corpus
+    page_path: lib/pages/a1_edit_name_view/a1_edit_name_view.dart
+    themes: [light]
+  - id: a1_feedback_page
+    project_root: test/corpus
+    page_path: lib/pages/a1_feedback_page/a1_feedback_page.dart
+    themes: [light]
+  - id: a2_chat_messages_screen
+    project_root: test/corpus
+    page_path: lib/pages/a2_chat_messages_screen/a2_chat_messages_screen.dart
+    themes: [light]
+  - id: a2_chats_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_chats_view/a2_chats_view.dart
+    themes: [light]
+  - id: a2_contact_us_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_contact_us_view/a2_contact_us_view.dart
+    themes: [light]
+  - id: a2_create_event_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_create_event_view/a2_create_event_view.dart
+    themes: [light]
+  - id: a2_data_load_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_data_load_example_view/a2_data_load_example_view.dart
+    themes: [light]
+  - id: a2_edit_profile_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_edit_profile_view/a2_edit_profile_view.dart
+    themes: [light]
+  - id: a2_error_screen
+    project_root: test/corpus
+    page_path: lib/pages/a2_error_screen/a2_error_screen.dart
+    themes: [light]
+  - id: a2_events_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_events_view/a2_events_view.dart
+    themes: [light]
+  - id: a2_events_dialog_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_events_dialog_view/a2_events_dialog_view.dart
+    themes: [light]
+  - id: a2_faq_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_faq_view/a2_faq_view.dart
+    themes: [light]
+  - id: a2_forgot_password_screen
+    project_root: test/corpus
+    page_path: lib/pages/a2_forgot_password_screen/a2_forgot_password_screen.dart
+    themes: [light]
+  - id: a2_form_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_form_example_view/a2_form_example_view.dart
+    themes: [light]
+  - id: a2_help_center_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_help_center_view/a2_help_center_view.dart
+    themes: [light]
+  - id: a2_home_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_home_view/a2_home_view.dart
+    themes: [light]
+  - id: a2_likes_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_likes_view/a2_likes_view.dart
+    themes: [light]
+  - id: a2_location_permissions_view
+    project_root: test/corpus
+    page_path: lib/pages/a2_location_permissions_view/a2_location_permissions_view.dart
+    themes: [light]
+  - id: a2_login_screen
+    project_root: test/corpus
+    page_path: lib/pages/a2_login_screen/a2_login_screen.dart
+    themes: [light]
+  - id: a2_login_email_screen
+    project_root: test/corpus
+    page_path: lib/pages/a2_login_email_screen/a2_login_email_screen.dart
+    themes: [light]
+  - id: a2_paused_by_reports_page
+    project_root: test/corpus
+    page_path: lib/pages/a2_paused_by_reports_page/a2_paused_by_reports_page.dart
+    themes: [light]
+  - id: a2_phone_number_input_screen
+    project_root: test/corpus
+    page_path: lib/pages/a2_phone_number_input_screen/a2_phone_number_input_screen.dart
+    themes: [light]
+  - id: a3_bucket_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_bucket_view/a3_bucket_view.dart
+    themes: [light]
+  - id: a3_calendar_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_calendar_view/a3_calendar_view.dart
+    themes: [light]
+  - id: a3_card_details_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_card_details_view/a3_card_details_view.dart
+    themes: [light]
+  - id: a3_file_preview
+    project_root: test/corpus
+    page_path: lib/pages/a3_file_preview/a3_file_preview.dart
+    themes: [light]
+  - id: a3_data_load_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_data_load_example_view/a3_data_load_example_view.dart
+    themes: [light]
+  - id: a3_edit_profile_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_edit_profile_view/a3_edit_profile_view.dart
+    themes: [light]
+  - id: a3_error_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_error_view/a3_error_view.dart
+    themes: [light]
+  - id: a3_forgot_password_screen
+    project_root: test/corpus
+    page_path: lib/pages/a3_forgot_password_screen/a3_forgot_password_screen.dart
+    themes: [light]
+  - id: a3_form_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_form_example_view/a3_form_example_view.dart
+    themes: [light]
+  - id: a3_home_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_home_view/a3_home_view.dart
+    themes: [light]
+  - id: a3_login_screen
+    project_root: test/corpus
+    page_path: lib/pages/a3_login_screen/a3_login_screen.dart
+    themes: [light]
+  - id: a3_manual_card_input_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_manual_card_input_view/a3_manual_card_input_view.dart
+    themes: [light]
+  - id: a3_notification_settings_screen
+    project_root: test/corpus
+    page_path: lib/pages/a3_notification_settings_screen/a3_notification_settings_screen.dart
+    themes: [light]
+  - id: a3_onboarding_screen
+    project_root: test/corpus
+    page_path: lib/pages/a3_onboarding_screen/a3_onboarding_screen.dart
+    themes: [light]
+  - id: a3_permission_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_permission_view/a3_permission_view.dart
+    themes: [light]
+  - id: a3_profile_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_profile_view/a3_profile_view.dart
+    themes: [light]
+  - id: a3_reset_password_screen
+    project_root: test/corpus
+    page_path: lib/pages/a3_reset_password_screen/a3_reset_password_screen.dart
+    themes: [light]
+  - id: a3_search_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_search_view/a3_search_view.dart
+    themes: [light]
+  - id: a3_sign_up_screen
+    project_root: test/corpus
+    page_path: lib/pages/a3_sign_up_screen/a3_sign_up_screen.dart
+    themes: [light]
+  - id: a3_single_bucket_view
+    project_root: test/corpus
+    page_path: lib/pages/a3_single_bucket_view/a3_single_bucket_view.dart
+    themes: [light]
+  - id: a4_account_set_up_screen
+    project_root: test/corpus
+    page_path: lib/pages/a4_account_set_up_screen/a4_account_set_up_screen.dart
+    themes: [light, dark]
+  - id: a4_create_deck_submission_screen
+    project_root: test/corpus
+    page_path: lib/pages/a4_create_deck_submission_screen/a4_create_deck_submission_screen.dart
+    themes: [light, dark]
+  - id: a4_data_load_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_data_load_example_view/a4_data_load_example_view.dart
+    themes: [light, dark]
+  - id: a4_deck_detail_screen
+    project_root: test/corpus
+    page_path: lib/pages/a4_deck_detail_screen/a4_deck_detail_screen.dart
+    themes: [light, dark]
+  - id: a4_discover_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_discover_view/a4_discover_view.dart
+    themes: [light, dark]
+  - id: a4_discover_category_page
+    project_root: test/corpus
+    page_path: lib/pages/a4_discover_category_page/a4_discover_category_page.dart
+    themes: [light, dark]
+  - id: a4_discover_category_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_discover_category_view/a4_discover_category_view.dart
+    themes: [light, dark]
+  - id: a4_discover_category_detail_page
+    project_root: test/corpus
+    page_path: lib/pages/a4_discover_category_detail_page/a4_discover_category_detail_page.dart
+    themes: [light, dark]
+  - id: a4_discover_category_detail_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_discover_category_detail_view/a4_discover_category_detail_view.dart
+    themes: [light, dark]
+  - id: a4_discover_search_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_discover_search_view/a4_discover_search_view.dart
+    themes: [light, dark]
+  - id: a4_edit_deck_screen
+    project_root: test/corpus
+    page_path: lib/pages/a4_edit_deck_screen/a4_edit_deck_screen.dart
+    themes: [light, dark]
+  - id: a4_edit_profile_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_edit_profile_view/a4_edit_profile_view.dart
+    themes: [light, dark]
+  - id: a4_error_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_error_view/a4_error_view.dart
+    themes: [light, dark]
+  - id: a4_forgot_password_screen
+    project_root: test/corpus
+    page_path: lib/pages/a4_forgot_password_screen/a4_forgot_password_screen.dart
+    themes: [light, dark]
+  - id: a4_form_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a4_form_example_view/a4_form_example_view.dart
+    themes: [light, dark]
+  - id: a5_calendar_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_calendar_view/a5_calendar_view.dart
+    themes: [light, dark]
+  - id: a5_month_calendar_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_month_calendar_view/a5_month_calendar_view.dart
+    themes: [light, dark]
+  - id: a5_week_calendar_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_week_calendar_view/a5_week_calendar_view.dart
+    themes: [light, dark]
+  - id: a5_week_timed_grid_preview
+    project_root: test/corpus
+    page_path: lib/pages/a5_week_timed_grid_preview/a5_week_timed_grid_preview.dart
+    themes: [light, dark]
+  - id: a5_year_calendar_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_year_calendar_view/a5_year_calendar_view.dart
+    themes: [light, dark]
+  - id: a5_change_email_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_change_email_view/a5_change_email_view.dart
+    themes: [light, dark]
+  - id: a5_dashboard_screen
+    project_root: test/corpus
+    page_path: lib/pages/a5_dashboard_screen/a5_dashboard_screen.dart
+    themes: [light, dark]
+  - id: a5_dashboard_loading_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_dashboard_loading_view/a5_dashboard_loading_view.dart
+    themes: [light, dark]
+  - id: a5_upload_sticker_preview
+    project_root: test/corpus
+    page_path: lib/pages/a5_upload_sticker_preview/a5_upload_sticker_preview.dart
+    themes: [light, dark]
+  - id: a5_widget_selection_category_preview
+    project_root: test/corpus
+    page_path: lib/pages/a5_widget_selection_category_preview/a5_widget_selection_category_preview.dart
+    themes: [light, dark]
+  - id: a5_data_load_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_data_load_example_view/a5_data_load_example_view.dart
+    themes: [light, dark]
+  - id: a5_error_screen
+    project_root: test/corpus
+    page_path: lib/pages/a5_error_screen/a5_error_screen.dart
+    themes: [light, dark]
+  - id: a5_forgot_password_screen
+    project_root: test/corpus
+    page_path: lib/pages/a5_forgot_password_screen/a5_forgot_password_screen.dart
+    themes: [light, dark]
+  - id: a5_form_example_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_form_example_view/a5_form_example_view.dart
+    themes: [light, dark]
+  - id: a5_in_app_notification_view
+    project_root: test/corpus
+    page_path: lib/pages/a5_in_app_notification_view/a5_in_app_notification_view.dart
+    themes: [light, dark]
