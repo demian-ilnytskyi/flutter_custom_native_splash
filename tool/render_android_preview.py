@@ -72,8 +72,9 @@ def text_weight(el):
 
 
 class AndroidResLoader:
-    def __init__(self, project_root, flavor=None, theme="light"):
+    def __init__(self, project_root, flavor=None, theme="light", scale=3.0):
         self.theme = theme
+        self.scale = scale
         self.res_dirs = []
         if flavor:
             f_dir = os.path.join(project_root, f"android/app/src/{flavor}/res")
@@ -98,11 +99,22 @@ class AndroidResLoader:
         return None
 
     def find_drawable(self, ref):
-        if not ref or not ref.startswith("@drawable/"):
+        if not ref or (not ref.startswith("@drawable/") and not ref.startswith("@mipmap/")):
             return None
-        name = ref.split("/", 1)[1]
+        prefix, name = ref.split("/", 1)
+        kind = prefix[1:]  # "drawable" or "mipmap"
+        if self.scale >= 3.5:
+            buckets = ["xxxhdpi", "xxhdpi", "xhdpi", "hdpi", "mdpi"]
+        elif self.scale >= 2.5:
+            buckets = ["xxhdpi", "xxxhdpi", "xhdpi", "hdpi", "mdpi"]
+        elif self.scale >= 1.75:
+            buckets = ["xhdpi", "xxhdpi", "xxxhdpi", "hdpi", "mdpi"]
+        elif self.scale >= 1.25:
+            buckets = ["hdpi", "xhdpi", "xxhdpi", "xxxhdpi", "mdpi"]
+        else:
+            buckets = ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]
+        dirs = [kind, f"{kind}-nodpi"] + [f"{kind}-{b}" for b in buckets]
         for d in self.res_dirs:
-            dirs = ["drawable", "drawable-nodpi", "drawable-xxxhdpi", "drawable-xxhdpi", "drawable-xhdpi", "drawable-hdpi", "drawable-mdpi"]
             for sub in dirs:
                 dd = os.path.join(d, sub)
                 if not os.path.isdir(dd):
@@ -180,7 +192,7 @@ def view_id(el):
     return raw
 
 
-def measure_node(el, avail_w, avail_h, res):
+def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
     tag = el.tag
     if tag == "Space":
         w = parse_dp(attr(el, "layout_width", "0"))
@@ -190,7 +202,7 @@ def measure_node(el, avail_w, avail_h, res):
         w_raw = attr(el, "layout_width", "wrap_content")
         h_raw = attr(el, "layout_height", "wrap_content")
         w = avail_w if w_raw == "match_parent" else parse_dp(w_raw, 24)
-        h = avail_h if h_raw == "match_parent" else parse_dp(h_raw, 24)
+        h = 0 if (h_raw == "match_parent" and parent_wrap_h) else (avail_h if h_raw == "match_parent" else parse_dp(h_raw, 24))
         return w, h
     if tag == "ProgressBar":
         h = parse_dp(attr(el, "layout_height", "6dp"), 6)
@@ -198,13 +210,13 @@ def measure_node(el, avail_w, avail_h, res):
     if tag == "TextView":
         text = attr(el, "text", "")
         size = parse_dp(attr(el, "textSize", "14sp"), 14)
-        bold = "bold" in (attr(el, "textStyle", "") or "")
-        font = load_font(size, weight=text_weight(el), path=text_font_path(el, res))
-        lines = wrap_text(text, font, max(20, avail_w))
+        sc = getattr(res, "scale", 3.0) or 3.0
+        font = load_font(size * sc, weight=text_weight(el), path=text_font_path(el, res))
+        lines = wrap_text(text, font, max(20, avail_w * sc))
         line_h = parse_dp(attr(el, "lineHeight", ""), 0) or size * (sum(font.getmetrics()) / font.size)
-        max_line_w = max((font.getlength(ln) for ln in lines), default=0)
+        max_line_w = max((font.getlength(ln) / sc for ln in lines), default=0)
         w = avail_w if attr(el, "layout_width") == "match_parent" else min(avail_w, max_line_w)
-        return w, max(line_h, len(lines) * line_h)
+        return w, max(line_h, len(lines) * line_h) + size * 0.16
     if tag in ("FrameLayout", "LinearLayout"):
         pl = parse_dp(attr(el, "paddingLeft", "0"))
         pr = parse_dp(attr(el, "paddingRight", "0"))
@@ -215,9 +227,10 @@ def measure_node(el, avail_w, avail_h, res):
         h_raw = attr(el, "layout_height", "wrap_content")
         cw = avail_w if w_raw == "match_parent" else 0
         ch = 0
+        child_wrap_h = (h_raw == "wrap_content") or parent_wrap_h
         if tag == "FrameLayout":
             for c in el:
-                mw, mh = measure_node(c, inner_w, avail_h, res)
+                mw, mh = measure_node(c, inner_w, avail_h, res, child_wrap_h)
                 cw = max(cw, mw + pl + pr)
                 ch = max(ch, mh + pt + pb)
         else:
@@ -226,7 +239,7 @@ def measure_node(el, avail_w, avail_h, res):
                 for c in el:
                     if attr(c, "layout_weight"):
                         continue
-                    mw, mh = measure_node(c, inner_w, avail_h, res)
+                    mw, mh = measure_node(c, inner_w, avail_h, res, child_wrap_h)
                     cw = max(cw, mw + pl + pr)
                     ch += mh
                 ch += pt + pb
@@ -235,15 +248,15 @@ def measure_node(el, avail_w, avail_h, res):
                 for c in el:
                     if attr(c, "layout_weight"):
                         continue
-                    mw, _ = measure_node(c, inner_w, avail_h, res)
+                    mw, _ = measure_node(c, inner_w, avail_h, res, child_wrap_h)
                     fixed_w += mw
                 rem_w = max(0, inner_w - fixed_w)
                 for c in el:
                     c_avail = rem_w if attr(c, "layout_weight") else inner_w
-                    mw, mh = measure_node(c, c_avail, avail_h, res)
+                    mw, mh = measure_node(c, c_avail, avail_h, res, child_wrap_h)
                     ch = max(ch, mh + pt + pb)
                 cw = avail_w if w_raw == "match_parent" else fixed_w + pl + pr
-        if h_raw == "match_parent":
+        if h_raw == "match_parent" and not parent_wrap_h:
             ch = avail_h
         if w_raw == "match_parent":
             cw = avail_w
@@ -272,39 +285,6 @@ def wrap_text(text, font, max_w):
 def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top=44.0, sys_bottom=34.0):
     tag = el.tag
     vid = view_id(el)
-
-    if vid and vid.startswith("splash_blur"):
-        box = (max(0, int(x * scale)), max(0, int(y * scale)), min(canvas.width, int((x + w) * scale)), min(canvas.height, int((y + h) * scale)))
-        bw, bh = box[2] - box[0], box[3] - box[1]
-        if bw > 0 and bh > 0:
-            rad = 38.0
-            for child in el:
-                cbg = attr(child, "background")
-                if cbg:
-                    cdp = res.find_drawable(cbg)
-                    if cdp and cdp.endswith(".xml"):
-                        csh = parse_shape_xml(cdp)
-                        if csh and csh.get("radius"):
-                            rad = csh["radius"]
-                            break
-            import math
-            try:
-                sig = float(attr(el, "tag", "16") or 16)
-            except ValueError:
-                sig = 16.0
-            mg = int(sig * scale * 1.5)
-            eb = (max(0, box[0] - mg), max(0, box[1] - mg), min(canvas.width, box[2] + mg), min(canvas.height, box[3] + mg))
-            ew, eh = eb[2] - eb[0], eb[3] - eb[1]
-            ext = canvas.crop(eb)
-            for _ in range(2):
-                ext = ext.resize((max(1, ext.width // 2), max(1, ext.height // 2)), Image.BOX)
-            ext = ext.filter(ImageFilter.GaussianBlur(radius=sig * scale / 4.0))
-            ext = ext.resize((ew, eh), Image.BILINEAR)
-            crop = ext.crop((box[0] - eb[0], box[1] - eb[1], box[0] - eb[0] + bw, box[1] - eb[1] + bh))
-            mask = Image.new("L", (bw, bh), 0)
-            mr = min(rad, min(w, h) / 2) * scale
-            ImageDraw.Draw(mask).rounded_rectangle([0, 0, bw, bh], radius=mr, fill=255)
-            canvas.paste(crop, (box[0], box[1]), mask)
 
     bg_attr = attr(el, "background")
     if bg_attr:
@@ -410,10 +390,13 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                         pd = attr(pel, "pathData")
                         if not pd:
                             continue
+                        fill_c = parse_hex_color(attr(pel, "fillColor", ""))
                         sw = max(1, int(round(1.5 * sx_r)))
                         for sp in _parse_d(pd):
                             pts = [(px * sx_r, py * sy_r) for px, py in sp]
-                            if len(pts) >= 2:
+                            if fill_c and fill_c[3] > 0 and len(pts) >= 3:
+                                sd.polygon(pts, fill=fill_c)
+                            elif len(pts) >= 2:
                                 sd.line(pts, fill=(0, 0, 0, 255), width=sw, joint="curve")
                     globals()["_vec_cache"][(dp, tw, th)] = im
                 except Exception:
@@ -457,7 +440,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         font = load_font(size * scale, weight=text_weight(el), path=text_font_path(el, res))
         lines = wrap_text(text, font, max(20, w * scale))
         grav = attr(el, "gravity", "start")
-        cy = y * scale
+        cy = y * scale + size * 0.16 * scale
         line_h = (parse_dp(attr(el, "lineHeight", ""), 0) or size * (sum(font.getmetrics()) / font.size)) * scale
         for ln in lines:
             lw = font.getlength(ln)
@@ -486,7 +469,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             cw_raw = attr(c, "layout_width", "wrap_content")
             ch_raw = attr(c, "layout_height", "wrap_content")
             avail_cw = max(0, iw - ml - mr)
-            mw, mh = measure_node(c, avail_cw, ih, res)
+            mw, mh = measure_node(c, avail_cw, ih, res, attr(el, "layout_height", "wrap_content") == "wrap_content")
             cw = avail_cw if cw_raw == "match_parent" else min(avail_cw, mw)
             ch = ih if ch_raw == "match_parent" else mh
             cx = ix + ml
@@ -516,7 +499,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             sizes = []
             for c in el:
                 wt = float(attr(c, "layout_weight", "0") or 0)
-                mw, mh = measure_node(c, iw, ih, res)
+                mw, mh = measure_node(c, iw, ih, res, attr(el, "layout_height", "wrap_content") == "wrap_content")
                 sizes.append((c, wt, mw, mh))
                 if wt == 0:
                     fixed_h += mh
@@ -529,7 +512,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             for c, wt, mw, mh in sizes:
                 ch = (rem_h * wt / total_w) if wt > 0 else mh
                 cw = iw if attr(c, "layout_width") == "match_parent" else min(iw, mw)
-                cx = ix + ((iw - cw) / 2 if "center" in grav else 0)
+                cx = ix + ((iw - cw) / 2 if (grav == "center" or "center_horizontal" in grav) else 0)
                 draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top, sys_bottom)
                 cy += ch
         else:
@@ -560,17 +543,18 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
 
 
 def draw_demo_status_bar(draw, width_px, height_px, scale, theme):
-    fg = (255, 255, 255, 230) if theme == "dark" else (31, 31, 31, 230)
+    fg = (255, 255, 255, 230) if theme == "dark" else (102, 102, 102, 255)
     font = load_font(14 * scale, weight=500)
-    draw.text((28 * scale, 16 * scale), "9:41", font=font, fill=fg)
+    draw.text((28 * scale, 19 * scale), "9:41", font=font, fill=fg)
     bx = width_px - 36 * scale
     by = 18 * scale
     draw.rectangle([bx, by, bx + 12 * scale, by + 18 * scale], fill=fg)
     pw = 108 * scale
     ph = 4 * scale
     px = (width_px - pw) / 2
-    py = height_px - 10 * scale
-    draw.rounded_rectangle([px, py, px + pw, py + ph], radius=ph / 2, fill=fg)
+    py = height_px - 14 * scale
+    pill_fg = (200, 200, 200, 255) if theme == "dark" else (102, 102, 102, 255)
+    draw.rounded_rectangle([px, py, px + pw, py + ph], radius=ph / 2, fill=pill_fg)
 
 
 def render_android(
@@ -584,7 +568,7 @@ def render_android(
     status_bar="none",
     percents=None,
 ):
-    res = AndroidResLoader(project_root, flavor=flavor, theme=theme)
+    res = AndroidResLoader(project_root, flavor=flavor, theme=theme, scale=scale)
     layout_path = res.find("layout/activity_splash.xml")
     if not layout_path:
         raise FileNotFoundError(f"activity_splash.xml not found for flavor={flavor}")

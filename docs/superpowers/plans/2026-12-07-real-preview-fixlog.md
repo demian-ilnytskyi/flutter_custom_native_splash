@@ -1,0 +1,5 @@
+- `a1_default` / `a1_account_page` (android): `AndroidResLoader.find_drawable` ignored `@mipmap/` references; added `@mipmap/` density lookup in `tool/render_android_preview.py`.
+- `a1_default` (android): `render_android_preview.py` drew `<vector>` `<path>` as black stroke instead of `android:fillColor` polygon, and treated `"center" in "center_vertical"` as horizontal centering in `LinearLayout`.
+- `a1_login_page` / `a5_upload_sticker_preview` (android): ordered `AndroidResLoader` density buckets by `scale` (`xxhdpi` for `3.0x`) and stopped `match_parent` children inside `wrap_content` parents from expanding to screen height (`58.2% -> 0.34%`, `8.26% -> 0.34%`).
+- `a1_default` (android): removed unimplemented `splash_blur` Gaussian blur in `render_android_preview.py` to match `android_ir_renderer.dart` (`15.7% -> 2.49%`).
+- `a1_default` / `a1_no_group_state_view` / `a1_flutter_map_page` (android): scaled `TextView` measurement by `res.scale`, added Android font padding + `cy` offset, and aligned bottom gesture pill to `height_px - 14 * scale` (`2.49% -> 0.95%`, `0.68% -> 0.46%`, `0.68% -> 0.33%`).
