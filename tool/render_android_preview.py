@@ -33,31 +33,47 @@ def parse_dp(s, default=0.0):
     return float(m.group(1)) if m else default
 
 
-def load_font(size_px, bold=False):
-    candidates = (
-        [
-            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-            "/System/Library/Fonts/SFNS.ttf",
-            "/Library/Fonts/Arial Bold.ttf",
-        ]
-        if bold
-        else [
-            "/System/Library/Fonts/Supplemental/Arial.ttf",
-            "/System/Library/Fonts/SFNS.ttf",
-            "/Library/Fonts/Arial.ttf",
-        ]
-    )
-    for path in candidates:
-        if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, max(8, int(size_px)))
-            except OSError:
-                pass
-    return ImageFont.load_default()
+ROBOTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Roboto.ttf")
+
+
+def load_font(size_px, bold=False, weight=None, path=None):
+    if path:
+        try:
+            return ImageFont.truetype(path, max(8, int(size_px)))
+        except OSError:
+            pass
+    w = weight if weight is not None else (700 if bold else 400)
+    try:
+        f = ImageFont.truetype(ROBOTO, max(8, int(size_px)))
+        f.set_variation_by_axes([w, 100, 0])
+        return f
+    except (OSError, AttributeError):
+        return ImageFont.load_default()
+
+
+def text_font_path(el, res):
+    ref = attr(el, "fontFamily", "") or ""
+    if ref.startswith("@font/"):
+        name = ref.split("/", 1)[1]
+        for d in res.res_dirs:
+            for ext in (".otf", ".ttf"):
+                fp = os.path.join(d, "font", name + ext)
+                if os.path.exists(fp):
+                    return fp
+    return None
+
+
+def text_weight(el):
+    if "bold" in (attr(el, "textStyle", "") or ""):
+        return 700
+    if "medium" in (attr(el, "fontFamily", "") or ""):
+        return 500
+    return 400
 
 
 class AndroidResLoader:
-    def __init__(self, project_root, flavor=None):
+    def __init__(self, project_root, flavor=None, theme="light"):
+        self.theme = theme
         self.res_dirs = []
         if flavor:
             f_dir = os.path.join(project_root, f"android/app/src/{flavor}/res")
@@ -68,6 +84,13 @@ class AndroidResLoader:
             self.res_dirs.append(m_dir)
 
     def find(self, rel_path):
+        if self.theme == "dark" and "/" in rel_path:
+            folder, rest = rel_path.split("/", 1)
+            night_rel = f"{folder}-night/{rest}"
+            for d in self.res_dirs:
+                p = os.path.join(d, night_rel)
+                if os.path.exists(p):
+                    return p
         for d in self.res_dirs:
             p = os.path.join(d, rel_path)
             if os.path.exists(p):
@@ -176,9 +199,9 @@ def measure_node(el, avail_w, avail_h, res):
         text = attr(el, "text", "")
         size = parse_dp(attr(el, "textSize", "14sp"), 14)
         bold = "bold" in (attr(el, "textStyle", "") or "")
-        font = load_font(size, bold=bold)
+        font = load_font(size, weight=text_weight(el), path=text_font_path(el, res))
         lines = wrap_text(text, font, max(20, avail_w))
-        line_h = size * 1.25
+        line_h = parse_dp(attr(el, "lineHeight", ""), 0) or size * (sum(font.getmetrics()) / font.size)
         max_line_w = max((font.getlength(ln) for ln in lines), default=0)
         w = avail_w if attr(el, "layout_width") == "match_parent" else min(avail_w, max_line_w)
         return w, max(line_h, len(lines) * line_h)
@@ -236,7 +259,7 @@ def wrap_text(text, font, max_w):
     cur = ""
     for w in words:
         cand = w if not cur else f"{cur} {w}"
-        if font.getlength(cand) <= max_w or not cur:
+        if font.getlength(cand) <= max_w * 1.06 + 4 or not cur:
             cur = cand
         else:
             lines.append(cur)
@@ -246,11 +269,9 @@ def wrap_text(text, font, max_w):
     return lines
 
 
-def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, percent):
+def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top=44.0, sys_bottom=34.0):
     tag = el.tag
     vid = view_id(el)
-    sys_top = 44.0
-    sys_bottom = 34.0
 
     if vid and vid.startswith("splash_blur"):
         box = (max(0, int(x * scale)), max(0, int(y * scale)), min(canvas.width, int((x + w) * scale)), min(canvas.height, int((y + h) * scale)))
@@ -266,7 +287,20 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                         if csh and csh.get("radius"):
                             rad = csh["radius"]
                             break
-            crop = canvas.crop(box).filter(ImageFilter.GaussianBlur(radius=28))
+            import math
+            try:
+                sig = float(attr(el, "tag", "16") or 16)
+            except ValueError:
+                sig = 16.0
+            mg = int(sig * scale * 1.5)
+            eb = (max(0, box[0] - mg), max(0, box[1] - mg), min(canvas.width, box[2] + mg), min(canvas.height, box[3] + mg))
+            ew, eh = eb[2] - eb[0], eb[3] - eb[1]
+            ext = canvas.crop(eb)
+            for _ in range(2):
+                ext = ext.resize((max(1, ext.width // 2), max(1, ext.height // 2)), Image.BOX)
+            ext = ext.filter(ImageFilter.GaussianBlur(radius=sig * scale / 4.0))
+            ext = ext.resize((ew, eh), Image.BILINEAR)
+            crop = ext.crop((box[0] - eb[0], box[1] - eb[1], box[0] - eb[0] + bw, box[1] - eb[1] + bh))
             mask = Image.new("L", (bw, bh), 0)
             mr = min(rad, min(w, h) / 2) * scale
             ImageDraw.Draw(mask).rounded_rectangle([0, 0, bw, bh], radius=mr, fill=255)
@@ -296,6 +330,8 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
 
     if tag == "ImageView":
         src = attr(el, "src")
+        if src and src.endswith("_blur"):
+            src = src[: -len("_blur")]
         dp = res.find_drawable(src)
         if dp and not dp.endswith(".xml"):
             im = Image.open(dp).convert("RGBA")
@@ -304,7 +340,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             if scale_type == "centerCrop":
                 ratio = max(tw / im.width, th / im.height)
                 rw, rh = int(im.width * ratio), int(im.height * ratio)
-                im = im.resize((rw, rh), Image.Resampling.LANCZOS)
+                im = im.resize((rw, rh), Image.Resampling.BILINEAR)
                 cx = (rw - tw) // 2
                 cy = (rh - th) // 2
                 im = im.crop((cx, cy, cx + tw, cy + th))
@@ -312,7 +348,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             else:
                 ratio = min(tw / im.width, th / im.height)
                 rw, rh = max(1, int(im.width * ratio)), max(1, int(im.height * ratio))
-                im = im.resize((rw, rh), Image.Resampling.LANCZOS)
+                im = im.resize((rw, rh), Image.Resampling.BILINEAR)
                 ox = int(x * scale + (tw - rw) / 2)
                 oy = int(y * scale + (th - rh) / 2)
                 canvas.alpha_composite(im, (ox, oy))
@@ -418,11 +454,11 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         size = parse_dp(attr(el, "textSize", "14sp"), 14)
         bold = "bold" in (attr(el, "textStyle", "") or "")
         col = parse_hex_color(attr(el, "textColor", "#111827")) or (17, 24, 39, 255)
-        font = load_font(size * scale, bold=bold)
+        font = load_font(size * scale, weight=text_weight(el), path=text_font_path(el, res))
         lines = wrap_text(text, font, max(20, w * scale))
         grav = attr(el, "gravity", "start")
         cy = y * scale
-        line_h = size * 1.25 * scale
+        line_h = (parse_dp(attr(el, "lineHeight", ""), 0) or size * (sum(font.getmetrics()) / font.size)) * scale
         for ln in lines:
             lw = font.getlength(ln)
             lx = x * scale + ((w * scale - lw) / 2 if "center" in grav else 0)
@@ -468,7 +504,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             elif lg == "center":
                 cx = ix + (iw - cw) / 2
                 cy = iy + (ih - ch) / 2
-            draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent)
+            draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top, sys_bottom)
         return
 
     if tag == "LinearLayout":
@@ -494,7 +530,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 ch = (rem_h * wt / total_w) if wt > 0 else mh
                 cw = iw if attr(c, "layout_width") == "match_parent" else min(iw, mw)
                 cx = ix + ((iw - cw) / 2 if "center" in grav else 0)
-                draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent)
+                draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top, sys_bottom)
                 cy += ch
         else:
             fixed_w = 0
@@ -519,29 +555,92 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 else:
                     cw, ch = mw, mh
                 cy = iy + ((ih - ch) / 2 if "center_vertical" in grav else 0)
-                draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent)
+                draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top, sys_bottom)
                 cx += cw
 
 
-def render_android(project_root, flavor, out_dir, scale=2):
-    res = AndroidResLoader(project_root, flavor=flavor)
+def draw_demo_status_bar(draw, width_px, height_px, scale, theme):
+    fg = (255, 255, 255, 230) if theme == "dark" else (31, 31, 31, 230)
+    font = load_font(14 * scale, weight=500)
+    draw.text((28 * scale, 16 * scale), "9:41", font=font, fill=fg)
+    bx = width_px - 36 * scale
+    by = 18 * scale
+    draw.rectangle([bx, by, bx + 12 * scale, by + 18 * scale], fill=fg)
+    pw = 108 * scale
+    ph = 4 * scale
+    px = (width_px - pw) / 2
+    py = height_px - 10 * scale
+    draw.rounded_rectangle([px, py, px + pw, py + ph], radius=ph / 2, fill=fg)
+
+
+def render_android(
+    project_root,
+    flavor,
+    out_dir,
+    width_px=786,
+    height_px=1704,
+    scale=2.0,
+    theme="light",
+    status_bar="none",
+    percents=None,
+):
+    res = AndroidResLoader(project_root, flavor=flavor, theme=theme)
     layout_path = res.find("layout/activity_splash.xml")
     if not layout_path:
         raise FileNotFoundError(f"activity_splash.xml not found for flavor={flavor}")
     pos_rules, safe_ids = res.load_metrics()
     root = ET.parse(layout_path).getroot()
-    w, h = 393, 852
-    for pct in range(0, 101, 5):
-        img = Image.new("RGBA", (w * scale, h * scale), (255, 255, 255, 255))
+    w = width_px / scale
+    h = height_px / scale
+    sys_top = 48.0 if h > 900 else 44.0
+    sys_bottom = 24.0 if h > 900 else 34.0
+    pcts = percents if percents is not None else list(range(0, 101, 5))
+    os.makedirs(out_dir, exist_ok=True)
+    for pct in pcts:
+        img = Image.new("RGBA", (int(width_px), int(height_px)), (255, 255, 255, 255))
         draw = ImageDraw.Draw(img, "RGBA")
-        draw_node(root, 0, 0, w, h, img, draw, scale, res, pos_rules, safe_ids, pct)
+        draw_node(root, 0, 0, w, h, img, draw, scale, res, pos_rules, safe_ids, pct, sys_top, sys_bottom)
+        if status_bar == "demo":
+            draw_demo_status_bar(draw, width_px, height_px, scale, theme)
         out_png = os.path.join(out_dir, f"android_native_{pct}.png")
         img.save(out_png)
     print(f"Rendered Android previews in {out_dir}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4:
-        print("Usage: render_android_preview.py <project_root> <flavor> <out_dir>")
+    pos = []
+    width_px = 786
+    height_px = 1704
+    scale = 2.0
+    theme = "light"
+    status_bar = "none"
+    percents = None
+    for a in sys.argv[1:]:
+        if a.startswith("--width-px="):
+            width_px = int(a.split("=", 1)[1])
+        elif a.startswith("--height-px="):
+            height_px = int(a.split("=", 1)[1])
+        elif a.startswith("--scale="):
+            scale = float(a.split("=", 1)[1])
+        elif a.startswith("--theme="):
+            theme = a.split("=", 1)[1]
+        elif a.startswith("--status-bar="):
+            status_bar = a.split("=", 1)[1]
+        elif a.startswith("--percents="):
+            percents = [int(x) for x in a.split("=", 1)[1].split(",") if x]
+        else:
+            pos.append(a)
+    if len(pos) < 3:
+        print("Usage: render_android_preview.py <project_root> <flavor> <out_dir> [--width-px=...] [--height-px=...] [--scale=...] [--theme=light|dark] [--status-bar=demo|none] [--percents=0,25,50,100]")
         sys.exit(1)
-    render_android(sys.argv[1], sys.argv[2] or None, sys.argv[3])
+    render_android(
+        pos[0],
+        pos[1] or None,
+        pos[2],
+        width_px=width_px,
+        height_px=height_px,
+        scale=scale,
+        theme=theme,
+        status_bar=status_bar,
+        percents=percents,
+    )

@@ -1,9 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="${1:?Usage: render_ios_preview.sh <project_root> <flavor> <out_dir>}"
-FLAVOR="${2:-default}"
-OUT_DIR="${3:?Usage: render_ios_preview.sh <project_root> <flavor> <out_dir>}"
+PROJECT_ROOT=""
+FLAVOR="default"
+OUT_DIR=""
+WIDTH_PX="0"
+HEIGHT_PX="0"
+SCALE="0"
+THEME="light"
+STATUS_BAR="none"
+PERCENTS=""
+
+POS=()
+for arg in "$@"; do
+  case "$arg" in
+    --width-px=*) WIDTH_PX="${arg#*=}" ;;
+    --height-px=*) HEIGHT_PX="${arg#*=}" ;;
+    --scale=*) SCALE="${arg#*=}" ;;
+    --theme=*) THEME="${arg#*=}" ;;
+    --status-bar=*) STATUS_BAR="${arg#*=}" ;;
+    --percents=*) PERCENTS="${arg#*=}" ;;
+    *) POS+=("$arg") ;;
+  esac
+done
+
+PROJECT_ROOT="${POS[0]:?Usage: render_ios_preview.sh <project_root> <flavor> <out_dir> [--width-px=...] [--height-px=...] [--scale=...] [--theme=light|dark] [--status-bar=demo|none] [--percents=...]}"
+FLAVOR="${POS[1]:-default}"
+OUT_DIR="${POS[2]:?Usage: render_ios_preview.sh <project_root> <flavor> <out_dir>}"
 mkdir -p "$OUT_DIR"
 
 WORK_DIR="/tmp/splash_ios_preview_build"
@@ -118,9 +141,14 @@ fi
 xcrun ibtool --compile "$WORK_DIR/PreviewApp.app/${SB_NAME}.storyboardc" "$SB_PATH" >/dev/null
 
 # 3. Extract SplashViewController from AppDelegate.swift with Flutter stubs + preview runner
-python3 - "$IOS_RUNNER/AppDelegate.swift" "$FLAVOR" "$SB_NAME" "$WORK_DIR/main.swift" << 'PYEOF'
+python3 - "$IOS_RUNNER/AppDelegate.swift" "$FLAVOR" "$SB_NAME" "$WORK_DIR/main.swift" "$WIDTH_PX" "$HEIGHT_PX" "$SCALE" "$THEME" "$STATUS_BAR" "$PERCENTS" << 'PYEOF'
 import re, sys
-app_del_path, flavor, sb_name, out_swift = sys.argv[1:5]
+app_del_path, flavor, sb_name, out_swift, width_px_s, height_px_s, scale_s, theme_s, status_bar_s, percents_s = sys.argv[1:11]
+width_px = int(width_px_s or 0)
+height_px = int(height_px_s or 0)
+scale_f = float(scale_s or 0)
+pct_list = [int(x) for x in percents_s.split(",") if x] if percents_s else list(range(0, 101, 5))
+pct_swift = ", ".join(str(x) for x in pct_list)
 src = open(app_del_path).read()
 idx = src.find("class SplashViewController:")
 if idx == -1:
@@ -140,14 +168,18 @@ harness = f'''import UIKit
 class FlutterEngine {{ let binaryMessenger: Any = NSObject() }}
 class AppDelegate: UIResponder, UIApplicationDelegate {{ var flutterEngine: FlutterEngine? }}
 class FlutterViewController: UIViewController {{
+  var binaryMessenger: Any = NSObject()
   init(engine: FlutterEngine, nibName: String?, bundle: Bundle?) {{ super.init(nibName: nibName, bundle: bundle) }}
+  init() {{ super.init(nibName: nil, bundle: nil) }}
   required init?(coder: NSCoder) {{ fatalError() }}
+  func setFlutterViewDidRenderCallback(_ cb: @escaping () -> Void) {{}}
 }}
+enum SplashOverlay {{ static func finish() {{}} }}
 class FlutterMethodCall {{ let method = ""; let arguments: Any? = nil }}
 let FlutterMethodNotImplemented = NSObject()
 class FlutterMethodChannel {{
   init(name: String, binaryMessenger: Any) {{}}
-  func setMethodCallHandler(_ h: @escaping (FlutterMethodCall, @escaping (Any?) -> Void) -> Void) {{}}
+  func setMethodCallHandler(_ h: ((FlutterMethodCall, @escaping (Any?) -> Void) -> Void)?) {{}}
   func invokeMethod(_ method: String, arguments: Any?) {{}}
 }}
 extension UIApplication {{}}
@@ -176,7 +208,18 @@ class PreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {{
   ) {{
     guard let ws = scene as? UIWindowScene else {{ return }}
     let win = UIWindow(windowScene: ws)
+    if {width_px} > 0 && {height_px} > 0 && {scale_f} > 0 {{
+      win.frame = CGRect(x: 0, y: 0, width: CGFloat({width_px}) / CGFloat({scale_f}), height: CGFloat({height_px}) / CGFloat({scale_f}))
+    }}
+    if "{theme_s}" == "dark" {{
+      win.overrideUserInterfaceStyle = .dark
+    }}
     self.window = win
+    let srgbFmt = UIGraphicsImageRendererFormat.preferred()
+    srgbFmt.preferredRange = .standard
+    if {scale_f} > 0 {{
+      srgbFmt.scale = CGFloat({scale_f})
+    }}
     let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
     try? FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
 
@@ -189,14 +232,14 @@ class PreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {{
       sbVC.view.setNeedsLayout()
       sbVC.view.layoutIfNeeded()
       RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
-      let img = UIGraphicsImageRenderer(bounds: win.bounds).image {{ _ in
+      let img = UIGraphicsImageRenderer(bounds: win.bounds, format: srgbFmt).image {{ _ in
         win.drawHierarchy(in: win.bounds, afterScreenUpdates: true)
       }}
       try? img.pngData()?.write(to: docs.appendingPathComponent("ios_storyboard.png"))
     }}
 
     // 2. Render SplashViewController at 0%, 50%, 100%
-    let vc = SplashViewController()
+    let vc = SplashViewController(flutterViewController: FlutterViewController())
     win.rootViewController = vc
     win.makeKeyAndVisible()
     vc.view.frame = win.bounds
@@ -205,18 +248,30 @@ class PreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {{
     vc.displayLink?.invalidate()
     vc.displayLink = nil
 
-    for pct in stride(from: 0, through: 100, by: 5) {{
+    for pct in [{pct_swift}] {{
       let frac = CGFloat(pct) / 100.0
       vc.currentProgress = frac
       vc.percentLabel?.text = "\\(pct)%"
       if let track = vc.progressTrackView, let wc = vc.progressWidthConstraint {{
         wc.constant = track.bounds.width * frac
       }}
+      vc.progressFillView?.isHidden = (pct == 0)
       vc.view.setNeedsLayout()
       vc.view.layoutIfNeeded()
       RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-      let img = UIGraphicsImageRenderer(bounds: win.bounds).image {{ _ in
+      let img = UIGraphicsImageRenderer(bounds: win.bounds, format: srgbFmt).image {{ ctx in
         win.drawHierarchy(in: win.bounds, afterScreenUpdates: true)
+        if "{status_bar_s}" == "demo" {{
+          let fg: UIColor = ("{theme_s}" == "dark") ? .white : .black
+          let attrs: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 15, weight: .semibold),
+            .foregroundColor: fg,
+          ]
+          NSAttributedString(string: "9:41", attributes: attrs).draw(at: CGPoint(x: 34, y: 18))
+          fg.setFill()
+          UIBezierPath(roundedRect: CGRect(x: win.bounds.width - 54, y: 21, width: 24, height: 11), cornerRadius: 3).fill()
+          UIBezierPath(roundedRect: CGRect(x: (win.bounds.width - 134) / 2, y: win.bounds.height - 13, width: 134, height: 5), cornerRadius: 2.5).fill()
+        }}
       }}
       try? img.pngData()?.write(to: docs.appendingPathComponent("ios_native_\\(pct).png"))
     }}
@@ -266,6 +321,11 @@ if ! xcrun simctl list devices booted | grep -q "(Booted)"; then
   xcrun simctl boot "$SIM_ID"
   xcrun simctl bootstatus "$SIM_ID" >/dev/null
 fi
+if [[ "$THEME" == "dark" ]]; then
+  xcrun simctl ui booted appearance dark >/dev/null 2>&1 || true
+else
+  xcrun simctl ui booted appearance light >/dev/null 2>&1 || true
+fi
 xcrun simctl install booted "$WORK_DIR/PreviewApp.app"
 DATA_DIR=$(xcrun simctl get_app_container booted com.splashpreview.app data)
 rm -f "$DATA_DIR/Documents/_done.txt"
@@ -277,7 +337,14 @@ for _ in $(seq 1 40); do
 done
 
 cp "$DATA_DIR/Documents/ios_storyboard.png" "$OUT_DIR/ios_storyboard.png"
-for p in $(seq 0 5 100); do
-  cp "$DATA_DIR/Documents/ios_native_${p}.png" "$OUT_DIR/ios_native_${p}.png"
-done
+if [[ -n "$PERCENTS" ]]; then
+  IFS=',' read -ra PCT_ARR <<< "$PERCENTS"
+  for p in "${PCT_ARR[@]}"; do
+    cp "$DATA_DIR/Documents/ios_native_${p}.png" "$OUT_DIR/ios_native_${p}.png"
+  done
+else
+  for p in $(seq 0 5 100); do
+    cp "$DATA_DIR/Documents/ios_native_${p}.png" "$OUT_DIR/ios_native_${p}.png"
+  done
+fi
 echo "Rendered iOS previews in $OUT_DIR"

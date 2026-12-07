@@ -1,67 +1,214 @@
+// Embedded Python sources keep their natural line length.
+// ignore_for_file: lines_longer_than_80_chars
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter_custom_native_splash/src/dart_splash_parser.dart';
+import 'package:flutter_custom_native_splash/src/real_capture/device_capture.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:flutter_custom_native_splash/src/yaml_config.dart';
 import 'package:path/path.dart' as p;
 
-Future<void> main(List<String> args) async {
-  final pkgRoot = Directory.current.path;
-  final projectRoot =
-      args.isNotEmpty ? args[0] : '/Volumes/External/piste-mapper/pistemapper-flutter';
-  final yaml = YamlSplashConfig.loadFromProject(projectRoot);
-  final flavors = (args.length > 1 && args[1] != 'all')
-      ? [args[1]]
-      : (yaml.flavorConfigs.isNotEmpty
-          ? yaml.flavorConfigs.keys.toList()
-          : [yaml.flavor ?? 'default']);
-  final projectName = _resolveProjectName(projectRoot);
+/// Renders Flutter / Android / iOS splash screenshots (0%..100% + animated
+/// flows) side by side and pixel-compares them.
+abstract final class ScreenshotRenderer {
+  /// Root folder of this package (holds the `tool/` render scripts).
+  static String packageRoot() {
+    if (File(p.join(Directory.current.path, 'tool/render_android_preview.py'))
+        .existsSync()) {
+      return Directory.current.path;
+    }
+    final uri = Isolate.resolvePackageUriSync(
+      Uri.parse('package:flutter_custom_native_splash/generator.dart'),
+    );
+    if (uri != null) {
+      return p.dirname(p.dirname(uri.toFilePath()));
+    }
+    throw StateError('Cannot locate package flutter_custom_native_splash');
+  }
 
-  for (final flavor in flavors) {
-    final outDir = p.join(pkgRoot, 'screens', 'previews', projectName, flavor);
-    Directory(outDir).createSync(recursive: true);
-
-    stdout.writeln(
-      'Rendering previews for project=$projectName flavor=$flavor into $outDir ...',
+  /// Renders screenshots of [projectRoot] into `outputDir/<project>/<flavor>`.
+  ///
+  /// [flavor] renders one flavor; `null` or `all` renders every flavor.
+  /// Returns a non-zero code when a render or pixel check fails.
+  static Future<int> run({
+    required String projectRoot,
+    required String outputDir,
+    String? flavor,
+    DeviceInfo? device,
+    String theme = 'light',
+    String statusBar = 'none',
+  }) async {
+    final pkgRoot = packageRoot();
+    final yaml = YamlSplashConfig.loadFromProject(projectRoot);
+    final flavors = (flavor != null && flavor != 'all')
+        ? [flavor]
+        : (yaml.flavorConfigs.isNotEmpty
+            ? yaml.flavorConfigs.keys.toList()
+            : [yaml.flavor ?? 'default']);
+    final projectName = _resolveProjectName(projectRoot);
+    var code = 0;
+    final extraArgs = _rendererArgs(
+      device: device,
+      theme: theme,
+      statusBar: statusBar,
     );
 
-    // 1. iOS Storyboard + Native UIKit (0%..100%)
-    final iosRes = Process.runSync('bash', [
-      p.join(pkgRoot, 'tool', 'render_ios_preview.sh'),
-      projectRoot,
-      flavor,
-      outDir,
-    ]);
-    stdout.write(iosRes.stdout);
-    if (iosRes.exitCode != 0) {
-      stderr.writeln('iOS preview error ($flavor):\n${iosRes.stderr}');
-      exitCode = iosRes.exitCode;
-    }
+    for (final name in flavors) {
+      final outDir = p.join(outputDir, projectName, name);
+      Directory(outDir).createSync(recursive: true);
+      stdout.writeln(
+        'Rendering screenshots for project=$projectName flavor=$name '
+        'into $outDir ...',
+      );
 
-    // 2. Android Native XML (0%..100%)
-    final androidRes = Process.runSync('python3', [
-      p.join(pkgRoot, 'tool', 'render_android_preview.py'),
-      projectRoot,
-      flavor,
-      outDir,
-    ]);
-    stdout.write(androidRes.stdout);
-    if (androidRes.exitCode != 0) {
-      stderr.writeln('Android preview error ($flavor):\n${androidRes.stderr}');
-      exitCode = androidRes.exitCode;
-    }
+      if (Platform.isMacOS) {
+        final iosRes = Process.runSync(
+          'bash',
+          [
+            p.join(pkgRoot, 'tool', 'render_ios_preview.sh'),
+            projectRoot,
+            name,
+            outDir,
+            ...extraArgs,
+          ],
+          environment: _pythonEnv(pkgRoot),
+        );
+        stdout.write(iosRes.stdout);
+        if (iosRes.exitCode != 0) {
+          stderr.writeln('iOS screenshot error ($name):\n${iosRes.stderr}');
+          code = iosRes.exitCode;
+        }
+      } else {
+        stdout.writeln('Skipping iOS screenshots (requires macOS + Xcode).');
+      }
 
-    // 3. Flutter IR preview (0%..100%)
-    final fCfg = yaml.flavorConfigs[flavor] ?? yaml;
-    final ir = DartSplashParser.parseFile(
-      projectRoot: projectRoot,
-      filePath: fCfg.flutterSplashPath!,
-      flavor: fCfg.flavor ?? flavor,
-      percentParam: fCfg.percentParam,
+      final androidRes = Process.runSync(
+        _pythonExecutable(pkgRoot),
+        [
+          p.join(pkgRoot, 'tool', 'render_android_preview.py'),
+          projectRoot,
+          name,
+          outDir,
+          ...extraArgs,
+        ],
+      );
+      stdout.write(androidRes.stdout);
+      if (androidRes.exitCode != 0) {
+        stderr.writeln(
+          'Android screenshot error ($name):\n${androidRes.stderr}',
+        );
+        code = androidRes.exitCode;
+      }
+
+      final fCfg = yaml.flavorConfigs[name] ?? yaml;
+      final ir = DartSplashParser.parseFile(
+        projectRoot: projectRoot,
+        filePath: fCfg.flutterSplashPath!,
+        flavor: fCfg.flavor ?? name,
+        percentParam: fCfg.percentParam,
+      );
+      _renderFlutterIrPreview(pkgRoot, projectRoot, ir, outDir);
+      final organized = _organizePerPlatformOutputs(outDir, projectName, name);
+      if (organized != 0) code = organized;
+      stdout.writeln('All screenshots ready in $outDir');
+    }
+    return code;
+  }
+
+  /// Renders a single native platform preview (`android` or `ios`) into
+  /// [outputDir] using optional [device] geometry, [theme], [statusBar], and
+  /// [percents].
+  static Future<void> runNativePreview({
+    required String projectRoot,
+    required String outputDir,
+    required String platform,
+    String flavor = 'default',
+    DeviceInfo? device,
+    String theme = 'light',
+    String statusBar = 'none',
+    List<int>? percents,
+  }) async {
+    final pkgRoot = packageRoot();
+    Directory(outputDir).createSync(recursive: true);
+    final extraArgs = _rendererArgs(
+      device: device,
+      theme: theme,
+      statusBar: statusBar,
+      percents: percents,
     );
-    _renderFlutterIrPreview(projectRoot, ir, outDir);
-    _organizePerPlatformOutputs(outDir, projectName, flavor);
-    stdout.writeln('All previews ready in $outDir');
+    if (platform == 'android') {
+      final res = Process.runSync(
+        _pythonExecutable(pkgRoot),
+        [
+          p.join(pkgRoot, 'tool', 'render_android_preview.py'),
+          projectRoot,
+          flavor,
+          outputDir,
+          ...extraArgs,
+        ],
+      );
+      if (res.exitCode != 0) {
+        throw ProcessException(
+          'render_android_preview.py',
+          extraArgs,
+          res.stderr.toString(),
+          res.exitCode,
+        );
+      }
+    } else if (platform == 'ios') {
+      final res = Process.runSync(
+        'bash',
+        [
+          p.join(pkgRoot, 'tool', 'render_ios_preview.sh'),
+          projectRoot,
+          flavor,
+          outputDir,
+          ...extraArgs,
+        ],
+        environment: _pythonEnv(pkgRoot),
+      );
+      if (res.exitCode != 0) {
+        throw ProcessException(
+          'render_ios_preview.sh',
+          extraArgs,
+          res.stderr.toString(),
+          res.exitCode,
+        );
+      }
+    } else {
+      throw ArgumentError.value(platform, 'platform', 'Expected android or ios');
+    }
+  }
+
+  static List<String> _rendererArgs({
+    DeviceInfo? device,
+    String theme = 'light',
+    String statusBar = 'none',
+    List<int>? percents,
+  }) =>
+      [
+        if (device != null) ...[
+          '--width-px=${device.widthPx}',
+          '--height-px=${device.heightPx}',
+          '--scale=${device.scale}',
+        ],
+        '--theme=$theme',
+        '--status-bar=$statusBar',
+        if (percents != null && percents.isNotEmpty)
+          '--percents=${percents.join(',')}',
+      ];
+
+  static String _pythonExecutable(String pkgRoot) {
+    final venvPy = File(p.join(pkgRoot, '.venv', 'bin', 'python3'));
+    return venvPy.existsSync() ? venvPy.path : 'python3';
+  }
+
+  static Map<String, String>? _pythonEnv(String pkgRoot) {
+    final venvBin = p.join(pkgRoot, '.venv', 'bin');
+    if (!Directory(venvBin).existsSync()) return null;
+    final curPath = Platform.environment['PATH'] ?? '';
+    return {...Platform.environment, 'PATH': '$venvBin:$curPath'};
   }
 }
 
@@ -69,7 +216,8 @@ String _resolveProjectName(String projectRoot) {
   final pubspec = File(p.join(projectRoot, 'pubspec.yaml'));
   if (pubspec.existsSync()) {
     for (final line in pubspec.readAsLinesSync()) {
-      final match = RegExp(r'^name:\s*([A-Za-z0-9_\-]+)').firstMatch(line.trim());
+      final match =
+          RegExp(r'^name:\s*([A-Za-z0-9_\-]+)').firstMatch(line.trim());
       if (match != null) {
         return match.group(1)!;
       }
@@ -79,33 +227,59 @@ String _resolveProjectName(String projectRoot) {
 }
 
 void _renderFlutterIrPreview(
+  String pkgRoot,
   String projectRoot,
   SplashScreenIr ir,
   String outDir,
 ) {
   final specPath = p.join(outDir, '_flutter_ir.json');
   File(specPath).writeAsStringSync(_encodeIrJson(ir.root, projectRoot));
-  final pyScript = r'''
+  const pyScript = r'''
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 spec = json.load(open(sys.argv[1]))
 project_root = sys.argv[2]
 out_dir = sys.argv[3]
-W, H, S = 393, 852, 2
+PLAT = sys.argv[4]
+PKG = sys.argv[5]
+W, H, S = (402, 874, 3) if PLAT == "ios" else (393, 852, 2)
+SAFE_T, SAFE_B = (62, 34) if PLAT == "ios" else (44, 34)
 
-def load_font(sz, bold=False):
-    for fp in ([
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        "/System/Library/Fonts/SFNS.ttf",
-    ] if bold else [
-        "/System/Library/Fonts/Supplemental/Arial.ttf",
-        "/System/Library/Fonts/SFNS.ttf",
-    ]):
+def _pubspec_fonts():
+    fams, cur, w = {}, None, None
+    try: lines = open(os.path.join(project_root, "pubspec.yaml")).read().splitlines()
+    except OSError: return fams
+    import re
+    for ln in lines:
+        m = re.match(r"^\s*-\s*family:\s*(.+?)\s*$", ln)
+        if m: cur = m.group(1).strip("'\""); fams.setdefault(cur, []); continue
+        m = re.match(r"^\s*-\s*asset:\s*(\S+)", ln)
+        if m and cur is not None: fams[cur].append([m.group(1), 400]); continue
+        m = re.match(r"^\s*weight:\s*(\d+)", ln)
+        if m and cur and fams[cur]: fams[cur][-1][1] = int(m.group(1))
+    return fams
+
+FONTS = _pubspec_fonts()
+
+def load_font(sz, weight=400, family=None):
+    files = FONTS.get(family) if family else None
+    if files:
+        asset, _ = min(files, key=lambda a: abs(a[1] - weight))
+        fp = os.path.join(project_root, asset)
         if os.path.exists(fp):
             try: return ImageFont.truetype(fp, max(8, int(sz)))
             except OSError: pass
-    return ImageFont.load_default()
+    try:
+        if PLAT == "android":
+            f = ImageFont.truetype(os.path.join(PKG, "tool", "fonts", "Roboto.ttf"), max(8, int(sz)))
+            f.set_variation_by_axes([weight, 100, 0])
+        else:
+            f = ImageFont.truetype("/System/Library/Fonts/SFNS.ttf", max(8, int(sz)))
+            f.set_variation_by_axes([100, min(96, max(17, sz / S)), 400, weight])
+        return f
+    except (OSError, AttributeError, ValueError):
+        return ImageFont.load_default()
 
 def rgba(c):
     return ((c >> 16) & 255, (c >> 8) & 255, c & 255, (c >> 24) & 255)
@@ -115,7 +289,7 @@ def wrap_lines(text, font, mw):
     lines, cur = [], ""
     for w in words:
         cand = w if not cur else f"{cur} {w}"
-        if font.getlength(cand) <= mw or not cur: cur = cand
+        if font.getlength(cand) <= mw * 1.06 + 4 or not cur: cur = cand
         else: lines.append(cur); cur = w
     if cur: lines.append(cur)
     return lines
@@ -129,13 +303,13 @@ def measure(n, aw, ah):
     if k == "svg": return n.get("w") or 24, n.get("h") or 24
     if k == "bar": return aw, n.get("h", 6)
     if k == "pct":
-        f = load_font(n.get("fs", 14), False)
+        f = load_font(n.get("fs", 14), 400, n.get("ff"))
         return f.getlength("100%"), n.get("fs", 14) * 1.25
     if k == "text":
-        f = load_font(n.get("fs", 14), n.get("fw", 400) >= 600)
+        f = load_font(n.get("fs", 14), n.get("fw", 400), n.get("ff"))
         lines = wrap_lines(n["text"], f, max(20, aw))
         mw = max((f.getlength(ln) for ln in lines), default=0)
-        return min(aw, mw), len(lines) * n.get("fs", 14) * 1.25
+        return min(aw, mw), len(lines) * n.get("fs", 14) * (n.get("lh") or (sum(f.getmetrics()) / f.size))
     if k in ("safe", "center", "align", "exp", "clip", "blur", "box"):
         c = n.get("child")
         return measure(c, aw, ah) if c else (aw, ah)
@@ -172,7 +346,7 @@ def composite_rounded_rect(canvas, coords, radius, fill):
 def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
     k = n["k"]
     if k == "safe":
-        if n.get("child"): render(n["child"], x, y + 44, w, h - 78, canvas, draw, pct, clip_r)
+        if n.get("child"): render(n["child"], x, y + SAFE_T, w, h - SAFE_T - SAFE_B, canvas, draw, pct, clip_r)
     elif k in ("align", "exp"):
         if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, clip_r)
     elif k == "center":
@@ -189,7 +363,11 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         box = (max(0, int(x*S)), max(0, int(y*S)), min(W*S, int((x+w)*S)), min(H*S, int((y+h)*S)))
         bw, bh = box[2] - box[0], box[3] - box[1]
         if bw > 0 and bh > 0:
-            crop = canvas.crop(box).filter(ImageFilter.GaussianBlur(radius=28))
+            sg = float(n.get("sx") or 28) * S
+            mg = int(sg * 3)
+            eb = (max(0, box[0] - mg), max(0, box[1] - mg), min(W*S, box[2] + mg), min(H*S, box[3] + mg))
+            ext = canvas.crop(eb).filter(ImageFilter.GaussianBlur(radius=sg))
+            crop = ext.crop((box[0] - eb[0], box[1] - eb[1], box[0] - eb[0] + bw, box[1] - eb[1] + bh))
             if clip_r > 0:
                 mask = Image.new("L", (bw, bh), 0)
                 mr = min(clip_r, min(w, h) / 2) * S
@@ -248,12 +426,12 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
             tw, th = max(1, int(w*S)), max(1, int(h*S))
             if n.get("fit") == "cover":
                 rt = max(tw / im.width, th / im.height)
-                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.LANCZOS)
+                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.BILINEAR)
                 cx, cy = (im.width - tw) // 2, (im.height - th) // 2
                 canvas.alpha_composite(im.crop((cx, cy, cx + tw, cy + th)), (int(x*S), int(y*S)))
             else:
                 rt = min(tw / im.width, th / im.height)
-                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.LANCZOS)
+                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.BILINEAR)
                 canvas.alpha_composite(im, (int(x*S + (tw - im.width)/2), int(y*S + (th - im.height)/2)))
     elif k == "svg":
         fp = os.path.join(project_root, n["path"])
@@ -328,14 +506,16 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
             r = min(w, h)*0.3*S
             draw.ellipse([cx-r, cy-r, cx+r, cy+r], fill=(20, 20, 20, 255))
     elif k == "text":
-        f = load_font(n["fs"]*S, n.get("fw", 400) >= 600)
+        f = load_font(n["fs"]*S, n.get("fw", 400), n.get("ff"))
         col = rgba(n["color"])
         cy = y*S
+        nat = sum(f.getmetrics())
+        lh_px = n["fs"]*n["lh"]*S if n.get("lh") else nat
         for ln in wrap_lines(n["text"], f, max(20, w*S)):
             lw = f.getlength(ln)
             lx = x*S + ((w*S - lw)/2 if "center" in n.get("align", "") else 0)
-            draw.text((lx, cy), ln, font=f, fill=col)
-            cy += n["fs"]*1.25*S
+            draw.text((lx, cy + (lh_px - nat)/2), ln, font=f, fill=col)
+            cy += lh_px
     elif k == "bar":
         r = min(n["r"], n["h"]/2)*S
         composite_rounded_rect(canvas, [x*S, y*S, (x+w)*S, (y+h)*S], r, rgba(n["track"]))
@@ -343,7 +523,7 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         if fw > 0.5:
             composite_rounded_rect(canvas, [x*S, y*S, (x+fw)*S, (y+h)*S], r, rgba(n["fill"]))
     elif k == "pct":
-        f = load_font(n["fs"]*S, False)
+        f = load_font(n["fs"]*S, 400, n.get("ff"))
         txt = f"{pct}%"
         lw = f.getlength(txt)
         draw.text((x*S + (w*S - lw)/2, y*S), txt, font=f, fill=rgba(n["color"]))
@@ -352,12 +532,22 @@ for pct in range(0, 101, 5):
     img = Image.new("RGBA", (W*S, H*S), (255, 255, 255, 255))
     draw = ImageDraw.Draw(img, "RGBA")
     render(spec, 0, 0, W, H, img, draw, pct)
-    img.save(os.path.join(out_dir, f"flutter_splash_{pct}.png"))
+    img.save(os.path.join(out_dir, ("flutter_android_splash_%d.png" if PLAT == "android" else "flutter_splash_%d.png") % pct))
 print(f"Rendered Flutter previews in {out_dir}")
 ''';
-  final res = Process.runSync('python3', ['-c', pyScript, specPath, projectRoot, outDir]);
-  stdout.write(res.stdout);
-  if (res.exitCode != 0) stderr.writeln(res.stderr);
+  for (final plat in ['ios', 'android']) {
+    final res = Process.runSync('python3', [
+      '-c',
+      pyScript,
+      specPath,
+      projectRoot,
+      outDir,
+      plat,
+      pkgRoot,
+    ]);
+    stdout.write(res.stdout);
+    if (res.exitCode != 0) stderr.writeln(res.stderr);
+  }
   File(specPath).deleteSync();
 }
 
@@ -385,31 +575,41 @@ String _encodeIrJson(SplashNode node, String projectRoot) {
       return '{"k":"pos","l":${node.left ?? 'null'},"r":${node.right ?? 'null'},"t":${node.top ?? 'null'},"b":${node.bottom ?? 'null'},"tr":${node.topRelativeToHeight ?? 'null'},"to":${node.topOffset},"st":${node.usesSafeTop},"sb":${node.usesSafeBottom},"child":${_encodeIrJson(child, projectRoot)}}';
     case ClipRRectNode(:final borderRadius, :final child):
       return '{"k":"clip","r":$borderRadius${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
-    case BlurNode(:final child):
-      return '{"k":"blur"${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case BlurNode(:final child, :final sigmaX):
+      return '{"k":"blur","sx":$sigmaX${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
     case DecoratedBoxNode(:final color, :final borderRadius, :final child):
       return '{"k":"box","r":$borderRadius${color != null ? ',"color":${color.value}' : ''}${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
     case SizedBoxNode(:final width, :final height, :final child):
       return '{"k":"sized","w":${width ?? 'null'},"h":${height ?? 'null'}${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
-    case ImageAssetNode(:final assetPath, :final width, :final height, :final fit):
+    case ImageAssetNode(
+        :final assetPath,
+        :final width,
+        :final height,
+        :final fit
+      ):
       return '{"k":"img","path":${q(assetPath)},"w":${width ?? 'null'},"h":${height ?? 'null'},"fit":${q(fit)}}';
     case SvgAssetNode(:final assetPath, :final width, :final height):
       return '{"k":"svg","path":${q(assetPath)},"w":${width ?? 'null'},"h":${height ?? 'null'}}';
     case TextNode(:final text, :final style, :final textAlign):
-      return '{"k":"text","text":${q(text)},"fs":${style.fontSize},"fw":${style.fontWeight},"color":${style.color.value},"align":${q(textAlign)}}';
-    case ProgressBarNode(:final trackColor, :final fillColor, :final height, :final borderRadius):
+      return '{"k":"text","text":${q(text)},"fs":${style.fontSize},"fw":${style.fontWeight},"ff":${q(style.fontFamily ?? '')},"lh":${style.height ?? 0},"color":${style.color.value},"align":${q(textAlign)}}';
+    case ProgressBarNode(
+        :final trackColor,
+        :final fillColor,
+        :final height,
+        :final borderRadius
+      ):
       return '{"k":"bar","track":${trackColor.value},"fill":${fillColor.value},"h":$height,"r":$borderRadius}';
     case PercentTextNode(:final color, :final fontSize):
       return '{"k":"pct","color":${color.value},"fs":$fontSize}';
   }
 }
 
-void _organizePerPlatformOutputs(
+int _organizePerPlatformOutputs(
   String outDir,
   String projectName,
   String flavor,
 ) {
-  const py = '''
+  const py = r'''
 import os, sys
 from PIL import Image
 
@@ -441,6 +641,7 @@ platforms = {
     "android": ("android", "android_native", "android"),
     "ios_native": (os.path.join("ios", "native"), "ios_native", "ios_native"),
     "flutter": ("flutter", "flutter_splash", "flutter"),
+    "flutter_android": ("flutter", "flutter_android_splash", "flutter_android"),
 }
 static_map = {0: "first_0", 50: "middle_50", 100: "end_100"}
 
@@ -511,23 +712,29 @@ for state in ("first_0", "middle_50", "end_100"):
     if not os.path.exists(fp):
         continue
     fim = Image.open(fp)
-    for plat, pdir, tag, thresh in (("android", and_dir, "android", 99.0), ("ios_native", ios_n_dir, "ios_native", 93.0)):
+    for plat, pdir, tag, thresh in (("android", and_dir, "android", 99.0), ("ios_native", ios_n_dir, "ios_native", 98.0)):
+        if plat == "android":
+            ap = os.path.join(flt_dir, f"{prefix}_flutter_android_{state}.webp")
+            fim_p = Image.open(ap) if os.path.exists(ap) else fim
+        else:
+            fim_p = fim
         tp = os.path.join(pdir, f"{prefix}_{tag}_{state}.webp")
         if os.path.exists(tp):
-            sim, mp = compare_images(fim, Image.open(tp))
+            sim, mp = compare_images(fim_p, Image.open(tp))
             print(f"  [pixel-check] {flavor} {state} flutter vs {plat}: similarity={sim:.2f}% within_tol={mp:.1f}%")
             if sim < thresh:
                 failures.append(f"{flavor} {state} {plat}: {sim:.2f}% < {thresh}%")
     if state == "first_0" and os.path.exists(ios_sb_p):
         sim, mp = compare_images(fim, Image.open(ios_sb_p))
         print(f"  [pixel-check] {flavor} first_0 flutter vs ios_storyboard: similarity={sim:.2f}% within_tol={mp:.1f}%")
-        if sim < 91.0:
-            failures.append(f"{flavor} first_0 ios_storyboard: {sim:.2f}% < 91.0%")
+        if sim < 98.0:
+            failures.append(f"{flavor} first_0 ios_storyboard: {sim:.2f}% < 98.0%")
 
 flt_flow = os.path.join(flt_dir, f"{prefix}_flutter_flow.webp")
 if os.path.exists(flt_flow):
-    ff = Image.open(flt_flow)
-    for plat, pdir, tag, thresh in (("android", and_dir, "android", 99.0), ("ios_native", ios_n_dir, "ios_native", 93.0)):
+    for plat, pdir, tag, thresh in (("android", and_dir, "android", 99.0), ("ios_native", ios_n_dir, "ios_native", 98.0)):
+        fpth = os.path.join(flt_dir, f"{prefix}_flutter_android_flow.webp") if plat == "android" else flt_flow
+        ff = Image.open(fpth if os.path.exists(fpth) else flt_flow)
         tflow = os.path.join(pdir, f"{prefix}_{tag}_flow.webp")
         if os.path.exists(tflow):
             tf = Image.open(tflow)
@@ -545,13 +752,12 @@ if os.path.exists(flt_flow):
                     failures.append(f"{flavor} flow {plat}: min {min_s:.2f}% < {thresh}%")
 
 if failures:
-    print("PIXEL CHECK FAILED:\\n  " + "\\n  ".join(failures))
+    print("PIXEL CHECK FAILED:\n  " + "\n  ".join(failures))
     sys.exit(1)
 ''';
-  final res = Process.runSync('python3', ['-c', py, outDir, projectName, flavor]);
+  final res =
+      Process.runSync('python3', ['-c', py, outDir, projectName, flavor]);
   stdout.write(res.stdout);
-  if (res.exitCode != 0) {
-    stderr.writeln(res.stderr);
-    exitCode = res.exitCode;
-  }
+  if (res.exitCode != 0) stderr.writeln(res.stderr);
+  return res.exitCode;
 }

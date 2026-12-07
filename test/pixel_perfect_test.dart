@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -5,8 +6,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_custom_native_splash/src/pixel_diff.dart';
+import 'package:flutter_custom_native_splash/src/real_capture/corpus.dart';
+import 'package:flutter_custom_native_splash/src/real_capture/device_capture.dart';
+import 'package:flutter_custom_native_splash/src/real_capture/host_app.dart';
+import 'package:flutter_custom_native_splash/src/screenshot_renderer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
 
 Uint8List _solidPng(int width, int height, int r, int g, int b) {
   final image = img.Image(width: width, height: height);
@@ -238,6 +244,8 @@ void main() {
           for (final state in ['first_0', 'middle_50', 'end_100']) {
             final fltFile =
                 File('${flavorDir.path}/flutter/${prefix}_flutter_$state.webp');
+            final fltAndFile = File(
+                '${flavorDir.path}/flutter/${prefix}_flutter_android_$state.webp');
             final andFile =
                 File('${flavorDir.path}/android/${prefix}_android_$state.webp');
             final iosFile = File(
@@ -251,15 +259,16 @@ void main() {
                 reason: 'Missing ${iosFile.path}');
 
             final fltImg = img.decodeWebP(fltFile.readAsBytesSync())!;
+            final fltAndImg = img.decodeWebP(fltAndFile.readAsBytesSync())!;
             final andImg = img.decodeWebP(andFile.readAsBytesSync())!;
             final iosImg = img.decodeWebP(iosFile.readAsBytesSync())!;
 
-            final andSim = imageSimilarity(fltImg, andImg);
+            final andSim = imageSimilarity(fltAndImg, andImg);
             expect(andSim, greaterThanOrEqualTo(99.0),
                 reason: '$flavor $state Android vs Flutter: $andSim%');
 
             final iosSim = imageSimilarity(fltImg, iosImg);
-            expect(iosSim, greaterThanOrEqualTo(93.0),
+            expect(iosSim, greaterThanOrEqualTo(98.0),
                 reason: '$flavor $state iOS Native vs Flutter: $iosSim%');
 
             if (state == 'first_0') {
@@ -269,7 +278,7 @@ void main() {
                   reason: 'Missing ${sbFile.path}');
               final sbImg = img.decodeWebP(sbFile.readAsBytesSync())!;
               final sbSim = imageSimilarity(fltImg, sbImg);
-              expect(sbSim, greaterThanOrEqualTo(91.0),
+              expect(sbSim, greaterThanOrEqualTo(98.0),
                   reason: '$flavor Storyboard vs Flutter 0%: $sbSim%');
             }
           }
@@ -297,6 +306,10 @@ void main() {
             File('${flavorDir.path}/flutter/${prefix}_flutter_flow.webp')
                 .readAsBytesSync(),
           )!;
+          final fltAndFlow = img.decodeWebP(
+            File('${flavorDir.path}/flutter/${prefix}_flutter_android_flow.webp')
+                .readAsBytesSync(),
+          )!;
           final andFlow = img.decodeWebP(
             File('${flavorDir.path}/android/${prefix}_android_flow.webp')
                 .readAsBytesSync(),
@@ -312,15 +325,58 @@ void main() {
 
           for (var i = 0; i < fltFlow.numFrames; i++) {
             final fFrame = fltFlow.getFrame(i);
+            final faFrame = fltAndFlow.getFrame(i);
             final aFrame = andFlow.getFrame(i);
             final iFrame = iosFlow.getFrame(i);
-            expect(imageSimilarity(fFrame, aFrame), greaterThanOrEqualTo(99.0),
+            expect(imageSimilarity(faFrame, aFrame), greaterThanOrEqualTo(99.0),
                 reason: '$flavor flow frame $i Android vs Flutter');
-            expect(imageSimilarity(fFrame, iFrame), greaterThanOrEqualTo(93.0),
+            expect(imageSimilarity(fFrame, iFrame), greaterThanOrEqualTo(98.0),
                 reason: '$flavor flow frame $i iOS Native vs Flutter');
           }
         }
       }
     });
+  });
+
+  test('renders pistemapper_tignes preview at golden meta.json pixel size',
+      () async {
+    final tmp = Directory.systemTemp.createTempSync('pixel_size_test_');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+
+    final metaFile = File(
+      'build/private_goldens/pistemapper_tignes/android/light/meta.json',
+    );
+    final info = metaFile.existsSync()
+        ? DeviceInfo.fromJson(
+            jsonDecode(metaFile.readAsStringSync()) as Map<String, dynamic>,
+          )
+        : const DeviceInfo(
+            widthPx: 1344,
+            heightPx: 2992,
+            scale: 3,
+            model: 'pixel_7',
+          );
+
+    final outDir = p.join(tmp.path, 'out');
+    const entry = CorpusEntry(
+      id: 'a1_tignes',
+      projectRoot: 'test/corpus',
+      pagePath: 'lib/pages/a1_item9/a1_item9.dart',
+      flavor: 'flavor_a',
+    );
+    final hostRoot = await HostApp.prepare(entry, workDir: tmp.path);
+    await ScreenshotRenderer.runNativePreview(
+      projectRoot: hostRoot,
+      outputDir: outDir,
+      platform: 'android',
+      device: info,
+      percents: const [25],
+      statusBar: 'demo',
+    );
+    final outPng = File(p.join(outDir, 'android_native_25.png'));
+    expect(outPng.existsSync(), isTrue);
+    final decoded = img.decodeImage(outPng.readAsBytesSync())!;
+    expect(decoded.width, info.widthPx);
+    expect(decoded.height, info.heightPx);
   });
 }
