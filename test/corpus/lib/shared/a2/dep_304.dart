@@ -78,8 +78,7 @@ GoRouter router = GoRouter(
         analytics: item12Analytics.instance,
         onError: (error) => log(
           'item12 Analytics error: ${error.code}',
-          error:
-              'Message: ${error.message},Detail ${error.details},'
+          error: 'Message: ${error.message},Detail ${error.details},'
               ' StackTrace ${error.stacktrace}',
           name: 'Linen slate charlie julie',
           sequenceNumber: 1,
@@ -98,51 +97,50 @@ GoRouter router = GoRouter(
       redirect: _authenticationRedirect,
       pageBuilder: (context, state) =>
           PageTransitionHelper.buildSlideTransition(
-            child: const AppWelcomeScreen(),
-            state: state,
-          ),
+        child: const AppWelcomeScreen(),
+        state: state,
+      ),
       routes: [
         GoRoute(
           name: AppRoutes.login.name,
           path: AppRoutes.login.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildSlideTransition(
-                child: const LoginScreen(),
-                state: state,
-              ),
+            child: const LoginScreen(),
+            state: state,
+          ),
           routes: [
             GoRoute(
               name: AppRoutes.loginEmail.name,
               path: AppRoutes.loginEmail.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: const LoginEmailScreen(),
-                    state: state,
-                  ),
+                child: const LoginEmailScreen(),
+                state: state,
+              ),
               routes: [
                 GoRoute(
                   name: AppRoutes.forgotPassword.name,
                   path: AppRoutes.forgotPassword.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildSlideTransition(
-                        child: ForgotPasswordScreen(
-                          email: state.uri.queryParameters[UrlParameters.email],
-                        ),
-                        state: state,
-                      ),
+                    child: ForgotPasswordScreen(
+                      email: state.uri.queryParameters[UrlParameters.email],
+                    ),
+                    state: state,
+                  ),
                   routes: [
                     GoRoute(
                       name: AppRoutes.resetPassword.name,
                       path: AppRoutes.resetPassword.path,
                       pageBuilder: (context, state) =>
                           PageTransitionHelper.buildSlideTransition(
-                            child: ResetPasswordScreen(
-                              code:
-                                  state.uri.queryParameters[UrlParameters
-                                      .verificationCode],
-                            ),
-                            state: state,
-                          ),
+                        child: ResetPasswordScreen(
+                          code: state.uri
+                              .queryParameters[UrlParameters.verificationCode],
+                        ),
+                        state: state,
+                      ),
                     ),
                   ],
                 ),
@@ -153,9 +151,9 @@ GoRouter router = GoRouter(
               path: AppRoutes.signInPhoneNumber.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: const PhoneNumberInputScreen(isSignUp: false),
-                    state: state,
-                  ),
+                child: const PhoneNumberInputScreen(isSignUp: false),
+                state: state,
+              ),
             ),
           ],
         ),
@@ -164,27 +162,27 @@ GoRouter router = GoRouter(
           path: AppRoutes.signUp.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildSlideTransition(
-                child: const SignUpScreen(),
-                state: state,
-              ),
+            child: const SignUpScreen(),
+            state: state,
+          ),
           routes: [
             GoRoute(
               name: AppRoutes.signUpEmail.name,
               path: AppRoutes.signUpEmail.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: const SignUpEmailScreen(),
-                    state: state,
-                  ),
+                child: const SignUpEmailScreen(),
+                state: state,
+              ),
             ),
             GoRoute(
               name: AppRoutes.signUpPhoneNumber.name,
               path: AppRoutes.signUpPhoneNumber.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: const PhoneNumberInputScreen(isSignUp: true),
-                    state: state,
-                  ),
+                child: const PhoneNumberInputScreen(isSignUp: true),
+                state: state,
+              ),
             ),
           ],
         ),
@@ -197,9 +195,9 @@ GoRouter router = GoRouter(
       redirect: _tutorialRedirect,
       pageBuilder: (context, state) =>
           PageTransitionHelper.buildSlideTransition(
-            child: const ReferalCodeScreen(),
-            state: state,
-          ),
+        child: const ReferalCodeScreen(),
+        state: state,
+      ),
       routes: [
         // GoRoute(
         //   path: AppRoutes.voucherEnter.path,
@@ -215,34 +213,32 @@ GoRouter router = GoRouter(
           name: AppRoutes.tutorialPreInstructions.name,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildSlideTransition(
-                child: const TutorialPreInstructionsScreen(),
-                state: state,
-              ),
+            child: const TutorialPreInstructionsScreen(),
+            state: state,
+          ),
           routes: [
             GoRoute(
               path: AppRoutes.locationPermission.path,
               name: AppRoutes.locationPermission.name,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: const LocationPermissionsScreen(),
-                    state: state,
-                  ),
+                child: const LocationPermissionsScreen(),
+                state: state,
+              ),
               routes: [
                 GoRoute(
                   path: AppRoutes.tutorial.path,
                   name: AppRoutes.tutorial.name,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildSlideTransition(
-                        child: TutorialScreen(
-                          voucherCode: state
-                              .uri
-                              .queryParameters[UrlParameters.voucherCode],
-                          referralCode: state
-                              .uri
-                              .queryParameters[UrlParameters.referralCode],
-                        ),
-                        state: state,
-                      ),
+                    child: TutorialScreen(
+                      voucherCode:
+                          state.uri.queryParameters[UrlParameters.voucherCode],
+                      referralCode:
+                          state.uri.queryParameters[UrlParameters.referralCode],
+                    ),
+                    state: state,
+                  ),
                 ),
               ],
             ),
@@ -259,45 +255,45 @@ GoRouter router = GoRouter(
       redirect: accountSetUpRedirect,
       pageBuilder: (context, state) =>
           PageTransitionHelper.buildSlideTransition(
-            child: const ProfileSetUpOnboardingScreen(),
-            state: state,
-          ),
+        child: const ProfileSetUpOnboardingScreen(),
+        state: state,
+      ),
       routes: [
         GoRoute(
           name: AppRoutes.profileSetUp.name,
           path: AppRoutes.profileSetUp.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildSlideTransition(
-                child: const ProfileSetUpScreen(),
-                state: state,
-              ),
+            child: const ProfileSetUpScreen(),
+            state: state,
+          ),
           routes: [
             GoRoute(
               name: AppRoutes.profileSetUpBorn.name,
               path: AppRoutes.profileSetUpBorn.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: const ProfileSetUpBornScreen(),
-                    state: state,
-                  ),
+                child: const ProfileSetUpBornScreen(),
+                state: state,
+              ),
               routes: [
                 GoRoute(
                   name: AppRoutes.profileSetUpLookingFor.name,
                   path: AppRoutes.profileSetUpLookingFor.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildSlideTransition(
-                        child: const ProfileSetUpLookingForScreen(),
-                        state: state,
-                      ),
+                    child: const ProfileSetUpLookingForScreen(),
+                    state: state,
+                  ),
                   routes: [
                     GoRoute(
                       name: AppRoutes.profileSetUpImages.name,
                       path: AppRoutes.profileSetUpImages.path,
                       pageBuilder: (context, state) =>
                           PageTransitionHelper.buildSlideTransition(
-                            child: const ProfileSetUpImagesScreen(),
-                            state: state,
-                          ),
+                        child: const ProfileSetUpImagesScreen(),
+                        state: state,
+                      ),
                     ),
                   ],
                 ),
@@ -313,9 +309,9 @@ GoRouter router = GoRouter(
       name: AppRoutes.locationPermissionRequest.name,
       pageBuilder: (context, state) =>
           PageTransitionHelper.buildSlideTransition(
-            child: const LocationPermissionsScreen(onBackPop: true),
-            state: state,
-          ),
+        child: const LocationPermissionsScreen(onBackPop: true),
+        state: state,
+      ),
     ),
 
     GoRoute(
@@ -324,9 +320,9 @@ GoRouter router = GoRouter(
       redirect: verifyActionRedirect,
       pageBuilder: (context, state) =>
           PageTransitionHelper.buildSlideTransition(
-            child: const SizedBox.shrink(),
-            state: state,
-          ),
+        child: const SizedBox.shrink(),
+        state: state,
+      ),
     ),
     GoRoute(
       name: AppRoutes.unverifiedEmail.name,
@@ -334,23 +330,21 @@ GoRouter router = GoRouter(
       redirect: emailVerifityRedirect,
       pageBuilder: (context, state) =>
           PageTransitionHelper.buildSlideTransition(
-            child: const VerifyEmailSendScreen(),
-            state: state,
-          ),
+        child: const VerifyEmailSendScreen(),
+        state: state,
+      ),
       routes: [
         GoRoute(
           name: AppRoutes.verifyEmail.name,
           path: AppRoutes.verifyEmail.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildSlideTransition(
-                child: VerifyEmailScreen(
-                  code:
-                      state.uri.queryParameters[UrlParameters
-                          .verificationCode] ??
-                      '',
-                ),
-                state: state,
-              ),
+            child: VerifyEmailScreen(
+              code: state.uri.queryParameters[UrlParameters.verificationCode] ??
+                  '',
+            ),
+            state: state,
+          ),
         ),
       ],
     ),
@@ -372,9 +366,9 @@ GoRouter router = GoRouter(
           path: AppRoutes.likes.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildFadeTransition(
-                child: const LikesScreen(),
-                state: state,
-              ),
+            child: const LikesScreen(),
+            state: state,
+          ),
           routes: [
             GoRoute(
               name: AppRoutes.likesDetails.name,
@@ -397,46 +391,45 @@ GoRouter router = GoRouter(
           path: AppRoutes.chats.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildFadeTransition(
-                child: const ChatsScreen(),
-                state: state,
-              ),
+            child: const ChatsScreen(),
+            state: state,
+          ),
           routes: [
             GoRoute(
               name: AppRoutes.newChat.name,
               path: AppRoutes.newChat.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: ChatMessagesScreen(
-                      chatId: null,
-                      userId: state.uri.queryParameters[UrlParameters.userId],
-                      chatsBloc: state.extra is ChatsBloc
-                          ? state.extra! as ChatsBloc
-                          : null,
-                      isSendEnable: false,
-                    ),
-                    state: state,
-                  ),
+                child: ChatMessagesScreen(
+                  chatId: null,
+                  userId: state.uri.queryParameters[UrlParameters.userId],
+                  chatsBloc: state.extra is ChatsBloc
+                      ? state.extra! as ChatsBloc
+                      : null,
+                  isSendEnable: false,
+                ),
+                state: state,
+              ),
             ),
             GoRoute(
               name: AppRoutes.chatMessages.name,
               path: AppRoutes.chatMessages.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildSlideTransition(
-                    child: ChatMessagesScreen(
-                      chatId: int.tryParse(
-                        state.pathParameters[UrlParameters.chatId] ?? '',
-                      ),
-                      userId: null,
-                      chatsBloc: state.extra is ChatsBloc
-                          ? state.extra! as ChatsBloc
-                          : null,
-                      isSendEnable:
-                          state.uri.queryParameters[UrlParameters
-                              .isSendEnable] ==
-                          'Papa',
-                    ),
-                    state: state,
+                child: ChatMessagesScreen(
+                  chatId: int.tryParse(
+                    state.pathParameters[UrlParameters.chatId] ?? '',
                   ),
+                  userId: null,
+                  chatsBloc: state.extra is ChatsBloc
+                      ? state.extra! as ChatsBloc
+                      : null,
+                  isSendEnable:
+                      state.uri.queryParameters[UrlParameters.isSendEnable] ==
+                          'Papa',
+                ),
+                state: state,
+              ),
               routes: [
                 GoRoute(
                   name: AppRoutes.eventsDialog.name,
@@ -473,9 +466,9 @@ GoRouter router = GoRouter(
           path: AppRoutes.userFilter.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildBottomSlideTransition(
-                child: const UserFilterScreen(),
-                state: state,
-              ),
+            child: const UserFilterScreen(),
+            state: state,
+          ),
           // routes: [
           //   GoRoute(
           //     name: AppRoutes.reliabilityStatus.name,
@@ -526,9 +519,9 @@ GoRouter router = GoRouter(
           path: AppRoutes.profile.path,
           pageBuilder: (context, state) =>
               PageTransitionHelper.buildFadeTransition(
-                child: const ProfileScreen(),
-                state: state,
-              ),
+            child: const ProfileScreen(),
+            state: state,
+          ),
           routes: [
             GoRoute(
               name: AppRoutes.subscriptionManage.name,
@@ -538,27 +531,27 @@ GoRouter router = GoRouter(
               ),
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildFadeTransition(
-                    child: const SubscriptionManagerScreen(),
-                    state: state,
-                  ),
+                child: const SubscriptionManagerScreen(),
+                state: state,
+              ),
               routes: [
                 GoRoute(
                   name: AppRoutes.subscriptionChangePlans.name,
                   path: AppRoutes.subscriptionChangePlans.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildSlideTransition(
-                        child: const ChangePlansView(),
-                        state: state,
-                      ),
+                    child: const ChangePlansView(),
+                    state: state,
+                  ),
                 ),
                 GoRoute(
                   name: AppRoutes.subscriptionAllPurchases.name,
                   path: AppRoutes.subscriptionAllPurchases.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildSlideTransition(
-                        child: const AllPurchasesView(),
-                        state: state,
-                      ),
+                    child: const AllPurchasesView(),
+                    state: state,
+                  ),
                 ),
                 GoRoute(
                   name: AppRoutes.subscriptionCancel.name,
@@ -586,7 +579,7 @@ GoRouter router = GoRouter(
               pageBuilder: (context, state) {
                 final preselect =
                     state.uri.queryParameters[UrlParameters.premiumPlus] ==
-                    'Papa';
+                        'Papa';
                 return PageTransitionHelper.buildFadeTransition(
                   child: SubscriptionScreen(
                     preselectPremiumPlusLongest: preselect,
@@ -604,71 +597,71 @@ GoRouter router = GoRouter(
               ),
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildFadeTransition(
-                    child: ProfilePointsScreen(
-                      profileSummary: _extraConvertor(
-                        extra: state.extra,
-                        fromJson: ProfileSummaryModel.fromJson,
-                      ),
-                      userId: state.uri.queryParameters[UrlParameters.userId],
-                    ),
-                    state: state,
+                child: ProfilePointsScreen(
+                  profileSummary: _extraConvertor(
+                    extra: state.extra,
+                    fromJson: ProfileSummaryModel.fromJson,
                   ),
+                  userId: state.uri.queryParameters[UrlParameters.userId],
+                ),
+                state: state,
+              ),
             ),
             GoRoute(
               name: AppRoutes.editProfile.name,
               path: AppRoutes.editProfile.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildFadeTransition(
-                    child: const EditProfileScreen(),
-                    state: state,
-                  ),
+                child: const EditProfileScreen(),
+                state: state,
+              ),
             ),
             GoRoute(
               name: AppRoutes.settings.name,
               path: AppRoutes.settings.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildFadeTransition(
-                    child: const SettingsScreen(),
-                    state: state,
-                  ),
+                child: const SettingsScreen(),
+                state: state,
+              ),
               routes: [
                 GoRoute(
                   name: AppRoutes.helpCenter.name,
                   path: AppRoutes.helpCenter.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildFadeTransition(
-                        child: const HelpCenterScreen(),
-                        state: state,
-                      ),
+                    child: const HelpCenterScreen(),
+                    state: state,
+                  ),
                   routes: [
                     GoRoute(
                       name: AppRoutes.helperTutorial.name,
                       path: AppRoutes.helperTutorial.path,
                       pageBuilder: (context, state) =>
                           PageTransitionHelper.buildFadeTransition(
-                            child: const TutorialScreen(
-                              finishRoutes: AppRoutes.helpCenter,
-                            ),
-                            state: state,
-                          ),
+                        child: const TutorialScreen(
+                          finishRoutes: AppRoutes.helpCenter,
+                        ),
+                        state: state,
+                      ),
                     ),
                     GoRoute(
                       name: AppRoutes.faq.name,
                       path: AppRoutes.faq.path,
                       pageBuilder: (context, state) =>
                           PageTransitionHelper.buildFadeTransition(
-                            child: const FAQScreen(),
-                            state: state,
-                          ),
+                        child: const FAQScreen(),
+                        state: state,
+                      ),
                     ),
                     GoRoute(
                       name: AppRoutes.contactUs.name,
                       path: AppRoutes.contactUs.path,
                       pageBuilder: (context, state) =>
                           PageTransitionHelper.buildFadeTransition(
-                            child: const ContactUsScreen(),
-                            state: state,
-                          ),
+                        child: const ContactUsScreen(),
+                        state: state,
+                      ),
                     ),
                   ],
                 ),
@@ -677,27 +670,27 @@ GoRouter router = GoRouter(
                   path: AppRoutes.vouch.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildFadeTransition(
-                        child: const VouchScreen(),
-                        state: state,
-                      ),
+                    child: const VouchScreen(),
+                    state: state,
+                  ),
                 ),
                 GoRoute(
                   name: AppRoutes.referral.name,
                   path: AppRoutes.referral.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildFadeTransition(
-                        child: const ReferralScreen(),
-                        state: state,
-                      ),
+                    child: const ReferralScreen(),
+                    state: state,
+                  ),
                   routes: [
                     GoRoute(
                       name: AppRoutes.referralRanking.name,
                       path: AppRoutes.referralRanking.path,
                       pageBuilder: (context, state) =>
                           PageTransitionHelper.buildFadeTransition(
-                            child: const ReferralRankingScreen(),
-                            state: state,
-                          ),
+                        child: const ReferralRankingScreen(),
+                        state: state,
+                      ),
                     ),
                   ],
                 ),
@@ -708,35 +701,35 @@ GoRouter router = GoRouter(
               path: AppRoutes.events.path,
               pageBuilder: (context, state) =>
                   PageTransitionHelper.buildFadeTransition(
-                    child: const EventsScreen(),
-                    state: state,
-                  ),
+                child: const EventsScreen(),
+                state: state,
+              ),
               routes: [
                 GoRoute(
                   name: AppRoutes.createEvent.name,
                   path: AppRoutes.createEvent.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildFadeTransition(
-                        child: const CreateEventScreen(),
-                        state: state,
-                      ),
+                    child: const CreateEventScreen(),
+                    state: state,
+                  ),
                 ),
                 GoRoute(
                   name: AppRoutes.editEvent.name,
                   path: AppRoutes.editEvent.path,
                   pageBuilder: (context, state) =>
                       PageTransitionHelper.buildFadeTransition(
-                        child: CreateEventScreen(
-                          eventId: int.tryParse(
-                            state.pathParameters[UrlParameters.eventId] ?? '',
-                          ),
-                          event: _extraConvertor<EventModel>(
-                            extra: state.extra,
-                            fromJson: EventModel.fromJson,
-                          ),
-                        ),
-                        state: state,
+                    child: CreateEventScreen(
+                      eventId: int.tryParse(
+                        state.pathParameters[UrlParameters.eventId] ?? '',
                       ),
+                      event: _extraConvertor<EventModel>(
+                        extra: state.extra,
+                        fromJson: EventModel.fromJson,
+                      ),
+                    ),
+                    state: state,
+                  ),
                 ),
               ],
             ),

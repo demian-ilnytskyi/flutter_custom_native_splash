@@ -52,9 +52,9 @@ class SendingTextWidget extends StatelessWidget {
   }
 
   Widget _paddingWidget({required Widget child}) => Padding(
-    padding: padding ?? EdgeInsets.only(right: 16.w, left: 16.w, top: 16.h),
-    child: child,
-  );
+        padding: padding ?? EdgeInsets.only(right: 16.w, left: 16.w, top: 16.h),
+        child: child,
+      );
 }
 
 class FailureTextWidget extends StatelessWidget {
@@ -77,31 +77,30 @@ class FailureTextWidget extends StatelessWidget {
     final failureTextValue =
         failureText ?? failure!.notServerErrorValue(context);
     Widget textWidget(String text) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SvgImageWidget(
-          'assets/a2_chats_view_81.svg',
-          size: 24.sp,
-          color: null,
-          fit: BoxFit.cover,
-        ),
-        Flexible(
-          child: Text(
-            text,
-            textAlign: textAlign ?? TextAlign.start,
-            style:
-                textStyle ??
-                TextStyles.font12w400.copyWith(
-                  color: Colors.red,
-                  letterSpacing: -0.1.w,
-                  fontSize: 12,
-                ),
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgImageWidget(
+              'assets/a2_chats_view_81.svg',
+              size: 24.sp,
+              color: null,
+              fit: BoxFit.cover,
+            ),
+            Flexible(
+              child: Text(
+                text,
+                textAlign: textAlign ?? TextAlign.start,
+                style: textStyle ??
+                    TextStyles.font12w400.copyWith(
+                      color: Colors.red,
+                      letterSpacing: -0.1.w,
+                      fontSize: 12,
+                    ),
+                maxLines: maxLines,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        );
     if (failureTextValue != null) {
       return textWidget(failureTextValue);
     } else {

@@ -13,15 +13,15 @@ class ForgetPasswordBloc
     extends SafeBloc<ForgetPasswordEvent, ForgetPasswordState> {
   ForgetPasswordBloc({
     required IAppAuthenticationRepository appAuthenticationRepository,
-  }) : _appAuthenticationRepository = appAuthenticationRepository,
-       super(
-         const _Initial(
-           email: EmailFieldModel.pure(),
-           formState: ForgetPasswordEnum.initial,
-           failure: null,
-           remainingSeconds: 60,
-         ),
-       ) {
+  })  : _appAuthenticationRepository = appAuthenticationRepository,
+        super(
+          const _Initial(
+            email: EmailFieldModel.pure(),
+            formState: ForgetPasswordEnum.initial,
+            failure: null,
+            remainingSeconds: 60,
+          ),
+        ) {
     on<_Started>(_onStarted);
     on<_EmailUpdated>(_onEmailUpdated);
     on<_SendResetCode>(_onSendResetCode);

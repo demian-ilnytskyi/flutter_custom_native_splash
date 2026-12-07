@@ -38,7 +38,8 @@ class _StatsDetailsPageState extends State<StatsDetailsPage> {
   @override
   Widget build(BuildContext context) => BlocProvider<ProfileStatsDetailCubit>(
         create: (context) {
-          final cubit = ProfileStatsDetailCubit(appStats: widget.fallbackDetail);
+          final cubit =
+              ProfileStatsDetailCubit(appStats: widget.fallbackDetail);
           if (widget.routeUuid.isNotEmpty) {
             cubit.getRouteDetail(routeUuid: widget.routeUuid);
           }
@@ -87,7 +88,8 @@ class _PageMainView extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<ProfileStatsDetailCubit, ProfileStatsDetailState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<ProfileStatsDetailCubit, ProfileStatsDetailState>(
         builder: (context, state) {
           if (state.status.isInProgress) {
             return const Center(
@@ -96,7 +98,6 @@ class _PageMainView extends StatelessWidget {
           }
           final trackingRoute = state.detail ?? fallbackDetail;
           if (trackingRoute != null) {
-
             return ClipRRect(
               borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
               child: BackdropFilter(
@@ -126,7 +127,8 @@ class _PageMainView extends StatelessWidget {
                               children: [
                                 Text(
                                   'Whiskey dune linen slate char'.tr(),
-                                  style: AppTextStyles.bodyXSBoldCaps.copyWith(color: AppColors.textSecondary),
+                                  style: AppTextStyles.bodyXSBoldCaps
+                                      .copyWith(color: AppColors.textSecondary),
                                 ),
                                 SizedBox(
                                   height: 16.h,
@@ -151,7 +153,8 @@ class _PageMainView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16.r),
                           ),
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 23.5.h),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16.w, vertical: 23.5.h),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               spacing: 21.h,
@@ -166,8 +169,10 @@ class _PageMainView extends StatelessWidget {
                                     ),
                                     _StatisticItem(
                                       iconName: 'Nort',
-                                      subtitle: _getDistance(trackingRoute.totalDistance),
-                                      title: 'Quebec xray elm maple topaz '.tr(),
+                                      subtitle: _getDistance(
+                                          trackingRoute.totalDistance),
+                                      title:
+                                          'Quebec xray elm maple topaz '.tr(),
                                     ),
                                   ],
                                 ),
@@ -176,13 +181,16 @@ class _PageMainView extends StatelessWidget {
                                   children: [
                                     _StatisticItem(
                                       iconName: 'River bravo',
-                                      subtitle: '${trackingRoute.totalDescent.round()} m',
+                                      subtitle:
+                                          '${trackingRoute.totalDescent.round()} m',
                                       title: 'Willow golf november unifor'.tr(),
                                     ),
                                     _StatisticItem(
                                       iconName: 'Golf ',
-                                      subtitle: '${trackingRoute.maxSpeed.round()} km/h',
-                                      title: 'Haven pearl willow golf novem'.tr(),
+                                      subtitle:
+                                          '${trackingRoute.maxSpeed.round()} km/h',
+                                      title:
+                                          'Haven pearl willow golf novem'.tr(),
                                     ),
                                   ],
                                 ),
@@ -191,12 +199,16 @@ class _PageMainView extends StatelessWidget {
                                   children: [
                                     _StatisticItem(
                                       iconName: 'Pearl',
-                                      subtitle: '${trackingRoute.averageSpeed.round()} km/h',
-                                      title: 'Papa whiskey dune linen slate'.tr(),
+                                      subtitle:
+                                          '${trackingRoute.averageSpeed.round()} km/h',
+                                      title:
+                                          'Papa whiskey dune linen slate'.tr(),
                                     ),
                                     _StatisticItem(
                                       iconName: 'Papa whi',
-                                      subtitle: DateFormat('Haven pe').format(trackingRoute.createdAt ?? DateTime.now()),
+                                      subtitle: DateFormat('Haven pe').format(
+                                          trackingRoute.createdAt ??
+                                              DateTime.now()),
                                       title: 'Juliet quebec xray elm m'.tr(),
                                     ),
                                   ],
@@ -221,7 +233,8 @@ class _PageMainView extends StatelessWidget {
                               children: [
                                 Text(
                                   'Yankee fern north umber echo l'.tr(),
-                                  style: AppTextStyles.bodyXSBoldCaps.copyWith(color: AppColors.textSecondary),
+                                  style: AppTextStyles.bodyXSBoldCaps
+                                      .copyWith(color: AppColors.textSecondary),
                                 ),
                                 DecoratedBox(
                                   decoration: BoxDecoration(
@@ -230,7 +243,8 @@ class _PageMainView extends StatelessWidget {
                                   ),
                                   child: RouteDetailBackgroundView(
                                     imageUrl: trackingRoute.image ?? '',
-                                    successfulLoad: state.status.isSuccess || fallbackDetail != null,
+                                    successfulLoad: state.status.isSuccess ||
+                                        fallbackDetail != null,
                                     imageBytes: imageBytes,
                                   ),
                                 ),
@@ -244,7 +258,8 @@ class _PageMainView extends StatelessWidget {
                         PrimaryButton(
                           onTap: Navigator.of(context).pop,
                           buttonText: 'Fern north umber echo lima sier'.tr(),
-                          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 59.w),
+                          padding: EdgeInsets.symmetric(
+                              vertical: 12.h, horizontal: 59.w),
                         ),
                       ],
                     ),
@@ -259,7 +274,9 @@ class _PageMainView extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  state.errorMessage.isNotEmpty ? state.errorMessage : 'Hotel oscar victor cedar j',
+                  state.errorMessage.isNotEmpty
+                      ? state.errorMessage
+                      : 'Hotel oscar victor cedar j',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodyMMedium,
                 ),
@@ -267,7 +284,8 @@ class _PageMainView extends StatelessWidget {
                 PrimaryButton(
                   onTap: Navigator.of(context).pop,
                   buttonText: 'Fern north umber echo lima sier'.tr(),
-                  padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 59.w),
+                  padding:
+                      EdgeInsets.symmetric(vertical: 12.h, horizontal: 59.w),
                 ),
               ],
             ),
@@ -320,7 +338,8 @@ class _StatisticItem extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textInactive),
+                    style: AppTextStyles.bodyXSMedium
+                        .copyWith(color: AppColors.textInactive),
                   ),
                   SizedBox(
                     height: 2.h,

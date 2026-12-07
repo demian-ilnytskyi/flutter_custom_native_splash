@@ -7,7 +7,8 @@ import 'dep_24.dart';
 import 'dep_86.dart';
 
 class LiftTypeTile extends StatelessWidget {
-  const LiftTypeTile({required this.type, required this.isActive, this.onSelect, super.key});
+  const LiftTypeTile(
+      {required this.type, required this.isActive, this.onSelect, super.key});
   final LiftTypes type;
   final bool isActive;
   final void Function(LiftTypes type, bool value)? onSelect;
@@ -33,7 +34,8 @@ class LiftTypeTile extends StatelessWidget {
                           Text(type.title, style: AppTextStyles.bodyMMedium),
                           Text(
                             type.description,
-                            style: AppTextStyles.bodyS.copyWith(color: AppColors.textTertiary),
+                            style: AppTextStyles.bodyS
+                                .copyWith(color: AppColors.textTertiary),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),

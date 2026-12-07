@@ -39,8 +39,8 @@ class HomeBlocListener extends StatelessWidget {
               if (state.inited) {
                 if (DateTime.now().difference(createAt).inSeconds > 2) {
                   context.read<HomeWatcherBloc>().add(
-                    const HomeWatcherEvent.reset(),
-                  );
+                        const HomeWatcherEvent.reset(),
+                      );
                 }
               }
             } else {

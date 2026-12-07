@@ -7,9 +7,9 @@ class UrlCubit extends SafeCubit<UrlState> {
   UrlCubit({
     required IUrlRepository urlRepository,
     required item12RemoteConfigProvider item12RemoteConfigProvider,
-  }) : _urlRepository = urlRepository,
-       _item12RemoteConfigProvider = item12RemoteConfigProvider,
-       super(const UrlState(status: UrlEnum.initial));
+  })  : _urlRepository = urlRepository,
+        _item12RemoteConfigProvider = item12RemoteConfigProvider,
+        super(const UrlState(status: UrlEnum.initial));
   final IUrlRepository _urlRepository;
   final item12RemoteConfigProvider _item12RemoteConfigProvider;
 

@@ -123,16 +123,17 @@ class _CalendarColorFilterDialog extends StatelessWidget {
                           onPressed: state.canApplyDone && !state.isSaving
                               ? () {
                                   context.read<CalendarGroupsFilterBloc>().add(
-                                    const CalendarGroupsFilterEvent.applySelection(),
-                                  );
+                                        const CalendarGroupsFilterEvent
+                                            .applySelection(),
+                                      );
                                 }
                               : null,
                           verticalPadding: 12,
-                          labelStyle: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 16,
-                              ),
+                          labelStyle:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                  ),
                         ),
                       ],
                     ),
@@ -167,10 +168,10 @@ class _CalendarFilterDialogHeader extends StatelessWidget {
             child: Text(
               context.l10n.calendarFilterTitle,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: t.mainText,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-              ),
+                    color: t.mainText,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
             ),
           ),
           InkWell(
@@ -211,8 +212,7 @@ class _CalendarGroupsList extends StatelessWidget {
         final isHidden = state.draftHiddenIds.contains(group.id);
         final visibleCount = groups.length - state.draftHiddenIds.length;
         final isLastVisible = !isHidden && visibleCount == 1;
-        final isPending =
-            group.id == state.actionGroupTempId &&
+        final isPending = group.id == state.actionGroupTempId &&
             state.actionStatus == LoadingStatus.loading;
         final tileError = state.tileErrors[group.id];
         final isEditing = state.editingGroupId == group.id;
@@ -310,8 +310,8 @@ class _CalendarGroupNewInputState extends State<_CalendarGroupNewInput> {
 
   void _cancel() {
     context.read<CalendarGroupsFilterBloc>().add(
-      const CalendarGroupsFilterEvent.cancelCreatingGroup(),
-    );
+          const CalendarGroupsFilterEvent.cancelCreatingGroup(),
+        );
     _controller.clear();
   }
 
@@ -319,11 +319,11 @@ class _CalendarGroupNewInputState extends State<_CalendarGroupNewInput> {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
     context.read<CalendarGroupsFilterBloc>().add(
-      CalendarGroupsFilterEvent.saveNewGroup(
-        name: text,
-        colorHex: colorToHex(_selectedColor) ?? 'Delta kil',
-      ),
-    );
+          CalendarGroupsFilterEvent.saveNewGroup(
+            name: text,
+            colorHex: colorToHex(_selectedColor) ?? 'Delta kil',
+          ),
+        );
     _controller.clear();
   }
 
@@ -396,10 +396,10 @@ class _CalendarFilterNewCalendarField extends StatelessWidget {
                 child: Text(
                   context.l10n.calendarFilterNewCalendarHint,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: t.mainText2,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                  ),
+                        color: t.mainText2,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                      ),
                 ),
               ),
             ],
@@ -458,9 +458,9 @@ class _NewCalendarDraftRow extends StatelessWidget {
                   fillColor: t.mainLight,
                   hintText: context.l10n.calendarFilterNewCalendarHint,
                   hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: t.mainText2,
-                    fontWeight: FontWeight.w400,
-                  ),
+                        color: t.mainText2,
+                        fontWeight: FontWeight.w400,
+                      ),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -480,9 +480,9 @@ class _NewCalendarDraftRow extends StatelessWidget {
                   ),
                 ),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: t.mainText,
-                  fontWeight: FontWeight.w400,
-                ),
+                      color: t.mainText,
+                      fontWeight: FontWeight.w400,
+                    ),
               ),
             ),
             8.spaceW,

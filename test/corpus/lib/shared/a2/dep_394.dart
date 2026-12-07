@@ -18,10 +18,10 @@ class HomeBody extends StatelessWidget {
           return state.userSetting;
         },
         builder: (context, userSetting) {
-          final isLocationAllowed = context
-              .select<PermissionsWatcherBloc, bool>(
-                (bloc) => bloc.state.locationPermission.isAllow,
-              );
+          final isLocationAllowed =
+              context.select<PermissionsWatcherBloc, bool>(
+            (bloc) => bloc.state.locationPermission.isAllow,
+          );
           if (!isLocationAllowed) {
             return NetworkBannerWidget(
               padding: EdgeInsets.symmetric(
@@ -59,11 +59,11 @@ class HomeBody extends StatelessWidget {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<HomeWatcherBloc>().add(
-                          const HomeWatcherEvent.loadMore(
-                            isTopPage: true,
-                            reload: true,
-                          ),
-                        );
+                              const HomeWatcherEvent.loadMore(
+                                isTopPage: true,
+                                reload: true,
+                              ),
+                            );
                         await Future<void>.delayed(Config.refereshDuration);
                       },
                       child: HomeSwipeList(

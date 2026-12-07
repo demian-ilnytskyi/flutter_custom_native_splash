@@ -11,15 +11,15 @@ part 'empty_stub.dart';
 @injectable
 class SignInBloc extends SafeBloc<SignInEvent, SignInState> {
   SignInBloc({required AuthenticationRepository authenticationRepository})
-    : _authenticationRepository = authenticationRepository,
-      super(
-        const SignInState(
-          email: EmailFieldModel.pure(),
-          password: PasswordFieldModel.pure(),
-          failure: null,
-          formState: SignInEnum.initial,
-        ),
-      ) {
+      : _authenticationRepository = authenticationRepository,
+        super(
+          const SignInState(
+            email: EmailFieldModel.pure(),
+            password: PasswordFieldModel.pure(),
+            failure: null,
+            formState: SignInEnum.initial,
+          ),
+        ) {
     on<_EmailUpdated>(_onEmailUpdated);
     on<_PasswordUpdated>(_onPasswordUpdated);
     on<_SignInSubmitted>(_onSignInSubmitted);

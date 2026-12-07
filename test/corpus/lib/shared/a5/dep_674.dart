@@ -11,7 +11,7 @@ part 'empty_stub.dart';
 class DashboardModeBloc
     extends SafeBloc<DashboardModeEvent, DashboardModeState> {
   DashboardModeBloc()
-    : super(const DashboardModeState(selectedMode: DashboardMode.locked)) {
+      : super(const DashboardModeState(selectedMode: DashboardMode.locked)) {
     on<_ChangeModeEvent>(_onChangeMode);
   }
 

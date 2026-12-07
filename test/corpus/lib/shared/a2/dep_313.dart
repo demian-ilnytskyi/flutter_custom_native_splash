@@ -52,8 +52,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: appColorBackground,
-        border:
-            (title != null || children != null || action != null) &&
+        border: (title != null || children != null || action != null) &&
                 addBottomLine
             ? Border(
                 bottom: BorderSide(color: appbarrborder, width: 1.w),
@@ -68,8 +67,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Align(
               alignment: Alignment.topCenter,
               child: Row(
-                children:
-                    children ??
+                children: children ??
                     [
                       if (backButton != null)
                         backButton
@@ -82,8 +80,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                           child: Text(
                             title!,
                             textAlign: TextAlign.center,
-                            style:
-                                titleStyle ??
+                            style: titleStyle ??
                                 TextStyles.font22w600Height2Spacing03W.copyWith(
                                   color: appColorBlack,
                                   fontSize: fontSize ?? 22.sp,

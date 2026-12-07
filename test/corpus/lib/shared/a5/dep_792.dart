@@ -18,12 +18,10 @@ class ForgotPasswordBody extends StatelessWidget {
     return BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
       selector: (state) => state.appVersionEnum,
       builder: (context, appVersion) {
-        final hPadding = appVersion.isDesk
-            ? 96.0
-            : (appVersion.isTablet ? 48.0 : 24.0);
-        final vPadding = appVersion.isDesk
-            ? 64.0
-            : (appVersion.isTablet ? 32.0 : 16.0);
+        final hPadding =
+            appVersion.isDesk ? 96.0 : (appVersion.isTablet ? 48.0 : 24.0);
+        final vPadding =
+            appVersion.isDesk ? 64.0 : (appVersion.isTablet ? 32.0 : 16.0);
 
         return SingleChildScrollView(
           child: Padding(
@@ -65,8 +63,8 @@ class ForgotPasswordBody extends StatelessWidget {
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       onChanged: (v) => context.read<ForgetPasswordBloc>().add(
-                        ForgetPasswordEvent.emailUpdated(v),
-                      ),
+                            ForgetPasswordEvent.emailUpdated(v),
+                          ),
                       readOnly: isLoading,
                       error: (ctx) => state.email.error.value(ctx),
                       showErrorText: showErrors,
@@ -88,8 +86,8 @@ class ForgotPasswordBody extends StatelessWidget {
                       onPressed: isLoading
                           ? null
                           : () => context.read<ForgetPasswordBloc>().add(
-                              const ForgetPasswordEvent.sendResetCode(),
-                            ),
+                                const ForgetPasswordEvent.sendResetCode(),
+                              ),
                     ),
                     const SizedBox(height: 12),
                     AppButton(
@@ -101,7 +99,9 @@ class ForgotPasswordBody extends StatelessWidget {
                         vertical: 12,
                         horizontal: 16,
                       ),
-                      textStyle: Theme.of(context).textTheme.labelLarge
+                      textStyle: Theme.of(context)
+                          .textTheme
+                          .labelLarge
                           ?.copyWith(fontSize: 16, fontWeight: FontWeight.w400),
                       onPressed: () => context.goNamed(AppRoutes.welcome.name),
                     ),

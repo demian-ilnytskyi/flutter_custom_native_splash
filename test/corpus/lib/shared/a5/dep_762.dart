@@ -60,8 +60,7 @@ class DashboardWidgetsSidebar extends StatelessWidget {
               previous.resizeSourceSlotIndex != current.resizeSourceSlotIndex,
           builder: (context, widgetsState) {
             final widgetsBloc = context.read<DashboardWidgetsBloc>();
-            final blockScroll =
-                widgetsState.dragSourceSlotIndex != null ||
+            final blockScroll = widgetsState.dragSourceSlotIndex != null ||
                 widgetsState.resizeSourceSlotIndex != null;
 
             return Column(
@@ -118,8 +117,7 @@ class DashboardWidgetsSidebar extends StatelessWidget {
                 ),
                 if (showActionRow)
                   Padding(
-                    padding:
-                        buttonPadding ??
+                    padding: buttonPadding ??
                         const EdgeInsets.fromLTRB(
                           outerPadding,
                           gapAfterGrid,

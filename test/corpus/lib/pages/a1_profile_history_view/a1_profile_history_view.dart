@@ -24,7 +24,8 @@ class ProfileHistoryView extends StatelessWidget {
     );
   }
 
-  Future<void> _rerunRoute(BuildContext context, PointOfInterest destination) async {
+  Future<void> _rerunRoute(
+      BuildContext context, PointOfInterest destination) async {
     final tabsNavigation = context.read<TabsNavigationCubit>();
     final mapManagement = context.read<FlutterMapManagementCubit>();
 
@@ -38,7 +39,8 @@ class ProfileHistoryView extends StatelessWidget {
           Expanded(
             child: BlocListener<RouteHistoryCubit, RouteHistoryState>(
               listenWhen: (previous, current) =>
-                  previous.destinationForRerun != current.destinationForRerun && current.destinationForRerun != null,
+                  previous.destinationForRerun != current.destinationForRerun &&
+                  current.destinationForRerun != null,
               listener: (context, state) {
                 if (state.destinationForRerun != null) {
                   _rerunRoute(context, state.destinationForRerun!);
@@ -56,13 +58,15 @@ class ProfileHistoryView extends StatelessWidget {
                       return ListView.separated(
                         padding: const EdgeInsets.symmetric(vertical: 16.0),
                         itemCount: state.runHistory.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 16.0),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: 16.0),
                         itemBuilder: (context, index) {
                           final item = state.runHistory[index];
 
                           return RouteHistoryListTile(
                             item: item,
-                            onTap: () => _openRouteDetail(context, item.routeUuid),
+                            onTap: () =>
+                                _openRouteDetail(context, item.routeUuid),
                           );
                         },
                       );

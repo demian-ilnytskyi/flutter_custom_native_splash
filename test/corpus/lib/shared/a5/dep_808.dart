@@ -36,8 +36,7 @@ class UpcomingEventContent extends StatelessWidget {
         : appTheme.selectionColor10;
 
     return TextButton(
-      onPressed:
-          onTap ??
+      onPressed: onTap ??
           () {
             if (data.id == null) return;
             context.goNamed(
@@ -45,8 +44,8 @@ class UpcomingEventContent extends StatelessWidget {
               queryParameters: {UrlParameters.eventId: data.id},
             );
             context.read<UserNotificationsBloc>().add(
-              const UserNotificationsEvent.readNotification(),
-            );
+                  const UserNotificationsEvent.readNotification(),
+                );
           },
       style: contentButtonStyle(appTheme, backgroundColor: backgroundColor),
       child: Row(

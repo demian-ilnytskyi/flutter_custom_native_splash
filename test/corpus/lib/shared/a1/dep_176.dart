@@ -16,7 +16,8 @@ part 'empty_stub.dart';
 abstract class NotificationAdminRepository {
   Future<Either<Failure, List<AdminAppModel>>> getAdminApps();
 
-  Future<Either<Failure, AdminPageResult<AdminItineraryModel>>> getAppItineraries({
+  Future<Either<Failure, AdminPageResult<AdminItineraryModel>>>
+      getAppItineraries({
     required String flavor,
     int page = 1,
     int pageSize = 20,

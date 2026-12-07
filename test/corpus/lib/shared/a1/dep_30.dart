@@ -11,7 +11,8 @@ enum PasswordFieldModelValidationError {
   oneNumber,
 }
 
-class PasswordFieldModel extends FormzInput<String, PasswordFieldModelValidationError> {
+class PasswordFieldModel
+    extends FormzInput<String, PasswordFieldModelValidationError> {
   const PasswordFieldModel.pure() : super.pure('');
 
   const PasswordFieldModel.dirty([super.value = '']) : super.dirty();
@@ -45,7 +46,8 @@ class PasswordFieldModel extends FormzInput<String, PasswordFieldModelValidation
   }
 }
 
-extension PasswordFieldModelValidationErrorImpl on PasswordFieldModelValidationError? {
+extension PasswordFieldModelValidationErrorImpl
+    on PasswordFieldModelValidationError? {
   String? get value {
     switch (this) {
       case PasswordFieldModelValidationError.empty:

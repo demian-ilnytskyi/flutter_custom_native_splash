@@ -31,9 +31,8 @@ class DashboardWidgetDragGhost extends StatelessWidget {
 
         final gridBox =
             layoutKeys.gridKey.currentContext?.findRenderObject() as RenderBox?;
-        final layerBox =
-            layoutKeys.layerKey.currentContext?.findRenderObject()
-                as RenderBox?;
+        final layerBox = layoutKeys.layerKey.currentContext?.findRenderObject()
+            as RenderBox?;
         final topLeft = DashboardWidgetLayoutUtils.mapLocalBetweenBoxes(
           fromBox: gridBox,
           toBox: layerBox,

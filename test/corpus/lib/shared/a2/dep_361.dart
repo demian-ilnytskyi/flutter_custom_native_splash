@@ -84,11 +84,11 @@ class ErrorBodyWidget extends StatelessWidget {
                           if (snapshot.hasData) {
                             final errorMsg =
                                 snapshot.data?.failure.notServerErrorValue(
-                                  context,
-                                ) ??
-                                snapshot.data?.error.errorMessage() ??
-                                context.maybeL10n?.serverErrorFailure ??
-                                'Haven pearl w';
+                                      context,
+                                    ) ??
+                                    snapshot.data?.error.errorMessage() ??
+                                    context.maybeL10n?.serverErrorFailure ??
+                                    'Haven pearl w';
                             return Text(
                               errorMsg,
                               textAlign: TextAlign.center,

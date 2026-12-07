@@ -62,11 +62,8 @@ class _ChatField extends StatelessWidget {
             state.playerState != VoicePlayerState.stopped;
       },
       builder: (context, isRecording) {
-        return BlocSelector<
-          ChatMessagesBloc,
-          ChatMessagesState,
-          ({bool showMic, bool cleanMessage})
-        >(
+        return BlocSelector<ChatMessagesBloc, ChatMessagesState,
+            ({bool showMic, bool cleanMessage})>(
           selector: (state) {
             return (
               showMic: state.messageText.isEmpty && state.selectedFiles.isEmpty,
@@ -93,8 +90,8 @@ class _ChatField extends StatelessWidget {
                       readOnly: false,
                       onChanged: (value) {
                         context.read<ChatMessagesBloc>().add(
-                          ChatMessagesEvent.messageEntered(value),
-                        );
+                              ChatMessagesEvent.messageEntered(value),
+                            );
                       },
                       hideHint: true,
                       autocorrect: true,
@@ -122,8 +119,8 @@ class _ChatField extends StatelessWidget {
                                   ),
                                   onPressed: () {
                                     context.read<VoiceBloc>().add(
-                                      const VoiceEvent.startRecording(),
-                                    );
+                                          const VoiceEvent.startRecording(),
+                                        );
                                   },
                                 ),
                                 IconButton(
@@ -161,10 +158,10 @@ class _ChatField extends StatelessWidget {
                                   ),
                                   onPressed: () {
                                     context.read<ChatMessagesBloc>().add(
-                                      const ChatMessagesEvent.attachImage(
-                                        ImageSource.gallery,
-                                      ),
-                                    );
+                                          const ChatMessagesEvent.attachImage(
+                                            ImageSource.gallery,
+                                          ),
+                                        );
                                   },
                                 ),
                                 // IconButton(
@@ -198,8 +195,8 @@ class _ChatField extends StatelessWidget {
                           : SendMessageButton(
                               onPressed: () {
                                 context.read<ChatMessagesBloc>().add(
-                                  const ChatMessagesEvent.sent(),
-                                );
+                                      const ChatMessagesEvent.sent(),
+                                    );
                               },
                             ),
                       prefixIcon: Padding(
@@ -225,17 +222,17 @@ class _ChatField extends StatelessWidget {
                           ),
                           onPressed: () => showMic
                               ? context.read<ChatMessagesBloc>().add(
-                                  const ChatMessagesEvent.attachImage(
-                                    ImageSource.camera,
-                                  ),
-                                )
+                                    const ChatMessagesEvent.attachImage(
+                                      ImageSource.camera,
+                                    ),
+                                  )
                               : context.dialog.showSelectImageDialog(
                                   onImageSelected: (imageSource) =>
                                       context.read<ChatMessagesBloc>().add(
-                                        ChatMessagesEvent.attachImage(
-                                          imageSource,
-                                        ),
-                                      ),
+                                            ChatMessagesEvent.attachImage(
+                                              imageSource,
+                                            ),
+                                          ),
                                 ),
                         ),
                       ),
@@ -285,11 +282,8 @@ class _SelectedFilesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<
-      ChatMessagesBloc,
-      ChatMessagesState,
-      List<FilePickerItem>
-    >(
+    return BlocSelector<ChatMessagesBloc, ChatMessagesState,
+        List<FilePickerItem>>(
       selector: (state) => state.selectedFiles,
       builder: (context, selectedFiles) {
         return SizedBox(
@@ -306,55 +300,55 @@ class _SelectedFilesList extends StatelessWidget {
                 file: file,
                 borderRadius: 12.r,
                 size: 72.sp,
-                imageBuilder:
-                    ({
-                      required context,
-                      required imageProvider,
-                      required isLoading,
-                    }) => SizedBox(
-                      width: 72.sp,
-                      height: 72.sp,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12.r),
-                          image: DecorationImage(
-                            image: imageProvider,
-                            fit: BoxFit.cover,
+                imageBuilder: ({
+                  required context,
+                  required imageProvider,
+                  required isLoading,
+                }) =>
+                    SizedBox(
+                  width: 72.sp,
+                  height: 72.sp,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.r),
+                      image: DecorationImage(
+                        image: imageProvider,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: EdgeInsets.all(4.r),
+                        child: IconButton(
+                          icon: Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 16.sp,
                           ),
-                        ),
-                        child: Align(
-                          alignment: Alignment.topRight,
-                          child: Padding(
-                            padding: EdgeInsets.all(4.r),
-                            child: IconButton(
-                              icon: Icon(
-                                Icons.close,
-                                color: Colors.white,
-                                size: 16.sp,
-                              ),
-                              onPressed: () {
-                                context.read<ChatMessagesBloc>().add(
+                          onPressed: () {
+                            context.read<ChatMessagesBloc>().add(
                                   ChatMessagesEvent.fileRemoved(index),
                                 );
-                              },
-                              style: ButtonStyle(
-                                padding: WidgetStatePropertyAll(
-                                  EdgeInsets.all(4.r),
-                                ),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                alignment: Alignment.center,
-                                minimumSize: const WidgetStatePropertyAll(
-                                  Size.zero,
-                                ),
-                                backgroundColor: const WidgetStatePropertyAll(
-                                  Colors.black54,
-                                ),
-                              ),
+                          },
+                          style: ButtonStyle(
+                            padding: WidgetStatePropertyAll(
+                              EdgeInsets.all(4.r),
+                            ),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            alignment: Alignment.center,
+                            minimumSize: const WidgetStatePropertyAll(
+                              Size.zero,
+                            ),
+                            backgroundColor: const WidgetStatePropertyAll(
+                              Colors.black54,
                             ),
                           ),
                         ),
                       ),
                     ),
+                  ),
+                ),
               );
             },
           ),

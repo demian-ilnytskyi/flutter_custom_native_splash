@@ -14,7 +14,8 @@ class FilterTabBar extends StatelessWidget {
   final TabController tabController;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<ProfileStatsCubit, ProfileStatsState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<ProfileStatsCubit, ProfileStatsState>(
         builder: (context, state) => TabBar(
           controller: tabController,
           isScrollable: true,
@@ -32,8 +33,10 @@ class FilterTabBar extends StatelessWidget {
           },
           dividerHeight: 1.0,
           dividerColor: AppColors.grey07,
-          labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.2),
-          unselectedLabelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.2),
+          labelStyle:
+              Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.2),
+          unselectedLabelStyle:
+              Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.2),
           labelColor: AppColors.white,
           indicatorSize: TabBarIndicatorSize.tab,
           indicator: BoxDecoration(
@@ -41,8 +44,10 @@ class FilterTabBar extends StatelessWidget {
             color: AppColors.primaryPressed,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          labelPadding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-          indicatorPadding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 8.0),
+          labelPadding:
+              const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+          indicatorPadding:
+              const EdgeInsets.symmetric(horizontal: 0.0, vertical: 8.0),
         ),
       );
 }

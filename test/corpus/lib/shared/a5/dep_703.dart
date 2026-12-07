@@ -40,7 +40,7 @@ class DayDetailPanel extends StatefulWidget {
   final void Function(DateTime day, int hour)? onEmptySlotTap;
   final ValueChanged<String>? onTaskCompletionToggle;
   final void Function(DateTime day, {required bool isEdited})?
-  onDrawingStatusChanged;
+      onDrawingStatusChanged;
 
   @override
   State<DayDetailPanel> createState() => _DayDetailPanelState();
@@ -74,9 +74,8 @@ class _DayDetailPanelState extends State<DayDetailPanel> {
 
     final location = context.watch<TimeZoneCubit>().state.location;
     final dayEvents = eventsForDay(day, events, location);
-    final allDayEvents = dayEvents
-        .where((e) => e.isAllDay)
-        .toList(growable: false);
+    final allDayEvents =
+        dayEvents.where((e) => e.isAllDay).toList(growable: false);
     final timedEvents = dayEvents.where((e) => !e.isAllDay).toList()
       ..sort((a, b) {
         final c = a.startInZone(location).compareTo(b.startInZone(location));
@@ -107,7 +106,9 @@ class _DayDetailPanelState extends State<DayDetailPanel> {
                         children: [
                           Text(
                             dateLabel,
-                            style: Theme.of(context).textTheme.titleLarge
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
                                 ?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: mainText,
@@ -116,7 +117,9 @@ class _DayDetailPanelState extends State<DayDetailPanel> {
                           4.spaceH,
                           Text(
                             dayAndWeek,
-                            style: Theme.of(context).textTheme.bodyMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
                                 ?.copyWith(
                                   color: mainText2,
                                   fontWeight: FontWeight.w400,

@@ -43,8 +43,8 @@ class ContactUsBody extends StatelessWidget {
                       SizedBox(height: 16.h),
                       TextFieldWidget(
                         onChanged: (value) => context.read<ContactUsBloc>().add(
-                          ContactUsEvent.messageChanged(value),
-                        ),
+                              ContactUsEvent.messageChanged(value),
+                            ),
                         hintText: context.l10n.tellUsMore,
                         minLines: 10,
                         maxLines: 25,
@@ -58,7 +58,6 @@ class ContactUsBody extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 SizedBox(height: 8.h),
                 SendingTextWidget(
                   failure: state.failure,
@@ -67,15 +66,14 @@ class ContactUsBody extends StatelessWidget {
                   showSendingText: state.status == ContactUsStatus.sending,
                 ),
                 SizedBox(height: 8.h),
-
                 AppButton(
                   padding: EdgeInsets.symmetric(vertical: 18.h),
                   textStyle: TextStyles.font20w600.copyWith(
                     color: appColorWhite,
                   ),
                   onPressed: () => context.read<ContactUsBloc>().add(
-                    const ContactUsEvent.submit(),
-                  ),
+                        const ContactUsEvent.submit(),
+                      ),
                   text: context.l10n.submit,
                   isLoading: state.status == ContactUsStatus.sending,
                 ),

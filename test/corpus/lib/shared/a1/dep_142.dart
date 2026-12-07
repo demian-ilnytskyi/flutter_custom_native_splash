@@ -32,7 +32,8 @@ class SafeDottedLine extends LeafRenderObjectWidget {
   final double dashGapRadius;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderSafeDottedLine(
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSafeDottedLine(
         direction: direction,
         alignment: alignment,
         lineLength: lineLength,
@@ -198,7 +199,8 @@ class _RenderSafeDottedLine extends RenderBox {
     } else if (_direction == Axis.horizontal) {
       resolvedLength = constraints.hasBoundedWidth ? constraints.maxWidth : 0.0;
     } else {
-      resolvedLength = constraints.hasBoundedHeight ? constraints.maxHeight : 0.0;
+      resolvedLength =
+          constraints.hasBoundedHeight ? constraints.maxHeight : 0.0;
     }
     final desired = _direction == Axis.horizontal
         ? Size(resolvedLength, thickness)
@@ -219,8 +221,7 @@ class _RenderSafeDottedLine extends RenderBox {
   void paint(PaintingContext context, Offset offset) {
     final totalLength =
         _direction == Axis.horizontal ? size.width : size.height;
-    final thickness =
-        _direction == Axis.horizontal ? size.height : size.width;
+    final thickness = _direction == Axis.horizontal ? size.height : size.width;
     if (!totalLength.isFinite || totalLength <= 0 || thickness <= 0) return;
 
     final safeDash =
@@ -228,8 +229,7 @@ class _RenderSafeDottedLine extends RenderBox {
     final safeGap =
         _dashGapLength.isFinite && _dashGapLength > 0 ? _dashGapLength : 4.0;
 
-    final dashCount =
-        ((totalLength + safeGap) / (safeDash + safeGap)).floor();
+    final dashCount = ((totalLength + safeGap) / (safeDash + safeGap)).floor();
     if (dashCount <= 0) return;
 
     final contentLength =
@@ -259,8 +259,8 @@ class _RenderSafeDottedLine extends RenderBox {
     final dashPaint = Paint()..color = _dashColor;
     final drawGap = _dashGapColor.a > 0 && dashCount > 1;
     final gapPaint = drawGap ? (Paint()..color = _dashGapColor) : null;
-    final dashRadius =
-        Radius.circular(_dashRadius.isFinite && _dashRadius > 0 ? _dashRadius : 0.0);
+    final dashRadius = Radius.circular(
+        _dashRadius.isFinite && _dashRadius > 0 ? _dashRadius : 0.0);
     final gapRadius = Radius.circular(
       _dashGapRadius.isFinite && _dashGapRadius > 0 ? _dashGapRadius : 0.0,
     );
@@ -274,7 +274,8 @@ class _RenderSafeDottedLine extends RenderBox {
       if (dashRadius == Radius.zero) {
         canvas.drawRect(dashRect, dashPaint);
       } else {
-        canvas.drawRRect(RRect.fromRectAndRadius(dashRect, dashRadius), dashPaint);
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(dashRect, dashRadius), dashPaint);
       }
       cursor += safeDash;
 
@@ -285,7 +286,8 @@ class _RenderSafeDottedLine extends RenderBox {
         if (gapRadius == Radius.zero) {
           canvas.drawRect(gapRect, gapPaint!);
         } else {
-          canvas.drawRRect(RRect.fromRectAndRadius(gapRect, gapRadius), gapPaint!);
+          canvas.drawRRect(
+              RRect.fromRectAndRadius(gapRect, gapRadius), gapPaint!);
         }
       }
       cursor += stepGap;

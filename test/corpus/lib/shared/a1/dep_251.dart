@@ -33,19 +33,23 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
         radius: radius,
-        backgroundColor: isSelected ? AppColors.brandPressed3 : AppColors.grey07,
+        backgroundColor:
+            isSelected ? AppColors.brandPressed3 : AppColors.grey07,
         child: userName.trim().isEmpty
             ? Icon(
                 Icons.person,
                 size: radius * 1.25,
-                color: isSelected ? AppColors.grey10 : AppColors.greyLastReadable,
+                color:
+                    isSelected ? AppColors.grey10 : AppColors.greyLastReadable,
               )
             : Text(
                 _getInitials().toUpperCase(),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       fontSize: radius * 0.8,
                       height: 1.0,
-                      color: isSelected ? AppColors.grey10 : AppColors.greyLastReadable,
+                      color: isSelected
+                          ? AppColors.grey10
+                          : AppColors.greyLastReadable,
                     ),
               ),
       );

@@ -144,8 +144,7 @@ class NotificationAdminState extends Equatable {
   }) =>
       NotificationAdminState(
         apps: apps ?? this.apps,
-        selectedApp:
-            selectedApp != null ? selectedApp() : this.selectedApp,
+        selectedApp: selectedApp != null ? selectedApp() : this.selectedApp,
         activeTabIndex: activeTabIndex ?? this.activeTabIndex,
         itineraries: itineraries ?? this.itineraries,
         itinerariesLoading: itinerariesLoading ?? this.itinerariesLoading,
@@ -174,8 +173,7 @@ class NotificationAdminState extends Equatable {
         filterStatus: filterStatus != null ? filterStatus() : this.filterStatus,
         filterDateFrom:
             filterDateFrom != null ? filterDateFrom() : this.filterDateFrom,
-        filterDateTo:
-            filterDateTo != null ? filterDateTo() : this.filterDateTo,
+        filterDateTo: filterDateTo != null ? filterDateTo() : this.filterDateTo,
         isCancelling: isCancelling ?? this.isCancelling,
         cancellingUid:
             cancellingUid != null ? cancellingUid() : this.cancellingUid,
@@ -223,4 +221,3 @@ class NotificationAdminState extends Equatable {
         detailError,
       ];
 }
-

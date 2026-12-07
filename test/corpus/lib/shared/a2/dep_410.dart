@@ -1,7 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'empty_stub.dart'
-    show AuthorizationStatus;
+import 'empty_stub.dart' show AuthorizationStatus;
 import 'dep_280.dart';
 import 'package:permission_handler/permission_handler.dart'
     show PermissionStatus;

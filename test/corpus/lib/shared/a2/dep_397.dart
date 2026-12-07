@@ -99,8 +99,8 @@ class HomeSwipeList extends StatelessWidget {
 
     if (index >= profiles.length - 4) {
       context.read<HomeWatcherBloc>().add(
-        const HomeWatcherEvent.loadMore(isTopPage: false),
-      );
+            const HomeWatcherEvent.loadMore(isTopPage: false),
+          );
     }
     //  else if (index <= 3) {
     //   context.read<HomeWatcherBloc>().add(
@@ -228,10 +228,10 @@ class HomeSwipeList extends StatelessWidget {
               key: key,
               onPressed: () {
                 context.read<HomeWatcherBloc>().add(
-                  HomeWatcherEvent.loadMore(
-                    isTopPage: (_currentIndex ?? 0) <= 3,
-                  ),
-                );
+                      HomeWatcherEvent.loadMore(
+                        isTopPage: (_currentIndex ?? 0) <= 3,
+                      ),
+                    );
               },
               failure: failure,
               title: context.l10n.couldntLoadPartnerForYou,
@@ -247,10 +247,10 @@ class HomeSwipeList extends StatelessWidget {
                 isPremiumPlus: isPremiumPlus,
               );
             } else {
-              final isLocationAllowed = context
-                  .select<PermissionsWatcherBloc, bool>(
-                    (bloc) => bloc.state.locationPermission.isAllow,
-                  );
+              final isLocationAllowed =
+                  context.select<PermissionsWatcherBloc, bool>(
+                (bloc) => bloc.state.locationPermission.isAllow,
+              );
               if (!isLocationAllowed) {
                 return EndListWidget(
                   key: key,
@@ -279,7 +279,7 @@ class HomeSwipeList extends StatelessWidget {
             profileStatus: profile.profileStatus,
             images:
                 profile.images?.map((e) => ImageFromFile(url: e)).toList() ??
-                [],
+                    [],
             loveLanguages: profile.loveLanguages,
             bio: profile.biography ?? '',
             isPaid: isPaid,
@@ -313,48 +313,49 @@ class HomeSwipeList extends StatelessWidget {
             dislikeOnPressed: profile.id == null
                 ? null
                 : () => context.read<HomeWatcherBloc>().add(
-                    HomeWatcherEvent.likeProfile(
-                      profileId: profile.id!,
-                      value: false,
+                      HomeWatcherEvent.likeProfile(
+                        profileId: profile.id!,
+                        value: false,
+                      ),
                     ),
-                  ),
             likeOnPressed: profile.id == null
                 ? null
                 : () => context.read<HomeWatcherBloc>().add(
-                    HomeWatcherEvent.likeProfile(profileId: profile.id!),
-                  ),
+                      HomeWatcherEvent.likeProfile(profileId: profile.id!),
+                    ),
             likeParentWidget:
                 ({required Widget Function({required bool? isLiked}) icon}) =>
                     BlocSelector<HomeWatcherBloc, HomeWatcherState, bool?>(
-                      selector: (state) {
-                        return state.profiles
-                                .firstWhereOrNull((e) => e.id == profile.id)
-                                ?.liked ??
-                            profile.liked;
-                      },
-                      builder: (context, isLiked) {
-                        return icon(isLiked: isLiked);
-                      },
-                    ),
+              selector: (state) {
+                return state.profiles
+                        .firstWhereOrNull((e) => e.id == profile.id)
+                        ?.liked ??
+                    profile.liked;
+              },
+              builder: (context, isLiked) {
+                return icon(isLiked: isLiked);
+              },
+            ),
             moreOnPressed: profile.id == null
                 ? null
                 : () => context.dialog.menuActionsDialog(
-                    onReport: ({required fromUnmatch}) {
-                      if (!fromUnmatch) {
-                        context.read<HomeWatcherBloc>().add(
-                          HomeWatcherEvent.removeProfile(
-                            profileId: profile.id!,
+                      onReport: ({required fromUnmatch}) {
+                        if (!fromUnmatch) {
+                          context.read<HomeWatcherBloc>().add(
+                                HomeWatcherEvent.removeProfile(
+                                  profileId: profile.id!,
+                                ),
+                              );
+                        }
+                      },
+                      onBlock: () => context.read<HomeWatcherBloc>().add(
+                            HomeWatcherEvent.removeProfile(
+                                profileId: profile.id!),
                           ),
-                        );
-                      }
-                    },
-                    onBlock: () => context.read<HomeWatcherBloc>().add(
-                      HomeWatcherEvent.removeProfile(profileId: profile.id!),
+                      onUnmatched: null,
+                      name: profile.firstName,
+                      profileId: profile.id,
                     ),
-                    onUnmatched: null,
-                    name: profile.firstName,
-                    profileId: profile.id,
-                  ),
           );
         }
       },

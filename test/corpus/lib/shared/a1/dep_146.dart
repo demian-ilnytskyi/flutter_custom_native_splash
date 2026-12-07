@@ -48,7 +48,8 @@ class PillTabBar extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 50.0),
               height: max(50.0, 50.h),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w).copyWith(bottom: 2.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w)
+                    .copyWith(bottom: 2.h),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.surfaceGeneralWhite,
@@ -83,7 +84,8 @@ class PillTabBar extends StatelessWidget {
                       unselectedLabelStyle: AppTextStyles.bodyMLabel,
                       unselectedLabelColor: AppColors.textPrimary,
                       labelColor: AppColors.textWhite,
-                      labelPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+                      labelPadding:
+                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
                       indicatorSize: TabBarIndicatorSize.tab,
                       indicator: BoxDecoration(
                         color: AppColors.brandUpperNav,

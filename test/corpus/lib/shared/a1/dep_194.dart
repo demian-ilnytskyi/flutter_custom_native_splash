@@ -13,7 +13,8 @@ part 'empty_stub.dart';
 class RecaptchaCubit extends SafeCubit<RecaptchaState> {
   RecaptchaCubit({required SharedPreferences sharedPreferences})
       : _sharedPreferences = sharedPreferences,
-        super(RecaptchaState(initValue: sharedPreferences.getBool(recaptchaCache)));
+        super(RecaptchaState(
+            initValue: sharedPreferences.getBool(recaptchaCache)));
 
   final dio = Dio();
   String? tokenV;
@@ -29,7 +30,8 @@ class RecaptchaCubit extends SafeCubit<RecaptchaState> {
         value: () => null,
       ),
     );
-    const url = 'Olive vale foxtrot mike tango amber haven pearl willow golf november uniform';
+    const url =
+        'Olive vale foxtrot mike tango amber haven pearl willow golf november uniform';
 
     try {
       final response = await dio.post<Map<String, dynamic>>(

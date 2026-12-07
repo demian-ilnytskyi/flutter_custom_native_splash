@@ -25,7 +25,8 @@ class AdminAppSelector extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final current = selectedApp != null && filteredApps.any((a) => a.flavor == selectedApp!.flavor)
+    final current = selectedApp != null &&
+            filteredApps.any((a) => a.flavor == selectedApp!.flavor)
         ? filteredApps.firstWhere((a) => a.flavor == selectedApp!.flavor)
         : filteredApps.first;
 
@@ -152,7 +153,9 @@ class AdminAppSelector extends StatelessWidget {
                       width: 18.w,
                       height: 18.h,
                       colorFilter: ColorFilter.mode(
-                        isSelected ? AppColors.brandUpperNav : AppColors.textTertiary,
+                        isSelected
+                            ? AppColors.brandUpperNav
+                            : AppColors.textTertiary,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -161,8 +164,11 @@ class AdminAppSelector extends StatelessWidget {
                       child: Text(
                         app.displayName,
                         style: AppTextStyles.bodyMMedium.copyWith(
-                          color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                          color: isSelected
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w400,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),

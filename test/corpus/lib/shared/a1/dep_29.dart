@@ -4,7 +4,8 @@ import 'package:formz/formz.dart';
 
 enum EmailFieldModelValidationError { empty, invalidLength, wrong }
 
-class EmailFieldModel extends FormzInput<String, EmailFieldModelValidationError> {
+class EmailFieldModel
+    extends FormzInput<String, EmailFieldModelValidationError> {
   const EmailFieldModel.pure() : super.pure('');
 
   const EmailFieldModel.dirty([super.value = '']) : super.dirty();
@@ -29,7 +30,8 @@ class EmailFieldModel extends FormzInput<String, EmailFieldModelValidationError>
   }
 }
 
-extension EmailFieldModelValidationErrorImpl on EmailFieldModelValidationError? {
+extension EmailFieldModelValidationErrorImpl
+    on EmailFieldModelValidationError? {
   String? get value {
     switch (this) {
       case EmailFieldModelValidationError.empty:

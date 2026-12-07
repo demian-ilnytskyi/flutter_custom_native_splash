@@ -39,10 +39,9 @@ class CalendarToolbar extends StatelessWidget {
         final compactToolbar = hasSidebarReservedSpace
             ? effectiveWidth <= _compactToolbarWithSidebarWidth
             : !isTabletOrLarger &&
-                  effectiveWidth <=
-                      viewportSize.height * _compactToolbarAspectRatioThreshold;
-        final useScrollableToolbar =
-            compactToolbar ||
+                effectiveWidth <=
+                    viewportSize.height * _compactToolbarAspectRatioThreshold;
+        final useScrollableToolbar = compactToolbar ||
             effectiveWidth < _scrollableToolbarMaxCollapsedWidth;
 
         final todayJumpEnabled = !calendarToolbarIsOnCurrentPeriod(
@@ -78,17 +77,17 @@ class CalendarToolbar extends StatelessWidget {
                     svgAsset: 'assets/a5_calendar_view_96.svg',
                     backgroundColor: t.mainMid,
                     onPressed: () => context.read<CalendarBloc>().add(
-                      const CalendarBlocEvent.previousRequested(),
-                    ),
+                          const CalendarBlocEvent.previousRequested(),
+                        ),
                   ),
                   8.spaceW,
                   Text(
                     label,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 24,
-                      color: t.mainText,
-                    ),
+                          fontWeight: FontWeight.w400,
+                          fontSize: 24,
+                          color: t.mainText,
+                        ),
                   ),
                   8.spaceW,
                   CustomIconButton(
@@ -97,8 +96,8 @@ class CalendarToolbar extends StatelessWidget {
                     svgAsset: 'assets/a5_calendar_view_97.svg',
                     backgroundColor: t.mainMid,
                     onPressed: () => context.read<CalendarBloc>().add(
-                      const CalendarBlocEvent.nextRequested(),
-                    ),
+                          const CalendarBlocEvent.nextRequested(),
+                        ),
                   ),
                 ],
               ),
@@ -125,30 +124,30 @@ class CalendarToolbar extends StatelessWidget {
                     label: context.l10n.calendarViewWeek,
                     isSelected: state.viewMode == CalendarViewMode.week,
                     onTap: () => context.read<CalendarBloc>().add(
-                      const CalendarBlocEvent.viewModeChanged(
-                        CalendarViewMode.week,
-                      ),
-                    ),
+                          const CalendarBlocEvent.viewModeChanged(
+                            CalendarViewMode.week,
+                          ),
+                        ),
                   ),
                   4.spaceW,
                   CalendarViewModeButton(
                     label: context.l10n.calendarViewMonth,
                     isSelected: state.viewMode == CalendarViewMode.month,
                     onTap: () => context.read<CalendarBloc>().add(
-                      const CalendarBlocEvent.viewModeChanged(
-                        CalendarViewMode.month,
-                      ),
-                    ),
+                          const CalendarBlocEvent.viewModeChanged(
+                            CalendarViewMode.month,
+                          ),
+                        ),
                   ),
                   4.spaceW,
                   CalendarViewModeButton(
                     label: context.l10n.calendarViewYear,
                     isSelected: state.viewMode == CalendarViewMode.year,
                     onTap: () => context.read<CalendarBloc>().add(
-                      const CalendarBlocEvent.viewModeChanged(
-                        CalendarViewMode.year,
-                      ),
-                    ),
+                          const CalendarBlocEvent.viewModeChanged(
+                            CalendarViewMode.year,
+                          ),
+                        ),
                   ),
                 ],
               ),
@@ -172,8 +171,8 @@ class CalendarToolbar extends StatelessWidget {
                   child: InkWell(
                     onTap: todayJumpEnabled
                         ? () => context.read<CalendarBloc>().add(
-                            const CalendarBlocEvent.jumpToTodayRequested(),
-                          )
+                              const CalendarBlocEvent.jumpToTodayRequested(),
+                            )
                         : null,
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
@@ -181,14 +180,14 @@ class CalendarToolbar extends StatelessWidget {
                       child: Center(
                         child: Text(
                           context.l10n.calendarToolbarToday,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                color: todayJumpEnabled
-                                    ? context.appThemeExt.textPrimary
-                                    : context.appThemeExt.mainText2,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 16,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: todayJumpEnabled
+                                        ? context.appThemeExt.textPrimary
+                                        : context.appThemeExt.mainText2,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                  ),
                         ),
                       ),
                     ),
@@ -226,8 +225,8 @@ class CalendarToolbar extends StatelessWidget {
                   }
                   if (!context.mounted) return;
                   context.read<CalendarBloc>().add(
-                    const CalendarBlocEvent.createEventRequested(),
-                  );
+                        const CalendarBlocEvent.createEventRequested(),
+                      );
                 },
               ),
             ],

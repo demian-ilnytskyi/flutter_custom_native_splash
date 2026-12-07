@@ -19,12 +19,12 @@ class StickerOptionsBloc
     required IDashboardRepository dashboardRepository,
     required IDataPickerRepository dataPickerRepository,
     required UserRepository userRepository,
-  }) : _dashboardRepository = dashboardRepository,
-       _dataPickerRepository = dataPickerRepository,
-       _userRepository = userRepository,
-       _lastLanguageCode =
-           userRepository.currentUserSetting.language.languageCode,
-       super(const StickerOptionsState()) {
+  })  : _dashboardRepository = dashboardRepository,
+        _dataPickerRepository = dataPickerRepository,
+        _userRepository = userRepository,
+        _lastLanguageCode =
+            userRepository.currentUserSetting.language.languageCode,
+        super(const StickerOptionsState()) {
     on<_Load>(
       _onLoad,
       transformer: (events, mapper) => events.asyncExpand(mapper),
@@ -101,15 +101,15 @@ class StickerOptionsBloc
     SomeFailure? failure,
   }) async {
     if (emit.isDone) return;
-    final customResult = await _dashboardRepository
-        .getDashboardCustomStickers();
+    final customResult =
+        await _dashboardRepository.getDashboardCustomStickers();
     if (emit.isDone) return;
     final customStickers = customResult.fold(
       (_) => <DashboardSticker>[],
       (stickers) => stickers,
     );
-    final recentsResult = await _dashboardRepository
-        .getDashboardStickerRecents();
+    final recentsResult =
+        await _dashboardRepository.getDashboardStickerRecents();
     if (emit.isDone) return;
     final recentStickers = recentsResult.fold(
       (_) => <DashboardSticker>[],
@@ -144,8 +144,8 @@ class StickerOptionsBloc
       );
       return;
     }
-    final customResult = await _dashboardRepository
-        .getDashboardCustomStickers();
+    final customResult =
+        await _dashboardRepository.getDashboardCustomStickers();
     if (emit.isDone) return;
     final customStickers = customResult.fold(
       (_) => userId == _lastUserId
@@ -153,8 +153,8 @@ class StickerOptionsBloc
           : const <DashboardSticker>[],
       (stickers) => stickers,
     );
-    final recentsResult = await _dashboardRepository
-        .getDashboardStickerRecents();
+    final recentsResult =
+        await _dashboardRepository.getDashboardStickerRecents();
     if (emit.isDone) return;
     final recentStickers = recentsResult.fold(
       (_) => userId == _lastUserId
@@ -180,8 +180,7 @@ class StickerOptionsBloc
       return;
     }
 
-    final lang =
-        event.languageCode ??
+    final lang = event.languageCode ??
         _userRepository.currentUserSetting.language.languageCode;
 
     // Hydrate from the repository's in-memory cache synchronously so a
@@ -506,7 +505,7 @@ class StickerOptionsBloc
         );
         final clearedQueued =
             state.stickerQueuedForPlacement?.id == sticker.id &&
-            state.stickerQueuedForPlacementTileId == customTileId;
+                state.stickerQueuedForPlacementTileId == customTileId;
         final updatedCustomStickers = state.customStickers
             .where((s) => s.id != sticker.id)
             .toList(growable: false);
@@ -518,17 +517,14 @@ class StickerOptionsBloc
           state.copyWith(
             customStickers: updatedCustomStickers,
             recentStickers: updatedRecentStickers,
-            stickerQueuedForPlacement: clearedQueued
-                ? null
-                : state.stickerQueuedForPlacement,
-            stickerQueuedForPlacementTileId: clearedQueued
-                ? null
-                : state.stickerQueuedForPlacementTileId,
+            stickerQueuedForPlacement:
+                clearedQueued ? null : state.stickerQueuedForPlacement,
+            stickerQueuedForPlacementTileId:
+                clearedQueued ? null : state.stickerQueuedForPlacementTileId,
             customStickerDeleteSyncToken:
                 state.customStickerDeleteSyncToken + 1,
             customStickerDeleteStoragePath: sticker.storagePath,
-            customStickerDeleteAffectedSheetIds:
-                deleteResult.affectedSheetIds,
+            customStickerDeleteAffectedSheetIds: deleteResult.affectedSheetIds,
           ),
         );
 

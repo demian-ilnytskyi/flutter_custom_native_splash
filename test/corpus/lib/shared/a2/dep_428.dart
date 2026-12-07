@@ -92,8 +92,7 @@ class _BuildPhoneInputStep extends StatelessWidget {
                                   ),
                                   Container(
                                     height: 1,
-                                    color:
-                                        state.formState ==
+                                    color: state.formState ==
                                             PhoneNumberEnum.invalidData
                                         ? red
                                         : backgroundlight,
@@ -106,8 +105,8 @@ class _BuildPhoneInputStep extends StatelessWidget {
                               height: 1,
                               color:
                                   state.formState == PhoneNumberEnum.invalidData
-                                  ? red
-                                  : backgroundlight,
+                                      ? red
+                                      : backgroundlight,
                             ),
                             SizedBox(width: 20.w),
                             Expanded(
@@ -116,8 +115,7 @@ class _BuildPhoneInputStep extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   border: Border.all(
                                     width: 1.w,
-                                    color:
-                                        state.formState ==
+                                    color: state.formState ==
                                             PhoneNumberEnum.invalidData
                                         ? red
                                         : backgroundlight,
@@ -171,8 +169,7 @@ class _BuildPhoneInputStep extends StatelessWidget {
                             focusedBorder: InputBorder.none,
                             errorBorder: InputBorder.none,
                             focusedErrorBorder: InputBorder.none,
-                            error:
-                                (state.formState ==
+                            error: (state.formState ==
                                         PhoneNumberEnum.invalidData &&
                                     state.phoneNumber.error?.value(context) !=
                                         null)
@@ -198,10 +195,10 @@ class _BuildPhoneInputStep extends StatelessWidget {
                                               )!,
                                               style: TextStyles.font12w400
                                                   .copyWith(
-                                                    color: Colors.red,
-                                                    letterSpacing: -0.1.w,
-                                                    fontSize: 12.sp,
-                                                  ),
+                                                color: Colors.red,
+                                                letterSpacing: -0.1.w,
+                                                fontSize: 12.sp,
+                                              ),
                                               maxLines: 3,
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -219,26 +216,26 @@ class _BuildPhoneInputStep extends StatelessWidget {
                           dropdownIconPosition: IconPosition.trailing,
                           onChanged: (phone) {
                             context.read<PhoneNumberBloc>().add(
-                              PhoneNumberEvent.countryCodeUpdated(
-                                phone.countryCode,
-                              ),
-                            );
+                                  PhoneNumberEvent.countryCodeUpdated(
+                                    phone.countryCode,
+                                  ),
+                                );
                             context.read<PhoneNumberBloc>().add(
-                              PhoneNumberEvent.phoneNumberUpdated(
-                                phone.completeNumber,
-                                phoneNumberOnly: phone.number,
-                                countryISOCode: phone.countryISOCode,
-                              ),
-                            );
+                                  PhoneNumberEvent.phoneNumberUpdated(
+                                    phone.completeNumber,
+                                    phoneNumberOnly: phone.number,
+                                    countryISOCode: phone.countryISOCode,
+                                  ),
+                                );
                           },
                           onCountryChanged: state.formState.isSendingOrVerifying
                               ? null
                               : (country) {
                                   context.read<PhoneNumberBloc>().add(
-                                    PhoneNumberEvent.countryCodeUpdated(
-                                      '+${country.dialCode}',
-                                    ),
-                                  );
+                                        PhoneNumberEvent.countryCodeUpdated(
+                                          '+${country.dialCode}',
+                                        ),
+                                      );
                                 },
                         ),
                       ),
@@ -285,8 +282,8 @@ class _BuildPhoneInputStep extends StatelessWidget {
                       onPressed: state.formState.isSendingOrVerifying
                           ? null
                           : () => context.read<PhoneNumberBloc>().add(
-                              const PhoneNumberEvent.phoneNumberSubmitted(),
-                            ),
+                                const PhoneNumberEvent.phoneNumberSubmitted(),
+                              ),
                       text: context.l10n.continueButtonText,
                       isLoading: state.formState == PhoneNumberEnum.sending,
                       background: newappcolor,
@@ -353,28 +350,29 @@ class _BuildCodeVerifyStep extends StatelessWidget {
                         fillColor: Colors.white,
                         borderColor:
                             state.formState == PhoneNumberEnum.codeInvalid
-                            ? Colors.red
-                            : appTheme.gray_700,
+                                ? Colors.red
+                                : appTheme.gray_700,
                         focusedBorderColor:
                             state.formState == PhoneNumberEnum.codeInvalid
-                            ? Colors.red
-                            : appTheme.blackCustom,
+                                ? Colors.red
+                                : appTheme.blackCustom,
                         filledBorderColor:
                             state.formState == PhoneNumberEnum.codeInvalid
-                            ? Colors.red
-                            : appTheme.blackCustom,
+                                ? Colors.red
+                                : appTheme.blackCustom,
                         entryAnimation: MaterialPinAnimation.fade,
                       ),
                       readOnly: state.formState.isSendingOrVerifying,
                       onCompleted: (v) {
                         context.read<PhoneNumberBloc>().add(
-                          const PhoneNumberEvent.verificationCodeSubmitted(),
-                        );
+                              const PhoneNumberEvent
+                                  .verificationCodeSubmitted(),
+                            );
                       },
                       onChanged: (String value) {
                         context.read<PhoneNumberBloc>().add(
-                          PhoneNumberEvent.verificationCodeUpdated(value),
-                        );
+                              PhoneNumberEvent.verificationCodeUpdated(value),
+                            );
                       },
                     ),
                   ),
@@ -431,8 +429,8 @@ class _BuildCodeVerifyStep extends StatelessWidget {
                       isLoading: state.formState == PhoneNumberEnum.verifying,
                       text: context.l10n.continueButtonText,
                       onPressed: () => context.read<PhoneNumberBloc>().add(
-                        const PhoneNumberEvent.verificationCodeSubmitted(),
-                      ),
+                            const PhoneNumberEvent.verificationCodeSubmitted(),
+                          ),
                       background: newappcolor,
                       textStyle: TextStyles.font20w600Height125Spacing038
                           .copyWith(color: newappColorWhite),

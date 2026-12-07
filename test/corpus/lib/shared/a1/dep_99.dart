@@ -7,7 +7,8 @@ part 'empty_stub.dart';
 
 enum ProfileGroupViewState { noGroup, group }
 
-@JsonSerializable(explicitToJson: true, createToJson: false, fieldRename: FieldRename.snake)
+@JsonSerializable(
+    explicitToJson: true, createToJson: false, fieldRename: FieldRename.snake)
 class UserDetails extends Equatable {
   const UserDetails({
     this.username = '',
@@ -33,7 +34,8 @@ class UserDetails extends Equatable {
         currentLocation: null,
       );
 
-  factory UserDetails.fromJson(Map<String, dynamic> json) => _$UserDetailsFromJson(json);
+  factory UserDetails.fromJson(Map<String, dynamic> json) =>
+      _$UserDetailsFromJson(json);
 
   final String username;
   final String email;
@@ -79,7 +81,8 @@ class UserDetails extends Equatable {
       UserDetails(
         username: username ?? this.username,
         phone: phone ?? this.phone,
-        isNotificationsEnabled: isNotificationsEnabled ?? this.isNotificationsEnabled,
+        isNotificationsEnabled:
+            isNotificationsEnabled ?? this.isNotificationsEnabled,
         isEmailVerified: isEmailVerified ?? this.isEmailVerified,
         userSettings: userSettings ?? this.userSettings,
         currentLocation: currentLocation ?? this.currentLocation,

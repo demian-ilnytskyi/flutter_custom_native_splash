@@ -18,7 +18,8 @@ class LocationShareSwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SwitchListTile.adaptive(
         inactiveThumbColor: AppColors.white,
-        inactiveTrackColor: Platform.isAndroid ? AppColors.white : AppColors.brandEmpty,
+        inactiveTrackColor:
+            Platform.isAndroid ? AppColors.white : AppColors.brandEmpty,
         activeTrackColor: AppColors.item2Beginner,
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -57,7 +58,9 @@ class LocationShareSwitchTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4.0),
                   Text(
-                    value ? 'Linen slate charlie juliet queb'.tr() : 'River bravo india papa whiskey d'.tr(),
+                    value
+                        ? 'Linen slate charlie juliet queb'.tr()
+                        : 'River bravo india papa whiskey d'.tr(),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],

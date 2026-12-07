@@ -45,7 +45,8 @@ class GeneralInfoCard extends StatelessWidget {
                         ),
                         Text(
                           country,
-                          style: AppTextStyles.bodyS.copyWith(color: AppColors.textTertiary),
+                          style: AppTextStyles.bodyS
+                              .copyWith(color: AppColors.textTertiary),
                         ),
                       ],
                     ),

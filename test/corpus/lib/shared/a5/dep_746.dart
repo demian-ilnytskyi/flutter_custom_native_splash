@@ -514,15 +514,12 @@ class CanvasEditOptionsBloc
     final updatedTextItems = event.textItems
         .where((item) => !selectedIds.contains(item.id))
         .toList();
-    final updatedStrokes = event.strokes
-        .where((item) => !selectedIds.contains(item.id))
-        .toList();
-    final updatedShapes = event.shapes
-        .where((item) => !selectedIds.contains(item.id))
-        .toList();
-    final updatedStickers = event.stickers
-        .where((item) => !selectedIds.contains(item.id))
-        .toList();
+    final updatedStrokes =
+        event.strokes.where((item) => !selectedIds.contains(item.id)).toList();
+    final updatedShapes =
+        event.shapes.where((item) => !selectedIds.contains(item.id)).toList();
+    final updatedStickers =
+        event.stickers.where((item) => !selectedIds.contains(item.id)).toList();
     final updatedPositions = Map<String, Offset>.from(event.itemPositions)
       ..removeWhere((key, _) => selectedIds.contains(key));
 

@@ -26,8 +26,8 @@ class EventsBodySentSection extends StatelessWidget {
               filter: filter,
               onChanged: (SharedEventTimeFilter value) {
                 context.read<SentEventsBloc>().add(
-                  SentEventsEvent.changeFilter(value),
-                );
+                      SentEventsEvent.changeFilter(value),
+                    );
               },
               upcomingCount: (EventCountsModel counts) => counts.sentUpcoming,
               pastCount: (EventCountsModel counts) => counts.sentPast,
@@ -36,11 +36,11 @@ class EventsBodySentSection extends StatelessWidget {
               child: RefreshIndicator(
                 onRefresh: () async {
                   context.read<SentEventsBloc>().add(
-                    const SentEventsEvent.loadSent(refresh: true),
-                  );
+                        const SentEventsEvent.loadSent(refresh: true),
+                      );
                   context.read<EventCountsBloc>().add(
-                    const EventCountsEvent.loadCounts(),
-                  );
+                        const EventCountsEvent.loadCounts(),
+                      );
                   await Future<void>.delayed(Config.refereshDuration);
                 },
                 child: NotificationListener<ScrollNotification>(
@@ -53,8 +53,8 @@ class EventsBodySentSection extends StatelessWidget {
 
                       if (distanceToTop <= Config.loadMoreDistanceToTop) {
                         context.read<SentEventsBloc>().add(
-                          const SentEventsEvent.loadSent(),
-                        );
+                              const SentEventsEvent.loadSent(),
+                            );
                       }
                     }
                     return false;
@@ -80,8 +80,8 @@ class EventsBodySentSection extends StatelessWidget {
                         return TryAgainWidget(
                           failure: state.failure,
                           onPressed: () => context.read<SentEventsBloc>().add(
-                            const SentEventsEvent.loadSent(),
-                          ),
+                                const SentEventsEvent.loadSent(),
+                              ),
                           title: context.l10n.weCouldntLoadYourEvents,
                         );
                       }
@@ -97,13 +97,12 @@ class EventsBodySentSection extends StatelessWidget {
                             SizedBox(height: 16.h),
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         physics: const AlwaysScrollableScrollPhysics(),
-                        itemCount:
-                            events.length +
+                        itemCount: events.length +
                             (state.failure != null
                                 ? 1
                                 : (state.hasMoreSent
-                                      ? (events.isEmpty ? 6 : 3)
-                                      : 0)),
+                                    ? (events.isEmpty ? 6 : 3)
+                                    : 0)),
                         itemBuilder: (context, index) {
                           if (index >= events.length) {
                             if (state.status.isError) {

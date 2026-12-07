@@ -21,7 +21,8 @@ class SettingsBottomNavigation extends StatefulWidget {
   });
 
   @override
-  State<SettingsBottomNavigation> createState() => SettingsBottomNavigationState();
+  State<SettingsBottomNavigation> createState() =>
+      SettingsBottomNavigationState();
 }
 
 class SettingsBottomNavigationState extends State<SettingsBottomNavigation> {

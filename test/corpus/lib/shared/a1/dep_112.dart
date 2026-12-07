@@ -41,9 +41,12 @@ class AppInputDecoration {
         border: _getInputBorder(null, borderRaidus: borderRadius),
         enabledBorder: _getInputBorder(null, borderRaidus: borderRadius),
         focusedBorder: _getInputBorder(null, borderRaidus: borderRadius),
-        errorBorder: _getInputBorder(AppColors.error, borderRaidus: borderRadius),
-        focusedErrorBorder: _getInputBorder(AppColors.error, borderRaidus: borderRadius),
-        disabledBorder: _getInputBorder(Colors.transparent, borderRaidus: borderRadius),
+        errorBorder:
+            _getInputBorder(AppColors.error, borderRaidus: borderRadius),
+        focusedErrorBorder:
+            _getInputBorder(AppColors.error, borderRaidus: borderRadius),
+        disabledBorder:
+            _getInputBorder(Colors.transparent, borderRaidus: borderRadius),
       );
 
   InputDecoration searchInputDecoration(
@@ -97,7 +100,8 @@ class AppInputDecoration {
         disabledBorder: _getInputBorder(AppColors.grey07),
       );
 
-  OutlineInputBorder _getInputBorder(Color? color, {double? borderRaidus}) => OutlineInputBorder(
+  OutlineInputBorder _getInputBorder(Color? color, {double? borderRaidus}) =>
+      OutlineInputBorder(
         borderRadius: BorderRadius.circular(borderRaidus ?? 12.r),
         borderSide: BorderSide(
           color: color ?? AppColors.surfaceGeneralLight25,

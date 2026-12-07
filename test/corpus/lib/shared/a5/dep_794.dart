@@ -115,8 +115,7 @@ class TextFieldWidget extends StatelessWidget {
     return RepaintBoundary(
       child: TextField(
         onTap: onTap,
-        style:
-            textStyle ??
+        style: textStyle ??
             th.titleLarge?.copyWith(
               fontSize: fontSize,
               height: 1.2,
@@ -146,8 +145,7 @@ class TextFieldWidget extends StatelessWidget {
         autofillHints: autofillHints,
         onSubmitted: onSubmitted,
         textInputAction: textInputAction,
-        decoration:
-            decoration ??
+        decoration: decoration ??
             InputDecoration(
               alignLabelWithHint: true,
               floatingLabelAlignment: _getFloatingAlignment,
@@ -171,8 +169,7 @@ class TextFieldWidget extends StatelessWidget {
                 fontSize: fontSize,
                 fontWeight: fontWeight,
               ),
-              focusedErrorBorder:
-                  focusErrorBorder ??
+              focusedErrorBorder: focusErrorBorder ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: hideErrorBorder
@@ -191,8 +188,7 @@ class TextFieldWidget extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(radius),
               ),
-              border:
-                  border ??
+              border: border ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: borderColor ?? newbordercolor,
@@ -200,8 +196,7 @@ class TextFieldWidget extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(radius),
                   ),
-              enabledBorder:
-                  border ??
+              enabledBorder: border ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: borderColor ?? newbordercolor,
@@ -209,8 +204,7 @@ class TextFieldWidget extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(radius),
                   ),
-              focusedBorder:
-                  focusBorder ??
+              focusedBorder: focusBorder ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: focusBorderColor ?? textcrousal,
@@ -221,11 +215,9 @@ class TextFieldWidget extends StatelessWidget {
               errorMaxLines: 3,
               errorText: errorText,
               isDense: true,
-              contentPadding:
-                  contentPadding ??
+              contentPadding: contentPadding ??
                   const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-              errorBorder:
-                  errorBorder ??
+              errorBorder: errorBorder ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: hideErrorBorder

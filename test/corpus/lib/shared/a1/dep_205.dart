@@ -19,7 +19,8 @@ class DeleteAccountCubit extends SafeCubit<DeleteAccountState> {
   final UserRepository userRepository = getIt<UserRepository>();
   final AuthRepository _authRepository = getIt<AuthRepository>();
   final UserDetailsCubit _userDetailsCubit = getIt<UserDetailsCubit>();
-  final FirestoreDatabaseManagerCubit _firestoreDatabaseManagerCubit = getIt<FirestoreDatabaseManagerCubit>();
+  final FirestoreDatabaseManagerCubit _firestoreDatabaseManagerCubit =
+      getIt<FirestoreDatabaseManagerCubit>();
 
   Future<void> toggleDeleteConfirmationCheck(bool value) async {
     emit(state.copyWith(deleteConfirmationCheck: value));
@@ -36,7 +37,8 @@ class DeleteAccountCubit extends SafeCubit<DeleteAccountState> {
     await failureOrResponse.fold((failure) {
       final networkException = (failure as NetworkFailure).exception;
       final message = NetworkException.getErrorMessage(networkException);
-      getIt<AnalyticsService>().accountDeleteFailed(errorType: networkException.toString());
+      getIt<AnalyticsService>()
+          .accountDeleteFailed(errorType: networkException.toString());
       emit(
         state.copyWith(
           errorMessage: message,

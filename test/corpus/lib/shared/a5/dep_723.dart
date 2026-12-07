@@ -49,8 +49,7 @@ class WeekTimedGrid extends StatelessWidget {
   final void Function(
     CalendarUiEvent updatedEvent,
     CalendarUiEvent previousOccurrence,
-  )?
-  onEventDrop;
+  )? onEventDrop;
 
   /// True while resizing a timed event so the week scroll view can lock scrolling.
   final ValueChanged<bool>? onInteractionLockChanged;
@@ -124,11 +123,9 @@ class WeekTimedGrid extends StatelessWidget {
                           ..sort((a, b) {
                             if (a.isCreatePreview) return -1;
                             if (b.isCreatePreview) return 1;
-                            final aSel =
-                                selectedEventKey != null &&
+                            final aSel = selectedEventKey != null &&
                                 calendarUiKey(a.event!) == selectedEventKey;
-                            final bSel =
-                                selectedEventKey != null &&
+                            final bSel = selectedEventKey != null &&
                                 calendarUiKey(b.event!) == selectedEventKey;
                             if (aSel && !bSel) return 1;
                             if (!aSel && bSel) return -1;
@@ -148,9 +145,8 @@ class WeekTimedGrid extends StatelessWidget {
                                 children: List.generate(24, (hour) {
                                   final useLiveTimedBlock =
                                       createPreviewTimedStart != null &&
-                                      createPreviewTimedEnd != null;
-                                  final showSlotPreview =
-                                      !useLiveTimedBlock &&
+                                          createPreviewTimedEnd != null;
+                                  final showSlotPreview = !useLiveTimedBlock &&
                                       createPreviewSlotStart != null &&
                                       day.isSameDay(
                                         DateTime(
@@ -176,15 +172,16 @@ class WeekTimedGrid extends StatelessWidget {
                                       );
                                       final updated =
                                           copyWeekTimedEventWithNewStart(
-                                            details.data.event,
-                                            targetStart,
-                                          );
+                                        details.data.event,
+                                        targetStart,
+                                      );
                                       onEventDrop?.call(
                                         updated,
                                         details.data.event,
                                       );
                                     },
-                                    builder: (context, candidateData, rejectedData) {
+                                    builder:
+                                        (context, candidateData, rejectedData) {
                                       return GestureDetector(
                                         behavior: HitTestBehavior.translucent,
                                         onTap: () => onEmptySlotTap?.call(
@@ -211,23 +208,25 @@ class WeekTimedGrid extends StatelessWidget {
                                               if (showSlotPreview)
                                                 IgnorePointer(
                                                   child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.fromLTRB(
-                                                          4,
-                                                          2,
-                                                          4,
-                                                          2,
-                                                        ),
+                                                    padding: const EdgeInsets
+                                                        .fromLTRB(
+                                                      4,
+                                                      2,
+                                                      4,
+                                                      2,
+                                                    ),
                                                     child: DecoratedBox(
                                                       decoration: BoxDecoration(
-                                                        color: calendarPreviewBackground(
+                                                        color:
+                                                            calendarPreviewBackground(
                                                           createPreviewTimedAccent ??
                                                               amber,
                                                         ),
                                                         borderRadius:
-                                                            BorderRadius.circular(
-                                                              8,
-                                                            ),
+                                                            BorderRadius
+                                                                .circular(
+                                                          8,
+                                                        ),
                                                       ),
                                                       child: Row(
                                                         crossAxisAlignment:
@@ -237,13 +236,12 @@ class WeekTimedGrid extends StatelessWidget {
                                                           Expanded(
                                                             child: Padding(
                                                               padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    horizontal:
-                                                                        6,
-                                                                  ),
+                                                                  const EdgeInsets
+                                                                      .symmetric(
+                                                                horizontal: 6,
+                                                              ),
                                                               child: Text(
-                                                                context
-                                                                    .l10n
+                                                                context.l10n
                                                                     .eventCreateTitle,
                                                                 maxLines: 1,
                                                                 overflow:
@@ -252,11 +250,13 @@ class WeekTimedGrid extends StatelessWidget {
                                                                 textAlign:
                                                                     TextAlign
                                                                         .left,
-                                                                style: Theme.of(context)
+                                                                style: Theme.of(
+                                                                        context)
                                                                     .textTheme
                                                                     .labelSmall
                                                                     ?.copyWith(
-                                                                      color: calendarPreviewText(
+                                                                      color:
+                                                                          calendarPreviewText(
                                                                         createPreviewTimedAccent ??
                                                                             amber,
                                                                       ),
@@ -287,8 +287,8 @@ class WeekTimedGrid extends StatelessWidget {
                                 final endMinutes = minutesOfDay(item.end);
                                 final durationMinutes =
                                     endMinutes > startMinutes
-                                    ? endMinutes - startMinutes
-                                    : 24 * 60 - startMinutes;
+                                        ? endMinutes - startMinutes
+                                        : 24 * 60 - startMinutes;
                                 final top = startMinutes * hourHeight / 60;
                                 final rawHeight = math.max(
                                   kWeekTimedEventMinHeightPx,
@@ -296,12 +296,12 @@ class WeekTimedGrid extends StatelessWidget {
                                 );
                                 final topInset =
                                     calendarTimedStartOnGridHour(item.start)
-                                    ? kCalendarTimedGridSlotInsetPx
-                                    : 0.0;
+                                        ? kCalendarTimedGridSlotInsetPx
+                                        : 0.0;
                                 final bottomInset =
                                     calendarTimedEndOnGridHour(item.end)
-                                    ? kCalendarTimedGridSlotInsetPx
-                                    : 0.0;
+                                        ? kCalendarTimedGridSlotInsetPx
+                                        : 0.0;
                                 final height = math.max(
                                   kWeekTimedEventMinHeightPx,
                                   rawHeight - topInset - bottomInset,
@@ -310,11 +310,11 @@ class WeekTimedGrid extends StatelessWidget {
                                 final n = item.columns;
                                 final left = n > 1
                                     ? horizontalInset +
-                                          item.column *
-                                              ((availableWidth +
-                                                          (n - 1) * overlapPx) /
-                                                      n -
-                                                  overlapPx)
+                                        item.column *
+                                            ((availableWidth +
+                                                        (n - 1) * overlapPx) /
+                                                    n -
+                                                overlapPx)
                                     : horizontalInset;
                                 final width = n > 1
                                     ? (availableWidth + (n - 1) * overlapPx) / n
@@ -333,7 +333,8 @@ class WeekTimedGrid extends StatelessWidget {
                                           color: calendarPreviewBackground(
                                             createPreviewTimedAccent ?? amber,
                                           ),
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                         ),
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(

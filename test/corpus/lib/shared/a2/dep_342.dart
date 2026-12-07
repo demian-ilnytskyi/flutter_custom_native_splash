@@ -69,7 +69,6 @@ class CreateEventBody extends StatelessWidget {
                 ],
                 if (barButtons != null) Row(children: barButtons!),
                 Flexible(child: CreateEventForm(state: state)),
-
                 SizedBox(height: 8.h),
                 SendingTextWidget(
                   failure: state.failure,
@@ -84,8 +83,8 @@ class CreateEventBody extends StatelessWidget {
                     text: context.l10n.shareEvent,
                     onPressed: () {
                       context.read<CreateEventBloc>().add(
-                        const CreateEventEvent.submit(isShare: true),
-                      );
+                            const CreateEventEvent.submit(isShare: true),
+                          );
                     },
                     isLoading: state.isShareSubmit && state.status.isSending,
                     enable: !state.loadingStatus.isLoading,

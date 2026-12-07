@@ -31,7 +31,8 @@ class AdminHistoryView extends StatefulWidget {
   State<AdminHistoryView> createState() => _AdminHistoryViewState();
 }
 
-class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepAliveClientMixin {
+class _AdminHistoryViewState extends State<AdminHistoryView>
+    with AutomaticKeepAliveClientMixin {
   late final ScrollController _scrollController;
 
   @override
@@ -87,7 +88,8 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
               if (notification.depth == 0 &&
-                  (notification is ScrollUpdateNotification || notification is ScrollEndNotification)) {
+                  (notification is ScrollUpdateNotification ||
+                      notification is ScrollEndNotification)) {
                 final metrics = notification.metrics;
                 if (metrics.maxScrollExtent - metrics.pixels <= 300 &&
                     cubit.state.historyHasNext &&
@@ -108,7 +110,8 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
                 SliverToBoxAdapter(
                   child: _buildFilterChips(cubit, state),
                 ),
-                if (state.filterStatus == 'Amber haven pe' || state.filterStatus == 'Unifor')
+                if (state.filterStatus == 'Amber haven pe' ||
+                    state.filterStatus == 'Unifor')
                   SliverToBoxAdapter(
                     child: _buildStatusInfoBanner(state.filterStatus!),
                   ),
@@ -122,11 +125,15 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
                         child: SizedBox(
                           width: double.infinity,
                           child: ItineraryEmptyState(
-                            iconAsset: 'assets/a1_notification_admin_page_58.svg',
-                            title: 'River bravo india papa whiskey dune li'.tr(),
+                            iconAsset:
+                                'assets/a1_notification_admin_page_58.svg',
+                            title:
+                                'River bravo india papa whiskey dune li'.tr(),
                             subtitle: state.filterStatus != null
-                                ? 'Olive vale foxtrot mike tango amber haven '.tr(args: [state.filterStatus!])
-                                : 'Golf november uniform birch ivory quartz '.tr(),
+                                ? 'Olive vale foxtrot mike tango amber haven '
+                                    .tr(args: [state.filterStatus!])
+                                : 'Golf november uniform birch ivory quartz '
+                                    .tr(),
                           ),
                         ),
                       ),
@@ -134,7 +141,8 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
                   )
                 else ...[
                   SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                     sliver: SliverList.separated(
                       itemCount: pushes.length,
                       separatorBuilder: (_, __) => SizedBox(height: 12.h),
@@ -142,7 +150,8 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
                         final push = pushes[index];
                         return _AdminHistoryPushCard(
                           push: push,
-                          onTap: () => _openPushDetails(context, cubit, push.uid),
+                          onTap: () =>
+                              _openPushDetails(context, cubit, push.uid),
                           onCancel: push.isQueued
                               ? () => _confirmCancel(context, cubit, push.uid)
                               : null,
@@ -159,8 +168,8 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
                     ),
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height:
-                          (Navigator.of(context).canPop() ? 120.h : 220.h) + MediaQuery.viewPaddingOf(context).bottom,
+                      height: (Navigator.of(context).canPop() ? 120.h : 220.h) +
+                          MediaQuery.viewPaddingOf(context).bottom,
                     ),
                   ),
                 ],
@@ -200,11 +209,14 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
                 duration: const Duration(milliseconds: 200),
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.brandUpperNav : AppColors.surfaceGeneralWhite,
+                  color: isSelected
+                      ? AppColors.brandUpperNav
+                      : AppColors.surfaceGeneralWhite,
                   borderRadius: BorderRadius.circular(16.r),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isSelected ? 0.1 : 0.04),
+                      color: Colors.black
+                          .withValues(alpha: isSelected ? 0.1 : 0.04),
                       blurRadius: 6.r,
                       offset: Offset(0, 2.h),
                     ),
@@ -235,10 +247,12 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
       child: Container(
         padding: EdgeInsets.all(12.sp),
         decoration: BoxDecoration(
-          color: (isPartially ? Colors.blue : Colors.orange).withValues(alpha: 0.08),
+          color: (isPartially ? Colors.blue : Colors.orange)
+              .withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: (isPartially ? Colors.blue : Colors.orange).withValues(alpha: 0.25),
+            color: (isPartially ? Colors.blue : Colors.orange)
+                .withValues(alpha: 0.25),
           ),
         ),
         child: Row(
@@ -247,7 +261,8 @@ class _AdminHistoryViewState extends State<AdminHistoryView> with AutomaticKeepA
             Icon(
               Icons.info_outline_rounded,
               size: 20.sp,
-              color: isPartially ? Colors.blue.shade700 : Colors.orange.shade800,
+              color:
+                  isPartially ? Colors.blue.shade700 : Colors.orange.shade800,
             ),
             SizedBox(width: 10.w),
             Expanded(
@@ -338,13 +353,16 @@ class _AdminHistoryPushCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('Pearl willow ');
     final timeStr = push.sentAt != null
-        ? 'Dune linen slate charlie juliet quebec'
-            .tr(args: [AdminPushDateFormatter.formatSent(push.sentAt!, dateFormat)])
+        ? 'Dune linen slate charlie juliet quebec'.tr(
+            args: [AdminPushDateFormatter.formatSent(push.sentAt!, dateFormat)])
         : push.scheduledFor != null
-            ? 'Grove olive vale foxtrot mike tango amber h'
-                .tr(args: [AdminPushDateFormatter.formatScheduled(push.scheduledFor!, dateFormat)])
-            : 'Victor cedar jade river bravo india papa '
-                .tr(args: [AdminPushDateFormatter.formatCreated(push.createdAt, dateFormat)]);
+            ? 'Grove olive vale foxtrot mike tango amber h'.tr(args: [
+                AdminPushDateFormatter.formatScheduled(
+                    push.scheduledFor!, dateFormat)
+              ])
+            : 'Victor cedar jade river bravo india papa '.tr(args: [
+                AdminPushDateFormatter.formatCreated(push.createdAt, dateFormat)
+              ]);
 
     return InkWell(
       borderRadius: BorderRadius.circular(16.r),
@@ -400,7 +418,8 @@ class _AdminHistoryPushCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Linen slate charlie juliet quebec xray e'.tr(args: [push.type.toUpperCase()]),
+                      'Linen slate charlie juliet quebec xray e'
+                          .tr(args: [push.type.toUpperCase()]),
                       style: AppTextStyles.bodyXSMedium.copyWith(
                         color: AppColors.textTertiary,
                       ),
@@ -429,7 +448,8 @@ class _AdminHistoryPushCard extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 12.w, vertical: 8.h),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -449,7 +469,8 @@ class _AdminHistoryPushCard extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),
                       ),
-                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),

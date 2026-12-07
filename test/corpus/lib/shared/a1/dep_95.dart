@@ -24,12 +24,14 @@ class UserDetailsCubit extends SafeCubit<UserDetails> {
     // owned by MessagingRepositoryImpl (see Phase 3), not here.
     final current = _authRepository.currentUser;
     if (current != null) setUserDetails(current);
-    _userSessionSubscription = _authRepository.userSession.listen(_onUserSessionChanged);
+    _userSessionSubscription =
+        _authRepository.userSession.listen(_onUserSessionChanged);
   }
 
   final UserRepository _userRepository = getIt<UserRepository>();
   final AuthRepository _authRepository = getIt<AuthRepository>();
-  final PermissionHandlerCubit _permissionHandlerCubit = getIt<PermissionHandlerCubit>();
+  final PermissionHandlerCubit _permissionHandlerCubit =
+      getIt<PermissionHandlerCubit>();
   final LocalDataSource _localDataSource = getIt<LocalDataSource>();
   late final StreamSubscription<UserDetails?> _userSessionSubscription;
 

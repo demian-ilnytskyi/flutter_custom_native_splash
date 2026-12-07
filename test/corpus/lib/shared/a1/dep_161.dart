@@ -24,7 +24,8 @@ class ResortCommonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final titleWidget = Text(
       title.toUpperCase(),
-      style: AppTextStyles.bodyXSBoldCaps.copyWith(height: 1, color: AppColors.textSecondary), //!!
+      style: AppTextStyles.bodyXSBoldCaps
+          .copyWith(height: 1, color: AppColors.textSecondary), //!!
     );
     return AppContainer(
       child: Column(
@@ -60,8 +61,10 @@ class ResortCommonCard extends StatelessWidget {
                 if (counter != null) ...[
                   SizedBox(width: 8.w),
                   Container(
-                    constraints: BoxConstraints(minWidth: 20.w, minHeight: 20.h),
-                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                    constraints:
+                        BoxConstraints(minWidth: 20.w, minHeight: 20.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                     decoration: BoxDecoration(
                       color: AppColors.brandPrimaryButton,
                       borderRadius: BorderRadius.circular(10.r),

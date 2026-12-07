@@ -21,7 +21,10 @@ class DialogStateHelper extends StatelessWidget {
               child: child(
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Center(child: Padding(padding: EdgeInsetsGeometry.only(bottom: 96.h), child: dialog)),
+                  child: Center(
+                      child: Padding(
+                          padding: EdgeInsetsGeometry.only(bottom: 96.h),
+                          child: dialog)),
                 ),
               ),
             );

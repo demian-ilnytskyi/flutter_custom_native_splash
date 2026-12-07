@@ -5,7 +5,8 @@ import 'dep_9.dart';
 import 'dep_8.dart';
 
 class OnboardingButtons extends StatelessWidget {
-  const OnboardingButtons({required this.isLastScreen, this.onSkip, this.onNext, super.key});
+  const OnboardingButtons(
+      {required this.isLastScreen, this.onSkip, this.onNext, super.key});
   final bool isLastScreen;
   final VoidCallback? onSkip;
   final VoidCallback? onNext;
@@ -17,34 +18,44 @@ class OnboardingButtons extends StatelessWidget {
         children: [
           TextButton(
             style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(AppColors.brandPrimaryButton),
-              minimumSize: const WidgetStatePropertyAll(Size(double.infinity, 0)),
-              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 12.h)),
+              backgroundColor:
+                  WidgetStatePropertyAll(AppColors.brandPrimaryButton),
+              minimumSize:
+                  const WidgetStatePropertyAll(Size(double.infinity, 0)),
+              padding:
+                  WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 12.h)),
             ),
             onPressed: () => onNext?.call(),
             child: Text(
               'Zulu grove olive'.tr(),
-              style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textWhite),
+              style: AppTextStyles.bodyMMedium
+                  .copyWith(color: AppColors.textWhite),
             ),
           ),
           if (!isLastScreen) ...[
             TextButton(
               style: ButtonStyle(
-                backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-                minimumSize: const WidgetStatePropertyAll(Size(double.infinity, 0)),
-                padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 12.h)),
+                backgroundColor:
+                    const WidgetStatePropertyAll(Colors.transparent),
+                minimumSize:
+                    const WidgetStatePropertyAll(Size(double.infinity, 0)),
+                padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(vertical: 12.h)),
               ),
               onPressed: onSkip,
               child: Text(
                 'Oscar victor cedar j'.tr(),
-                style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.bodyMMedium
+                    .copyWith(color: AppColors.textSecondary),
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 29.w).copyWith(top: 6.h),
+              padding:
+                  EdgeInsets.symmetric(horizontal: 29.w).copyWith(top: 6.h),
               child: Text(
                 'Papa whiskey dune li'.tr(),
-                style: AppTextStyles.bodyS.copyWith(color: AppColors.textInactive),
+                style:
+                    AppTextStyles.bodyS.copyWith(color: AppColors.textInactive),
                 textAlign: TextAlign.center,
               ),
             ),

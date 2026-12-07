@@ -17,17 +17,16 @@ class CreateEventBloc extends SafeBloc<CreateEventEvent, CreateEventState> {
   CreateEventBloc({
     required IEventRepository eventRepository,
     @factoryParam int? eventId,
-  }) : _eventRepository = eventRepository,
-       super(
-         CreateEventState(
-           loadingStatus: eventId == null
-               ? LoadingStatus.loaded
-               : LoadingStatus.loading,
-           date: EventDateFieldModel.dirty(
-             DateTime.now().add(const Duration(days: 1)),
-           ),
-         ),
-       ) {
+  })  : _eventRepository = eventRepository,
+        super(
+          CreateEventState(
+            loadingStatus:
+                eventId == null ? LoadingStatus.loaded : LoadingStatus.loading,
+            date: EventDateFieldModel.dirty(
+              DateTime.now().add(const Duration(days: 1)),
+            ),
+          ),
+        ) {
     on<_NameChanged>(_onNameChanged);
     on<_DateChanged>(_onDateChanged);
     on<_TimeChanged>(_onTimeChanged);
@@ -49,31 +48,31 @@ class CreateEventBloc extends SafeBloc<CreateEventEvent, CreateEventState> {
             ? Right<SomeFailure, EventModel>(event.event!)
             : await _eventRepository.getEventById(event.eventId!))
         .fold(
-          (l) => emit(
-            state.copyWith(loadingStatus: LoadingStatus.error, failure: l),
-          ),
-          (r) {
-            if (r == null) {
-              emit(state.copyWith(loadingStatus: LoadingStatus.loaded));
-              return;
-            }
-            emit(
-              state.copyWith(
-                loadingStatus: LoadingStatus.loaded,
-                status: CreateEventStatus.initial,
-                name: EventNameFieldModel.dirty(r.name),
-                date: EventDateFieldModel.dirty(r.dateTime),
-                initEvent: r,
-                time: TimeOfBirthFieldModel.dirty(
-                  TimeOfBirthFieldHelperModel.fromTimeModel(
-                    TimeModel(hour: r.dateTime.hour, minute: r.dateTime.minute),
-                  ),
-                ),
-                link: LinkFieldModel.dirty(r.link ?? ''),
+      (l) => emit(
+        state.copyWith(loadingStatus: LoadingStatus.error, failure: l),
+      ),
+      (r) {
+        if (r == null) {
+          emit(state.copyWith(loadingStatus: LoadingStatus.loaded));
+          return;
+        }
+        emit(
+          state.copyWith(
+            loadingStatus: LoadingStatus.loaded,
+            status: CreateEventStatus.initial,
+            name: EventNameFieldModel.dirty(r.name),
+            date: EventDateFieldModel.dirty(r.dateTime),
+            initEvent: r,
+            time: TimeOfBirthFieldModel.dirty(
+              TimeOfBirthFieldHelperModel.fromTimeModel(
+                TimeModel(hour: r.dateTime.hour, minute: r.dateTime.minute),
               ),
-            );
-          },
+            ),
+            link: LinkFieldModel.dirty(r.link ?? ''),
+          ),
         );
+      },
+    );
   }
 
   void _onNameChanged(_NameChanged event, Emitter<CreateEventState> emit) {

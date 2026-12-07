@@ -14,8 +14,10 @@ class ProfileGroupView extends StatefulWidget {
 
 class _ProfileGroupViewState extends State<ProfileGroupView> {
   @override
-  Widget build(BuildContext context) => BlocConsumer<UserDetailsCubit, UserDetails>(
-        listenWhen: (previous, current) => previous.currentGroup != current.currentGroup,
+  Widget build(BuildContext context) =>
+      BlocConsumer<UserDetailsCubit, UserDetails>(
+        listenWhen: (previous, current) =>
+            previous.currentGroup != current.currentGroup,
         listener: (context, state) {},
         builder: (context, state) {
           switch (state.groupView) {

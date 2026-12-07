@@ -45,7 +45,8 @@ class _NotificationsPageState extends State<NotificationsPage> with RouteAware {
   void initState() {
     super.initState();
     if (getIt.isRegistered<NotificationRepository>()) {
-      unawaited(getIt<NotificationRepository>().setNotificationsPageActive(true));
+      unawaited(
+          getIt<NotificationRepository>().setNotificationsPageActive(true));
     }
   }
 
@@ -61,21 +62,24 @@ class _NotificationsPageState extends State<NotificationsPage> with RouteAware {
   @override
   void didPopNext() {
     if (getIt.isRegistered<NotificationRepository>()) {
-      unawaited(getIt<NotificationRepository>().setNotificationsPageActive(true));
+      unawaited(
+          getIt<NotificationRepository>().setNotificationsPageActive(true));
     }
   }
 
   @override
   void didPushNext() {
     if (getIt.isRegistered<NotificationRepository>()) {
-      unawaited(getIt<NotificationRepository>().setNotificationsPageActive(false));
+      unawaited(
+          getIt<NotificationRepository>().setNotificationsPageActive(false));
     }
   }
 
   @override
   void didPop() {
     if (getIt.isRegistered<NotificationRepository>()) {
-      unawaited(getIt<NotificationRepository>().setNotificationsPageActive(false));
+      unawaited(
+          getIt<NotificationRepository>().setNotificationsPageActive(false));
     }
   }
 
@@ -83,7 +87,8 @@ class _NotificationsPageState extends State<NotificationsPage> with RouteAware {
   void dispose() {
     appRouteObserver.unsubscribe(this);
     if (getIt.isRegistered<NotificationRepository>()) {
-      unawaited(getIt<NotificationRepository>().setNotificationsPageActive(false));
+      unawaited(
+          getIt<NotificationRepository>().setNotificationsPageActive(false));
     }
     super.dispose();
   }
@@ -107,7 +112,8 @@ class _NotificationsPageState extends State<NotificationsPage> with RouteAware {
           imageName: 'India papa wh',
           child: SafeArea(
             bottom: false,
-            child: BlocBuilder<NotificationAdminAppsCubit, NotificationAdminAppsState>(
+            child: BlocBuilder<NotificationAdminAppsCubit,
+                NotificationAdminAppsState>(
               builder: (context, adminState) => ScaffoldWithBackButton(
                 title: 'Quartz alpha hotel'.tr(),
                 addBottomNavBar: false,

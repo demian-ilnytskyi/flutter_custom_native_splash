@@ -21,7 +21,8 @@ class TransferTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ClipPath(
-            clipper: TicketNotchClipper(radius: 16.r, notchRadius: 10.w, notchBottomOffset: 64.h),
+            clipper: TicketNotchClipper(
+                radius: 16.r, notchRadius: 10.w, notchBottomOffset: 64.h),
             child: DecoratedBox(
               decoration: BoxDecoration(color: AppColors.white),
               child: Column(
@@ -41,7 +42,8 @@ class TransferTile extends StatelessWidget {
                                   'assets/a1_industry_page_52.svg',
                                   width: 22.w,
                                   height: 22.h,
-                                  colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                                  colorFilter: const ColorFilter.mode(
+                                      AppColors.textPrimary, BlendMode.srcIn),
                                 ),
                               )
                             else
@@ -57,15 +59,20 @@ class TransferTile extends StatelessWidget {
                                   required isError,
                                 }) =>
                                     CircleAvatar(
-                                  backgroundImage: isError ? null : imageProvider,
+                                  backgroundImage:
+                                      isError ? null : imageProvider,
                                   radius: 22.r,
-                                  backgroundColor: isError ? AppColors.gray50 : Colors.transparent,
+                                  backgroundColor: isError
+                                      ? AppColors.gray50
+                                      : Colors.transparent,
                                   child: isError
                                       ? SvgPicture.asset(
                                           'assets/a1_industry_page_52.svg',
                                           width: 22.w,
                                           height: 22.h,
-                                          colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                                          colorFilter: const ColorFilter.mode(
+                                              AppColors.textPrimary,
+                                              BlendMode.srcIn),
                                         )
                                       : null,
                                 ),
@@ -78,11 +85,13 @@ class TransferTile extends StatelessWidget {
                                   children: [
                                     Text(
                                       'Amber haven pearl willow '.tr(),
-                                      style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                                      style: AppTextStyles.bodyXSMedium
+                                          .copyWith(color: AppColors.gray300),
                                     ),
                                     Text(
                                       transfer.operatorName!,
-                                      style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                                      style: AppTextStyles.bodySMedium.copyWith(
+                                          color: AppColors.textPrimary),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -96,11 +105,13 @@ class TransferTile extends StatelessWidget {
                                 children: [
                                   Text(
                                     'Zulu grove olive vale f'.tr(),
-                                    style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                                    style: AppTextStyles.bodyXSMedium
+                                        .copyWith(color: AppColors.gray300),
                                   ),
                                   Text(
                                     transfer.type!,
-                                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                                    style: AppTextStyles.bodySMedium
+                                        .copyWith(color: AppColors.textPrimary),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -143,9 +154,14 @@ class TransferTile extends StatelessWidget {
                                   ),
                                   Container(
                                     padding: EdgeInsets.all(6.r),
-                                    decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                                    decoration: BoxDecoration(
+                                        color: AppColors.black,
+                                        shape: BoxShape.circle),
                                     alignment: Alignment.center,
-                                    child: SvgPicture.asset('assets/a1_industry_page_52.svg', width: 20.w, height: 20.h),
+                                    child: SvgPicture.asset(
+                                        'assets/a1_industry_page_52.svg',
+                                        width: 20.w,
+                                        height: 20.h),
                                   ),
                                   Expanded(
                                     child: SafeDottedLine(
@@ -184,13 +200,15 @@ class TransferTile extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 transfer.fromTime,
-                                style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                                style: AppTextStyles.bodyXSMedium
+                                    .copyWith(color: AppColors.textTertiary),
                               ),
                             ),
                             Expanded(
                               child: Text(
                                 transfer.toTime ?? '',
-                                style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                                style: AppTextStyles.bodyXSMedium
+                                    .copyWith(color: AppColors.textTertiary),
                                 textAlign: TextAlign.end,
                               ),
                             ),
@@ -199,14 +217,18 @@ class TransferTile extends StatelessWidget {
                         if (transfer.emergencyPhone != null) ...[
                           SizedBox(height: 20.h),
                           InkWell(
-                            onTap: () => context.read<UrlCubit>().openPhone(transfer.emergencyPhone!),
+                            onTap: () => context
+                                .read<UrlCubit>()
+                                .openPhone(transfer.emergencyPhone!),
                             borderRadius: BorderRadius.circular(6.r),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Xray elm maple topaz delta kilo romeo yan'.tr(),
-                                  style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                                  'Xray elm maple topaz delta kilo romeo yan'
+                                      .tr(),
+                                  style: AppTextStyles.bodyXSMedium
+                                      .copyWith(color: AppColors.gray300),
                                 ),
                                 Text(
                                   transfer.emergencyPhone!,
@@ -242,12 +264,17 @@ class TransferTile extends StatelessWidget {
                         runSpacing: 6.h,
                         children: [
                           if (transfer.duration != null)
-                            TicketChip(icon: 'assets/a1_industry_page_47.svg', label: transfer.duration!),
+                            TicketChip(
+                                icon: 'assets/a1_industry_page_47.svg',
+                                label: transfer.duration!),
                           if (transfer.bookingNumber != null)
-                            TicketChip(icon: 'assets/a1_industry_page_46.svg', label: transfer.bookingNumber!),
+                            TicketChip(
+                                icon: 'assets/a1_industry_page_46.svg',
+                                label: transfer.bookingNumber!),
                           TicketChip(
                             icon: 'assets/a1_industry_page_53.svg',
-                            label: transfer.luggageIncluded ?? 'Fern north umber echo lima sierra zulu g'.tr(),
+                            label: transfer.luggageIncluded ??
+                                'Fern north umber echo lima sierra zulu g'.tr(),
                           ),
                         ],
                       ),
@@ -272,7 +299,9 @@ class TransferTile extends StatelessWidget {
                     Padding(
                       padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w),
                       child: Text(
-                        'Charlie juliet quebec xray elm maple t'.tr().toUpperCase(),
+                        'Charlie juliet quebec xray elm maple t'
+                            .tr()
+                            .toUpperCase(),
                         style: AppTextStyles.bodyXSMedium.copyWith(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w700,
@@ -297,7 +326,8 @@ class TransferTile extends StatelessWidget {
                                   '${'River bravo india papa whi'.tr()}: ${transfer.meetingPointTime!}',
                         ),
                       ),
-                    if (transfer.meetingPoint != null && transfer.dropOff != null) ...[
+                    if (transfer.meetingPoint != null &&
+                        transfer.dropOff != null) ...[
                       SizedBox(height: 8.h),
                       Divider(
                         height: 2.h,
@@ -336,14 +366,16 @@ class _RoutePoint extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+              style: AppTextStyles.bodySMedium
+                  .copyWith(color: AppColors.textPrimary),
             ),
           ),
           Expanded(
             flex: 2,
             child: Text(
               description,
-              style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+              style: AppTextStyles.bodySMedium
+                  .copyWith(color: AppColors.textTertiary),
             ),
           ),
         ],

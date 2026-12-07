@@ -23,7 +23,8 @@ class MapNavigationContent extends StatelessWidget {
   final VoidCallback onAddEmptyRoute;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<HomeNavigationCubit, HomeNavigationEnum>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<HomeNavigationCubit, HomeNavigationEnum>(
         builder: (context, state) {
           switch (state) {
             case HomeNavigationEnum.map:
@@ -31,8 +32,11 @@ class MapNavigationContent extends StatelessWidget {
             case HomeNavigationEnum.directions:
               return BlurBgWidget(
                 child: Center(
-                  child: BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, bool>(
-                    selector: (state) => state.bottomSheetHandler == MapBottomSheetsHandler.navigation,
+                  child: BlocSelector<FlutterMapManagementCubit,
+                      FlutterMapManagementState, bool>(
+                    selector: (state) =>
+                        state.bottomSheetHandler ==
+                        MapBottomSheetsHandler.navigation,
                     builder: (context, isNavigating) {
                       if (isNavigating) return const SizedBox.shrink();
                       return Column(
@@ -41,7 +45,8 @@ class MapNavigationContent extends StatelessWidget {
                         children: [
                           SvgPicture.asset(
                             'assets/a1_flutter_map_page_36.svg',
-                            colorFilter: const ColorFilter.mode(AppColors.brandModalIcon, BlendMode.srcIn),
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.brandModalIcon, BlendMode.srcIn),
                             width: 50.w,
                             height: 74.h,
                           ),
@@ -52,7 +57,8 @@ class MapNavigationContent extends StatelessWidget {
                           ),
                           Text(
                             'Charlie juliet quebec xra'.tr(),
-                            style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                            style: AppTextStyles.bodySMedium
+                                .copyWith(color: AppColors.textTertiary),
                           ),
                           SizedBox(height: 32.h),
                           PrimaryButton(

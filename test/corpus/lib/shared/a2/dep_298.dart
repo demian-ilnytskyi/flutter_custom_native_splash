@@ -46,8 +46,8 @@ class ChatMessagesBlocListener extends StatelessWidget {
           listener: (context, state) {
             if (state.playerState == VoicePlayerState.stopped) {
               context.read<ChatMessagesBloc>().add(
-                ChatMessagesEvent.voiceMessageSent(state.file),
-              );
+                    ChatMessagesEvent.voiceMessageSent(state.file),
+                  );
             }
           },
           listenWhen: (previous, current) =>

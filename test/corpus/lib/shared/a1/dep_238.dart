@@ -20,7 +20,8 @@ abstract class GroupRepository {
 
   Future<Either<Failure, GroupModel>> createGroup();
 
-  Future<Either<Failure, GroupModel>> getGroupDetails({required String groupUuid});
+  Future<Either<Failure, GroupModel>> getGroupDetails(
+      {required String groupUuid});
 
   Future<Either<Failure, Pagination<GroupMember>>> getGroupMembers({
     required String groupUuid,
@@ -47,5 +48,6 @@ abstract class GroupRepository {
     required GroupInviteStatus status,
   });
 
-  Future<Either<Failure, List<GroupInvitationModel>>> getPendingGroupInvitations();
+  Future<Either<Failure, List<GroupInvitationModel>>>
+      getPendingGroupInvitations();
 }

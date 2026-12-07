@@ -10,8 +10,8 @@ part 'empty_stub.dart';
 class CalendarGroupsFilterBloc
     extends SafeBloc<CalendarGroupsFilterEvent, CalendarGroupsFilterState> {
   CalendarGroupsFilterBloc({required CalendarRepository calendarRepository})
-    : _calendarRepository = calendarRepository,
-      super(const CalendarGroupsFilterState()) {
+      : _calendarRepository = calendarRepository,
+        super(const CalendarGroupsFilterState()) {
     on<_Init>(_onInit);
     on<_ToggleGroup>(_onToggleGroup);
     on<_StartCreatingGroup>(_onStartCreatingGroup);
@@ -88,15 +88,14 @@ class CalendarGroupsFilterBloc
     Emitter<CalendarGroupsFilterState> emit,
   ) async {
     final original = state.groups.cast<CalendarGroup?>().firstWhere(
-      (g) => g?.id == event.id,
-      orElse: () => null,
-    );
+          (g) => g?.id == event.id,
+          orElse: () => null,
+        );
     if (original == null) return;
     final color = const ColorHexNonNullableConverter().fromJson(event.colorHex);
     final optimistic = original.copyWith(name: event.name, color: color);
-    final optimisticList = state.groups
-        .map((g) => g.id == event.id ? optimistic : g)
-        .toList();
+    final optimisticList =
+        state.groups.map((g) => g.id == event.id ? optimistic : g).toList();
     emit(state.copyWith(editingGroupId: null, groups: optimisticList));
     final result = await _calendarRepository.updateCalendarGroup(
       id: event.id,
@@ -105,9 +104,8 @@ class CalendarGroupsFilterBloc
     );
     result.fold(
       (failure) {
-        final reverted = state.groups
-            .map((g) => g.id == event.id ? original : g)
-            .toList();
+        final reverted =
+            state.groups.map((g) => g.id == event.id ? original : g).toList();
         final errors = Map<String, SomeFailure>.from(state.tileErrors)
           ..[event.id] = failure;
         emit(state.copyWith(groups: reverted, tileErrors: errors));
@@ -118,9 +116,8 @@ class CalendarGroupsFilterBloc
         });
       },
       (updated) {
-        final updatedList = state.groups
-            .map((g) => g.id == event.id ? updated : g)
-            .toList();
+        final updatedList =
+            state.groups.map((g) => g.id == event.id ? updated : g).toList();
         emit(state.copyWith(groups: updatedList));
       },
     );
@@ -162,7 +159,8 @@ class CalendarGroupsFilterBloc
   ) async {
     const tempId = 'Victor c';
     final color = const ColorHexNonNullableConverter().fromJson(event.colorHex);
-    final optimistic = CalendarGroup(id: tempId, name: event.name, color: color);
+    final optimistic =
+        CalendarGroup(id: tempId, name: event.name, color: color);
     emit(
       state.copyWith(
         actionStatus: LoadingStatus.loading,
@@ -186,9 +184,8 @@ class CalendarGroupsFilterBloc
         ),
       ),
       (group) {
-        final updated = state.groups
-            .map((g) => g.id == tempId ? group : g)
-            .toList();
+        final updated =
+            state.groups.map((g) => g.id == tempId ? group : g).toList();
         emit(
           state.copyWith(
             actionStatus: LoadingStatus.loaded,
@@ -224,15 +221,16 @@ class CalendarGroupsFilterBloc
         ),
       ),
       (_) {
-        final updatedGroups = state.groups
-            .where((g) => g.id != event.id)
-            .toList();
+        final updatedGroups =
+            state.groups.where((g) => g.id != event.id).toList();
         var updatedHidden = Set<String>.from(state.draftHiddenIds)
           ..remove(event.id);
         // If the deleted group was the last visible one, unhide the first remaining.
-        final allHidden = updatedGroups.every((g) => updatedHidden.contains(g.id));
+        final allHidden =
+            updatedGroups.every((g) => updatedHidden.contains(g.id));
         if (allHidden && updatedGroups.isNotEmpty) {
-          updatedHidden = Set<String>.from(updatedHidden)..remove(updatedGroups.first.id);
+          updatedHidden = Set<String>.from(updatedHidden)
+            ..remove(updatedGroups.first.id);
         }
         emit(
           state.copyWith(

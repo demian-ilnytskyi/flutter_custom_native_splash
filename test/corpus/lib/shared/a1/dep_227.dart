@@ -24,7 +24,8 @@ abstract class StatsRepository {
     int? pageSize,
   });
 
-  Future<Either<Failure, TrackingModel>> getTrackingRouteDetail({required String routeUuid});
+  Future<Either<Failure, TrackingModel>> getTrackingRouteDetail(
+      {required String routeUuid});
 
   Future<Either<Failure, TrackingModel>> createTracking({
     required double totalDistance,

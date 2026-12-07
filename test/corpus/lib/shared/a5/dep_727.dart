@@ -26,20 +26,18 @@ class MonthGridDayNumber extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appThemeExt;
     final textTheme = Theme.of(context).textTheme;
-    final fg =
-        color ??
+    final fg = color ??
         (!inMonth
             ? theme.textSecondary.withValues(alpha: 0.35)
             : isToday
-            ? theme.surface
-            : theme.textPrimary);
+                ? theme.surface
+                : theme.textPrimary);
 
     return Text(
       '$day',
       style: textTheme.labelSmall?.copyWith(
         color: fg,
-        fontWeight:
-            fontWeight ??
+        fontWeight: fontWeight ??
             (isToday && inMonth ? FontWeight.w700 : FontWeight.w500),
         fontSize: fontSize ?? defaultFontSize,
         height: 1,

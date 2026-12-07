@@ -31,12 +31,14 @@ class SheetSelectorDragGhost extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final sheet = state.sheets.where((entry) => entry.id == sheetId).firstOrNull;
+        final sheet =
+            state.sheets.where((entry) => entry.id == sheetId).firstOrNull;
         if (sheet == null) return const SizedBox.shrink();
 
         final scrollBox =
             scrollContentKey.currentContext?.findRenderObject() as RenderBox?;
-        final layerBox = layerKey.currentContext?.findRenderObject() as RenderBox?;
+        final layerBox =
+            layerKey.currentContext?.findRenderObject() as RenderBox?;
         final topLeft = DashboardWidgetLayoutUtils.mapLocalBetweenBoxes(
           fromBox: scrollBox,
           toBox: layerBox,

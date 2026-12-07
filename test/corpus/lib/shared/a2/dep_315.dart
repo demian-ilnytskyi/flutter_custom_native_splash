@@ -84,13 +84,13 @@ class _ChatsBodyState extends State<ChatsBody> {
                     },
                     onFilter: (item) {
                       context.read<ChatsBloc>().add(
-                        ChatsEvent.filterChats(item),
-                      );
+                            ChatsEvent.filterChats(item),
+                          );
                     },
                     onSort: () {
                       context.read<ChatsBloc>().add(
-                        const ChatsEvent.toggleSort(),
-                      );
+                            const ChatsEvent.toggleSort(),
+                          );
                     },
                   ),
                 ),
@@ -118,11 +118,8 @@ class _ChatsBodyState extends State<ChatsBody> {
                     ),
                   ),
                 ),
-                BlocSelector<
-                  SubscriptionWatcherBloc,
-                  SubscriptionWatcherState,
-                  bool
-                >(
+                BlocSelector<SubscriptionWatcherBloc, SubscriptionWatcherState,
+                    bool>(
                   selector: (state) {
                     return state.subscription.isPaid;
                   },
@@ -134,15 +131,14 @@ class _ChatsBodyState extends State<ChatsBody> {
                       );
                     }
                     return SliverList.builder(
-                      itemCount:
-                          state.chats.length +
+                      itemCount: state.chats.length +
                           (state.status.isError
                               ? 0
                               : (state.hasMore
-                                    ? state.chats.isEmpty
-                                          ? 12
-                                          : 6
-                                    : 0)),
+                                  ? state.chats.isEmpty
+                                      ? 12
+                                      : 6
+                                  : 0)),
                       itemBuilder: (context, index) {
                         if (index >= state.chats.length) {
                           final key = ValueKey(
@@ -182,8 +178,8 @@ class _ChatsBodyState extends State<ChatsBody> {
                           onDismissed: (direction) {
                             if (chat.id == null) return;
                             context.read<ChatsBloc>().add(
-                              ChatsEvent.deleteChat(chatId: chat.id!),
-                            );
+                                  ChatsEvent.deleteChat(chatId: chat.id!),
+                                );
                           },
                           child: ChatItemWidget(
                             key: ValueKey(chat.id),
@@ -195,21 +191,21 @@ class _ChatsBodyState extends State<ChatsBody> {
                                     if (chat.id == null) return;
                                     final chatBloc = context.read<ChatsBloc>()
                                       ..add(ChatsEvent.chatOpen(chat.id!));
-                                    final result = await context
-                                        .pushNamed<bool>(
-                                          AppRoutes.chatMessages.name,
-                                          queryParameters: {
-                                            UrlParameters.isSendEnable:
-                                                (chat.chatStatus ==
-                                                        ChatStatus.normal)
-                                                    .toString(),
-                                          },
-                                          pathParameters: {
-                                            UrlParameters.chatId: chat.id
+                                    final result =
+                                        await context.pushNamed<bool>(
+                                      AppRoutes.chatMessages.name,
+                                      queryParameters: {
+                                        UrlParameters.isSendEnable:
+                                            (chat.chatStatus ==
+                                                    ChatStatus.normal)
                                                 .toString(),
-                                          },
-                                          extra: context.read<ChatsBloc>(),
-                                        );
+                                      },
+                                      pathParameters: {
+                                        UrlParameters.chatId:
+                                            chat.id.toString(),
+                                      },
+                                      extra: context.read<ChatsBloc>(),
+                                    );
                                     if (result ?? false) {
                                       chatBloc.add(
                                         ChatsEvent.removeChat(chatId: chat.id!),

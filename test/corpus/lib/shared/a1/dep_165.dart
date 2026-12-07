@@ -17,7 +17,8 @@ class IndustryDistanceBadge extends StatelessWidget {
         ),
         child: Text(
           distance,
-          style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textSecondary),
+          style: AppTextStyles.bodyXSMedium
+              .copyWith(color: AppColors.textSecondary),
         ),
       );
 }

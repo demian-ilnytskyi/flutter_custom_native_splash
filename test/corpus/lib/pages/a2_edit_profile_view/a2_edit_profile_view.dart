@@ -35,34 +35,29 @@ class EditProfileScreen extends StatelessWidget {
               },
             ),
             Expanded(
-              child:
-                  BlocSelector<
-                    EditProfileBloc,
-                    EditProfileState,
-                    ({String? name, bool isLoading})
-                  >(
-                    selector: (state) => (
-                      name: state.originalProfile?.firstName,
-                      isLoading: state.loadingStatus.isLoading,
+              child: BlocSelector<EditProfileBloc, EditProfileState,
+                  ({String? name, bool isLoading})>(
+                selector: (state) => (
+                  name: state.originalProfile?.firstName,
+                  isLoading: state.loadingStatus.isLoading,
+                ),
+                builder: (context, state) {
+                  return SkeletonizerWidget(
+                    isLoading: state.isLoading,
+                    child: AppText(
+                      state.name ?? context.l10n.anonymous,
+                      style: TextStyles.font22w500,
+                      textColor: appColorBlack,
+                      textAlign: TextAlign.center,
                     ),
-                    builder: (context, state) {
-                      return SkeletonizerWidget(
-                        isLoading: state.isLoading,
-                        child: AppText(
-                          state.name ?? context.l10n.anonymous,
-                          style: TextStyles.font22w500,
-                          textColor: appColorBlack,
-                          textAlign: TextAlign.center,
-                        ),
-                      );
-                    },
-                  ),
+                  );
+                },
+              ),
             ),
             BlocBuilder<NetworkCubit, NetworkState>(
               builder: (context, networkState) {
                 return BlocSelector<EditProfileBloc, EditProfileState, bool?>(
-                  selector: (state) =>
-                      networkState.status.isOffline ||
+                  selector: (state) => networkState.status.isOffline ||
                           state.loadingStatus.isLoading
                       ? null
                       : state.status.isSending,
@@ -74,12 +69,13 @@ class EditProfileScreen extends StatelessWidget {
                           ? null
                           : () {
                               context.read<EditProfileBloc>().add(
-                                const EditProfileEvent.submitted(),
-                              );
+                                    const EditProfileEvent.submitted(),
+                                  );
                               context.read<LocationAutocompleteBloc>().add(
-                                // ignore: lines_longer_than_80_chars
-                                const LocationAutocompleteEvent.checkValidation(),
-                              );
+                                    // ignore: lines_longer_than_80_chars
+                                    const LocationAutocompleteEvent
+                                        .checkValidation(),
+                                  );
                             },
                       text: context.l10n.done,
                     ),

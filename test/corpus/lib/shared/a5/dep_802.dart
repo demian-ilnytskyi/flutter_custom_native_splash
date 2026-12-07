@@ -22,89 +22,82 @@ class InAppNotificationBody extends StatelessWidget {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) return;
         context.read<UserNotificationsBloc>().add(
-          const UserNotificationsEvent.readNotification(),
-        );
+              const UserNotificationsEvent.readNotification(),
+            );
       },
-      child:
-          BlocSelector<
-            UserNotificationsBloc,
-            UserNotificationsState,
-            NotificationModel?
-          >(
-            selector: (state) => state.currentNotification,
-            builder: (context, notification) {
-              if (notification == null) return const SizedBox.shrink();
+      child: BlocSelector<UserNotificationsBloc, UserNotificationsState,
+          NotificationModel?>(
+        selector: (state) => state.currentNotification,
+        builder: (context, notification) {
+          if (notification == null) return const SizedBox.shrink();
 
-              final type = notification.type;
+          final type = notification.type;
 
-              return BlocBuilder<TimeZoneCubit, TimeZoneState>(
-                builder: (context, timeZoneState) {
-                  return BlocSelector<
-                    UserWatcherBloc,
-                    UserWatcherState,
-                    UserSetting
-                  >(
-                    selector: (state) => state.userSetting,
-                    builder: (context, userSetting) {
-                      return ConstrainedBox(
-                        constraints: const BoxConstraints(minWidth: 477),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+          return BlocBuilder<TimeZoneCubit, TimeZoneState>(
+            builder: (context, timeZoneState) {
+              return BlocSelector<UserWatcherBloc, UserWatcherState,
+                  UserSetting>(
+                selector: (state) => state.userSetting,
+                builder: (context, userSetting) {
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 477),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
                             children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      _getTitle(context, notification),
-                                      style: theme.textTheme.bodyLarge
-                                          ?.copyWith(color: appTheme.mainText),
-                                    ),
-                                  ),
-                                  NotificationTrailingContent(
-                                    notification: notification,
-                                    userSetting: userSetting,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              switch (type) {
-                                NotificationType.calendarDailyOverview =>
-                                  DailyOverviewContent(
-                                    notification: notification,
-                                    userSetting: userSetting,
-                                    timeZoneState: timeZoneState,
-                                    initRoute: initRoute,
-                                  ),
-                                NotificationType.tasksDailyOverview =>
-                                  TasksDailyOverviewContent(
-                                    notification: notification,
-                                    userSetting: userSetting,
-                                    initRoute: initRoute,
-                                  ),
-                                NotificationType.systemUpdates =>
-                                  SystemUpdateContent(
-                                    notification: notification,
-                                  ),
-                                _ => UpcomingEventContent(
-                                  notification: notification,
-                                  userSetting: userSetting,
-                                  timeZoneState: timeZoneState,
+                              Expanded(
+                                child: Text(
+                                  _getTitle(context, notification),
+                                  style: theme.textTheme.bodyLarge
+                                      ?.copyWith(color: appTheme.mainText),
                                 ),
-                              },
-                              const SizedBox(height: 8),
-                              NotificationButtons(notification: notification),
+                              ),
+                              NotificationTrailingContent(
+                                notification: notification,
+                                userSetting: userSetting,
+                              ),
                             ],
                           ),
-                        ),
-                      );
-                    },
+                          const SizedBox(height: 8),
+                          switch (type) {
+                            NotificationType.calendarDailyOverview =>
+                              DailyOverviewContent(
+                                notification: notification,
+                                userSetting: userSetting,
+                                timeZoneState: timeZoneState,
+                                initRoute: initRoute,
+                              ),
+                            NotificationType.tasksDailyOverview =>
+                              TasksDailyOverviewContent(
+                                notification: notification,
+                                userSetting: userSetting,
+                                initRoute: initRoute,
+                              ),
+                            NotificationType.systemUpdates =>
+                              SystemUpdateContent(
+                                notification: notification,
+                              ),
+                            _ => UpcomingEventContent(
+                                notification: notification,
+                                userSetting: userSetting,
+                                timeZoneState: timeZoneState,
+                              ),
+                          },
+                          const SizedBox(height: 8),
+                          NotificationButtons(notification: notification),
+                        ],
+                      ),
+                    ),
                   );
                 },
               );
             },
-          ),
+          );
+        },
+      ),
     );
   }
 

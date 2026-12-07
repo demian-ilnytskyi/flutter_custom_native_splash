@@ -16,7 +16,9 @@ enum HomeNavigationEnum {
     bool hasAdminAccess = false,
     bool hasIndustryData = false,
   }) {
-    if (hasIndustryData && FlavorConfig.currentFlavor != Flavor.lesarcs && !FlavorConfig.isMultiResort) {
+    if (hasIndustryData &&
+        FlavorConfig.currentFlavor != Flavor.lesarcs &&
+        !FlavorConfig.isMultiResort) {
       return const [
         HomeNavigationEnum.map,
         HomeNavigationEnum.directions,

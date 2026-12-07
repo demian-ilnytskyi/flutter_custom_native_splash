@@ -51,8 +51,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backgroundValue = background ?? newappcolor;
-    final textStyleValue =
-        textStyle ??
+    final textStyleValue = textStyle ??
         TextStyles.font16w600Height15.copyWith(
           color: textColor ?? appColorWhite,
         );
@@ -90,8 +89,7 @@ class AppButton extends StatelessWidget {
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius:
-                customBorderRadius ??
+            borderRadius: customBorderRadius ??
                 BorderRadiusGeometry.all(
                   Radius.circular(borderRadius ?? 200.r),
                 ),

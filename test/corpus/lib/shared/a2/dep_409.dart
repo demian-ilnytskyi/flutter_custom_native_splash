@@ -9,22 +9,22 @@ class AuthenticationState extends Equatable {
   });
 
   const AuthenticationState.unknown()
-    : this._(status: AuthenticationStatus.unauthenticated);
+      : this._(status: AuthenticationStatus.unauthenticated);
 
   const AuthenticationState.tutorialFinished()
-    : this._(status: AuthenticationStatus.accountSetUp);
+      : this._(status: AuthenticationStatus.accountSetUp);
 
   const AuthenticationState.tutorial()
-    : this._(status: AuthenticationStatus.tutorial);
+      : this._(status: AuthenticationStatus.tutorial);
 
   const AuthenticationState.authenticated()
-    : this._(status: AuthenticationStatus.authenticated);
+      : this._(status: AuthenticationStatus.authenticated);
 
   const AuthenticationState.unverifiedEmail()
-    : this._(status: AuthenticationStatus.unverifiedEmail);
+      : this._(status: AuthenticationStatus.unverifiedEmail);
 
   const AuthenticationState.setingUp()
-    : this._(status: AuthenticationStatus.accountSetUp);
+      : this._(status: AuthenticationStatus.accountSetUp);
 
   const AuthenticationState.failure({
     required SomeFailure failure,
@@ -34,11 +34,11 @@ class AuthenticationState extends Equatable {
   const AuthenticationState.setLoading({
     required AuthenticationStatus previousStatus,
   }) : this._(
-         status: previousStatus,
-         failure: null,
-         isLoading: true,
-         deleting: false,
-       );
+          status: previousStatus,
+          failure: null,
+          isLoading: true,
+          deleting: false,
+        );
 
   const AuthenticationState.setDeleting({
     required bool deleting,

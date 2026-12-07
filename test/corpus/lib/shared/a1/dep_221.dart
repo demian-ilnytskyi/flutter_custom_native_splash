@@ -98,12 +98,14 @@ class DialogQueue {
     }
 
     final completer = Completer<T?>();
-    _queue.add(_QueuedDialog<T>(
-      context: context,
-      show: show,
-      completer: completer,
-      tag: tag,
-    ),);
+    _queue.add(
+      _QueuedDialog<T>(
+        context: context,
+        show: show,
+        completer: completer,
+        tag: tag,
+      ),
+    );
     return completer.future;
   }
 

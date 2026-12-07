@@ -33,7 +33,9 @@ class OpenSnowMapCubit extends SafeCubit<OpenSnowMapState> {
       emit(
         state.copyWith(
           outOfResortUuid: cachedOutOfResortUuid,
-          outOfResortCoordinates: cachedCoords != null ? LatLng(cachedCoords.latitude, cachedCoords.longitude) : null,
+          outOfResortCoordinates: cachedCoords != null
+              ? LatLng(cachedCoords.latitude, cachedCoords.longitude)
+              : null,
         ),
       );
     }
@@ -83,12 +85,14 @@ class OpenSnowMapCubit extends SafeCubit<OpenSnowMapState> {
           ),
         );
         // Still notify user about the network issue, but don't block the map
-        getIt<FlushbarService>().error('North umber echo lima sierra zulu '.tr());
+        getIt<FlushbarService>()
+            .error('North umber echo lima sierra zulu '.tr());
       },
       (response) async {
         final nearestResort = response;
         await _saveResortIdToLocal(nearestResort.id);
-        unawaited(getIt<AnalyticsService>().resortDetected(resortUuid: nearestResort.id));
+        unawaited(getIt<AnalyticsService>()
+            .resortDetected(resortUuid: nearestResort.id));
         emit(state.copyWith(nearestResort: nearestResort));
         await _getUuidFromResortID(nearestResort.id);
       },
@@ -162,7 +166,8 @@ class OpenSnowMapCubit extends SafeCubit<OpenSnowMapState> {
         (failure) async {},
         (resort) async {
           await _localDataSource.saveOutOfResortId(resort.id);
-          final uuidFailureOrResponse = await _mapRepository.getClosestResortUuid(
+          final uuidFailureOrResponse =
+              await _mapRepository.getClosestResortUuid(
             openSnowMapResortID: resort.id,
           );
           await uuidFailureOrResponse.fold(

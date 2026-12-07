@@ -47,8 +47,8 @@ class _LikesBodyState extends State<LikesBody> {
       child: RefreshIndicator(
         onRefresh: () async {
           context.read<LikesWatcherBloc>().add(
-            const LikesWatcherEvent.loadLikes(refresh: true),
-          );
+                const LikesWatcherEvent.loadLikes(refresh: true),
+              );
           await Future<void>.delayed(Config.refereshDuration);
         },
         child: BlocBuilder<LikesWatcherBloc, LikesWatcherState>(
@@ -77,13 +77,13 @@ class _LikesBodyState extends State<LikesBody> {
                     },
                     onFilter: (item) {
                       context.read<LikesWatcherBloc>().add(
-                        LikesWatcherEvent.filterLikes(item),
-                      );
+                            LikesWatcherEvent.filterLikes(item),
+                          );
                     },
                     onSort: () {
                       context.read<LikesWatcherBloc>().add(
-                        const LikesWatcherEvent.toggleSort(),
-                      );
+                            const LikesWatcherEvent.toggleSort(),
+                          );
                     },
                   ),
                 ),
@@ -102,15 +102,14 @@ class _LikesBodyState extends State<LikesBody> {
                         mainAxisSpacing: 4.h,
                         childAspectRatio: 0.7,
                       ),
-                      itemCount:
-                          state.profiles.length +
+                      itemCount: state.profiles.length +
                           (state.status.isError
                               ? 0
                               : (state.hasMore
-                                    ? state.profiles.isEmpty
-                                          ? 12
-                                          : 4
-                                    : 0)),
+                                  ? state.profiles.isEmpty
+                                      ? 12
+                                      : 4
+                                  : 0)),
                       itemBuilder: (context, index) {
                         if (index >= state.profiles.length) {
                           final key = ValueKey(
@@ -135,8 +134,8 @@ class _LikesBodyState extends State<LikesBody> {
                               profile.firstName ?? context.l10n.anonymous,
                           match: profile.match,
                           onBlocked: () => context.read<LikesWatcherBloc>().add(
-                            LikesWatcherEvent.removeProfile(profile.id),
-                          ),
+                                LikesWatcherEvent.removeProfile(profile.id),
+                              ),
                         );
                       },
                     ),
@@ -148,8 +147,8 @@ class _LikesBodyState extends State<LikesBody> {
                     child: TryAgainWidget(
                       onPressed: () {
                         context.read<LikesWatcherBloc>().add(
-                          const LikesWatcherEvent.loadLikes(),
-                        );
+                              const LikesWatcherEvent.loadLikes(),
+                            );
                       },
                       failure: state.failure,
                       title: context.l10n.couldntLoadPartnerForYou,

@@ -27,8 +27,7 @@ class PercentageBar extends StatelessWidget {
       children: [
         Text(
           '${percent.round()}%',
-          style:
-              textStyle ??
+          style: textStyle ??
               TextStyles.font12w600.copyWith(color: textColor, height: 1.2),
           textAlign: TextAlign.center,
         ),
@@ -81,8 +80,7 @@ class ScoreCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final clamped = score.clamp(0.0, 100.0);
-    final textShadowValue =
-        textShadow ??
+    final textShadowValue = textShadow ??
         [
           Shadow(
             blurRadius: 4,
@@ -176,12 +174,9 @@ class _ScorePainter extends CustomPainter {
       ..strokeWidth = strokeWidth;
 
     final glowPaint = Paint()
-      ..color = progressColor
-          .withValues(alpha: 0.4) // softer color
+      ..color = progressColor.withValues(alpha: 0.4) // softer color
       ..style = PaintingStyle.stroke
-      ..strokeWidth =
-          strokeWidth +
-          6 // wider for glow effect
+      ..strokeWidth = strokeWidth + 6 // wider for glow effect
       ..maskFilter = const MaskFilter.blur(
         BlurStyle.normal,
         6,

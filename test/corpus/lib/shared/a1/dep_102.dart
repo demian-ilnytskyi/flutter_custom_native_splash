@@ -86,7 +86,9 @@ class OnboardingCubit extends SafeCubit<OnboardingState> {
     }
     emit(
       state.copyWith(
-        status: step == OnboardingStep.done ? OnboardingStatus.done : OnboardingStatus.progress,
+        status: step == OnboardingStep.done
+            ? OnboardingStatus.done
+            : OnboardingStatus.progress,
         index: state.index + 1,
       ),
     );
@@ -100,13 +102,15 @@ class OnboardingCubit extends SafeCubit<OnboardingState> {
   void onSelectSkillLevel(SkillLevel level, bool value) {
     final skillLevelsMapCopy = Map<SkillLevel, bool>.from(state.skillLevelsMap);
     skillLevelsMapCopy[level] = value;
-    emit(state.copyWith(status: OnboardingStatus.progress, skillLevelsMap: skillLevelsMapCopy));
+    emit(state.copyWith(
+        status: OnboardingStatus.progress, skillLevelsMap: skillLevelsMapCopy));
   }
 
   void onSelectLiftType(LiftTypes type, bool value) {
     final liftTypesMapCopy = Map<LiftTypes, bool>.from(state.liftTypesMap);
     liftTypesMapCopy[type] = value;
-    emit(state.copyWith(status: OnboardingStatus.progress, liftTypesMap: liftTypesMapCopy));
+    emit(state.copyWith(
+        status: OnboardingStatus.progress, liftTypesMap: liftTypesMapCopy));
   }
 
   List<String> _buildSelectedLiftUuids() {
@@ -131,7 +135,8 @@ class OnboardingCubit extends SafeCubit<OnboardingState> {
         return false;
       },
       (userSettings) {
-        final updatedDetails = _userDetailsCubit.state.copyWith(userSettings: userSettings);
+        final updatedDetails =
+            _userDetailsCubit.state.copyWith(userSettings: userSettings);
         _userDetailsCubit.setUserDetails(updatedDetails);
         return true;
       },

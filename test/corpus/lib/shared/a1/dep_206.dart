@@ -40,7 +40,9 @@ class DeleteAccountState extends Equatable {
       DeleteAccountState(
         status: status ?? this.status,
         errorMessage: errorMessage ?? this.errorMessage,
-        deleteConfirmationCheck: deleteConfirmationCheck ?? this.deleteConfirmationCheck,
-        deleteDataConfirmationCheck: deleteDataConfirmationCheck ?? this.deleteDataConfirmationCheck,
+        deleteConfirmationCheck:
+            deleteConfirmationCheck ?? this.deleteConfirmationCheck,
+        deleteDataConfirmationCheck:
+            deleteDataConfirmationCheck ?? this.deleteDataConfirmationCheck,
       );
 }

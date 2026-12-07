@@ -52,8 +52,8 @@ class SheetSelectorHeader extends StatelessWidget {
         radius: DashboardConstants.stickerSearchFieldRadius,
         hintColor: theme.textSecondary,
         onChanged: (value) => context.read<SheetSelectorBloc>().add(
-          SheetSelectorEvent.search(value),
-        ),
+              SheetSelectorEvent.search(value),
+            ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 4),
         prefixIcon: Transform.translate(
           offset: const Offset(0, -1),
@@ -82,10 +82,8 @@ class SheetSelectorHeader extends StatelessWidget {
           labelStyle: labelStyle,
           onTap: () {
             if (onCreateSheet == null) return;
-            final isPremium = context
-                .read<SubscriptionWatcherBloc>()
-                .state
-                .isPremium;
+            final isPremium =
+                context.read<SubscriptionWatcherBloc>().state.isPremium;
 
             if (!isPremium && allSheets.length >= 3) {
               context.pushNamed(AppRoutes.paywall.name);
@@ -101,10 +99,8 @@ class SheetSelectorHeader extends StatelessWidget {
           labelStyle: labelStyle,
           onTap: () {
             if (onCreateFolder == null) return;
-            final isPremium = context
-                .read<SubscriptionWatcherBloc>()
-                .state
-                .isPremium;
+            final isPremium =
+                context.read<SubscriptionWatcherBloc>().state.isPremium;
 
             if (!isPremium) {
               context.pushNamed(AppRoutes.paywall.name);
@@ -129,11 +125,9 @@ class SheetSelectorHeader extends StatelessWidget {
       builder: (context, appVersion) {
         // Overlay uses full screen width with 16px padding on each side
         // (see SheetSelectorOverlay).
-        final contentWidth =
-            MediaQuery.sizeOf(context).width -
+        final contentWidth = MediaQuery.sizeOf(context).width -
             DashboardConstants.sheetSelectorOverlayHorizontalPadding * 2;
-        final useScrollableToolbar =
-            !appVersion.isDesk &&
+        final useScrollableToolbar = !appVersion.isDesk &&
             (appVersion == AppVersionEnum.mobile ||
                 contentWidth <
                     DashboardConstants.sheetSelectorHeaderScrollBelowWidth);

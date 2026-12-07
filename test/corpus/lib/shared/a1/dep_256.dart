@@ -33,7 +33,9 @@ class _RouteHistoryDetailPageState extends State<RouteHistoryDetailPage> {
   @override
   void initState() {
     super.initState();
-    context.read<RouteHistoryCubit>().getRouteHistoryDetail(routeUuid: widget.routeUuid);
+    context
+        .read<RouteHistoryCubit>()
+        .getRouteHistoryDetail(routeUuid: widget.routeUuid);
   }
 
   void _clearSelectedDetail(BuildContext context) {
@@ -54,7 +56,9 @@ class _RouteHistoryDetailPageState extends State<RouteHistoryDetailPage> {
         ..selectDestinationForRerun(destinationPoint);
       Navigator.of(context).pop();
     } else {
-      context.read<FlushbarCubit>().error('Jade river bravo india papa whisk'.tr());
+      context
+          .read<FlushbarCubit>()
+          .error('Jade river bravo india papa whisk'.tr());
     }
   }
 
@@ -82,7 +86,8 @@ class _RouteHistoryDetailPageState extends State<RouteHistoryDetailPage> {
                           Stack(
                             children: [
                               BlocBuilder<RouteHistoryCubit, RouteHistoryState>(
-                                builder: (context, state) => RouteDetailBackgroundView(
+                                builder: (context, state) =>
+                                    RouteDetailBackgroundView(
                                   imageUrl: state.selectedRoute?.image ?? '',
                                   successfulLoad: state.status.isSuccess,
                                 ),
@@ -94,11 +99,15 @@ class _RouteHistoryDetailPageState extends State<RouteHistoryDetailPage> {
                                       child: CircularProgressIndicator(),
                                     );
                                   }
-                                  if (state.status.isSuccess && state.selectedRoute != null) {
+                                  if (state.status.isSuccess &&
+                                      state.selectedRoute != null) {
                                     final model = state.selectedRoute!;
                                     return Padding(
-                                      padding:
-                                          EdgeInsets.fromLTRB(16.0, (ScreenUtil().screenWidth) / 3 * 1.5, 16.0, 0.0),
+                                      padding: EdgeInsets.fromLTRB(
+                                          16.0,
+                                          (ScreenUtil().screenWidth) / 3 * 1.5,
+                                          16.0,
+                                          0.0),
                                       child: _DataCard(model: model),
                                     );
                                   }
@@ -121,7 +130,8 @@ class _RouteHistoryDetailPageState extends State<RouteHistoryDetailPage> {
                     padding: const EdgeInsets.all(16.0),
                     child: PrimaryButton(
                       buttonText: 'Dune linen slate char'.tr(),
-                      onTap: () => _reRunRoute(context, state.selectedRoute?.routeData.destinationPoint),
+                      onTap: () => _reRunRoute(context,
+                          state.selectedRoute?.routeData.destinationPoint),
                     ),
                   ),
                 ),
@@ -174,7 +184,10 @@ class _DataCard extends StatelessWidget {
                             const SizedBox(width: 8.0),
                             Text(
                               getResortName(),
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
                                     color: AppColors.grey09,
                                   ),
                             ),
@@ -195,7 +208,8 @@ class _DataCard extends StatelessWidget {
                     width: 1.0,
                     decoration: BoxDecoration(
                       color: AppColors.grey08,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(1.0)),
+                      borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(1.0)),
                     ),
                   ),
                   Row(
@@ -274,7 +288,8 @@ class _DataCard extends StatelessWidget {
                         child: StatsItem(
                           icon: 'assets/a1_stats_details_page_67.svg',
                           label: 'Alpha hotel oscar victor ce'.tr(),
-                          value: '${model.averageSpeed.toStringAsFixed(2)} km/h',
+                          value:
+                              '${model.averageSpeed.toStringAsFixed(2)} km/h',
                         ),
                       ),
                       const SizedBox(width: 16.0),

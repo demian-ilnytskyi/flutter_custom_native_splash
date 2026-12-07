@@ -29,7 +29,8 @@ class SubscriptionRepository {
         _item12RemoteConfigProvider = item12RemoteConfigProvider,
         _appStateProvider = appStateProvider,
         _clock = clock ?? DateTime.now {
-    _subscriptionLevelController = StreamController<SubscriptionLevel>.broadcast(
+    _subscriptionLevelController =
+        StreamController<SubscriptionLevel>.broadcast(
       onListen: _onStreamListen,
       onCancel: _onStreamCancel,
     );
@@ -53,9 +54,11 @@ class SubscriptionRepository {
   StreamSubscription<AppState>? _appStateSubscription;
   bool _isCheckingDelay = false;
 
-  DateTime _subscriptionDelayDate = SubscriptionConfig.defaultSubscriptionDelayDate;
+  DateTime _subscriptionDelayDate =
+      SubscriptionConfig.defaultSubscriptionDelayDate;
   List<String> _skipDelayEmails = const [];
-  int _delayCheckIntervalMinutes = SubscriptionConfig.defaultSubscriptionDelayCheckIntervalMinutes;
+  int _delayCheckIntervalMinutes =
+      SubscriptionConfig.defaultSubscriptionDelayCheckIntervalMinutes;
 
   late StreamController<SubscriptionLevel> _subscriptionLevelController;
   StreamSubscription<UserDetails?>? _userSubscription;
@@ -80,10 +83,12 @@ class SubscriptionRepository {
       SubscriptionConfig.skipDelayEmailsKey,
     );
     if (skipList.isEmpty) {
-      skipList = _item12RemoteConfigProvider.getStringList(RemoteConfigConstants.skipSubscriptionDelay);
+      skipList = _item12RemoteConfigProvider
+          .getStringList(RemoteConfigConstants.skipSubscriptionDelay);
     }
     if (skipList.isEmpty) {
-      skipList = _item12RemoteConfigProvider.getStringList(RemoteConfigConstants.skipDelayEmails);
+      skipList = _item12RemoteConfigProvider
+          .getStringList(RemoteConfigConstants.skipDelayEmails);
     }
     _skipDelayEmails = skipList;
 
@@ -110,7 +115,8 @@ class SubscriptionRepository {
       );
     }
     if (interval <= 0) {
-      interval = SubscriptionConfig.defaultSubscriptionDelayCheckIntervalMinutes;
+      interval =
+          SubscriptionConfig.defaultSubscriptionDelayCheckIntervalMinutes;
     }
     final oldInterval = _delayCheckIntervalMinutes;
     _delayCheckIntervalMinutes = interval;
@@ -133,7 +139,8 @@ class SubscriptionRepository {
     _delayCheckTimer = null;
     if (FlavorConfig.skipsSubscription) return;
     final interval = Duration(minutes: _delayCheckIntervalMinutes);
-    _delayCheckTimer = Timer.periodic(interval, (_) => unawaited(checkSubscriptionDelay()));
+    _delayCheckTimer =
+        Timer.periodic(interval, (_) => unawaited(checkSubscriptionDelay()));
   }
 
   /// Rechecks whether the subscription delay is active and whether the subscription
@@ -208,7 +215,8 @@ class SubscriptionRepository {
   }
 
   static const _subscriptionLevelKey = 'Tango amber haven pear';
-  static const _subscriptionEmailsWhiteListKey = RemoteConfigConstants.subscriptionEmailsWhiteList;
+  static const _subscriptionEmailsWhiteListKey =
+      RemoteConfigConstants.subscriptionEmailsWhiteList;
 
   SubscriptionLevel get currentLevel {
     if (_isFreeAccess || isDelayActive) return SubscriptionLevel.paid;
@@ -219,7 +227,8 @@ class SubscriptionRepository {
     return SubscriptionLevel.fromString(saved);
   }
 
-  Stream<SubscriptionLevel> get subscriptionStatusStream => _subscriptionLevelController.stream;
+  Stream<SubscriptionLevel> get subscriptionStatusStream =>
+      _subscriptionLevelController.stream;
 
   DateTime? _expiresDate;
   DateTime? get currentExpiresDate => _expiresDate;
@@ -239,7 +248,8 @@ class SubscriptionRepository {
         _subscriptionEmailsWhiteListKey,
       );
       final userEmail = user.email.toLowerCase().trim();
-      if (remoteEmails.contains(userEmail) || SubscriptionConfig.whitelistEmails.contains(userEmail)) {
+      if (remoteEmails.contains(userEmail) ||
+          SubscriptionConfig.whitelistEmails.contains(userEmail)) {
         _isWhiteList = true;
         _updateSubscription(SubscriptionLevel.paid, user: user);
         _completeFirstPurchaseValue();
@@ -253,7 +263,8 @@ class SubscriptionRepository {
       _completeFirstPurchaseValue();
       _scheduleDelayExpirationTimer(user: user);
     } else {
-      _updateSubscription(_latestPurchaseLevel ?? SubscriptionLevel.none, user: user);
+      _updateSubscription(_latestPurchaseLevel ?? SubscriptionLevel.none,
+          user: user);
       _completeFirstPurchaseValue();
     }
   }
@@ -264,7 +275,8 @@ class SubscriptionRepository {
     if (!_subscriptionDelayDate.isAfter(now)) return;
     final diff = _subscriptionDelayDate.difference(now);
     if (!diff.isNegative && diff <= const Duration(hours: 24)) {
-      _delayTimer = Timer(diff + const Duration(seconds: 1), checkSubscriptionDelay);
+      _delayTimer =
+          Timer(diff + const Duration(seconds: 1), checkSubscriptionDelay);
     }
   }
 
@@ -304,7 +316,8 @@ class SubscriptionRepository {
           _cancelPurchaseTracking();
 
           // Listen to Firestore purchase stream (server-validated)
-          _purchaseSubscription ??= _appSubscriptionRepository.purchase(userId).listen(
+          _purchaseSubscription ??=
+              _appSubscriptionRepository.purchase(userId).listen(
             (purchase) {
               if (_isWhiteList) {
                 _completeFirstPurchaseValue();
@@ -312,12 +325,13 @@ class SubscriptionRepository {
               }
 
               SubscriptionLevel? lastSubscription;
-              final sortedSubscriptions = purchase.subscriptions.entries.toList()
-                ..sort(
-                  (a, b) => b.value.purchaseDate.compareTo(
-                    a.value.purchaseDate,
-                  ),
-                );
+              final sortedSubscriptions =
+                  purchase.subscriptions.entries.toList()
+                    ..sort(
+                      (a, b) => b.value.purchaseDate.compareTo(
+                        a.value.purchaseDate,
+                      ),
+                    );
 
               for (final entry in sortedSubscriptions) {
                 final subscription = entry.value;
@@ -359,7 +373,8 @@ class SubscriptionRepository {
           _updateSubscription(SubscriptionLevel.none, user: null);
         }
       },
-      onError: (Object error, StackTrace stack) => _subscriptionLevelController.addError(error, stack),
+      onError: (Object error, StackTrace stack) =>
+          _subscriptionLevelController.addError(error, stack),
     );
 
     _subscriptionLevelController.add(currentLevel);
@@ -383,11 +398,13 @@ class SubscriptionRepository {
         _timer?.cancel();
         final difference = localDate.difference(now);
 
-        final isLessThan12Hours = !difference.isNegative && difference <= const Duration(hours: 12);
+        final isLessThan12Hours =
+            !difference.isNegative && difference <= const Duration(hours: 12);
         if (isLessThan12Hours) {
           _timer = Timer(difference + const Duration(minutes: 5), () {
             final now = _clock().toLocal();
-            final expiry = _lastSubscription?.dateValue.toLocal() ?? _expiresDate?.toLocal();
+            final expiry = _lastSubscription?.dateValue.toLocal() ??
+                _expiresDate?.toLocal();
             if (expiry == null || now.isAfter(expiry)) {
               final subscriptionResult = _addSubscriptionLevel(
                 level: level,
@@ -417,7 +434,8 @@ class SubscriptionRepository {
   }
 
   void _updateSubscription(SubscriptionLevel? level, {UserDetails? user}) {
-    final activeForUser = isDelayActiveForUser(user ?? _authRepository.currentUser);
+    final activeForUser =
+        isDelayActiveForUser(user ?? _authRepository.currentUser);
     final SubscriptionLevel value;
     if (_isWhiteList || activeForUser) {
       value = SubscriptionLevel.paid;

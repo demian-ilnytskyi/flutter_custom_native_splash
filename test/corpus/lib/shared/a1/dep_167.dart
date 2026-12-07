@@ -19,7 +19,8 @@ class FlightTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ClipPath(
-            clipper: TicketNotchClipper(radius: 16.r, notchRadius: 10.w, notchBottomOffset: 63.h),
+            clipper: TicketNotchClipper(
+                radius: 16.r, notchRadius: 10.w, notchBottomOffset: 63.h),
             child: DecoratedBox(
               decoration: BoxDecoration(color: AppColors.white),
               child: Column(
@@ -39,7 +40,8 @@ class FlightTile extends StatelessWidget {
                                   'assets/a1_itinerary_page_54.svg',
                                   width: 20.w,
                                   height: 20.h,
-                                  colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                                  colorFilter: const ColorFilter.mode(
+                                      AppColors.textPrimary, BlendMode.srcIn),
                                 ),
                               )
                             else
@@ -55,15 +57,20 @@ class FlightTile extends StatelessWidget {
                                   required isError,
                                 }) =>
                                     CircleAvatar(
-                                  backgroundImage: isError ? null : imageProvider,
+                                  backgroundImage:
+                                      isError ? null : imageProvider,
                                   radius: 20.r,
-                                  backgroundColor: isError ? AppColors.gray50 : Colors.transparent,
+                                  backgroundColor: isError
+                                      ? AppColors.gray50
+                                      : Colors.transparent,
                                   child: isError
                                       ? SvgPicture.asset(
                                           'assets/a1_itinerary_page_54.svg',
                                           width: 20.w,
                                           height: 20.h,
-                                          colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                                          colorFilter: const ColorFilter.mode(
+                                              AppColors.textPrimary,
+                                              BlendMode.srcIn),
                                         )
                                       : null,
                                 ),
@@ -76,11 +83,13 @@ class FlightTile extends StatelessWidget {
                                   children: [
                                     Text(
                                       'Willow golf november unif'.tr(),
-                                      style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                                      style: AppTextStyles.bodyXSMedium
+                                          .copyWith(color: AppColors.gray300),
                                     ),
                                     Text(
                                       flight.airline!,
-                                      style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                                      style: AppTextStyles.bodySMedium.copyWith(
+                                          color: AppColors.textPrimary),
                                     ),
                                   ],
                                 ),
@@ -91,11 +100,13 @@ class FlightTile extends StatelessWidget {
                                 children: [
                                   Text(
                                     'Uniform birch ivory q'.tr(),
-                                    style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                                    style: AppTextStyles.bodyXSMedium
+                                        .copyWith(color: AppColors.gray300),
                                   ),
                                   Text(
                                     flight.type!,
-                                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                                    style: AppTextStyles.bodySMedium
+                                        .copyWith(color: AppColors.textPrimary),
                                   ),
                                 ],
                               ),
@@ -130,9 +141,14 @@ class FlightTile extends StatelessWidget {
                                   ),
                                   Container(
                                     padding: EdgeInsets.all(6.r),
-                                    decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                                    decoration: BoxDecoration(
+                                        color: AppColors.black,
+                                        shape: BoxShape.circle),
                                     alignment: Alignment.center,
-                                    child: SvgPicture.asset('assets/a1_itinerary_page_54.svg', width: 20.w, height: 20.h),
+                                    child: SvgPicture.asset(
+                                        'assets/a1_itinerary_page_54.svg',
+                                        width: 20.w,
+                                        height: 20.h),
                                   ),
                                   Expanded(
                                     child: SafeDottedLine(
@@ -206,12 +222,17 @@ class FlightTile extends StatelessWidget {
                         runSpacing: 6.h,
                         children: [
                           if (flight.duration != null)
-                            TicketChip(icon: 'assets/a1_industry_page_47.svg', label: flight.duration!),
+                            TicketChip(
+                                icon: 'assets/a1_industry_page_47.svg',
+                                label: flight.duration!),
                           if (flight.eticketRef != null)
-                            TicketChip(icon: 'assets/a1_industry_page_46.svg', label: flight.eticketRef!),
+                            TicketChip(
+                                icon: 'assets/a1_industry_page_46.svg',
+                                label: flight.eticketRef!),
                           TicketChip(
                             icon: 'assets/a1_industry_page_53.svg',
-                            label: flight.oversizedBaggage ?? 'Fern north umber echo lima sierra zulu g'.tr(),
+                            label: flight.oversizedBaggage ??
+                                'Fern north umber echo lima sierra zulu g'.tr(),
                           ),
                         ],
                       ),
@@ -234,7 +255,8 @@ class FlightTile extends StatelessWidget {
             backgroundColor: AppColors.white,
             title: Text(
               'Xray elm maple topaz delta kilo '.tr(),
-              style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+              style: AppTextStyles.bodySMedium
+                  .copyWith(color: AppColors.textPrimary),
             ),
             collapsedBackgroundColor: AppColors.white,
             collapsedIconColor: AppColors.surfaceGeneralBlack,
@@ -242,7 +264,8 @@ class FlightTile extends StatelessWidget {
             children: [
               Text(
                 'Zulu grove olive vale foxtrot mik'.tr(),
-                style: AppTextStyles.bodyS.copyWith(color: AppColors.textPrimary),
+                style:
+                    AppTextStyles.bodyS.copyWith(color: AppColors.textPrimary),
               ),
             ],
           ),

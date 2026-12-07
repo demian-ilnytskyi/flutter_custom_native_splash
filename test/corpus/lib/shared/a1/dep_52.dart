@@ -15,7 +15,9 @@ part 'empty_stub.dart';
 class NotificationsManagerCubit extends SafeCubit<NotificationsManagerState> {
   NotificationsManagerCubit() : super(const NotificationsManagerState()) {
     _pathSubscription = _pathRepository.pathData.listen(_handleNotification);
-    _readyCompleter.future.timeout(const Duration(seconds: 10), onTimeout: () {}).then((_) {
+    _readyCompleter.future
+        .timeout(const Duration(seconds: 10), onTimeout: () {})
+        .then((_) {
       final currentPath = _pathRepository.getCurrentPath;
       if (currentPath != null) {
         _handleNotification(currentPath);
@@ -52,7 +54,8 @@ class NotificationsManagerCubit extends SafeCubit<NotificationsManagerState> {
   }
 
   void _handleNotification(BaseNotificationModel notification) {
-    getIt<AnalyticsService>().pushNotificationOpened(type: notification.type.name);
+    getIt<AnalyticsService>()
+        .pushNotificationOpened(type: notification.type.name);
     emit(state.copyWith(notification: notification));
   }
 

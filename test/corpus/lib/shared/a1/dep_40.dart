@@ -40,7 +40,9 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
         readOnly: widget.readOnly,
         suffixIcon: IconButton(
           icon: Icon(
-            hide ? Icons.remove_red_eye_outlined : Icons.visibility_off_outlined,
+            hide
+                ? Icons.remove_red_eye_outlined
+                : Icons.visibility_off_outlined,
             color: AppColors.graphicNeutral,
           ),
           style: ButtonStyle(

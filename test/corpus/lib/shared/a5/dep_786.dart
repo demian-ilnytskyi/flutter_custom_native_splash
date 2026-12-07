@@ -53,8 +53,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Align(
               alignment: Alignment.topCenter,
               child: Row(
-                children:
-                    children ??
+                children: children ??
                     [
                       if (backButton != null)
                         backButton
@@ -67,8 +66,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                           child: Text(
                             title!,
                             textAlign: TextAlign.center,
-                            style:
-                                titleStyle ??
+                            style: titleStyle ??
                                 Theme.of(context).textTheme.titleMedium,
                           ),
                         )

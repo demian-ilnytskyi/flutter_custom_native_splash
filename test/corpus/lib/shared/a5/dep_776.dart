@@ -19,12 +19,12 @@ class DashboardWidgetSlotTile extends StatelessWidget {
     this.onResizePanEnd,
     this.dragWrapper,
     super.key,
-  }) : size = slot.size,
-       isEmpty = slot.isEmpty,
-       type = slot.type,
-       smallCalendarVariant = slot.calendarSmallVariant,
-       showBorder = false,
-       showEmptyLabel = true;
+  })  : size = slot.size,
+        isEmpty = slot.isEmpty,
+        type = slot.type,
+        smallCalendarVariant = slot.calendarSmallVariant,
+        showBorder = false,
+        showEmptyLabel = true;
 
   const DashboardWidgetSlotTile.preview({
     required this.size,
@@ -33,16 +33,16 @@ class DashboardWidgetSlotTile extends StatelessWidget {
     this.showBorder = false,
     this.onTap,
     super.key,
-  }) : isEmpty = false,
-       showEmptyLabel = true,
-       contentTapsEnabled = false,
-       showRemoveButton = false,
-       onRemove = null,
-       resizeCorners = const [],
-       onResizePanStart = null,
-       onResizePanUpdate = null,
-       onResizePanEnd = null,
-       dragWrapper = null;
+  })  : isEmpty = false,
+        showEmptyLabel = true,
+        contentTapsEnabled = false,
+        showRemoveButton = false,
+        onRemove = null,
+        resizeCorners = const [],
+        onResizePanStart = null,
+        onResizePanUpdate = null,
+        onResizePanEnd = null,
+        dragWrapper = null;
 
   const DashboardWidgetSlotTile.empty({
     required this.size,
@@ -50,17 +50,17 @@ class DashboardWidgetSlotTile extends StatelessWidget {
     this.showEmptyLabel = true,
     this.onTap,
     super.key,
-  }) : isEmpty = true,
-       type = null,
-       smallCalendarVariant = DashboardCalendarSmallVariant.events,
-       contentTapsEnabled = false,
-       showRemoveButton = false,
-       onRemove = null,
-       resizeCorners = const [],
-       onResizePanStart = null,
-       onResizePanUpdate = null,
-       onResizePanEnd = null,
-       dragWrapper = null;
+  })  : isEmpty = true,
+        type = null,
+        smallCalendarVariant = DashboardCalendarSmallVariant.events,
+        contentTapsEnabled = false,
+        showRemoveButton = false,
+        onRemove = null,
+        resizeCorners = const [],
+        onResizePanStart = null,
+        onResizePanUpdate = null,
+        onResizePanEnd = null,
+        dragWrapper = null;
 
   final DashboardWidgetSize size;
   final bool isEmpty;
@@ -141,37 +141,35 @@ class DashboardWidgetSlotTile extends StatelessWidget {
   Widget _buildResizeCorner(DashboardWidgetResizeCorner corner) {
     final positioned = switch (corner) {
       DashboardWidgetResizeCorner.bottomRight => Positioned(
-        bottom: -2,
-        right: -2,
-        child: DashboardWidgetSlotResizeHandle(
-          corner: corner,
-          onPanStart: onResizePanStart == null
-              ? null
-              : (global) => onResizePanStart!(corner, global),
-          onPanUpdate: onResizePanUpdate == null
-              ? null
-              : (global) => onResizePanUpdate!(corner, global),
-          onPanEnd: onResizePanEnd == null
-              ? null
-              : () => onResizePanEnd!(corner),
+          bottom: -2,
+          right: -2,
+          child: DashboardWidgetSlotResizeHandle(
+            corner: corner,
+            onPanStart: onResizePanStart == null
+                ? null
+                : (global) => onResizePanStart!(corner, global),
+            onPanUpdate: onResizePanUpdate == null
+                ? null
+                : (global) => onResizePanUpdate!(corner, global),
+            onPanEnd:
+                onResizePanEnd == null ? null : () => onResizePanEnd!(corner),
+          ),
         ),
-      ),
       DashboardWidgetResizeCorner.topLeft => Positioned(
-        top: -2,
-        left: -2,
-        child: DashboardWidgetSlotResizeHandle(
-          corner: corner,
-          onPanStart: onResizePanStart == null
-              ? null
-              : (global) => onResizePanStart!(corner, global),
-          onPanUpdate: onResizePanUpdate == null
-              ? null
-              : (global) => onResizePanUpdate!(corner, global),
-          onPanEnd: onResizePanEnd == null
-              ? null
-              : () => onResizePanEnd!(corner),
+          top: -2,
+          left: -2,
+          child: DashboardWidgetSlotResizeHandle(
+            corner: corner,
+            onPanStart: onResizePanStart == null
+                ? null
+                : (global) => onResizePanStart!(corner, global),
+            onPanUpdate: onResizePanUpdate == null
+                ? null
+                : (global) => onResizePanUpdate!(corner, global),
+            onPanEnd:
+                onResizePanEnd == null ? null : () => onResizePanEnd!(corner),
+          ),
         ),
-      ),
     };
 
     return positioned;

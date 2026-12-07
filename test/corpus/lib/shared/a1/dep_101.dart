@@ -37,7 +37,8 @@ class EditProfileState extends Equatable {
   final String? phoneNumbeText;
   final XFile? image;
   final String? textFieldError;
-  String get completePhone => '+${selectedCountry.dialCode}${phoneNumber?.number ?? ''}';
+  String get completePhone =>
+      '+${selectedCountry.dialCode}${phoneNumber?.number ?? ''}';
 
   ProgressButtonStateEnum get buttonState {
     if (status.isInProgress) {
@@ -47,7 +48,8 @@ class EditProfileState extends Equatable {
       return ProgressButtonStateEnum.normal;
     }
 
-    if ((textFieldError?.isNotEmpty ?? false) || (phoneNumber == null || phoneNumber!.number.isEmpty)) {
+    if ((textFieldError?.isNotEmpty ?? false) ||
+        (phoneNumber == null || phoneNumber!.number.isEmpty)) {
       return ProgressButtonStateEnum.frozen;
     }
     return ProgressButtonStateEnum.normal;

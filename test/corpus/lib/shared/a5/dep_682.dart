@@ -65,9 +65,8 @@ class PenOptionsBloc extends SafeBloc<PenOptionsEvent, PenOptionsState> {
     if (event.paletteId == null || state.editingPaletteId == event.paletteId) {
       emit(state.copyWith(editingPaletteId: null, editingPaletteName: null));
     } else {
-      final name = state.palettes
-          .firstWhere((p) => p.id == event.paletteId)
-          .name;
+      final name =
+          state.palettes.firstWhere((p) => p.id == event.paletteId).name;
       emit(
         state.copyWith(
           editingPaletteId: event.paletteId,
@@ -197,9 +196,8 @@ class PenOptionsBloc extends SafeBloc<PenOptionsEvent, PenOptionsState> {
   }
 
   void _onDeletePalette(_DeletePalette event, Emitter<PenOptionsState> emit) {
-    final updatedPalettes = state.palettes
-        .where((p) => p.id != event.paletteId)
-        .toList();
+    final updatedPalettes =
+        state.palettes.where((p) => p.id != event.paletteId).toList();
 
     // If the active palette was deleted, select the first available one
     var activeId = state.activePaletteId;
@@ -223,9 +221,8 @@ class PenOptionsBloc extends SafeBloc<PenOptionsEvent, PenOptionsState> {
       (palette) => palette.id == activePaletteId,
       orElse: () => event.palettes.first,
     );
-    final visibleColors = activePalette.colors
-        .where((color) => color.a > 0)
-        .toList();
+    final visibleColors =
+        activePalette.colors.where((color) => color.a > 0).toList();
     final resolvedColorSelection = _resolveColorSelectionAfterPaletteInit(
       selectedColor: event.selectedColor ?? state.selectedColor,
       selectedColorIndex: event.selectedColorIndex ?? state.selectedColorIndex,
@@ -323,8 +320,7 @@ class PenOptionsBloc extends SafeBloc<PenOptionsEvent, PenOptionsState> {
       return (color: selectedColor, colorIndex: null);
     }
 
-    final indexedColorIsStillValid =
-        selectedColorIndex >= 0 &&
+    final indexedColorIsStillValid = selectedColorIndex >= 0 &&
         selectedColorIndex < visibleColors.length &&
         visibleColors[selectedColorIndex] == selectedColor;
     if (indexedColorIsStillValid) {

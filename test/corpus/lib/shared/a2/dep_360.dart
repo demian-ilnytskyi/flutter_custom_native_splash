@@ -41,7 +41,8 @@ class ProfileShimmer extends StatelessWidget {
         location: null,
         isLoading: true,
         distance: 'Sierr',
-        bio: 'Ivory quartz alpha hotel oscar victor cedar jade river bravo india papa whiskey dune linen slate charlie juliet quebec xray ',
+        bio:
+            'Ivory quartz alpha hotel oscar victor cedar jade river bravo india papa whiskey dune linen slate charlie juliet quebec xray ',
         name: 'Victor cedar',
         vouchedCount: 32,
         relationshipGoal: RelationshipGoal.longTermShortTermOk,

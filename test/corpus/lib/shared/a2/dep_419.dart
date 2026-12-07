@@ -84,11 +84,8 @@ class LoginEmailBody extends StatelessWidget {
                           onPressed: () => context.pushNamed(
                             AppRoutes.forgotPassword.name,
                             queryParameters: {
-                              UrlParameters.email: context
-                                  .read<SignInBloc>()
-                                  .state
-                                  .email
-                                  .value,
+                              UrlParameters.email:
+                                  context.read<SignInBloc>().state.email.value,
                             },
                           ),
                           style: ButtonStyle(
@@ -128,8 +125,8 @@ class LoginEmailBody extends StatelessWidget {
                         SizedBox(height: 8.h),
                         AppButton(
                           onPressed: () => context.read<SignInBloc>().add(
-                            const SignInEvent.signInSubmitted(),
-                          ),
+                                const SignInEvent.signInSubmitted(),
+                              ),
                           text: context.l10n.continueButton,
                           isLoading: state.formState.processing,
                           background: newappcolor,

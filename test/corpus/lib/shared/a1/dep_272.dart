@@ -23,7 +23,8 @@ class StatsListTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -34,14 +35,22 @@ class StatsListTile extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8.0),
                         child: DecoratedBox(
-                          decoration: BoxDecoration(border: Border.all(color: AppColors.grey08)),
+                          decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.grey08)),
                           child: SizedBox(
                             width: 120.0,
                             height: 120.0,
                             child: route.image != null
-                                ? NetworkImageWidget(imageUrl: route.image, fit: BoxFit.cover, width: 120, height: 120)
+                                ? NetworkImageWidget(
+                                    imageUrl: route.image,
+                                    fit: BoxFit.cover,
+                                    width: 120,
+                                    height: 120)
                                 : Center(
-                                    child: Icon(Icons.image_not_supported_outlined, color: AppColors.grey08, size: 48.0),
+                                    child: Icon(
+                                        Icons.image_not_supported_outlined,
+                                        color: AppColors.grey08,
+                                        size: 48.0),
                                   ),
                           ),
                         ),
@@ -56,7 +65,10 @@ class StatsListTile extends StatelessWidget {
                             if (route.createdAt != null) ...[
                               Text(
                                 route.createdAt!.toFormattedString(),
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
                                       color: AppColors.grey09,
                                     ),
                               ),
@@ -92,7 +104,7 @@ class StatsListTile extends StatelessWidget {
                           value: _getDistance(route.totalDistance),
                         ),
                       ),
-                     Padding(
+                      Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         child: VerticalDivider(
                           width: 1.0,
@@ -105,7 +117,7 @@ class StatsListTile extends StatelessWidget {
                           value: '${route.totalDescent.toStringAsFixed(0)} m',
                         ),
                       ),
-                     Padding(
+                      Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         child: VerticalDivider(
                           width: 1.0,
@@ -115,7 +127,8 @@ class StatsListTile extends StatelessWidget {
                       Expanded(
                         child: _StatsRowItem(
                           title: 'Alpha hotel oscar victor cedar j'.tr(),
-                          value: '${route.averageSpeed.toStringAsFixed(1)} km/h',
+                          value:
+                              '${route.averageSpeed.toStringAsFixed(1)} km/h',
                         ),
                       ),
                     ],

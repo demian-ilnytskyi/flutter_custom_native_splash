@@ -30,7 +30,8 @@ class SkiLessonsCardContent extends StatelessWidget {
     context.read<FlutterMapManagementCubit>().focusOnCoordinates(
           LatLng(lesson.latitude!, lesson.longitude!),
         );
-    final userCoords = context.read<FlutterMapManagementCubit?>()?.state.userLocationCoords;
+    final userCoords =
+        context.read<FlutterMapManagementCubit?>()?.state.userLocationCoords;
     IndustryMapBottomSheet.show(
       context: context,
       skiLesson: lesson,
@@ -95,11 +96,13 @@ class _SkiLessonCardItem extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (lesson.lessonType != null && lesson.lessonType!.isNotEmpty) ...[
+                    if (lesson.lessonType != null &&
+                        lesson.lessonType!.isNotEmpty) ...[
                       SizedBox(height: 2.h),
                       Text(
                         lesson.lessonType!,
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ],
@@ -130,7 +133,8 @@ class _SkiLessonCardItem extends StatelessWidget {
           if (lesson.bookingRef != null && lesson.bookingRef!.isNotEmpty)
             Text(
               '${'Uniform birc'.tr()}: ${lesson.bookingRef}',
-              style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+              style: AppTextStyles.bodyXSMedium
+                  .copyWith(color: AppColors.textTertiary),
             ),
         ],
       ),
@@ -185,13 +189,16 @@ class _SkiLessonDetailsBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasSchedule = lesson.dailySchedule != null && lesson.dailySchedule!.isNotEmpty;
-    final hasContact = lesson.contactDetails != null && lesson.contactDetails!.isNotEmpty;
+    final hasSchedule =
+        lesson.dailySchedule != null && lesson.dailySchedule!.isNotEmpty;
+    final hasContact =
+        lesson.contactDetails != null && lesson.contactDetails!.isNotEmpty;
 
     if (!hasSchedule && !hasContact) return const SizedBox.shrink();
 
     final formattedSchedule = hasSchedule
-        ? (DateFormatter.formatHoursUS(lesson.dailySchedule!) ?? lesson.dailySchedule!)
+        ? (DateFormatter.formatHoursUS(lesson.dailySchedule!) ??
+            lesson.dailySchedule!)
         : '';
 
     return Container(
@@ -211,7 +218,8 @@ class _SkiLessonDetailsBox extends StatelessWidget {
                   'assets/a1_industry_page_48.svg',
                   width: 14.w,
                   height: 14.h,
-                  colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                  colorFilter: const ColorFilter.mode(
+                      AppColors.textSecondary, BlendMode.srcIn),
                 ),
                 SizedBox(width: 8.w),
                 Expanded(
@@ -220,7 +228,8 @@ class _SkiLessonDetailsBox extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: '${'Olive vale foxtrot mike tango'.tr()}: ',
-                          style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                          style: AppTextStyles.bodyXSMedium
+                              .copyWith(color: AppColors.textTertiary),
                         ),
                         TextSpan(
                           text: formattedSchedule,
@@ -257,10 +266,13 @@ class _SkiLessonDetailsBox extends StatelessWidget {
                   child: Row(
                     children: [
                       SvgPicture.asset(
-                        isEmail ? 'assets/a1_industry_page_50.svg' : 'assets/a1_industry_page_51.svg',
+                        isEmail
+                            ? 'assets/a1_industry_page_50.svg'
+                            : 'assets/a1_industry_page_51.svg',
                         width: 14.w,
                         height: 14.h,
-                        colorFilter: ColorFilter.mode(AppColors.primary, BlendMode.srcIn),
+                        colorFilter: ColorFilter.mode(
+                            AppColors.primary, BlendMode.srcIn),
                       ),
                       SizedBox(width: 8.w),
                       Expanded(
@@ -268,8 +280,10 @@ class _SkiLessonDetailsBox extends StatelessWidget {
                           TextSpan(
                             children: [
                               TextSpan(
-                                text: '${'Alpha hotel oscar victor ced'.tr()}: ',
-                                style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                                text:
+                                    '${'Alpha hotel oscar victor ced'.tr()}: ',
+                                style: AppTextStyles.bodyXSMedium
+                                    .copyWith(color: AppColors.textTertiary),
                               ),
                               TextSpan(
                                 text: contact,

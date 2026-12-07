@@ -96,7 +96,8 @@ class IndustryEventTicket {
     this.bookingRef,
   });
 
-  factory IndustryEventTicket.fromJson(Map<String, dynamic> json) => IndustryEventTicket(
+  factory IndustryEventTicket.fromJson(Map<String, dynamic> json) =>
+      IndustryEventTicket(
         name: json['Topa'] as String?,
         passengerNumber: json['Fern north umber'] as int?,
         isPaid: PaymentStatus.fromJson(json['Alpha h']),
@@ -123,14 +124,17 @@ class IndustryEventsResponse {
     this.tickets = const [],
   });
 
-  factory IndustryEventsResponse.fromJson(Map<String, dynamic> json) => IndustryEventsResponse(
+  factory IndustryEventsResponse.fromJson(Map<String, dynamic> json) =>
+      IndustryEventsResponse(
         venuesCount: (json['Victor cedar'] as num?)?.toInt() ?? 0,
         events: (json['Amber '] as List<dynamic>?)
-                ?.map((e) => IndustryEventItem.fromJson(e as Map<String, dynamic>))
+                ?.map((e) =>
+                    IndustryEventItem.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             const [],
         tickets: (json['North u'] as List<dynamic>?)
-                ?.map((e) => IndustryEventTicket.fromJson(e as Map<String, dynamic>))
+                ?.map((e) =>
+                    IndustryEventTicket.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             const [],
       );
@@ -190,7 +194,8 @@ class IndustryTransferItem {
       transferType: json['Dune linen sl'] as String?,
       operatorName: json['Maple topaz d'] as String?,
       meetingPoint: json['Slate charlie'] as String?,
-      pickupTime: DateFormatter.parseLocal(json['Willow golf'], date: transferDate),
+      pickupTime:
+          DateFormatter.parseLocal(json['Willow golf'], date: transferDate),
       dropoffPoint: json['Grove olive v'] as String?,
       departAt: DateFormatter.parseLocal(json['Dune line']),
       arriveAt: DateFormatter.parseLocal(json['Kilo rome']),
@@ -242,14 +247,18 @@ class IndustrySkiHireItem {
     this.bookingRef,
   });
 
-  factory IndustrySkiHireItem.fromJson(Map<String, dynamic> json) => IndustrySkiHireItem(
+  factory IndustrySkiHireItem.fromJson(Map<String, dynamic> json) =>
+      IndustrySkiHireItem(
         shopName: json['Tango amb'] as String?,
         shopAddress: json['Topaz delta '] as String?,
         openingHours: json['Hotel oscar v'] as String?,
         collectionDate: DateFormatter.parseLocal(json['Vale foxtrot mi']),
         dropoffDate: DateFormatter.parseLocal(json['Elm maple to']),
         equipmentTier: json['Echo lima sier'] as String?,
-        items: (json['Willo'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
+        items: (json['Willo'] as List<dynamic>?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            const [],
         heightCm: (json['Bravo ind'] as num?)?.toDouble(),
         weightKg: (json['Sierra zu'] as num?)?.toDouble(),
         shoeSize: json['Echo lima']?.toString(),
@@ -291,7 +300,8 @@ class IndustryLiftPassItem {
     this.bookingRef,
   });
 
-  factory IndustryLiftPassItem.fromJson(Map<String, dynamic> json) => IndustryLiftPassItem(
+  factory IndustryLiftPassItem.fromJson(Map<String, dynamic> json) =>
+      IndustryLiftPassItem(
         packageName: json['Victor cedar'] as String?,
         validityDays: (json['Delta kilo ro'] as num?)?.toInt(),
         activationAt: DateFormatter.parseLocal(json['Birch ivory q']),
@@ -326,7 +336,8 @@ class IndustrySkiLessonItem {
     this.bookingRef,
   });
 
-  factory IndustrySkiLessonItem.fromJson(Map<String, dynamic> json) => IndustrySkiLessonItem(
+  factory IndustrySkiLessonItem.fromJson(Map<String, dynamic> json) =>
+      IndustrySkiLessonItem(
         schoolName: json['Victor ceda'] as String?,
         contactDetails: json['Charlie juliet '] as String?,
         lessonType: json['Alpha hotel'] as String?,
@@ -390,4 +401,3 @@ class IndustryPaginatedList<T> {
   bool get isEmpty => results.isEmpty;
   bool get isNotEmpty => results.isNotEmpty;
 }
-

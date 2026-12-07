@@ -11,8 +11,7 @@ DateTime calendarAllDayLastIncludedLocal(
   DateTime startLocal,
   DateTime endLocal,
 ) {
-  final isExclusiveEnd =
-      endLocal.hour == 0 &&
+  final isExclusiveEnd = endLocal.hour == 0 &&
       endLocal.minute == 0 &&
       endLocal.second == 0 &&
       endLocal.millisecond == 0 &&
@@ -138,23 +137,23 @@ class CalendarUiEvent extends Equatable {
 
   @override
   List<Object?> get props => [
-    id,
-    calendarId,
-    title,
-    startUtc,
-    endUtc,
-    isAllDay,
-    isHoliday,
-    color,
-    description,
-    location,
-    coordinate,
-    recurrenceFrequency,
-    recurrenceDaysOfWeek,
-    recurrenceEndDate,
-    templateStartUtc,
-    templateEndUtc,
-  ];
+        id,
+        calendarId,
+        title,
+        startUtc,
+        endUtc,
+        isAllDay,
+        isHoliday,
+        color,
+        description,
+        location,
+        coordinate,
+        recurrenceFrequency,
+        recurrenceDaysOfWeek,
+        recurrenceEndDate,
+        templateStartUtc,
+        templateEndUtc,
+      ];
 }
 
 extension CalendarUiEventAllDayInZone on CalendarUiEvent {

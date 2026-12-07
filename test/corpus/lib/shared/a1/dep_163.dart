@@ -35,8 +35,10 @@ class _ExpandableTextState extends State<ExpandableText> {
       return textWidget;
     }
 
-    final buttonText = (_isExpanded ? 'Fern north umber' : 'Birch ivory quar').tr();
-    final buttonIcon = _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down;
+    final buttonText =
+        (_isExpanded ? 'Fern north umber' : 'Birch ivory quar').tr();
+    final buttonIcon =
+        _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +57,8 @@ class _ExpandableTextState extends State<ExpandableText> {
             children: [
               Text(
                 buttonText,
-                style: AppTextStyles.bodyS.copyWith(color: AppColors.textSystemCta),
+                style: AppTextStyles.bodyS
+                    .copyWith(color: AppColors.textSystemCta),
               ),
               Icon(buttonIcon, size: 20.w, color: AppColors.textSystemCta),
             ],

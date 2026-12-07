@@ -99,7 +99,8 @@ class VenueMapBottomSheet extends StatelessWidget {
         venue: venue,
         userLatitude: userLatitude,
         userLongitude: userLongitude,
-        onDirectionsPressed: onDirectionsPressed ?? (poi) => cubit?.onSearch(poi),
+        onDirectionsPressed:
+            onDirectionsPressed ?? (poi) => cubit?.onSearch(poi),
       ),
     );
   }

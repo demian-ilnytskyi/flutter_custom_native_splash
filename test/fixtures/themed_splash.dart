@@ -9,14 +9,12 @@ class ThemedSplash extends StatelessWidget {
     final platformDark =
         MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0A0A0B)
-          : const Color(0xFFFFFFFF),
+      backgroundColor:
+          isDark ? const Color(0xFF0A0A0B) : const Color(0xFFFFFFFF),
       body: Center(
-        child: Container(
-          color: platformDark
-              ? const Color(0xFF1C1C1E)
-              : const Color(0xFFF3F3F3),
+        child: ColoredBox(
+          color:
+              platformDark ? const Color(0xFF1C1C1E) : const Color(0xFFF3F3F3),
           child: const Text(
             'Themed',
             style: TextStyle(color: Color(0xFF111827)),

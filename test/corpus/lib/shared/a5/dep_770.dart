@@ -12,8 +12,8 @@ class WidgetSelectionOverlay extends StatelessWidget {
 
   void _dismissSelection(BuildContext context) {
     context.read<DashboardWidgetsBloc>().add(
-      const DashboardWidgetsEvent.clearTargetSlot(),
-    );
+          const DashboardWidgetsEvent.clearTargetSlot(),
+        );
     context.read<WidgetsSidebarCubit>().dismissSelection();
   }
 
@@ -24,8 +24,8 @@ class WidgetSelectionOverlay extends StatelessWidget {
       builder: (context, isOpen) {
         final sidebarWidth =
             DashboardWidgetLayoutUtils.resolveWidgetSelectionSidebarWidth(
-              context,
-            );
+          context,
+        );
 
         return Stack(
           fit: StackFit.expand,

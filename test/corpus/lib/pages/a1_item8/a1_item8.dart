@@ -42,7 +42,8 @@ class _SplashPageView extends StatelessWidget {
     if (isPaid) {
       Navigator.of(context).pushReplacement(TabsPage.route());
     } else {
-      Navigator.of(context).pushReplacement(SubscriptionScreen.route(isGated: true));
+      Navigator.of(context)
+          .pushReplacement(SubscriptionScreen.route(isGated: true));
     }
   }
 
@@ -57,7 +58,8 @@ class _SplashPageView extends StatelessWidget {
   Widget build(BuildContext context) {
     /// Precache the welcome page background image so it does not start loading when the welcome page is navigated to,
     /// creating an unwanted blink when the image is shown.
-    const ImageProvider welcomePageBackground = AssetImage('assets/a1_default_34.png');
+    const ImageProvider welcomePageBackground =
+        AssetImage('assets/a1_default_34.png');
     precacheImage(welcomePageBackground, context);
 
     return BlocListener<InitCubit, InitState>(
@@ -179,7 +181,8 @@ class _SplashBody extends StatelessWidget {
                               height: 43,
                             ),
                             Padding(
-                              padding: const EdgeInsetsGeometry.symmetric(horizontal: 43),
+                              padding: const EdgeInsetsGeometry.symmetric(
+                                  horizontal: 43),
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFD3E0EF),
@@ -191,13 +194,15 @@ class _SplashBody extends StatelessWidget {
                                   child: TweenAnimationBuilder<double>(
                                     tween: Tween<double>(begin: 0.5, end: 1),
                                     duration: const Duration(seconds: 5),
-                                    builder: (context, value, child) => FractionallySizedBox(
+                                    builder: (context, value, child) =>
+                                        FractionallySizedBox(
                                       alignment: Alignment.centerLeft,
                                       widthFactor: value,
                                       child: DecoratedBox(
                                         decoration: BoxDecoration(
                                           color: const Color(0xFF5985B5),
-                                          borderRadius: BorderRadius.circular(100.r),
+                                          borderRadius:
+                                              BorderRadius.circular(100.r),
                                         ),
                                       ),
                                     ),

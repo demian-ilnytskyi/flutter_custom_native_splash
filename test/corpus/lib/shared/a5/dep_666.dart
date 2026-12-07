@@ -51,13 +51,13 @@ class EventDetailBloc extends SafeBloc<EventDetailFormEvent, EventDetailState> {
   EventDetailBloc({
     required TimeZoneCubit timeZoneCubit,
     @factoryParam required CalendarUiEvent event,
-  }) : _timeZoneCubit = timeZoneCubit,
-       super(
-         EventDetailState.fromEvent(
-           event,
-           calendarLocation: timeZoneCubit.state.location,
-         ),
-       ) {
+  })  : _timeZoneCubit = timeZoneCubit,
+        super(
+          EventDetailState.fromEvent(
+            event,
+            calendarLocation: timeZoneCubit.state.location,
+          ),
+        ) {
     on<EventDetailTitleChanged>(
       (e, emit) => emit(state.copyWith(title: e.value)),
     );
@@ -260,9 +260,8 @@ class EventDetailBloc extends SafeBloc<EventDetailFormEvent, EventDetailState> {
       state.copyWith(
         hasEndDate: event.value,
         endDate: () => endDate,
-        endPickerMonth: endDate != null
-            ? DateTime(endDate.year, endDate.month)
-            : null,
+        endPickerMonth:
+            endDate != null ? DateTime(endDate.year, endDate.month) : null,
       ),
     );
   }
@@ -304,9 +303,8 @@ class EventDetailBloc extends SafeBloc<EventDetailFormEvent, EventDetailState> {
         state.originalEvent,
         calendarLocation: _timeZoneCubit.state.location,
         selectedColor: state.selectedColor,
-        selectedLocations: state.selectedLocations.isNotEmpty
-            ? state.selectedLocations
-            : null,
+        selectedLocations:
+            state.selectedLocations.isNotEmpty ? state.selectedLocations : null,
         selectedInvitees: state.selectedInvitees,
       ),
     );
@@ -329,8 +327,7 @@ class EventDetailBloc extends SafeBloc<EventDetailFormEvent, EventDetailState> {
       return;
     }
 
-    final scheduleChanged =
-        o.isAllDay != newEvent.isAllDay ||
+    final scheduleChanged = o.isAllDay != newEvent.isAllDay ||
         !o.startUtc.isAtSameMomentAs(newEvent.startUtc) ||
         !o.endUtc.isAtSameMomentAs(newEvent.endUtc);
     if (scheduleChanged) {
@@ -350,8 +347,7 @@ class EventDetailBloc extends SafeBloc<EventDetailFormEvent, EventDetailState> {
 
     // Same schedule: sync colour / calendar from server (e.g. calendar group colour
     // edited while this panel is open).
-    final metadataChanged =
-        o.calendarId != newEvent.calendarId ||
+    final metadataChanged = o.calendarId != newEvent.calendarId ||
         _calendarUiAccentDiffers(o.color, newEvent.color);
     if (!metadataChanged) return;
 
@@ -359,9 +355,8 @@ class EventDetailBloc extends SafeBloc<EventDetailFormEvent, EventDetailState> {
       EventDetailState.fromEvent(
         newEvent,
         calendarLocation: _timeZoneCubit.state.location,
-        selectedLocations: state.selectedLocations.isNotEmpty
-            ? state.selectedLocations
-            : null,
+        selectedLocations:
+            state.selectedLocations.isNotEmpty ? state.selectedLocations : null,
         selectedInvitees: state.selectedInvitees,
       ).copyWith(
         title: state.title,
@@ -441,9 +436,8 @@ class EventDetailBloc extends SafeBloc<EventDetailFormEvent, EventDetailState> {
       recurrenceEndDate: end,
     );
 
-    final scope = state.originalEvent.isRecurring
-        ? event.recurrenceScope
-        : null;
+    final scope =
+        state.originalEvent.isRecurring ? event.recurrenceScope : null;
     final occurrenceStartUtc = scope == RecurrenceUpdateScope.thisOnly
         ? state.originalEvent.startUtc
         : null;
@@ -543,9 +537,8 @@ CalendarUiEvent calendarUiEventDraftPreviewFromDetailState(
   EventDetailState state,
 ) {
   final saved = state.originalEvent;
-  final eventVenue = state.selectedLocations.isNotEmpty
-      ? state.selectedLocations.first
-      : null;
+  final eventVenue =
+      state.selectedLocations.isNotEmpty ? state.selectedLocations.first : null;
   final calLoc = state.calendarLocation;
   late final DateTime startUtc;
   late final DateTime endUtc;

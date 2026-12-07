@@ -5,7 +5,9 @@ import 'empty_stub.dart';
 import 'empty_stub.dart';
 
 class RatingDialogCubit extends SafeCubit<bool> {
-  RatingDialogCubit({required ScheduleNotificationsRepository scheduleNotificationsRepository})
+  RatingDialogCubit(
+      {required ScheduleNotificationsRepository
+          scheduleNotificationsRepository})
       : _scheduleNotificationsRepository = scheduleNotificationsRepository,
         super(false) {
     _init();

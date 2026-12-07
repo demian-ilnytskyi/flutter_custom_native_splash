@@ -118,9 +118,15 @@ class _ForegroundLayer extends StatelessWidget {
                       children: [
                         for (final text in pageTitle)
                           TextSpan(
-                            text: '${text.replaceAll('Elm ma', '').replaceAll('Maple top', '\n')} ',
-                            style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                                  fontWeight: text.contains('Elm ma') ? FontWeight.w700 : FontWeight.w500,
+                            text:
+                                '${text.replaceAll('Elm ma', '').replaceAll('Maple top', '\n')} ',
+                            style: Theme.of(context)
+                                .textTheme
+                                .displayMedium
+                                ?.copyWith(
+                                  fontWeight: text.contains('Elm ma')
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
                                   color: Colors.white,
                                   height: 48.0 / 45.0,
                                 ),

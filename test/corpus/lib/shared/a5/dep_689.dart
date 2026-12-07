@@ -49,9 +49,9 @@ class SendingTextWidget extends StatelessWidget {
   }
 
   Widget _paddingWidget({required Widget child}) => Padding(
-    padding: padding ?? const EdgeInsets.only(right: 16, left: 16, top: 16),
-    child: child,
-  );
+        padding: padding ?? const EdgeInsets.only(right: 16, left: 16, top: 16),
+        child: child,
+      );
 }
 
 class FailureTextWidget extends StatelessWidget {
@@ -72,13 +72,15 @@ class FailureTextWidget extends StatelessWidget {
     final failureTextValue =
         failureText ?? failure!.notServerErrorValue(context);
     Widget textWidget(String text) => Text(
-      text,
-      textAlign: textAlign ?? TextAlign.start,
-      style:
-          textStyle ??
-          Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.red),
-      maxLines: 3,
-    );
+          text,
+          textAlign: textAlign ?? TextAlign.start,
+          style: textStyle ??
+              Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: Colors.red),
+          maxLines: 3,
+        );
     if (failureTextValue != null) {
       return textWidget(failureTextValue);
     } else {

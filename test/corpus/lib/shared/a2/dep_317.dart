@@ -209,17 +209,18 @@ class _MessagePreview extends StatelessWidget {
       notEmptyMessage
           ? lastMessage!.text
           : messageStatus.isLoading
-          ? mockMessage
-          : lastMessage?.isVoiceMessage ?? false
-          ? context.l10n.voiceMessage
-          : (lastMessage?.files?.any((element) => element.type.isImage) ??
-                false)
-          ? context.l10n.photo
-          : lastMessage?.eventId != null
-          ? context.l10n.calendarEvent
-          : lastMessage != null
-          ? context.l10n.thisMessageWasDeleted
-          : context.l10n.notHaveMessageYet,
+              ? mockMessage
+              : lastMessage?.isVoiceMessage ?? false
+                  ? context.l10n.voiceMessage
+                  : (lastMessage?.files
+                              ?.any((element) => element.type.isImage) ??
+                          false)
+                      ? context.l10n.photo
+                      : lastMessage?.eventId != null
+                          ? context.l10n.calendarEvent
+                          : lastMessage != null
+                              ? context.l10n.thisMessageWasDeleted
+                              : context.l10n.notHaveMessageYet,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyles.font14w400Height1.copyWith(

@@ -44,7 +44,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<NotificationAdminCubit, NotificationAdminState>(
+  Widget build(BuildContext context) =>
+      BlocConsumer<NotificationAdminCubit, NotificationAdminState>(
         listenWhen: (previous, current) =>
             previous.formState != current.formState,
         listener: (context, state) {
@@ -88,7 +89,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'Vale foxtrot mike tango amber haven pea'.tr(args: [appName]),
+                              'Vale foxtrot mike tango amber haven pea'
+                                  .tr(args: [appName]),
                               style: AppTextStyles.bodySSemibold.copyWith(
                                 color: AppColors.textPrimary,
                               ),
@@ -127,7 +129,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'Quartz alpha hotel oscar victor cedar jade r'.tr(),
+                              'Quartz alpha hotel oscar victor cedar jade r'
+                                  .tr(),
                               style: AppTextStyles.bodySSemibold.copyWith(
                                 color: AppColors.textPrimary,
                               ),
@@ -142,10 +145,14 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                             SizedBox(height: 6.h),
                             GeneralTextField(
                               controller: _titleController,
-                              hintText: 'Sierra zulu grove olive vale foxtr'.tr(),
+                              hintText:
+                                  'Sierra zulu grove olive vale foxtr'.tr(),
                               readOnly: state.formState.isSending,
-                              showError: state.formState.isInvalid && state.title.isNotValid,
-                              errorText: state.title.isNotValid ? 'Umber echo lima sierra zulu grove o'.tr() : null,
+                              showError: state.formState.isInvalid &&
+                                  state.title.isNotValid,
+                              errorText: state.title.isNotValid
+                                  ? 'Umber echo lima sierra zulu grove o'.tr()
+                                  : null,
                               scrollPadding: EdgeInsets.only(bottom: 160.h),
                               onChanged: cubit.setTitle,
                             ),
@@ -165,24 +172,29 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                               onChanged: cubit.setBody,
                               style: AppTextStyles.bodyM,
                               decoration: InputDecoration(
-                                hintText: 'Tango amber haven pearl willow golf '.tr(),
+                                hintText:
+                                    'Tango amber haven pearl willow golf '.tr(),
                                 hintStyle: AppTextStyles.bodyM.copyWith(
                                   color: AppColors.textTertiary,
                                 ),
-                                errorText: (state.formState.isInvalid && state.body.isNotValid)
-                                    ? 'Mike tango amber haven pearl willow g'.tr()
+                                errorText: (state.formState.isInvalid &&
+                                        state.body.isNotValid)
+                                    ? 'Mike tango amber haven pearl willow g'
+                                        .tr()
                                     : null,
                                 filled: true,
                                 fillColor: AppColors.gray50,
                                 contentPadding: EdgeInsets.all(12.sp),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12.r),
-                                  borderSide: const BorderSide(color: AppColors.borderLight100),
+                                  borderSide: const BorderSide(
+                                      color: AppColors.borderLight100),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12.r),
                                   borderSide: BorderSide(
-                                    color: (state.formState.isInvalid && state.body.isNotValid)
+                                    color: (state.formState.isInvalid &&
+                                            state.body.isNotValid)
                                         ? AppColors.error
                                         : AppColors.borderLight100,
                                   ),
@@ -190,18 +202,21 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12.r),
                                   borderSide: BorderSide(
-                                    color: (state.formState.isInvalid && state.body.isNotValid)
+                                    color: (state.formState.isInvalid &&
+                                            state.body.isNotValid)
                                         ? AppColors.error
                                         : AppColors.primary,
                                   ),
                                 ),
                                 errorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12.r),
-                                  borderSide: BorderSide(color: AppColors.error),
+                                  borderSide:
+                                      BorderSide(color: AppColors.error),
                                 ),
                                 focusedErrorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12.r),
-                                  borderSide: BorderSide(color: AppColors.error),
+                                  borderSide:
+                                      BorderSide(color: AppColors.error),
                                 ),
                               ),
                             ),
@@ -234,8 +249,10 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                                 children: [
                                   Text(
                                     state.urgent
-                                        ? 'Lima sierra zulu grove olive vale foxtro'.tr()
-                                        : 'Yankee fern north umber echo lima s'.tr(),
+                                        ? 'Lima sierra zulu grove olive vale foxtro'
+                                            .tr()
+                                        : 'Yankee fern north umber echo lima s'
+                                            .tr(),
                                     style: AppTextStyles.bodySSemibold.copyWith(
                                       color: AppColors.textPrimary,
                                     ),
@@ -243,8 +260,10 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                                   SizedBox(height: 4.h),
                                   Text(
                                     state.urgent
-                                        ? 'Slate charlie juliet quebec xray elm maple top'.tr()
-                                        : 'Linen slate charlie juliet quebec xray '.tr(),
+                                        ? 'Slate charlie juliet quebec xray elm maple top'
+                                            .tr()
+                                        : 'Linen slate charlie juliet quebec xray '
+                                            .tr(),
                                     style: AppTextStyles.bodyS.copyWith(
                                       color: AppColors.textTertiary,
                                     ),
@@ -255,7 +274,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                             Switch(
                               value: state.urgent,
                               activeThumbColor: AppColors.primary,
-                              onChanged: state.isSending ? null : cubit.setUrgent,
+                              onChanged:
+                                  state.isSending ? null : cubit.setUrgent,
                             ),
                           ],
                         ),
@@ -276,7 +296,9 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                       buttonText: state.urgent
                           ? 'Tango amber haven pearl willow g'.tr()
                           : 'Oscar victor cedar jade river bravo i'.tr(),
-                      buttonState: state.isSending ? ProgressButtonStateEnum.loading : ProgressButtonStateEnum.normal,
+                      buttonState: state.isSending
+                          ? ProgressButtonStateEnum.loading
+                          : ProgressButtonStateEnum.normal,
                       onTap: state.isSending ? null : cubit.sendPush,
                     ),
                   ]),
@@ -284,7 +306,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: (Navigator.of(context).canPop() ? 120.h : 220.h) + MediaQuery.viewPaddingOf(context).bottom,
+                  height: (Navigator.of(context).canPop() ? 120.h : 220.h) +
+                      MediaQuery.viewPaddingOf(context).bottom,
                 ),
               ),
             ],
@@ -315,7 +338,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                 duration: const Duration(milliseconds: 200),
                 padding: EdgeInsets.symmetric(vertical: 10.h),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.brandUpperNav : AppColors.gray50,
+                  color:
+                      isSelected ? AppColors.brandUpperNav : AppColors.gray50,
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Column(
@@ -334,7 +358,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                     Text(
                       target.$2,
                       style: AppTextStyles.bodySMedium.copyWith(
-                        color: isSelected ? Colors.white : AppColors.textPrimary,
+                        color:
+                            isSelected ? Colors.white : AppColors.textPrimary,
                         fontSize: 11.sp,
                       ),
                       textAlign: TextAlign.center,
@@ -370,22 +395,27 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
             children: [
               Text(
                 'Pearl willow golf november uniform bi'.tr(),
-                style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.bodySMedium
+                    .copyWith(color: AppColors.textSecondary),
               ),
               TextButton(
-                onPressed: state.isSending ? null : () => _showTourPickerDialog(context, cubit),
+                onPressed: state.isSending
+                    ? null
+                    : () => _showTourPickerDialog(context, cubit),
                 style: TextButton.styleFrom(
                   backgroundColor: AppColors.brandUpperNav,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
                   'River bravo india papa whiskey dune '.tr(),
-                  style: AppTextStyles.bodySMedium.copyWith(color: Colors.white),
+                  style:
+                      AppTextStyles.bodySMedium.copyWith(color: Colors.white),
                 ),
               ),
             ],
@@ -414,9 +444,13 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                         SizedBox(height: 2.h),
                         Text(
                           'November uniform birch ivory quartz alpha '.tr(
-                            args: [selected.externalRef, selected.travelersCount.toString()],
+                            args: [
+                              selected.externalRef,
+                              selected.travelersCount.toString()
+                            ],
                           ),
-                          style: AppTextStyles.bodyS.copyWith(color: AppColors.textTertiary),
+                          style: AppTextStyles.bodyS
+                              .copyWith(color: AppColors.textTertiary),
                         ),
                       ],
                     ),
@@ -425,7 +459,9 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                     icon: const Icon(Icons.close_rounded, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: state.isSending ? null : () => cubit.selectItinerary(null),
+                    onPressed: state.isSending
+                        ? null
+                        : () => cubit.selectItinerary(null),
                   ),
                 ],
               ),
@@ -455,7 +491,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
             SizedBox(height: 6.h),
             Text(
               'Kilo romeo yankee fern north umber echo li'.tr(),
-              style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.error),
+              style:
+                  AppTextStyles.bodyXSMedium.copyWith(color: AppColors.error),
             ),
           ],
         ],
@@ -513,7 +550,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                       SizedBox(width: 10.w),
                       Expanded(
                         child: Text(
-                          'Juliet quebec xray elm maple topaz delta kilo ro'.tr(),
+                          'Juliet quebec xray elm maple topaz delta kilo ro'
+                              .tr(),
                           style: AppTextStyles.bodyLSemibold.copyWith(
                             color: AppColors.textPrimary,
                           ),
@@ -533,24 +571,31 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                   ),
                   SizedBox(height: 14.h),
                   Flexible(
-                    child: BlocBuilder<NotificationAdminCubit, NotificationAdminState>(
+                    child: BlocBuilder<NotificationAdminCubit,
+                        NotificationAdminState>(
                       builder: (_, state) {
-                        if (state.itinerariesLoading && state.itineraries.isEmpty) {
+                        if (state.itinerariesLoading &&
+                            state.itineraries.isEmpty) {
                           return Padding(
                             padding: EdgeInsets.symmetric(vertical: 32.h),
-                            child: const Center(child: CircularProgressIndicator()),
+                            child: const Center(
+                                child: CircularProgressIndicator()),
                           );
                         }
                         if (state.itineraries.isEmpty) {
                           return Container(
-                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16.w, vertical: 24.h),
                             decoration: BoxDecoration(
                               color: AppColors.gray50,
                               borderRadius: BorderRadius.circular(12.r),
                             ),
                             child: Text(
                               'Echo lima sierra zulu grove olive vale'.tr(
-                                args: [state.selectedApp?.displayName ?? 'Sierra zulu grove olive val'.tr()],
+                                args: [
+                                  state.selectedApp?.displayName ??
+                                      'Sierra zulu grove olive val'.tr()
+                                ],
                               ),
                               textAlign: TextAlign.center,
                               style: AppTextStyles.bodyM.copyWith(
@@ -571,19 +616,25 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                           },
                           child: ListView.separated(
                             shrinkWrap: true,
-                            itemCount: state.itineraries.length + (state.itinerariesHasNext ? 1 : 0),
+                            itemCount: state.itineraries.length +
+                                (state.itinerariesHasNext ? 1 : 0),
                             separatorBuilder: (_, __) => SizedBox(height: 8.h),
                             itemBuilder: (_, index) {
                               if (index == state.itineraries.length) {
                                 return Padding(
                                   padding: EdgeInsets.symmetric(vertical: 12.h),
-                                  child: const Center(child: CircularProgressIndicator()),
+                                  child: const Center(
+                                      child: CircularProgressIndicator()),
                                 );
                               }
                               final tour = state.itineraries[index];
-                              final isSelected = tour.uid == state.selectedItinerary?.uid;
+                              final isSelected =
+                                  tour.uid == state.selectedItinerary?.uid;
                               return Material(
-                                color: isSelected ? AppColors.brandUpperNav.withValues(alpha: 0.08) : AppColors.gray50,
+                                color: isSelected
+                                    ? AppColors.brandUpperNav
+                                        .withValues(alpha: 0.08)
+                                    : AppColors.gray50,
                                 borderRadius: BorderRadius.circular(12.r),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(12.r),
@@ -599,36 +650,51 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(12.r),
                                       border: Border.all(
-                                        color: isSelected ? AppColors.brandUpperNav : AppColors.borderLight100,
+                                        color: isSelected
+                                            ? AppColors.brandUpperNav
+                                            : AppColors.borderLight100,
                                       ),
                                     ),
                                     child: Row(
                                       children: [
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                tour.resortName ?? tour.externalRef,
-                                                style: AppTextStyles.bodyMMedium.copyWith(
+                                                tour.resortName ??
+                                                    tour.externalRef,
+                                                style: AppTextStyles.bodyMMedium
+                                                    .copyWith(
                                                   color: AppColors.textPrimary,
                                                 ),
                                               ),
                                               SizedBox(height: 3.h),
                                               Text(
-                                                'November uniform birch ivory quartz alpha '.tr(
-                                                  args: [tour.externalRef, tour.travelersCount.toString()],
+                                                'November uniform birch ivory quartz alpha '
+                                                    .tr(
+                                                  args: [
+                                                    tour.externalRef,
+                                                    tour.travelersCount
+                                                        .toString()
+                                                  ],
                                                 ),
-                                                style: AppTextStyles.bodyS.copyWith(
-                                                  color: AppColors.textSecondary,
+                                                style: AppTextStyles.bodyS
+                                                    .copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
                                                 ),
                                               ),
                                               if (tour.startDate != null) ...[
                                                 SizedBox(height: 2.h),
                                                 Text(
                                                   '${tour.startDate} — ${tour.endDate ?? ''}',
-                                                  style: AppTextStyles.bodyXSMedium.copyWith(
-                                                    color: AppColors.textTertiary,
+                                                  style: AppTextStyles
+                                                      .bodyXSMedium
+                                                      .copyWith(
+                                                    color:
+                                                        AppColors.textTertiary,
                                                   ),
                                                 ),
                                               ],
@@ -687,13 +753,17 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                 children: [
                   Text(
                     'Yankee fern north umber echo lima sier'.tr(),
-                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                    style: AppTextStyles.bodySMedium
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    'Elm maple topaz delta kilo romeo yankee '.tr(args: [selectedEmails.length.toString()]),
+                    'Elm maple topaz delta kilo romeo yankee '
+                        .tr(args: [selectedEmails.length.toString()]),
                     style: AppTextStyles.bodyXSMedium.copyWith(
-                      color: selectedEmails.isEmpty ? AppColors.textTertiary : AppColors.brandUpperNav,
+                      color: selectedEmails.isEmpty
+                          ? AppColors.textTertiary
+                          : AppColors.brandUpperNav,
                     ),
                   ),
                 ],
@@ -703,33 +773,40 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                 children: [
                   if (selectedEmails.isNotEmpty) ...[
                     TextButton(
-                      onPressed: state.isSending ? null : cubit.deselectAllUsers,
+                      onPressed:
+                          state.isSending ? null : cubit.deselectAllUsers,
                       style: TextButton.styleFrom(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 8.w, vertical: 4.h),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
                         'Kilo romeo yankee fern north umb'.tr(),
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                     SizedBox(width: 6.w),
                   ],
                   TextButton(
-                    onPressed: state.isSending ? null : () => _showUserPickerDialog(context, cubit),
+                    onPressed: state.isSending
+                        ? null
+                        : () => _showUserPickerDialog(context, cubit),
                     style: TextButton.styleFrom(
                       backgroundColor: AppColors.brandUpperNav,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),
                       ),
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
                       'Uniform birch ivory quartz alpha hot'.tr(),
-                      style: AppTextStyles.bodySMedium.copyWith(color: Colors.white),
+                      style: AppTextStyles.bodySMedium
+                          .copyWith(color: Colors.white),
                     ),
                   ),
                 ],
@@ -773,7 +850,9 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                               ),
                               SizedBox(width: 4.w),
                               InkWell(
-                                onTap: state.isSending ? null : () => cubit.removeUserEmail(email),
+                                onTap: state.isSending
+                                    ? null
+                                    : () => cubit.removeUserEmail(email),
                                 borderRadius: BorderRadius.circular(12.r),
                                 child: Padding(
                                   padding: EdgeInsets.all(2.sp),
@@ -790,7 +869,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                       ),
                   if (selectedEmails.length > 12)
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                       decoration: BoxDecoration(
                         color: AppColors.brandUpperNav.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(16.r),
@@ -832,7 +912,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
             SizedBox(height: 6.h),
             Text(
               'Hotel oscar victor cedar jade river bravo india'.tr(),
-              style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.error),
+              style:
+                  AppTextStyles.bodyXSMedium.copyWith(color: AppColors.error),
             ),
           ],
         ],
@@ -848,7 +929,8 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
       unawaited(cubit.loadUsers(refresh: true));
     }
 
-    final searchController = TextEditingController(text: cubit.state.usersQuery);
+    final searchController =
+        TextEditingController(text: cubit.state.usersQuery);
 
     await showDialog<void>(
       context: context,
@@ -891,24 +973,31 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                       ),
                       SizedBox(width: 10.w),
                       Expanded(
-                        child: BlocBuilder<NotificationAdminCubit, NotificationAdminState>(
-                          buildWhen: (prev, curr) => prev.selectedUserEmails.length != curr.selectedUserEmails.length,
+                        child: BlocBuilder<NotificationAdminCubit,
+                            NotificationAdminState>(
+                          buildWhen: (prev, curr) =>
+                              prev.selectedUserEmails.length !=
+                              curr.selectedUserEmails.length,
                           builder: (_, state) => Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Ivory quartz alpha hotel oscar victor cedar jad'.tr(),
+                                'Ivory quartz alpha hotel oscar victor cedar jad'
+                                    .tr(),
                                 style: AppTextStyles.bodyLSemibold.copyWith(
                                   color: AppColors.textPrimary,
                                 ),
                               ),
                               Text(
                                 'Papa whiskey dune linen slate charlie '.tr(
-                                  args: [state.selectedUserEmails.length.toString()],
+                                  args: [
+                                    state.selectedUserEmails.length.toString()
+                                  ],
                                 ),
                                 style: AppTextStyles.bodyXSMedium.copyWith(
-                                  color:
-                                      state.selectedUserEmails.length >= 200 ? Colors.orange : AppColors.textTertiary,
+                                  color: state.selectedUserEmails.length >= 200
+                                      ? Colors.orange
+                                      : AppColors.textTertiary,
                                 ),
                               ),
                             ],
@@ -946,9 +1035,11 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                   SizedBox(height: 8.h),
                   BlocBuilder<NotificationAdminCubit, NotificationAdminState>(
                     buildWhen: (prev, curr) =>
-                        prev.users != curr.users || prev.selectedUserEmails != curr.selectedUserEmails,
+                        prev.users != curr.users ||
+                        prev.selectedUserEmails != curr.selectedUserEmails,
                     builder: (_, state) {
-                      final visibleEmails = state.users.map((u) => u.email).toList();
+                      final visibleEmails =
+                          state.users.map((u) => u.email).toList();
 
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -968,14 +1059,18 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                             children: [
                               if (visibleEmails.isNotEmpty)
                                 TextButton(
-                                  onPressed: () => cubit.selectAllUsers(visibleEmails),
+                                  onPressed: () =>
+                                      cubit.selectAllUsers(visibleEmails),
                                   style: TextButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 6.w, vertical: 2.h),
                                     minimumSize: Size.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: Text(
-                                    'Romeo yankee fern north umber echo li'.tr(),
+                                    'Romeo yankee fern north umber echo li'
+                                        .tr(),
                                     style: AppTextStyles.bodySMedium.copyWith(
                                       color: AppColors.brandUpperNav,
                                     ),
@@ -986,9 +1081,11 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                                 TextButton(
                                   onPressed: cubit.deselectAllUsers,
                                   style: TextButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 6.w, vertical: 2.h),
                                     minimumSize: Size.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: Text(
                                     'Cedar jade river bravo india papa wh'.tr(),
@@ -1006,17 +1103,20 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                   ),
                   SizedBox(height: 6.h),
                   Flexible(
-                    child: BlocBuilder<NotificationAdminCubit, NotificationAdminState>(
+                    child: BlocBuilder<NotificationAdminCubit,
+                        NotificationAdminState>(
                       builder: (_, state) {
                         if (state.usersLoading && state.users.isEmpty) {
                           return Padding(
                             padding: EdgeInsets.symmetric(vertical: 32.h),
-                            child: const Center(child: CircularProgressIndicator()),
+                            child: const Center(
+                                child: CircularProgressIndicator()),
                           );
                         }
                         if (state.users.isEmpty) {
                           return Container(
-                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16.w, vertical: 24.h),
                             decoration: BoxDecoration(
                               color: AppColors.gray50,
                               borderRadius: BorderRadius.circular(12.r),
@@ -1024,10 +1124,15 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                             child: Center(
                               child: Text(
                                 state.usersQuery.trim().isEmpty
-                                    ? 'Romeo yankee fern north umber echo lim'.tr(
-                                        args: [state.selectedApp?.displayName ?? 'Sierra zulu grove olive val'.tr()],
+                                    ? 'Romeo yankee fern north umber echo lim'
+                                        .tr(
+                                        args: [
+                                          state.selectedApp?.displayName ??
+                                              'Sierra zulu grove olive val'.tr()
+                                        ],
                                       )
-                                    : 'Vale foxtrot mike tango amber haven pearl'.tr(
+                                    : 'Vale foxtrot mike tango amber haven pearl'
+                                        .tr(
                                         args: [state.usersQuery],
                                       ),
                                 textAlign: TextAlign.center,
@@ -1050,24 +1155,31 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                           },
                           child: ListView.separated(
                             shrinkWrap: true,
-                            itemCount: state.users.length + (state.usersHasNext ? 1 : 0),
+                            itemCount: state.users.length +
+                                (state.usersHasNext ? 1 : 0),
                             separatorBuilder: (_, __) => SizedBox(height: 6.h),
                             itemBuilder: (_, index) {
                               if (index == state.users.length) {
                                 return Padding(
                                   padding: EdgeInsets.symmetric(vertical: 8.h),
-                                  child: const Center(child: CircularProgressIndicator()),
+                                  child: const Center(
+                                      child: CircularProgressIndicator()),
                                 );
                               }
                               final user = state.users[index];
-                              final isSelected = state.selectedUserEmails.contains(user.email);
+                              final isSelected =
+                                  state.selectedUserEmails.contains(user.email);
 
                               return Material(
-                                color: isSelected ? AppColors.brandUpperNav.withValues(alpha: 0.08) : AppColors.gray50,
+                                color: isSelected
+                                    ? AppColors.brandUpperNav
+                                        .withValues(alpha: 0.08)
+                                    : AppColors.gray50,
                                 borderRadius: BorderRadius.circular(12.r),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(12.r),
-                                  onTap: () => cubit.toggleUserEmail(user.email),
+                                  onTap: () =>
+                                      cubit.toggleUserEmail(user.email),
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
                                       horizontal: 12.w,
@@ -1076,7 +1188,9 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(12.r),
                                       border: Border.all(
-                                        color: isSelected ? AppColors.brandUpperNav : AppColors.borderLight100,
+                                        color: isSelected
+                                            ? AppColors.brandUpperNav
+                                            : AppColors.borderLight100,
                                       ),
                                     ),
                                     child: Row(
@@ -1086,35 +1200,45 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                                           height: 24.h,
                                           child: Checkbox(
                                             value: isSelected,
-                                            activeColor: AppColors.brandUpperNav,
+                                            activeColor:
+                                                AppColors.brandUpperNav,
                                             shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(4.r),
+                                              borderRadius:
+                                                  BorderRadius.circular(4.r),
                                             ),
-                                            onChanged: (_) => cubit.toggleUserEmail(user.email),
+                                            onChanged: (_) => cubit
+                                                .toggleUserEmail(user.email),
                                           ),
                                         ),
                                         SizedBox(width: 10.w),
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 user.email,
-                                                style: AppTextStyles.bodyMMedium.copyWith(
+                                                style: AppTextStyles.bodyMMedium
+                                                    .copyWith(
                                                   color: AppColors.textPrimary,
                                                 ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
-                                              if (user.username != null && user.username!.isNotEmpty) ...[
+                                              if (user.username != null &&
+                                                  user.username!
+                                                      .isNotEmpty) ...[
                                                 SizedBox(height: 2.h),
                                                 Text(
                                                   '@${user.username}',
-                                                  style: AppTextStyles.bodyS.copyWith(
-                                                    color: AppColors.textTertiary,
+                                                  style: AppTextStyles.bodyS
+                                                      .copyWith(
+                                                    color:
+                                                        AppColors.textTertiary,
                                                   ),
                                                   maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ],
                                             ],
@@ -1133,7 +1257,9 @@ class _AdminSendPushViewState extends State<AdminSendPushView> {
                   ),
                   SizedBox(height: 12.h),
                   BlocBuilder<NotificationAdminCubit, NotificationAdminState>(
-                    buildWhen: (prev, curr) => prev.selectedUserEmails.length != curr.selectedUserEmails.length,
+                    buildWhen: (prev, curr) =>
+                        prev.selectedUserEmails.length !=
+                        curr.selectedUserEmails.length,
                     builder: (_, state) => PrimaryButton(
                       buttonText: 'Echo lima sierra zulu grove olive val'.tr(
                         args: [state.selectedUserEmails.length.toString()],

@@ -94,8 +94,7 @@ Future<void> selectCalendarEventWithUnsavedGuard(
 ) async {
   final calendarBloc = context.read<CalendarBloc>();
   final current = calendarBloc.state.selectedEvent;
-  if (current != null &&
-      calendarUiKey(current) == calendarUiKey(targetEvent)) {
+  if (current != null && calendarUiKey(current) == calendarUiKey(targetEvent)) {
     calendarBloc.add(CalendarBlocEvent.eventSelected(targetEvent));
     return;
   }

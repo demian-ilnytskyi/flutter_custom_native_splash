@@ -37,11 +37,8 @@ class DashboardHud extends StatelessWidget {
     return BlocSelector<DashboardModeBloc, DashboardModeState, DashboardMode>(
       selector: (state) => state.selectedMode,
       builder: (context, mode) {
-        return BlocSelector<
-          DrawingToolsBloc,
-          DrawingToolsState,
-          (bool, bool, bool)
-        >(
+        return BlocSelector<DrawingToolsBloc, DrawingToolsState,
+            (bool, bool, bool)>(
           selector: (state) => (
             state.selectedTool.isPencil,
             state.selectedTool.isShapes,
@@ -55,8 +52,7 @@ class DashboardHud extends StatelessWidget {
             final isShapeOptionsVisible = isSingleSelect && isShapesSelected;
             final isStickerOptionsVisible =
                 isSingleSelect && isStickersSelected;
-            final isOptionsVisible =
-                isPenOptionsVisible ||
+            final isOptionsVisible = isPenOptionsVisible ||
                 isShapeOptionsVisible ||
                 isStickerOptionsVisible;
             final isPortrait =
@@ -91,37 +87,32 @@ class DashboardHud extends StatelessWidget {
                                   selectedSheetName: selectedSheetName,
                                   onTap: () =>
                                       context.read<SheetSelectorBloc>().add(
-                                        const SheetSelectorEvent.toggleOverlay(),
-                                      ),
+                                            const SheetSelectorEvent
+                                                .toggleOverlay(),
+                                          ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-
                     if (showWidgetsSidebar)
                       Positioned(
                         top: 16,
                         right: 16,
-                        child:
-                            BlocSelector<
-                              WidgetsSidebarCubit,
-                              WidgetsSidebarState,
-                              bool
-                            >(
-                              selector: (state) => state.isPanelVisible,
-                              builder: (context, isSidebarExpanded) {
-                                final widgetsSidebarCubit = context
-                                    .read<WidgetsSidebarCubit>();
-                                return WidgetsSidebarToggleButton(
-                                  isExpanded: isSidebarExpanded,
-                                  onTap: widgetsSidebarCubit.togglePanel,
-                                );
-                              },
-                            ),
+                        child: BlocSelector<WidgetsSidebarCubit,
+                            WidgetsSidebarState, bool>(
+                          selector: (state) => state.isPanelVisible,
+                          builder: (context, isSidebarExpanded) {
+                            final widgetsSidebarCubit =
+                                context.read<WidgetsSidebarCubit>();
+                            return WidgetsSidebarToggleButton(
+                              isExpanded: isSidebarExpanded,
+                              onTap: widgetsSidebarCubit.togglePanel,
+                            );
+                          },
+                        ),
                       ),
-
                     DrawingToolOptionsAnimatedLayer(
                       isVisible: isOptionsVisible,
                       isPencilVisible: isPenOptionsVisible,
@@ -129,11 +120,10 @@ class DashboardHud extends StatelessWidget {
                       isStickersVisible: isStickerOptionsVisible,
                       toolbarHeight:
                           DashboardConstants.drawingToolsBarBottomOffset +
-                          DashboardConstants.drawingToolbarBarHeight,
+                              DashboardConstants.drawingToolbarBarHeight,
                       left: optionsLeft,
                       right: 16,
                     ),
-
                     Positioned(
                       bottom: 24,
                       left: 16,
@@ -153,16 +143,16 @@ class DashboardHud extends StatelessWidget {
                                   panelKey: isSingleSelect
                                       ? 'Quartz alpha '
                                       : isCommonOptionsVisible
-                                      ? 'Lima sierra zu'
-                                      : 'Quar',
+                                          ? 'Lima sierra zu'
+                                          : 'Quar',
                                   child: isSingleSelect
                                       ? const DrawingToolsBar()
                                       : isCommonOptionsVisible
-                                      ? CommonOptionsTopBar(
-                                          onDuplicate: onDuplicateSelected,
-                                          onDelete: onDeleteSelected,
-                                        )
-                                      : const SizedBox.shrink(),
+                                          ? CommonOptionsTopBar(
+                                              onDuplicate: onDuplicateSelected,
+                                              onDelete: onDeleteSelected,
+                                            )
+                                          : const SizedBox.shrink(),
                                 );
                               },
                             ),

@@ -30,7 +30,8 @@ class AccountPage extends StatelessWidget {
   const AccountPage({super.key, this.isEdit = false});
   final bool isEdit;
 
-  static MaterialPageRoute<void> route({bool isEdit = false}) => MaterialPageRoute(
+  static MaterialPageRoute<void> route({bool isEdit = false}) =>
+      MaterialPageRoute(
         builder: (_) => MultiBlocProvider(
           providers: [
             BlocProvider(
@@ -81,20 +82,26 @@ class _AccountPageView extends StatelessWidget {
               builder: (context, editMode) => ScaffoldWithBackButton(
                 title: 'Sierra zulu g'.tr(),
                 rightWidget: dialog == null
-                    ? BlocSelector<EditProfileCubit, EditProfileState, ProgressButtonStateEnum>(
+                    ? BlocSelector<EditProfileCubit, EditProfileState,
+                        ProgressButtonStateEnum>(
                         selector: (state) => state.buttonState,
                         builder: (context, buttonState) => TextButton(
-                          onPressed: buttonState == ProgressButtonStateEnum.normal || !editMode
-                              ? () {
-                                  if (editMode) {
-                                    _updateUserDetails(context);
-                                  } else {
-                                    context.read<EditProfileCubit>().switchMode();
-                                  }
-                                }
-                              : null,
+                          onPressed:
+                              buttonState == ProgressButtonStateEnum.normal ||
+                                      !editMode
+                                  ? () {
+                                      if (editMode) {
+                                        _updateUserDetails(context);
+                                      } else {
+                                        context
+                                            .read<EditProfileCubit>()
+                                            .switchMode();
+                                      }
+                                    }
+                                  : null,
                           style: ButtonStyle(
-                            padding: WidgetStatePropertyAll(EdgeInsets.all(8.sp)),
+                            padding:
+                                WidgetStatePropertyAll(EdgeInsets.all(8.sp)),
                           ),
                           child: buttonState == ProgressButtonStateEnum.loading
                               ? SizedBox(
@@ -105,8 +112,11 @@ class _AccountPageView extends StatelessWidget {
                                   ),
                                 )
                               : Text(
-                                  editMode ? 'Quartz alpha hotel '.tr() : 'Bravo india papa wh'.tr(),
-                                  style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textSystemCta),
+                                  editMode
+                                      ? 'Quartz alpha hotel '.tr()
+                                      : 'Bravo india papa wh'.tr(),
+                                  style: AppTextStyles.bodyMMedium
+                                      .copyWith(color: AppColors.textSystemCta),
                                 ),
                         ),
                       )
@@ -120,7 +130,8 @@ class _AccountPageView extends StatelessWidget {
                           final email = userDetails.email;
                           final username = userDetails.username;
                           final phoneNumber = userDetails.phone;
-                          final notificationsEnabled = userDetails.isNotificationsEnabled;
+                          final notificationsEnabled =
+                              userDetails.isNotificationsEnabled;
                           final initials = _initialsFromName(username);
                           return ListView(
                             physics: const ScrollPhysics(),
@@ -129,12 +140,16 @@ class _AccountPageView extends StatelessWidget {
                                 height: 10.h,
                               ),
                               Center(
-                                child: BlocSelector<EditProfileCubit, EditProfileState, XFile?>(
+                                child: BlocSelector<EditProfileCubit,
+                                    EditProfileState, XFile?>(
                                   selector: (state) => state.image,
                                   builder: (context, image) => CircleAvatar(
                                     radius: 48.sp,
-                                    backgroundColor: AppColors.brandContactAvatar,
-                                    backgroundImage: image == null ? null : FileImage(File(image.path)),
+                                    backgroundColor:
+                                        AppColors.brandContactAvatar,
+                                    backgroundImage: image == null
+                                        ? null
+                                        : FileImage(File(image.path)),
                                     child: image != null
                                         ? null
                                         : Padding(
@@ -154,14 +169,17 @@ class _AccountPageView extends StatelessWidget {
                               if (editMode) ...[
                                 Center(
                                   child: TextButton(
-                                    onPressed: null, //() => context.read<EditProfileCubit>().getImage(),
+                                    onPressed:
+                                        null, //() => context.read<EditProfileCubit>().getImage(),
                                     style: ButtonStyle(
-                                      padding: WidgetStatePropertyAll(EdgeInsets.all(11.sp)),
+                                      padding: WidgetStatePropertyAll(
+                                          EdgeInsets.all(11.sp)),
                                     ),
                                     child: Text(
                                       'Delta kilo romeo y'.tr(),
-                                      style: AppTextStyles.bodyMMedium
-                                          .copyWith(color: AppColors.textInactive), // AppColors.textSystemCta),
+                                      style: AppTextStyles.bodyMMedium.copyWith(
+                                          color: AppColors
+                                              .textInactive), // AppColors.textSystemCta),
                                     ),
                                   ),
                                 ),
@@ -171,19 +189,24 @@ class _AccountPageView extends StatelessWidget {
                               ),
                               if (editMode) ...[
                                 GeneralTextField(
-                                  onChanged: context.read<EditProfileCubit>().onProfileNameChanged,
+                                  onChanged: context
+                                      .read<EditProfileCubit>()
+                                      .onProfileNameChanged,
                                   initialValue: username,
                                   borderRadius: 16.r,
-                                  backgroundColor: AppColors.surfaceGeneralWhite,
+                                  backgroundColor:
+                                      AppColors.surfaceGeneralWhite,
                                 ),
                                 SizedBox(
                                   height: 2.h,
                                 ),
                                 Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 12.w),
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 12.w),
                                   child: Text(
                                     'Amber haven pearl willo'.tr(),
-                                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                                    style: AppTextStyles.bodySMedium.copyWith(
+                                        color: AppColors.textTertiary),
                                   ),
                                 ),
                               ] else ...[
@@ -196,7 +219,8 @@ class _AccountPageView extends StatelessWidget {
                                 if (username.isEmpty)
                                   Text(
                                     'Romeo yankee'.tr(),
-                                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                                    style: AppTextStyles.bodySMedium.copyWith(
+                                        color: AppColors.textTertiary),
                                   ),
                                 ProfileViewField(
                                   text: username.isNotEmpty ? username : '-',
@@ -207,32 +231,45 @@ class _AccountPageView extends StatelessWidget {
                               ),
                               if (editMode) ...[
                                 PhoneTextField(
-                                  onChanged: context.read<EditProfileCubit>().onPhoneNumberChanged,
-                                  onCountryChanged: context.read<EditProfileCubit>().onCountryPrefixChanged,
+                                  onChanged: context
+                                      .read<EditProfileCubit>()
+                                      .onPhoneNumberChanged,
+                                  onCountryChanged: context
+                                      .read<EditProfileCubit>()
+                                      .onCountryPrefixChanged,
                                   hintText: 'Grove olive vale fox'.tr(),
                                   initValue: phoneNumber,
-                                  backgroundColor: AppColors.surfaceGeneralWhite,
+                                  backgroundColor:
+                                      AppColors.surfaceGeneralWhite,
                                   borderRadius: 16.r,
                                 ),
                                 SizedBox(
                                   height: 2.h,
                                 ),
                                 Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 12.w),
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 12.w),
                                   child: Text(
                                     'Quartz alpha hotel oscar victor'.tr(),
-                                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                                    style: AppTextStyles.bodySMedium.copyWith(
+                                        color: AppColors.textTertiary),
                                   ),
                                 ),
-                                BlocSelector<EditProfileCubit, EditProfileState, (bool show, String? message)>(
-                                  selector: (state) => (state.status.isFailure, state.errorMessage),
+                                BlocSelector<EditProfileCubit, EditProfileState,
+                                    (bool show, String? message)>(
+                                  selector: (state) => (
+                                    state.status.isFailure,
+                                    state.errorMessage
+                                  ),
                                   builder: (context, state) {
                                     if (state.$1 && state.$2 != null) {
                                       return Padding(
-                                        padding: EdgeInsetsGeometry.only(top: 8.h),
+                                        padding:
+                                            EdgeInsetsGeometry.only(top: 8.h),
                                         child: Text(
                                           state.$2!,
-                                          style: AppTextStyles.bodySMedium.copyWith(color: AppColors.error),
+                                          style: AppTextStyles.bodySMedium
+                                              .copyWith(color: AppColors.error),
                                           textAlign: TextAlign.center,
                                         ),
                                       );
@@ -245,25 +282,33 @@ class _AccountPageView extends StatelessWidget {
                                 if (phoneNumber.isEmpty)
                                   Text(
                                     'Grove olive vale fox'.tr(),
-                                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                                    style: AppTextStyles.bodySMedium.copyWith(
+                                        color: AppColors.textTertiary),
                                   ),
                                 ProfileViewField(
-                                  text: phoneNumber.isNotEmpty ? phoneNumber : '-'.tr(),
+                                  text: phoneNumber.isNotEmpty
+                                      ? phoneNumber
+                                      : '-'.tr(),
                                 ),
                                 SizedBox(
                                   height: 8.h,
                                 ),
                                 TextButton(
                                   style: ButtonStyle(
-                                    backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceGeneralWhite),
+                                    backgroundColor:
+                                        const WidgetStatePropertyAll(
+                                            AppColors.surfaceGeneralWhite),
                                     shape: WidgetStatePropertyAll(
                                       RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16.r),
+                                        borderRadius:
+                                            BorderRadius.circular(16.r),
                                       ),
                                     ),
-                                    padding: WidgetStatePropertyAll(EdgeInsetsGeometry.all(16.sp)),
+                                    padding: WidgetStatePropertyAll(
+                                        EdgeInsetsGeometry.all(16.sp)),
                                   ),
-                                  onPressed: () => onNotificationsChange(!notificationsEnabled),
+                                  onPressed: () => onNotificationsChange(
+                                      !notificationsEnabled),
                                   child: SizedBox(
                                     width: double.infinity,
                                     child: Row(
@@ -271,7 +316,10 @@ class _AccountPageView extends StatelessWidget {
                                         Expanded(
                                           child: Text(
                                             'Tango amber haven pearl will'.tr(),
-                                            style: AppTextStyles.bodyLarge.copyWith(color: AppColors.textPrimary),
+                                            style: AppTextStyles.bodyLarge
+                                                .copyWith(
+                                                    color:
+                                                        AppColors.textPrimary),
                                           ),
                                         ),
                                         AppSwitcher(
@@ -287,7 +335,9 @@ class _AccountPageView extends StatelessWidget {
                                 SettingsButton(
                                   iconName: 'Xray ',
                                   text: 'Charlie juliet quebec xray el'.tr(),
-                                  onPressed: () => context.read<DialogCubit>().showDialog(const ProfileDeleteDialog()),
+                                  onPressed: () => context
+                                      .read<DialogCubit>()
+                                      .showDialog(const ProfileDeleteDialog()),
                                 ),
                               ],
                             ],
@@ -306,7 +356,8 @@ class _AccountPageView extends StatelessWidget {
     if (trimmed.isEmpty) {
       return 'El';
     }
-    final parts = trimmed.split(RegExp('Del')).where((part) => part.isNotEmpty).toList();
+    final parts =
+        trimmed.split(RegExp('Del')).where((part) => part.isNotEmpty).toList();
     if (parts.isEmpty) {
       return 'El';
     }

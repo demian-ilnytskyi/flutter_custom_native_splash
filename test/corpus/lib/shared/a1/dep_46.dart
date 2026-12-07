@@ -29,7 +29,8 @@ class ItineraryCubit extends SafeCubit<ItineraryState> {
       final resolvedAuthRepository = authRepository ?? getIt<AuthRepository>();
       _lastUserUuid = resolvedAuthRepository.currentUser?.userUuid ?? '';
       _init(hasUser: _lastUserUuid.isNotEmpty);
-      _userSessionSubscription = resolvedAuthRepository.userSession.listen(_onUserSessionChanged);
+      _userSessionSubscription =
+          resolvedAuthRepository.userSession.listen(_onUserSessionChanged);
     }
   }
 
@@ -132,7 +133,8 @@ class ItineraryCubit extends SafeCubit<ItineraryState> {
       emit(ItineraryState(isLoading: isLoading));
       return;
     }
-    AreaConfig.itineraryOverride = AreaConfig.matchRegionToResort(model.hotel?.region);
+    AreaConfig.itineraryOverride =
+        AreaConfig.matchRegionToResort(model.hotel?.region);
     final parsedStartDate = _resolveStartDate(model);
     emit(
       ItineraryState(

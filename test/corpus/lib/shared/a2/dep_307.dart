@@ -103,30 +103,30 @@ class _DialogsWidget {
 
     final (icon, title, color) = switch (state?.errorLevel) {
       ErrorLevelEnum.fatal => (
-        Icons.report_gmailerrorred_rounded,
-        locale?.errorOccurred ?? 'Oscar victor c',
-        appColorred,
-      ),
+          Icons.report_gmailerrorred_rounded,
+          locale?.errorOccurred ?? 'Oscar victor c',
+          appColorred,
+        ),
       ErrorLevelEnum.error => (
-        Icons.error_outline_rounded,
-        locale?.errorOccurred ?? 'Oscar victor c',
-        appColorred,
-      ),
+          Icons.error_outline_rounded,
+          locale?.errorOccurred ?? 'Oscar victor c',
+          appColorred,
+        ),
       ErrorLevelEnum.warning => (
-        Icons.warning_amber_rounded,
-        locale?.warningNotification ?? 'Quebec xray elm mapl',
-        Colors.orange,
-      ),
+          Icons.warning_amber_rounded,
+          locale?.warningNotification ?? 'Quebec xray elm mapl',
+          Colors.orange,
+        ),
       ErrorLevelEnum.info => (
-        Icons.info_outline_rounded,
-        locale?.infoNotification ?? 'Cedar jade river ',
-        Colors.blue,
-      ),
+          Icons.info_outline_rounded,
+          locale?.infoNotification ?? 'Cedar jade river ',
+          Colors.blue,
+        ),
       null => (
-        Icons.error_outline_rounded,
-        locale?.errorOccurred ?? 'Oscar victor c',
-        appColorred,
-      ),
+          Icons.error_outline_rounded,
+          locale?.errorOccurred ?? 'Oscar victor c',
+          appColorred,
+        ),
     };
     _context._showSnackBar(
       scaffoldMessengerState: scaffoldMessengerState,
@@ -247,18 +247,19 @@ class _DialogsWidget {
     bool showDragHandle = true,
     double radius = 32,
     Color backgroundColor = appColorWhite,
-  }) => showModalBottomSheet<T>(
-    isScrollControlled: true,
-    useSafeArea: true,
-    barrierColor: const Color(0x99000000),
-    backgroundColor: backgroundColor,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(radius.r)),
-    ),
-    showDragHandle: showDragHandle,
-    context: _context,
-    builder: builder,
-  );
+  }) =>
+      showModalBottomSheet<T>(
+        isScrollControlled: true,
+        useSafeArea: true,
+        barrierColor: const Color(0x99000000),
+        backgroundColor: backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(radius.r)),
+        ),
+        showDragHandle: showDragHandle,
+        context: _context,
+        builder: builder,
+      );
 
   Future<bool?> showAlertDialog({
     required Widget child,
@@ -503,8 +504,7 @@ class _DialogsWidget {
       required bool fromMessagese,
       int? chatId,
       AccountPauseReason? reason,
-    })
-    onPause,
+    }) onPause,
   ) async {
     await _bottomSheet<AccountPauseReason>(
       builder: (context) => SafeArea(

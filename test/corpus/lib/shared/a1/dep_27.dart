@@ -62,14 +62,16 @@ class SignUpCubit extends SafeCubit<SignUpState> {
       await _analytics.signUpStarted();
       emit(state.copyWith(formState: SignUpEnum.procesing));
 
-      final result = await _authRepository.register(state.email.value, state.password.value);
+      final result = await _authRepository.register(
+          state.email.value, state.password.value);
 
       await result.fold(
         (failure) async {
           final networkException = (failure as NetworkFailure).exception;
           final message = NetworkException.getErrorMessage(networkException);
           await _analytics.signUpFailed(errorType: networkException.toString());
-          emit(state.copyWith(failure: () => message, formState: SignUpEnum.inProgress));
+          emit(state.copyWith(
+              failure: () => message, formState: SignUpEnum.inProgress));
         },
         (r) async {
           await _authRepository.loginToitem12();

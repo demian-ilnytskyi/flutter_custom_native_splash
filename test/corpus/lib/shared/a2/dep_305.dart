@@ -32,35 +32,33 @@ class AvatarWidget extends StatelessWidget {
       isLoading: isLoading,
       asset: 'assets/a2_chat_messages_screen_73.png',
       borderRadius: size / 2,
-      imageBuilder:
-          ({
-            required BuildContext context,
-            required ImageProvider<Object> imageProvider,
-            required bool isLoading,
-          }) {
-            final loading =
-                isLoading || this.isLoading || (image?.mock ?? false);
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                border: isPaid
-                    ? Border.all(
-                        width: 4.w,
-                        color: loading
-                            ? sortBorder
-                            : (profileStatus.color ?? Colors.transparent),
-                      )
-                    : null,
-                color: emptyBackgroundColor ?? grayLight,
-                shape: BoxShape.circle,
-                image: DecorationImage(image: imageProvider, fit: BoxFit.cover),
-              ),
-              child: SizedBox(
-                width: size,
-                height: size,
-                child: loading ? null : child,
-              ),
-            );
-          },
+      imageBuilder: ({
+        required BuildContext context,
+        required ImageProvider<Object> imageProvider,
+        required bool isLoading,
+      }) {
+        final loading = isLoading || this.isLoading || (image?.mock ?? false);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            border: isPaid
+                ? Border.all(
+                    width: 4.w,
+                    color: loading
+                        ? sortBorder
+                        : (profileStatus.color ?? Colors.transparent),
+                  )
+                : null,
+            color: emptyBackgroundColor ?? grayLight,
+            shape: BoxShape.circle,
+            image: DecorationImage(image: imageProvider, fit: BoxFit.cover),
+          ),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: loading ? null : child,
+          ),
+        );
+      },
     );
   }
 }

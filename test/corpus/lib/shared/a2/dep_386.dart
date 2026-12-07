@@ -11,13 +11,13 @@ part 'empty_stub.dart';
 @injectable
 class FormExampleBloc extends SafeBloc<FormExampleEvent, FormExampleState> {
   FormExampleBloc({required IFormExampleRepository formExampleRepository})
-    : _formExampleRepository = formExampleRepository,
-      super(
-        const FormExampleState(
-          referralCode: FormExampleFieldModel.pure(),
-          formState: FormExampleEnum.initial,
-        ),
-      ) {
+      : _formExampleRepository = formExampleRepository,
+        super(
+          const FormExampleState(
+            referralCode: FormExampleFieldModel.pure(),
+            formState: FormExampleEnum.initial,
+          ),
+        ) {
     on<_ReferralCodeUpdated>(_onReferralCodeUpdated);
     on<_Submitted>(_onSubmitted);
   }

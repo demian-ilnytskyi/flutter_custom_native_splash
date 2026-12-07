@@ -24,13 +24,15 @@ class InfoRow extends StatelessWidget {
             icon,
             width: 14.w,
             height: 14.h,
-            colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(
+                AppColors.textSecondary, BlendMode.srcIn),
           ),
           SizedBox(width: 6.w),
           Expanded(
             child: Text(
               label,
-              style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textPrimary),
+              style: AppTextStyles.bodyXSMedium
+                  .copyWith(color: AppColors.textPrimary),
             ),
           ),
         ],
@@ -58,7 +60,8 @@ class ResortStatusPill extends StatelessWidget {
       BlocProvider.of<IndustryPageCubit>(context, listen: false);
       return BlocSelector<IndustryPageCubit, IndustryPageState, bool>(
         selector: (state) => state.showPaymentStatus,
-        builder: (context, show) => show ? _StatusPillContent(status: status) : const SizedBox.shrink(),
+        builder: (context, show) =>
+            show ? _StatusPillContent(status: status) : const SizedBox.shrink(),
       );
     } catch (_) {
       if (!getIt.isRegistered<item12RemoteConfigProvider>()) {
@@ -75,10 +78,12 @@ class _RemoteConfigResortStatusPill extends StatefulWidget {
   final PaymentStatus status;
 
   @override
-  State<_RemoteConfigResortStatusPill> createState() => _RemoteConfigResortStatusPillState();
+  State<_RemoteConfigResortStatusPill> createState() =>
+      _RemoteConfigResortStatusPillState();
 }
 
-class _RemoteConfigResortStatusPillState extends State<_RemoteConfigResortStatusPill> {
+class _RemoteConfigResortStatusPillState
+    extends State<_RemoteConfigResortStatusPill> {
   late final Future<bool> _showFuture;
 
   @override
@@ -99,8 +104,9 @@ class _RemoteConfigResortStatusPillState extends State<_RemoteConfigResortStatus
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
         future: _showFuture,
-        builder: (context, snapshot) =>
-            (snapshot.data ?? false) ? _StatusPillContent(status: widget.status) : const SizedBox.shrink(),
+        builder: (context, snapshot) => (snapshot.data ?? false)
+            ? _StatusPillContent(status: widget.status)
+            : const SizedBox.shrink(),
       );
 }
 
@@ -176,13 +182,15 @@ class IndustryChipBadge extends StatelessWidget {
               icon,
               width: 12.w,
               height: 12.h,
-              colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+              colorFilter: const ColorFilter.mode(
+                  AppColors.textSecondary, BlendMode.srcIn),
             ),
             SizedBox(width: 4.w),
             Flexible(
               child: Text(
                 label,
-                style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textPrimary),
+                style: AppTextStyles.bodyXSMedium
+                    .copyWith(color: AppColors.textPrimary),
               ),
             ),
           ],
@@ -198,10 +206,12 @@ class SkiHireSizingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pills = [
-      if (item.skierLevel != null && item.skierLevel!.isNotEmpty) item.skierLevel!,
+      if (item.skierLevel != null && item.skierLevel!.isNotEmpty)
+        item.skierLevel!,
       if (item.heightCm != null) '${item.heightCm!.toStringAsFixed(0)} cm',
       if (item.weightKg != null) '${item.weightKg!.toStringAsFixed(0)} kg',
-      if (item.shoeSize != null && item.shoeSize!.isNotEmpty) 'EU ${item.shoeSize}',
+      if (item.shoeSize != null && item.shoeSize!.isNotEmpty)
+        'EU ${item.shoeSize}',
     ];
     if (pills.isEmpty) return const SizedBox.shrink();
 
@@ -218,7 +228,8 @@ class SkiHireSizingWidget extends StatelessWidget {
               ),
               child: Text(
                 label,
-                style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.bodyXSMedium
+                    .copyWith(color: AppColors.textSecondary),
               ),
             ),
           )

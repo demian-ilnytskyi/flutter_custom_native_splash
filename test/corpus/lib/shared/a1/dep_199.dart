@@ -48,7 +48,8 @@ class _NotificationsBodyState extends State<NotificationsBody> {
   void initState() {
     super.initState();
     if (getIt.isRegistered<NotificationRepository>()) {
-      _messageSubscription = getIt<NotificationRepository>().onForegroundMessage.listen((_) {
+      _messageSubscription =
+          getIt<NotificationRepository>().onForegroundMessage.listen((_) {
         if (mounted) {
           context.read<UserNotificationsCubit>().loadMore(refresh: true);
         }
@@ -56,20 +57,23 @@ class _NotificationsBodyState extends State<NotificationsBody> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _scrollToTargetIfNeeded(context.read<UserNotificationsCubit>().state.items);
+        _scrollToTargetIfNeeded(
+            context.read<UserNotificationsCubit>().state.items);
       }
     });
   }
 
   void _scrollToTargetIfNeeded(List<UserNotificationModel> items) {
     if (_hasScrolledToTarget || items.isEmpty) return;
-    if ((widget.targetNotificationUid == null || widget.targetNotificationUid!.isEmpty) &&
+    if ((widget.targetNotificationUid == null ||
+            widget.targetNotificationUid!.isEmpty) &&
         (widget.targetTitle == null || widget.targetTitle!.isEmpty)) {
       return;
     }
 
     UserNotificationModel? target;
-    if (widget.targetNotificationUid != null && widget.targetNotificationUid!.isNotEmpty) {
+    if (widget.targetNotificationUid != null &&
+        widget.targetNotificationUid!.isNotEmpty) {
       for (final item in items) {
         if (item.uid == widget.targetNotificationUid) {
           target = item;
@@ -77,7 +81,9 @@ class _NotificationsBodyState extends State<NotificationsBody> {
         }
       }
     }
-    if (target == null && widget.targetTitle != null && widget.targetTitle!.isNotEmpty) {
+    if (target == null &&
+        widget.targetTitle != null &&
+        widget.targetTitle!.isNotEmpty) {
       for (final item in items) {
         if (item.title == widget.targetTitle) {
           target = item;
@@ -113,7 +119,8 @@ class _NotificationsBodyState extends State<NotificationsBody> {
         } else if (_scrollController.hasClients) {
           final index = items.indexOf(target);
           if (index >= 0) {
-            final approxOffset = (index * 90.0).clamp(0.0, _scrollController.position.maxScrollExtent);
+            final approxOffset = (index * 90.0)
+                .clamp(0.0, _scrollController.position.maxScrollExtent);
             _scrollController.animateTo(
               approxOffset,
               duration: const Duration(milliseconds: 400),
@@ -139,7 +146,8 @@ class _NotificationsBodyState extends State<NotificationsBody> {
     final padding = EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h);
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
-        if (notification is ScrollUpdateNotification && notification.depth == 0) {
+        if (notification is ScrollUpdateNotification &&
+            notification.depth == 0) {
           final metrics = notification.metrics;
           if (metrics.maxScrollExtent - metrics.pixels <= _loadMoreDistance) {
             cubit.loadMore();
@@ -171,7 +179,9 @@ class _NotificationsBodyState extends State<NotificationsBody> {
                 ],
               );
             }
-            final extra = state.hasMore ? (isFailure ? 1 : (state.items.isEmpty ? 6 : 3)) : 0;
+            final extra = state.hasMore
+                ? (isFailure ? 1 : (state.items.isEmpty ? 6 : 3))
+                : 0;
             return ListView.separated(
               controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
@@ -189,7 +199,8 @@ class _NotificationsBodyState extends State<NotificationsBody> {
                       onPressed: cubit.loadMore,
                     );
                   }
-                  return SkeletonizerWidget(child: NotificationTile(item: _mockItem));
+                  return SkeletonizerWidget(
+                      child: NotificationTile(item: _mockItem));
                 }
                 final item = state.items[index];
                 return KeyedSubtree(

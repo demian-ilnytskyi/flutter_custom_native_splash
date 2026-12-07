@@ -58,8 +58,8 @@ class EventsDialogBody extends StatelessWidget {
                 TryAgainWidget(
                   failure: state.failure,
                   onPressed: () => context.read<EventDialogBloc>().add(
-                    const EventDialogEvent.loadCreated(),
-                  ),
+                        const EventDialogEvent.loadCreated(),
+                      ),
                   title: context.l10n.weCouldntLoadYourEvents,
                 )
               else
@@ -212,8 +212,8 @@ class EventsDialogBody extends StatelessWidget {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     context.read<EventDialogBloc>().add(
-                      const EventDialogEvent.loadCreated(refresh: true),
-                    );
+                          const EventDialogEvent.loadCreated(refresh: true),
+                        );
                     await Future<void>.delayed(Config.refereshDuration);
                   },
                   child: NotificationListener<ScrollNotification>(
@@ -227,8 +227,8 @@ class EventsDialogBody extends StatelessWidget {
 
                         if (distanceToTop <= Config.loadMoreDistanceToTop) {
                           context.read<EventDialogBloc>().add(
-                            const EventDialogEvent.loadCreated(),
-                          );
+                                const EventDialogEvent.loadCreated(),
+                              );
                         }
                       }
 
@@ -241,13 +241,12 @@ class EventsDialogBody extends StatelessWidget {
                         horizontal: 16.w,
                         vertical: 16.h,
                       ),
-                      itemCount:
-                          state.events.length +
+                      itemCount: state.events.length +
                           (state.failure != null
                               ? 1
                               : (state.hasMore
-                                    ? (state.events.isEmpty ? 6 : 3)
-                                    : 0)),
+                                  ? (state.events.isEmpty ? 6 : 3)
+                                  : 0)),
                       itemBuilder: (context, index) {
                         if (index >= state.events.length) {
                           if (state.status.isError) {
@@ -277,8 +276,8 @@ class EventsDialogBody extends StatelessWidget {
                           dateTime: item.dateTime,
                           onChanged: ({value}) {
                             context.read<EventDialogBloc>().add(
-                              EventDialogEvent.toggleEvent(item.id),
-                            );
+                                  EventDialogEvent.toggleEvent(item.id),
+                                );
                           },
                         );
                       },
@@ -286,7 +285,6 @@ class EventsDialogBody extends StatelessWidget {
                   ),
                 ),
               ),
-
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: EventsCreateButtonContainer(
@@ -295,8 +293,8 @@ class EventsDialogBody extends StatelessWidget {
                     text: context.l10n.shareEvent,
                     onPressed: () {
                       context.read<EventDialogBloc>().add(
-                        const EventDialogEvent.shareSelectedEvents(),
-                      );
+                            const EventDialogEvent.shareSelectedEvents(),
+                          );
                     },
                     enable: state.selectedEventIds.isNotEmpty,
                   ),

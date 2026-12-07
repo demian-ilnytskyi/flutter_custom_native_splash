@@ -46,9 +46,10 @@ class SubscriptionWatcherState extends Equatable {
     SubscriptionLevel? subscription,
     SomeFailure? Function()? failure,
     String? name,
-  }) => SubscriptionWatcherState(
-      subscription: subscription ?? this.subscription,
-      failure: failure != null ? failure() : this.failure,
-      name: name ?? this.name,
-    );
+  }) =>
+      SubscriptionWatcherState(
+        subscription: subscription ?? this.subscription,
+        failure: failure != null ? failure() : this.failure,
+        name: name ?? this.name,
+      );
 }

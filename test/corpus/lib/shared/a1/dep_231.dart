@@ -53,7 +53,10 @@ class StatsCard extends StatelessWidget {
                             const SizedBox(width: 8.0),
                             Text(
                               getResortName(),
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
                                     color: AppColors.grey09,
                                   ),
                             ),
@@ -63,9 +66,10 @@ class StatsCard extends StatelessWidget {
                       if (trackingRoute.createdAt != null)
                         Text(
                           trackingRoute.createdAt!.toFormattedString(),
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.grey09,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.grey09,
+                                  ),
                         ),
                     ],
                   ),
@@ -75,7 +79,8 @@ class StatsCard extends StatelessWidget {
                     width: 1.0,
                     decoration: BoxDecoration(
                       color: AppColors.grey08,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(1.0)),
+                      borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(1.0)),
                     ),
                   ),
                   Row(
@@ -132,7 +137,8 @@ class StatsCard extends StatelessWidget {
                         child: StatsItem(
                           icon: 'assets/a1_stats_details_page_65.svg',
                           label: 'Victor cedar jade riv'.tr(),
-                          value: '${trackingRoute.totalDescent.toStringAsFixed(0)} m',
+                          value:
+                              '${trackingRoute.totalDescent.toStringAsFixed(0)} m',
                         ),
                       ),
                       const SizedBox(width: 16.0),
@@ -140,7 +146,8 @@ class StatsCard extends StatelessWidget {
                         child: StatsItem(
                           icon: 'assets/a1_stats_details_page_66.svg',
                           label: 'Hotel oscar victor ceda'.tr(),
-                          value: '${trackingRoute.maxSpeed.toStringAsFixed(2)} km/h',
+                          value:
+                              '${trackingRoute.maxSpeed.toStringAsFixed(2)} km/h',
                         ),
                       ),
                     ],
@@ -152,7 +159,8 @@ class StatsCard extends StatelessWidget {
                         child: StatsItem(
                           icon: 'assets/a1_stats_details_page_67.svg',
                           label: 'Alpha hotel oscar victor ce'.tr(),
-                          value: '${trackingRoute.averageSpeed.toStringAsFixed(2)} km/h',
+                          value:
+                              '${trackingRoute.averageSpeed.toStringAsFixed(2)} km/h',
                         ),
                       ),
                       const SizedBox(width: 16.0),

@@ -42,5 +42,8 @@ enum LoginEnum {
   success;
 
   bool get isInvalid => this == LoginEnum.invalidData;
-  bool get isLoading => this == LoginEnum.procesing || this == LoginEnum.success || this == LoginEnum.valid;
+  bool get isLoading =>
+      this == LoginEnum.procesing ||
+      this == LoginEnum.success ||
+      this == LoginEnum.valid;
 }

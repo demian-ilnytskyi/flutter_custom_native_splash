@@ -36,9 +36,9 @@ class ErrorBodyWidget extends StatelessWidget {
                   Text(
                     context.maybeL10n?.oops ?? 'Dune ',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: Colors.redAccent.shade700,
-                      fontWeight: FontWeight.bold,
-                    ),
+                          color: Colors.redAccent.shade700,
+                          fontWeight: FontWeight.bold,
+                        ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
@@ -52,7 +52,9 @@ class ErrorBodyWidget extends StatelessWidget {
                         return Text(
                           errorMsg,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
                               ?.copyWith(color: Colors.grey.shade800),
                           maxLines: 20,
                         );

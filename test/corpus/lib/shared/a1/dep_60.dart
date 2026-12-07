@@ -11,7 +11,8 @@ abstract class ScheduleNotificationsRepository {
     String? payload,
   });
 
-  Future<Either<Failure, bool>> suscribeToOpenAppEvents(void Function(NotificationResponse) callback);
+  Future<Either<Failure, bool>> suscribeToOpenAppEvents(
+      void Function(NotificationResponse) callback);
 
   Future<void> cancelNotification(int id);
 

@@ -156,19 +156,19 @@ class _CategoryFilterTileState extends State<CategoryFilterTile> {
                               borderSide: BorderSide(color: t.inputBorder),
                             ),
                           ),
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(
-                                color: t.mainText,
-                                fontWeight: FontWeight.w400,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: t.mainText,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                         ),
                       )
                     : Text(
                         widget.name,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: t.mainText,
-                          fontWeight: FontWeight.w400,
-                        ),
+                              color: t.mainText,
+                              fontWeight: FontWeight.w400,
+                            ),
                       ),
               ),
               if (isPending) ...[

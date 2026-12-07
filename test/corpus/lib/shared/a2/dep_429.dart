@@ -16,9 +16,9 @@ class ResendCodeWidget extends StatelessWidget {
           onTap: () {
             if (time <= 0) {
               context.read<PhoneNumberBloc>().add(
-                // ignore: lines_longer_than_80_chars
-                const PhoneNumberEvent.phoneNumberSubmitted(),
-              );
+                    // ignore: lines_longer_than_80_chars
+                    const PhoneNumberEvent.phoneNumberSubmitted(),
+                  );
             }
           },
           child: Text(

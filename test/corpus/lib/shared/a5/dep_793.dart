@@ -45,16 +45,14 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backgroundValue = background ?? blueColor;
-    final textWidgetValue =
-        textWidget ??
+    final textWidgetValue = textWidget ??
         Text(
           text,
-          style:
-              textStyle ??
+          style: textStyle ??
               Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 15,
-                color: textColor ?? appColorWhite,
-              ),
+                    fontSize: 15,
+                    color: textColor ?? appColorWhite,
+                  ),
         );
     final child = icon == null
         ? textWidgetValue

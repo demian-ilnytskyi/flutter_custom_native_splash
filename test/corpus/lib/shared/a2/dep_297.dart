@@ -32,8 +32,8 @@ class ChatMessagesBody extends StatelessWidget {
 
             if (distanceToTop <= Config.loadMoreDistanceToTop) {
               context.read<ChatMessagesBloc>().add(
-                const ChatMessagesEvent.loadChatMessages(),
-              );
+                    const ChatMessagesEvent.loadChatMessages(),
+                  );
             }
           }
 
@@ -49,8 +49,7 @@ class ChatMessagesBody extends StatelessWidget {
             }
           },
           builder: (context, state) {
-            final itemsLength =
-                state.chatItems.length +
+            final itemsLength = state.chatItems.length +
                 (state.status.isError
                     ? 0
                     : (state.hasMore ? (state.messages.isEmpty ? 8 : 4) : 0));
@@ -77,18 +76,18 @@ class ChatMessagesBody extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   sliver:
                       BlocSelector<UserWatcherBloc, UserWatcherState, String>(
-                        selector: (state) {
-                          return state.user.id;
-                        },
-                        builder: (context, userId) {
-                          return MessagesList(
-                            itemsLength: itemsLength,
-                            chatItems: state.chatItems,
-                            userId: userId,
-                            eventsMap: state.events,
-                          );
-                        },
-                      ),
+                    selector: (state) {
+                      return state.user.id;
+                    },
+                    builder: (context, userId) {
+                      return MessagesList(
+                        itemsLength: itemsLength,
+                        chatItems: state.chatItems,
+                        userId: userId,
+                        eventsMap: state.events,
+                      );
+                    },
+                  ),
                 ),
                 if (state.status.isError)
                   SliverFillRemaining(
@@ -97,8 +96,8 @@ class ChatMessagesBody extends StatelessWidget {
                       failure: state.failure,
                       title: context.l10n.error,
                       onPressed: () => context.read<ChatMessagesBloc>().add(
-                        const ChatMessagesEvent.loadChatMessages(),
-                      ),
+                            const ChatMessagesEvent.loadChatMessages(),
+                          ),
                     ),
                   ),
               ],

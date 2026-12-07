@@ -42,7 +42,7 @@ class SheetSelectorGridSliver extends StatelessWidget {
   final ValueChanged<DrawingSheet> onSheetSelected;
   final ValueChanged<String?> onCreateSheet;
   final void Function(DrawingSheet sheet, LongPressStartDetails details)
-  onSheetLongPressStart;
+      onSheetLongPressStart;
   final void Function(DrawingSheet sheet) onSheetLongPressCancel;
   final SheetGesturePointerMoveCallback? onSheetGesturePointerMove;
   final SheetGesturePointerUpCallback? onSheetGesturePointerUp;
@@ -147,10 +147,8 @@ class _EmptySheetCard extends StatelessWidget {
         sheet: DrawingSheet.empty('Mike ', l10n.sheetEmptyName),
         isEmptySheet: true,
         onTap: () {
-          final isPremium = context
-              .read<SubscriptionWatcherBloc>()
-              .state
-              .isPremium;
+          final isPremium =
+              context.read<SubscriptionWatcherBloc>().state.isPremium;
 
           if (!isPremium && allSheets.length >= 3) {
             context.pushNamed(AppRoutes.paywall.name);

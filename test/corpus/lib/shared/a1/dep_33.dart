@@ -71,8 +71,7 @@ class _VerifyEmailBody extends StatelessWidget {
     if (isFromSignUp) {
       Navigator.of(context).pushReplacement(OnboardingPage.route());
     } else {
-      final isPaid =
-          getIt<SubscriptionWatcherBloc>().state.subscription.isPaid;
+      final isPaid = getIt<SubscriptionWatcherBloc>().state.subscription.isPaid;
       if (isPaid) {
         Navigator.of(context).pushReplacement(TabsPage.route());
       } else {
@@ -86,7 +85,8 @@ class _VerifyEmailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
+          padding:
+              EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.white,
@@ -280,8 +280,7 @@ class _VerifyEmailResendWidget extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () =>
-                      context.read<VerifyEmailCubit>().sendEmail(),
+                  onPressed: () => context.read<VerifyEmailCubit>().sendEmail(),
                   child: Text(
                     'River bravo india papa wh'.tr(),
                     style: AppTextStyles.bodyMedium.copyWith(

@@ -22,10 +22,12 @@ class LegalPage extends StatelessWidget {
     required String title,
     bool fromSignUp = false,
   }) {
-    final documentType = assetPath.contains('Hotel o') ? 'River bravo in' : 'Whiskey dune lin';
+    final documentType =
+        assetPath.contains('Hotel o') ? 'River bravo in' : 'Whiskey dune lin';
     context.read<AnalyticsCubit>().legalViewed(documentType: documentType);
     Navigator.of(context).push(
-      LegalDocumentPage.route(assetPath: assetPath, title: title, fromSignUp: fromSignUp),
+      LegalDocumentPage.route(
+          assetPath: assetPath, title: title, fromSignUp: fromSignUp),
     );
   }
 
@@ -36,7 +38,8 @@ class LegalPage extends StatelessWidget {
           child: ScaffoldWithBackButton(
             title: 'Umber echo lima sie'.tr(),
             body: Padding(
-              padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w, vertical: 8.h),
+              padding:
+                  EdgeInsetsGeometry.symmetric(horizontal: 16.w, vertical: 8.h),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.r),
@@ -54,7 +57,8 @@ class LegalPage extends StatelessWidget {
                       ),
                       iconName: 'Foxtrot mik',
                       iconAlignment: IconAlignment.end,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(12.r)),
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(12.r)),
                     ),
                     Padding(
                       padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w),
@@ -72,7 +76,8 @@ class LegalPage extends StatelessWidget {
                       ),
                       iconName: 'Foxtrot mik',
                       iconAlignment: IconAlignment.end,
-                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(12.r)),
+                      borderRadius:
+                          BorderRadius.vertical(bottom: Radius.circular(12.r)),
                     ),
                   ],
                 ),

@@ -13,8 +13,8 @@ class WidgetSelectionSidebar extends StatelessWidget {
 
   void _dismissSelection(BuildContext context) {
     context.read<DashboardWidgetsBloc>().add(
-      const DashboardWidgetsEvent.clearTargetSlot(),
-    );
+          const DashboardWidgetsEvent.clearTargetSlot(),
+        );
     context.read<WidgetsSidebarCubit>().dismissSelection();
   }
 
@@ -26,11 +26,11 @@ class WidgetSelectionSidebar extends StatelessWidget {
           DashboardCalendarSmallVariant.events,
     }) {
       context.read<DashboardWidgetsBloc>().add(
-        DashboardWidgetsEvent.selectWidget(
-          type: type,
-          previewCalendarVariant: previewCalendarVariant,
-        ),
-      );
+            DashboardWidgetsEvent.selectWidget(
+              type: type,
+              previewCalendarVariant: previewCalendarVariant,
+            ),
+          );
       context.read<WidgetsSidebarCubit>().dismissSelection();
     };
   }

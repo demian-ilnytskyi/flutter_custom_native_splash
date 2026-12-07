@@ -27,8 +27,8 @@ class CreateEventForm extends StatelessWidget {
         FormTextFieldWidget(
           initialValue: () => state.name.value,
           onChanged: (value) => context.read<CreateEventBloc>().add(
-            CreateEventEvent.nameChanged(value),
-          ),
+                CreateEventEvent.nameChanged(value),
+              ),
           contentPadding: EdgeInsets.symmetric(
             vertical: 12.sp,
             horizontal: 16.w,
@@ -110,51 +110,46 @@ class CreateEventForm extends StatelessWidget {
             );
             if (time != null && context.mounted) {
               context.read<CreateEventBloc>().add(
-                CreateEventEvent.timeChanged(time),
-              );
+                    CreateEventEvent.timeChanged(time),
+                  );
             }
           },
-          child:
-              BlocSelector<
-                CreateEventBloc,
-                CreateEventState,
-                TimeOfBirthFieldHelperModel
-              >(
-                selector: (state) {
-                  return state.time.value;
-                },
-                builder: (context, time) {
-                  return StateFullTextFieldWidget(
-                    error: state.time.error?.value,
-                    showErrorText: state.status == CreateEventStatus.invalid,
-                    hintText: context.l10n.selectTimeForEvent,
-                    value:
-                        '${time.hour}:${time.minute}'
-                        ' ${time.period}',
-                    readOnly: false,
-                    enabled: false,
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: 12.sp,
-                      horizontal: 16.w,
+          child: BlocSelector<CreateEventBloc, CreateEventState,
+              TimeOfBirthFieldHelperModel>(
+            selector: (state) {
+              return state.time.value;
+            },
+            builder: (context, time) {
+              return StateFullTextFieldWidget(
+                error: state.time.error?.value,
+                showErrorText: state.status == CreateEventStatus.invalid,
+                hintText: context.l10n.selectTimeForEvent,
+                value: '${time.hour}:${time.minute}'
+                    ' ${time.period}',
+                readOnly: false,
+                enabled: false,
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 12.sp,
+                  horizontal: 16.w,
+                ),
+                hideHint: true,
+                suffixIconConstraints: const BoxConstraints(maxHeight: 18),
+                suffixIcon: Padding(
+                  padding: EdgeInsets.only(right: 16.w),
+                  child: SvgPicture.asset(
+                    'assets/a2_create_event_view_83.svg',
+                    width: 18.w,
+                    height: 18.h,
+                    fit: BoxFit.cover,
+                    colorFilter: const ColorFilter.mode(
+                      blackshadenew,
+                      BlendMode.srcIn,
                     ),
-                    hideHint: true,
-                    suffixIconConstraints: const BoxConstraints(maxHeight: 18),
-                    suffixIcon: Padding(
-                      padding: EdgeInsets.only(right: 16.w),
-                      child: SvgPicture.asset(
-                        'assets/a2_create_event_view_83.svg',
-                        width: 18.w,
-                        height: 18.h,
-                        fit: BoxFit.cover,
-                        colorFilter: const ColorFilter.mode(
-                          blackshadenew,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
         SizedBox(height: 16.h),
 
@@ -172,33 +167,32 @@ class CreateEventForm extends StatelessWidget {
               emptyText: context.l10n.locationNotFound,
               onChanged: (value) {
                 context.read<LocationAutocompleteBloc>().add(
-                  LocationAutocompleteEvent.search(value, isAddress: true),
-                );
+                      LocationAutocompleteEvent.search(value, isAddress: true),
+                    );
                 context.read<CreateEventBloc>().add(
-                  CreateEventEvent.placeChanged(value),
-                );
+                      CreateEventEvent.placeChanged(value),
+                    );
               },
               contentPadding: EdgeInsets.symmetric(
                 vertical: 12.sp,
                 horizontal: 16.w,
               ),
-              showErrorText:
-                  stateLocation.selectionStatus ==
+              showErrorText: stateLocation.selectionStatus ==
                   LocationAutocompleteEnum.invalidData,
               textCapitalization: TextCapitalization.sentences,
               error: (context) => stateLocation.place.value.isEmpty
                   ? null
                   : (stateLocation.place.error.value(context) ??
-                        (stateLocation.itemDetail == null
-                            ? context.l10n.locationNotFound
-                            : null)),
+                      (stateLocation.itemDetail == null
+                          ? context.l10n.locationNotFound
+                          : null)),
               onSelect: (item) {
                 context.read<LocationAutocompleteBloc>().add(
-                  LocationAutocompleteEvent.select(item),
-                );
+                      LocationAutocompleteEvent.select(item),
+                    );
                 context.read<CreateEventBloc>().add(
-                  CreateEventEvent.placeChanged(item.title ?? ''),
-                );
+                      CreateEventEvent.placeChanged(item.title ?? ''),
+                    );
               },
               autofillHints: const [AutofillHints.fullStreetAddress],
               itemsWidget: (Prediction? item) => Column(
@@ -231,8 +225,7 @@ class CreateEventForm extends StatelessWidget {
               failure: stateLocation.failure,
               initValue: () =>
                   CreateEventBlocListener.getPlaceName(state.initEvent?.place),
-              readOnly:
-                  state.status.isSending ||
+              readOnly: state.status.isSending ||
                   stateLocation.selectionStatus.isLoading,
               onRetry: () {
                 final bloc = context.read<LocationAutocompleteBloc>();
@@ -254,8 +247,8 @@ class CreateEventForm extends StatelessWidget {
         FormTextFieldWidget(
           initialValue: () => state.link.value,
           onChanged: (value) => context.read<CreateEventBloc>().add(
-            CreateEventEvent.linkChanged(value),
-          ),
+                CreateEventEvent.linkChanged(value),
+              ),
           contentPadding: EdgeInsets.symmetric(
             vertical: 12.sp,
             horizontal: 16.w,

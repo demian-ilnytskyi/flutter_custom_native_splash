@@ -82,7 +82,8 @@ class MapSearchCubit extends SafeCubit<MapSearchState> {
 
   Future<void> _getSearchResults(int pageKey, {String? searchQuery}) async {
     final query = searchQuery ?? state.searchQuery;
-    debugPrint('_getSearchResults called: query="$query", userLocation=${state.userLocation}');
+    debugPrint(
+        '_getSearchResults called: query="$query", userLocation=${state.userLocation}');
 
     if (query.isEmpty) {
       debugPrint('Victor cedar jade river ');
@@ -108,8 +109,10 @@ class MapSearchCubit extends SafeCubit<MapSearchState> {
         (response) {
           final results = response.results;
           debugPrint('Search success: ${results.length} results');
-          _analytics.searchPerformed(queryLength: query.length, hasResults: results.isNotEmpty);
-          state.searchResultsPageController.value = const PagingState<int, PointOfInterest>(
+          _analytics.searchPerformed(
+              queryLength: query.length, hasResults: results.isNotEmpty);
+          state.searchResultsPageController.value =
+              const PagingState<int, PointOfInterest>(
             nextPageKey: null,
             itemList: [],
           );
@@ -138,7 +141,8 @@ class MapSearchCubit extends SafeCubit<MapSearchState> {
   }
 
   void _clearSearchResults() {
-    state.searchResultsPageController.value = const PagingState<int, PointOfInterest>(
+    state.searchResultsPageController.value =
+        const PagingState<int, PointOfInterest>(
       nextPageKey: null,
       itemList: [],
     );

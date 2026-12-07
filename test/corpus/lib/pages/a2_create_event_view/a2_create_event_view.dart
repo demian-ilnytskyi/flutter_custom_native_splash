@@ -51,8 +51,7 @@ class CreateEventScreen extends StatelessWidget {
       BlocBuilder<NetworkCubit, NetworkState>(
         builder: (context, networkState) {
           return BlocSelector<CreateEventBloc, CreateEventState, bool?>(
-            selector: (state) =>
-                (networkState.status.isOffline ||
+            selector: (state) => (networkState.status.isOffline ||
                     state.loadingStatus.isLoading ||
                     (state.status.isSending && state.isShareSubmit))
                 ? null
@@ -65,12 +64,12 @@ class CreateEventScreen extends StatelessWidget {
                     ? null
                     : () {
                         context.read<CreateEventBloc>().add(
-                          const CreateEventEvent.submit(),
-                        );
+                              const CreateEventEvent.submit(),
+                            );
                         context.read<LocationAutocompleteBloc>().add(
-                          // ignore: lines_longer_than_80_chars
-                          const LocationAutocompleteEvent.checkValidation(),
-                        );
+                              // ignore: lines_longer_than_80_chars
+                              const LocationAutocompleteEvent.checkValidation(),
+                            );
                       },
                 text: context.l10n.done,
               ),

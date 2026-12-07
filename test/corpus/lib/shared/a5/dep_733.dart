@@ -16,7 +16,8 @@ class ChangeEmailVerificationBlocProvider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => GetIt.I<ChangeEmailVerificationCubit>()..verifyEmail(code),
+      create: (context) =>
+          GetIt.I<ChangeEmailVerificationCubit>()..verifyEmail(code),
       child: child,
     );
   }

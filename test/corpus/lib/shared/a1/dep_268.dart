@@ -51,8 +51,11 @@ class ProfileStatsState extends Equatable {
         error: error ?? this.error,
         selectedTab: selectedTab ?? this.selectedTab,
         trackingList: trackingList ?? this.trackingList,
-        generalStats: clearGeneralStats ? null : generalStats ?? this.generalStats,
+        generalStats:
+            clearGeneralStats ? null : generalStats ?? this.generalStats,
         totalRuns: totalRuns ?? this.totalRuns,
-        destinationForRerun: clearDestinationForRerun ? null : destinationForRerun ?? this.destinationForRerun,
+        destinationForRerun: clearDestinationForRerun
+            ? null
+            : destinationForRerun ?? this.destinationForRerun,
       );
 }

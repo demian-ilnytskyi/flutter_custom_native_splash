@@ -4,7 +4,8 @@ import 'dep_215.dart';
 import 'dep_220.dart';
 import 'dep_221.dart';
 
-Future<DialogResult> showDeleteAccountConfirmationDialog(BuildContext context) async {
+Future<DialogResult> showDeleteAccountConfirmationDialog(
+    BuildContext context) async {
   final result = await showQueuedDialog<DialogResult>(
     context: context,
     builder: (context) => CustomDialogBase(

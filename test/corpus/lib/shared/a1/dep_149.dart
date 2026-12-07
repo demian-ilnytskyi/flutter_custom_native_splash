@@ -21,13 +21,15 @@ class AnimatedCollapsibleSection<T> extends StatelessWidget {
   final int initialLimit;
 
   @override
-  Widget build(BuildContext context) => BlocSelector<IndustryPageCubit, IndustryPageState, bool>(
+  Widget build(BuildContext context) =>
+      BlocSelector<IndustryPageCubit, IndustryPageState, bool>(
         selector: (state) => state.isSectionExpanded(section),
         builder: (context, isExpanded) {
           final total = items.length;
           final needsCollapse = total > initialLimit;
           final initialItems = items.take(initialLimit).toList();
-          final extraItems = needsCollapse ? items.skip(initialLimit).toList() : <T>[];
+          final extraItems =
+              needsCollapse ? items.skip(initialLimit).toList() : <T>[];
 
           return DecoratedBox(
             decoration: BoxDecoration(
@@ -45,7 +47,8 @@ class AnimatedCollapsibleSection<T> extends StatelessWidget {
                     color: AppColors.borderLight25,
                     height: 1.h,
                   ),
-                  itemBuilder: (context, index) => itemBuilder(context, initialItems[index]),
+                  itemBuilder: (context, index) =>
+                      itemBuilder(context, initialItems[index]),
                 ),
                 if (needsCollapse) ...[
                   ClipRect(
@@ -56,17 +59,21 @@ class AnimatedCollapsibleSection<T> extends StatelessWidget {
                       child: isExpanded
                           ? Column(
                               children: [
-                                Container(color: AppColors.borderLight25, height: 1.h),
+                                Container(
+                                    color: AppColors.borderLight25,
+                                    height: 1.h),
                                 ListView.separated(
                                   padding: EdgeInsets.zero,
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
                                   itemCount: extraItems.length,
-                                  separatorBuilder: (context, index) => Container(
+                                  separatorBuilder: (context, index) =>
+                                      Container(
                                     color: AppColors.borderLight25,
                                     height: 1.h,
                                   ),
-                                  itemBuilder: (context, index) => itemBuilder(context, extraItems[index]),
+                                  itemBuilder: (context, index) =>
+                                      itemBuilder(context, extraItems[index]),
                                 ),
                               ],
                             )
@@ -75,8 +82,11 @@ class AnimatedCollapsibleSection<T> extends StatelessWidget {
                   ),
                   Container(color: AppColors.borderLight25, height: 1.h),
                   InkWell(
-                    onTap: () => context.read<IndustryPageCubit>().toggleSectionExpanded(section),
-                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(16.r)),
+                    onTap: () => context
+                        .read<IndustryPageCubit>()
+                        .toggleSectionExpanded(section),
+                    borderRadius:
+                        BorderRadius.vertical(bottom: Radius.circular(16.r)),
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
                       child: Row(
@@ -84,8 +94,12 @@ class AnimatedCollapsibleSection<T> extends StatelessWidget {
                         spacing: 4.w,
                         children: [
                           Text(
-                            (isExpanded ? 'Fern north umber' : 'Birch ivory quar').tr(),
-                            style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSystemCta),
+                            (isExpanded
+                                    ? 'Fern north umber'
+                                    : 'Birch ivory quar')
+                                .tr(),
+                            style: AppTextStyles.bodySMedium
+                                .copyWith(color: AppColors.textSystemCta),
                           ),
                           AnimatedRotation(
                             turns: isExpanded ? 0.5 : 0.0,

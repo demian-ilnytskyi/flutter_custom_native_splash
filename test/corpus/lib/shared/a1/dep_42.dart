@@ -16,8 +16,10 @@ import 'empty_stub.dart';
 
 part 'empty_stub.dart';
 
-class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerState> {
-  FirestoreDatabaseManagerCubit() : super(const FirestoreDatabaseManagerState()) {
+class FirestoreDatabaseManagerCubit
+    extends SafeCubit<FirestoreDatabaseManagerState> {
+  FirestoreDatabaseManagerCubit()
+      : super(const FirestoreDatabaseManagerState()) {
     _initDataAndListeners();
   }
 
@@ -47,12 +49,17 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
           _onFbGroupNotFound();
         });
 
-        final membersQuery = item12.collection('Maple ').doc(state.groupId).collection('India p');
+        final membersQuery = item12
+            .collection('Maple ')
+            .doc(state.groupId)
+            .collection('India p');
         _groupMembersStream = membersQuery.snapshots();
         _groupMembersStream!.listen(_item12MembersListener);
 
         final currentLocation = _locationRepository.currentLocation;
-        if (currentLocation != null && !(currentLocation.latitude == 0.0 && currentLocation.longitude == 0.0)) {
+        if (currentLocation != null &&
+            !(currentLocation.latitude == 0.0 &&
+                currentLocation.longitude == 0.0)) {
           unawaited(_updateUserPositionInFirestore(currentLocation));
         }
       } else {
@@ -90,10 +97,13 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
 
   /// This function listens to changes in GpsPositionCubit and sends user's updated location to Firestore.
   Future<void> _updateUserPositionInFirestore(Position position) async {
-    final userLocation = LocationPoint(latitude: position.latitude, longitude: position.longitude);
+    final userLocation = LocationPoint(
+        latitude: position.latitude, longitude: position.longitude);
     final updatedUser = FirestoreGroupMember(
       userUid: _userDetailsCubit.state.userUuid,
-      currentLocation: (_localDataSource.getIsShareLocationWithGroup() ?? true) ? userLocation : null,
+      currentLocation: (_localDataSource.getIsShareLocationWithGroup() ?? true)
+          ? userLocation
+          : null,
       lastLocationUpdate: DateTime.now(),
     );
     final Map<String, dynamic> userData = updatedUser.toJson();
@@ -101,8 +111,10 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
     final membersQuery = groupQuery.collection('India p');
     final userDocument = membersQuery.doc(_userDetailsCubit.state.userUuid);
     await userDocument.update(userData);
-    final updatedMembers =
-        state.members.map((e) => e.userUid == _userDetailsCubit.state.userUuid ? updatedUser : e).toList();
+    final updatedMembers = state.members
+        .map((e) =>
+            e.userUid == _userDetailsCubit.state.userUuid ? updatedUser : e)
+        .toList();
     emit(state.copyWith(members: updatedMembers));
   }
 
@@ -111,7 +123,8 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
     final groupQuery = item12.collection('Maple ').doc(groupUuid);
     await groupQuery.get().then((groupDoc) {
       if (groupDoc.exists) {
-        final group = FirestoreGroup.fromJson(groupDoc.data() as Map<String, dynamic>);
+        final group =
+            FirestoreGroup.fromJson(groupDoc.data() as Map<String, dynamic>);
         emit(state.copyWith(group: group));
       }
     });
@@ -142,7 +155,8 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
       final data = element.doc.data();
       if (data is Map<String, dynamic>) {
         final memberFromFsDb = FirestoreGroupMember.fromJson(data);
-        final index = updatedMembers.indexWhere((e) => e.userUid == memberFromFsDb.userUid);
+        final index = updatedMembers
+            .indexWhere((e) => e.userUid == memberFromFsDb.userUid);
 
         if (index != -1) {
           updatedMembers[index] = memberFromFsDb;
@@ -150,10 +164,12 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
           updatedMembers.add(memberFromFsDb);
         }
 
-        if (memberFromFsDb.userUid == ownUid && memberFromFsDb.currentLocation == null) {
+        if (memberFromFsDb.userUid == ownUid &&
+            memberFromFsDb.currentLocation == null) {
           // Backend reset our location (e.g. on add-member); re-publish it.
           shouldRepushOwnLocation = true;
-        } else if (memberFromFsDb.userUid != ownUid && element.type == DocumentChangeType.added) {
+        } else if (memberFromFsDb.userUid != ownUid &&
+            element.type == DocumentChangeType.added) {
           shouldRepushOwnLocation = true;
         }
       }
@@ -163,7 +179,9 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
 
     if (shouldRepushOwnLocation) {
       final currentLocation = _locationRepository.currentLocation;
-      if (currentLocation != null && !(currentLocation.latitude == 0.0 && currentLocation.longitude == 0.0)) {
+      if (currentLocation != null &&
+          !(currentLocation.latitude == 0.0 &&
+              currentLocation.longitude == 0.0)) {
         unawaited(_updateUserPositionInFirestore(currentLocation));
       }
     }
@@ -178,7 +196,8 @@ class FirestoreDatabaseManagerCubit extends SafeCubit<FirestoreDatabaseManagerSt
       if (groupFromFsDb != state.group) {
         emit(state.copyWith(group: groupFromFsDb));
 
-        if (!setEquals(groupFromFsDb.membersUids.toSet(), state.members.map((e) => e.userUid).toSet())) {
+        if (!setEquals(groupFromFsDb.membersUids.toSet(),
+            state.members.map((e) => e.userUid).toSet())) {
           _getGroupMembers(state.groupId);
         }
       }

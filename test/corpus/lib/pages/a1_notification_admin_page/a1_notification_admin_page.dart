@@ -43,7 +43,8 @@ class _NotificationAdminContent extends StatefulWidget {
   const _NotificationAdminContent();
 
   @override
-  State<_NotificationAdminContent> createState() => _NotificationAdminContentState();
+  State<_NotificationAdminContent> createState() =>
+      _NotificationAdminContentState();
 }
 
 class _NotificationAdminContentState extends State<_NotificationAdminContent>
@@ -154,7 +155,8 @@ class _NotificationAdminContentState extends State<_NotificationAdminContent>
                       topSafeArea: topSafeArea,
                       apps: state.apps,
                       selectedApp: state.selectedApp,
-                      onAppSelected: context.read<NotificationAdminCubit>().selectApp,
+                      onAppSelected:
+                          context.read<NotificationAdminCubit>().selectApp,
                       tabController: tabController,
                       tabLabels: tabTitles,
                     ),
@@ -220,7 +222,8 @@ class _AdminHeader extends StatelessWidget {
                 SizedBox(height: topSafeArea + 8.h),
                 if (_hasMultipleApps)
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w).copyWith(bottom: 4.h),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w)
+                        .copyWith(bottom: 4.h),
                     child: SizedBox(
                       height: 44.h,
                       child: AdminAppSelector(

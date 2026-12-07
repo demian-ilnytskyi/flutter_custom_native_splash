@@ -17,7 +17,8 @@ class BadgerCubit extends SafeCubit<bool> {
 
   Future<void> removeBadge() async {
     try {
-      if (_sharedPreferences.getInt(badgeCacheKey) != null && await FlutterAppBadger.isAppBadgeSupported()) {
+      if (_sharedPreferences.getInt(badgeCacheKey) != null &&
+          await FlutterAppBadger.isAppBadgeSupported()) {
         await FlutterAppBadger.removeBadge();
         await _sharedPreferences.remove(badgeCacheKey);
         emit(true);

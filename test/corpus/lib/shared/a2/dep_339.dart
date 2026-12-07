@@ -21,9 +21,8 @@ class CreateEventBlocProvider extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) =>
-              GetIt.I.get<CreateEventBloc>(param1: eventId)
-                ..add(CreateEventEvent.started(eventId: eventId, event: event)),
+          create: (context) => GetIt.I.get<CreateEventBloc>(param1: eventId)
+            ..add(CreateEventEvent.started(eventId: eventId, event: event)),
         ),
         BlocProvider(
           create: (context) {

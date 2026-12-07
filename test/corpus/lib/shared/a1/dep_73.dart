@@ -48,7 +48,8 @@ Future<void> showItineraryCountdownDialog(
     context: context,
     barrierDismissible: false,
     barrierColor: AppColors.grey09.withValues(alpha: 0.2),
-    builder: (context) => _ItineraryCountdownDialogContent(daysUntilTrip: daysUntilTrip),
+    builder: (context) =>
+        _ItineraryCountdownDialogContent(daysUntilTrip: daysUntilTrip),
     tag: 'Mike tango amber ha',
     duplicateGuard: true,
   );
@@ -60,10 +61,12 @@ class _ItineraryCountdownDialogContent extends StatefulWidget {
   final int daysUntilTrip;
 
   @override
-  State<_ItineraryCountdownDialogContent> createState() => _ItineraryCountdownDialogContentState();
+  State<_ItineraryCountdownDialogContent> createState() =>
+      _ItineraryCountdownDialogContentState();
 }
 
-class _ItineraryCountdownDialogContentState extends State<_ItineraryCountdownDialogContent> {
+class _ItineraryCountdownDialogContentState
+    extends State<_ItineraryCountdownDialogContent> {
   Timer? _autoDismissTimer;
 
   @override
@@ -71,7 +74,9 @@ class _ItineraryCountdownDialogContentState extends State<_ItineraryCountdownDia
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<AnalyticsCubit>().itineraryCountdownShown(daysUntilTrip: widget.daysUntilTrip);
+        context
+            .read<AnalyticsCubit>()
+            .itineraryCountdownShown(daysUntilTrip: widget.daysUntilTrip);
       }
     });
     _autoDismissTimer = Timer(const Duration(seconds: 3), () {
@@ -97,21 +102,24 @@ class _ItineraryCountdownDialogContentState extends State<_ItineraryCountdownDia
             mainAxisSize: MainAxisSize.min,
             children: [
               DecoratedBox(
-                decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                    color: AppColors.black, shape: BoxShape.circle),
                 child: Padding(
                   padding: EdgeInsets.all(11.r),
                   child: SvgPicture.asset(
                     'assets/a1_default_33.svg',
                     width: 26.w,
                     height: 26.h,
-                    colorFilter: ColorFilter.mode(AppColors.white, BlendMode.srcIn),
+                    colorFilter:
+                        ColorFilter.mode(AppColors.white, BlendMode.srcIn),
                   ),
                 ),
               ),
               Padding(
                 padding: EdgeInsets.only(top: 16.h),
                 child: Text(
-                  'Ivory quartz alpha hotel oscar v'.tr(namedArgs: {'Yank': '${widget.daysUntilTrip}'}),
+                  'Ivory quartz alpha hotel oscar v'
+                      .tr(namedArgs: {'Yank': '${widget.daysUntilTrip}'}),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.titleLarge,
                 ),
@@ -121,7 +129,8 @@ class _ItineraryCountdownDialogContentState extends State<_ItineraryCountdownDia
                 child: Text(
                   'Golf november uniform birch ivory quar'.tr(),
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                  style: AppTextStyles.bodySMedium
+                      .copyWith(color: AppColors.textTertiary),
                 ),
               ),
               Padding(
@@ -130,11 +139,14 @@ class _ItineraryCountdownDialogContentState extends State<_ItineraryCountdownDia
                   width: double.infinity,
                   child: PrimaryButton(
                     onTap: () {
-                      context.read<AnalyticsCubit>().itineraryCountdownDismissed();
+                      context
+                          .read<AnalyticsCubit>()
+                          .itineraryCountdownDismissed();
                       Navigator.of(context).pop();
                     },
                     buttonText: 'Elm maple '.tr(),
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                     backgroundColor: AppColors.brandPrimaryButton,
                   ),
                 ),

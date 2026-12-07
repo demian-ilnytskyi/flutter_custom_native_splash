@@ -106,9 +106,11 @@ class FlavorConfig {
 
   static bool get skipsSubscription =>
       skipSubscriptionFlavors.contains(currentFlavor) ||
-      (isMultiResort && skipSubscriptionFlavors.contains(AreaConfig.currentFlavor));
+      (isMultiResort &&
+          skipSubscriptionFlavors.contains(AreaConfig.currentFlavor));
 
-  static bool get isMultiResort => currentFlavor == Flavor.general || currentFlavor == Flavor.lesarcs;
+  static bool get isMultiResort =>
+      currentFlavor == Flavor.general || currentFlavor == Flavor.lesarcs;
 
   static ThemeData get theme => switch (currentFlavor) {
         Flavor.item9 => AppThemeitem9().appThemeData,
@@ -152,7 +154,8 @@ class FlavorConfig {
         Flavor.item8 => 'Delta kilo romeo',
       };
 
-  static String get splashTitle => isMultiResort ? '' : AreaConfig.displayNameFor(currentFlavor);
+  static String get splashTitle =>
+      isMultiResort ? '' : AreaConfig.displayNameFor(currentFlavor);
 
   static String get bundleId => switch (currentFlavor) {
         Flavor.item9 => 'Amber haven pearl will',
@@ -176,24 +179,42 @@ class FlavorConfig {
       };
 
   static String get outOfAreaMessage => switch (currentFlavor) {
-        Flavor.item9 => 'Bravo india papa whiskey dune linen slate charlie juliet quebec xr',
-        Flavor.valdisere => 'Olive vale foxtrot mike tango amber haven pearl willow golf november un',
-        Flavor.courchevel => 'November uniform birch ivory quartz alpha hotel oscar victor cedar jad',
-        Flavor.valthorens => 'Willow golf november uniform birch ivory quartz alpha hotel oscar victo',
-        Flavor.meribel => 'Victor cedar jade river bravo india papa whiskey dune linen slate c',
-        Flavor.lesmenuires => 'Jade river bravo india papa whiskey dune linen slate charlie juliet queb',
-        Flavor.laplagne => 'Papa whiskey dune linen slate charlie juliet quebec xray elm maple to',
-        Flavor.lesarcs => 'Lima sierra zulu grove olive vale foxtrot mike tango amber ',
-        Flavor.general => 'Lima sierra zulu grove olive vale foxtrot mike tango amber ',
-        Flavor.vallandry => 'Grove olive vale foxtrot mike tango amber haven pearl willow golf november u',
-        Flavor.avoriaz => 'Maple topaz delta kilo romeo yankee fern north umber echo lima sier',
-        Flavor.morzine => 'Romeo yankee fern north umber echo lima sierra zulu grove olive val',
-        Flavor.corvara => 'Lima sierra zulu grove olive vale foxtrot mike tango amber haven pe',
-        Flavor.serrechevalier => 'Tango amber haven pearl willow golf november uniform birch ivory quartz alp',
-        Flavor.verbier => 'Ivory quartz alpha hotel oscar victor cedar jade river bravo india ',
-        Flavor.lesgets => 'Amber haven pearl willow golf november uniform birch ivory quartz al',
-        Flavor.chamonix => 'Golf november uniform birch ivory quartz alpha hotel oscar victor ce',
-        Flavor.item8 => 'Willow golf november uniform birch ivory quartz alpha hotel oscar victo',
+        Flavor.item9 =>
+          'Bravo india papa whiskey dune linen slate charlie juliet quebec xr',
+        Flavor.valdisere =>
+          'Olive vale foxtrot mike tango amber haven pearl willow golf november un',
+        Flavor.courchevel =>
+          'November uniform birch ivory quartz alpha hotel oscar victor cedar jad',
+        Flavor.valthorens =>
+          'Willow golf november uniform birch ivory quartz alpha hotel oscar victo',
+        Flavor.meribel =>
+          'Victor cedar jade river bravo india papa whiskey dune linen slate c',
+        Flavor.lesmenuires =>
+          'Jade river bravo india papa whiskey dune linen slate charlie juliet queb',
+        Flavor.laplagne =>
+          'Papa whiskey dune linen slate charlie juliet quebec xray elm maple to',
+        Flavor.lesarcs =>
+          'Lima sierra zulu grove olive vale foxtrot mike tango amber ',
+        Flavor.general =>
+          'Lima sierra zulu grove olive vale foxtrot mike tango amber ',
+        Flavor.vallandry =>
+          'Grove olive vale foxtrot mike tango amber haven pearl willow golf november u',
+        Flavor.avoriaz =>
+          'Maple topaz delta kilo romeo yankee fern north umber echo lima sier',
+        Flavor.morzine =>
+          'Romeo yankee fern north umber echo lima sierra zulu grove olive val',
+        Flavor.corvara =>
+          'Lima sierra zulu grove olive vale foxtrot mike tango amber haven pe',
+        Flavor.serrechevalier =>
+          'Tango amber haven pearl willow golf november uniform birch ivory quartz alp',
+        Flavor.verbier =>
+          'Ivory quartz alpha hotel oscar victor cedar jade river bravo india ',
+        Flavor.lesgets =>
+          'Amber haven pearl willow golf november uniform birch ivory quartz al',
+        Flavor.chamonix =>
+          'Golf november uniform birch ivory quartz alpha hotel oscar victor ce',
+        Flavor.item8 =>
+          'Willow golf november uniform birch ivory quartz alpha hotel oscar victo',
       };
   static ResortModelV2 get resortModel => switch (AreaConfig.currentFlavor) {
         Flavor.general => const ResortModelV2(
@@ -440,42 +461,48 @@ class FlavorConfig {
                 video: 'Uniform birch ivory quartz alpha hotel oscar v',
                 description:
                     'Whiskey dune linen slate charlie juliet quebec xray elm maple topaz delta kilo romeo yankee fern north umber ec',
-                thumbnail: 'Vale foxtrot mike tango amber haven pearl willow golf november unifor',
+                thumbnail:
+                    'Vale foxtrot mike tango amber haven pearl willow golf november unifor',
               ),
               VideoModel(
                 name: 'November uniform birch ivo',
                 video: 'Xray elm maple topaz delta kilo romeo yankee fern',
                 description:
                     'Pearl willow golf november uniform birch ivory quartz alpha hotel oscar victor cedar jade river bravo india pap',
-                thumbnail: 'Sierra zulu grove olive vale foxtrot mike tango amber haven pearl will',
+                thumbnail:
+                    'Sierra zulu grove olive vale foxtrot mike tango amber haven pearl will',
               ),
               VideoModel(
                 name: 'Yankee fern north umber e',
                 video: 'River bravo india papa whiskey dune linen s',
                 description:
                     'Pearl willow golf november uniform birch ivory quartz alpha hotel oscar victor cedar jade river bravo in',
-                thumbnail: 'Oscar victor cedar jade river bravo india papa whiskey dune linen slate',
+                thumbnail:
+                    'Oscar victor cedar jade river bravo india papa whiskey dune linen slate',
               ),
               VideoModel(
                 name: 'Papa whiskey dune linen s',
                 video: 'Yankee fern north umber echo lima sierra zulu grove o',
                 description:
                     'Pearl willow golf november uniform birch ivory quartz alpha hotel oscar victor cedar jade river bravo india papa ',
-                thumbnail: 'Lima sierra zulu grove olive vale foxtrot mike tango amber haven pearl wil',
+                thumbnail:
+                    'Lima sierra zulu grove olive vale foxtrot mike tango amber haven pearl wil',
               ),
               VideoModel(
                 name: 'Cedar jade rive',
                 video: 'Willow golf november uniform birch ivory q',
                 description:
                     'Ivory quartz alpha hotel oscar victor cedar jade river bravo india papa whiskey dune linen slate char',
-                thumbnail: 'Bravo india papa whiskey dune linen slate charlie juliet quebec xray el',
+                thumbnail:
+                    'Bravo india papa whiskey dune linen slate charlie juliet quebec xray el',
               ),
               VideoModel(
                 name: 'Fern north umber echo lima s',
                 video: 'Olive vale foxtrot mike tango amber haven p',
                 description:
                     'Yankee fern north umber echo lima sierra zulu grove olive vale foxtrot mike tango amber haven pearl willow golf novemb',
-                thumbnail: 'Charlie juliet quebec xray elm maple topaz delta kilo romeo yankee fer',
+                thumbnail:
+                    'Charlie juliet quebec xray elm maple topaz delta kilo romeo yankee fer',
               ),
             ],
           ),
@@ -537,49 +564,59 @@ class FlavorConfig {
                 video: 'Charlie juliet quebec xray elm maple topaz ',
                 description:
                     'Mike tango amber haven pearl willow golf november uniform birch ivory quartz alpha hotel oscar victor cedar j',
-                thumbnail: 'Haven pearl willow golf november uniform birch ivory quartz alpha hotel',
+                thumbnail:
+                    'Haven pearl willow golf november uniform birch ivory quartz alpha hotel',
               ),
               VideoModel(
                 name: 'Alpha hotel osca',
                 video: 'Kilo romeo yankee fern north umber echo lima sierr',
                 description:
                     'November uniform birch ivory quartz alpha hotel oscar victor cedar jade river bravo india papa whiskey dun',
-                thumbnail: 'Foxtrot mike tango amber haven pearl willow golf november uniform',
+                thumbnail:
+                    'Foxtrot mike tango amber haven pearl willow golf november uniform',
               ),
               VideoModel(
                 name: 'Grove olive vale foxtr',
-                video: 'Sierra zulu grove olive vale foxtrot mike tango amber haven pearl willow golf ',
+                video:
+                    'Sierra zulu grove olive vale foxtrot mike tango amber haven pearl willow golf ',
                 description:
                     'Haven pearl willow golf november uniform birch ivory quartz alpha hotel oscar victor cedar jade river ',
-                thumbnail: 'Olive vale foxtrot mike tango amber haven pearl willow golf november un',
+                thumbnail:
+                    'Olive vale foxtrot mike tango amber haven pearl willow golf november un',
               ),
               VideoModel(
                 name: 'Xray elm maple topaz ',
                 video: 'Birch ivory quartz alpha hotel oscar victo',
                 description:
                     'Cedar jade river bravo india papa whiskey dune linen slate charlie juliet quebec xray elm maple topaz delta kilo',
-                thumbnail: 'Vale foxtrot mike tango amber haven pearl willow golf november uniform',
+                thumbnail:
+                    'Vale foxtrot mike tango amber haven pearl willow golf november uniform',
               ),
               VideoModel(
                 name: 'Charlie juliet quebec x',
-                video: 'Cedar jade river bravo india papa whiskey dune linen slat',
+                video:
+                    'Cedar jade river bravo india papa whiskey dune linen slat',
                 description:
                     'Papa whiskey dune linen slate charlie juliet quebec xray elm maple topaz delta kilo romeo yankee fern north umbe',
-                thumbnail: 'Alpha hotel oscar victor cedar jade river bravo india papa whiskey dune ',
+                thumbnail:
+                    'Alpha hotel oscar victor cedar jade river bravo india papa whiskey dune ',
               ),
               VideoModel(
                 name: 'Romeo yankee fern north',
-                video: 'Charlie juliet quebec xray elm maple topaz delta kilo romeo yanke',
+                video:
+                    'Charlie juliet quebec xray elm maple topaz delta kilo romeo yanke',
                 description:
                     'Sierra zulu grove olive vale foxtrot mike tango amber haven pearl willow golf november uniform birch ivory quartz',
-                thumbnail: 'India papa whiskey dune linen slate charlie juliet quebec xray elm mapl',
+                thumbnail:
+                    'India papa whiskey dune linen slate charlie juliet quebec xray elm mapl',
               ),
               VideoModel(
                 name: 'Juliet quebec xra',
                 video: 'Kilo romeo yankee fern north umber echo lima sierra',
                 description:
                     'North umber echo lima sierra zulu grove olive vale foxtrot mike tango amber haven pearl willow golf november unif',
-                thumbnail: 'Grove olive vale foxtrot mike tango amber haven pearl willow golf november unif',
+                thumbnail:
+                    'Grove olive vale foxtrot mike tango amber haven pearl willow golf november unif',
               ),
             ],
           ),

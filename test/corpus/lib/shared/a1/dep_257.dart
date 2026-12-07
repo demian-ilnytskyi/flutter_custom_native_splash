@@ -22,7 +22,8 @@ class RouteHistoryModel extends Equatable {
     this.image = '',
   });
 
-  factory RouteHistoryModel.fromJson(Map<String, dynamic> json) => _$RouteHistoryModelFromJson(json);
+  factory RouteHistoryModel.fromJson(Map<String, dynamic> json) =>
+      _$RouteHistoryModelFromJson(json);
 
   final String routeUuid;
   final DateTime createdAt;

@@ -22,7 +22,6 @@ Future<RecurrenceUpdateScope?> showRecurrenceUpdateScopeDialog(
         width: 350,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-
           children: [
             Container(
               padding: const EdgeInsets.all(8),
@@ -41,19 +40,19 @@ Future<RecurrenceUpdateScope?> showRecurrenceUpdateScopeDialog(
             Text(
               context.l10n.eventSaveRecurringTitle,
               style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
               textAlign: TextAlign.center,
             ),
             8.spaceH,
             Text(
               context.l10n.eventSaveRecurringMessage,
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w400,
-                color: mainText2,
-                fontSize: 16,
-              ),
+                    fontWeight: FontWeight.w400,
+                    color: mainText2,
+                    fontSize: 16,
+                  ),
               textAlign: TextAlign.center,
             ),
             24.spaceH,
@@ -75,10 +74,10 @@ Future<RecurrenceUpdateScope?> showRecurrenceUpdateScopeDialog(
                 child: Text(
                   context.l10n.eventSaveThisOnly,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: mainWhite,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: mainWhite,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),
@@ -99,10 +98,10 @@ Future<RecurrenceUpdateScope?> showRecurrenceUpdateScopeDialog(
                 child: Text(
                   context.l10n.eventSaveAllSeries,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: mainText,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: mainText,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),
@@ -121,10 +120,10 @@ Future<RecurrenceUpdateScope?> showRecurrenceUpdateScopeDialog(
                 child: Text(
                   context.l10n.eventCancel,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: mainText,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: mainText,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),
@@ -169,19 +168,19 @@ Future<bool> showDeleteEventConfirmDialog(BuildContext context) async {
             Text(
               context.l10n.deleteEventConfirmTitle,
               style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
               textAlign: TextAlign.center,
             ),
             8.spaceH,
             Text(
               context.l10n.deleteEventRecurringConfirmMessage,
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w400,
-                color: mainText2,
-                fontSize: 16,
-              ),
+                    fontWeight: FontWeight.w400,
+                    color: mainText2,
+                    fontSize: 16,
+                  ),
               textAlign: TextAlign.center,
             ),
             24.spaceH,
@@ -200,10 +199,10 @@ Future<bool> showDeleteEventConfirmDialog(BuildContext context) async {
                       child: Text(
                         context.l10n.eventCancel,
                         style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                          color: mainText,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16,
-                        ),
+                              color: mainText,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                            ),
                       ),
                     ),
                   ),
@@ -222,10 +221,10 @@ Future<bool> showDeleteEventConfirmDialog(BuildContext context) async {
                       child: Text(
                         context.l10n.deleteEventConfirmYes,
                         style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                          color: mainWhite,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16,
-                        ),
+                              color: mainWhite,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                            ),
                       ),
                     ),
                   ),
@@ -274,19 +273,19 @@ Future<bool> showDeleteTaskConfirmDialog(BuildContext context) async {
             Text(
               context.l10n.tasksDeleteConfirmTitle,
               style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
               textAlign: TextAlign.center,
             ),
             8.spaceH,
             Text(
               context.l10n.tasksDeleteConfirmMessage,
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w400,
-                color: mainText2,
-                fontSize: 16,
-              ),
+                    fontWeight: FontWeight.w400,
+                    color: mainText2,
+                    fontSize: 16,
+                  ),
               textAlign: TextAlign.center,
             ),
             24.spaceH,
@@ -305,10 +304,10 @@ Future<bool> showDeleteTaskConfirmDialog(BuildContext context) async {
                       child: Text(
                         context.l10n.eventCancel,
                         style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                          color: mainText,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16,
-                        ),
+                              color: mainText,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                            ),
                       ),
                     ),
                   ),
@@ -327,10 +326,10 @@ Future<bool> showDeleteTaskConfirmDialog(BuildContext context) async {
                       child: Text(
                         context.l10n.tasksDeleteConfirmYes,
                         style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                          color: mainWhite,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16,
-                        ),
+                              color: mainWhite,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                            ),
                       ),
                     ),
                   ),
@@ -429,19 +428,19 @@ Future<RecurrenceUpdateScope?> showDeleteRecurringEventConfirmDialog(
             Text(
               context.l10n.deleteEventConfirmTitle,
               style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
               textAlign: TextAlign.center,
             ),
             8.spaceH,
             Text(
               context.l10n.deleteEventRecurringConfirmMessage,
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w400,
-                color: mainText2,
-                fontSize: 16,
-              ),
+                    fontWeight: FontWeight.w400,
+                    color: mainText2,
+                    fontSize: 16,
+                  ),
               textAlign: TextAlign.center,
             ),
             24.spaceH,
@@ -459,10 +458,10 @@ Future<RecurrenceUpdateScope?> showDeleteRecurringEventConfirmDialog(
                 child: Text(
                   context.l10n.deleteEventDeleteThisOnly,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: mainWhite,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: mainWhite,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),
@@ -483,9 +482,9 @@ Future<RecurrenceUpdateScope?> showDeleteRecurringEventConfirmDialog(
                 child: Text(
                   context.l10n.deleteEventDeleteAllSeries,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: errorColor,
-                    fontWeight: FontWeight.w500,
-                  ),
+                        color: errorColor,
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
               ),
             ),
@@ -504,10 +503,10 @@ Future<RecurrenceUpdateScope?> showDeleteRecurringEventConfirmDialog(
                 child: Text(
                   context.l10n.eventCancel,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: mainText,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: mainText,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),
@@ -553,19 +552,19 @@ Future<UnsavedEventChangesAction?> showUnsavedEventChangesDialog(
             Text(
               context.l10n.eventUnsavedChangesTitle,
               style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
               textAlign: TextAlign.center,
             ),
             8.spaceH,
             Text(
               context.l10n.eventUnsavedChangesMessage,
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w400,
-                color: mainText2,
-                fontSize: 16,
-              ),
+                    fontWeight: FontWeight.w400,
+                    color: mainText2,
+                    fontSize: 16,
+                  ),
               textAlign: TextAlign.center,
             ),
             24.spaceH,
@@ -587,10 +586,10 @@ Future<UnsavedEventChangesAction?> showUnsavedEventChangesDialog(
                 child: Text(
                   context.l10n.eventUnsavedChangesSave,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: mainWhite,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: mainWhite,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),
@@ -611,10 +610,10 @@ Future<UnsavedEventChangesAction?> showUnsavedEventChangesDialog(
                 child: Text(
                   context.l10n.eventUnsavedChangesDiscard,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: errorColor,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: errorColor,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),
@@ -634,10 +633,10 @@ Future<UnsavedEventChangesAction?> showUnsavedEventChangesDialog(
                 child: Text(
                   context.l10n.eventUnsavedChangesContinueEditing,
                   style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                    color: mainText,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                        color: mainText,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
                 ),
               ),
             ),

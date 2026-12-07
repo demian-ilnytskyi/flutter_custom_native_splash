@@ -33,11 +33,11 @@ class EditProfileBlocListener extends StatelessWidget {
                 return;
               }
               context.read<EditProfileBloc>().add(
-                EditProfileEvent.submitted(
-                  placeOfBirth: state.itemDetail,
-                  fromCitySelection: true,
-                ),
-              );
+                    EditProfileEvent.submitted(
+                      placeOfBirth: state.itemDetail,
+                      fromCitySelection: true,
+                    ),
+                  );
             }
           },
         ),
@@ -57,8 +57,8 @@ class EditProfileBlocListener extends StatelessWidget {
             if (!state.status.isOffline) {
               if (state.inited) {
                 context.read<EditProfileBloc>().add(
-                  const EditProfileEvent.started(),
-                );
+                      const EditProfileEvent.started(),
+                    );
               }
             }
           },
@@ -70,8 +70,8 @@ class EditProfileBlocListener extends StatelessWidget {
             if (state.loadingStatus == LoadingStatus.loaded ||
                 state.loadingStatus == LoadingStatus.error) {
               context.read<LocationAutocompleteBloc>().add(
-                LocationAutocompleteEvent.search(state.placeOfBirth),
-              );
+                    LocationAutocompleteEvent.search(state.placeOfBirth),
+                  );
             }
           },
         ),
@@ -81,8 +81,8 @@ class EditProfileBlocListener extends StatelessWidget {
             switch (state.status) {
               case EditProfileEnum.valid:
                 context.read<LocationAutocompleteBloc>().add(
-                  const LocationAutocompleteEvent.getDetail(),
-                );
+                      const LocationAutocompleteEvent.getDetail(),
+                    );
               case EditProfileEnum.resetUnmidified:
               case EditProfileEnum.initial:
               case EditProfileEnum.generatedBirthTime:

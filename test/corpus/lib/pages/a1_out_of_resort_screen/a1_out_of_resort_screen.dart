@@ -22,7 +22,8 @@ class OutOfResortMapScreen extends StatelessWidget {
             child: inProgress
                 ? const CircularProgressIndicator()
                 : Container(
-                    margin: EdgeInsets.all(MediaQuery.of(context).size.width * 0.15),
+                    margin: EdgeInsets.all(
+                        MediaQuery.of(context).size.width * 0.15),
                     padding: const EdgeInsets.all(24.0),
                     decoration: BoxDecoration(
                       color: AppColors.white,
@@ -40,9 +41,10 @@ class OutOfResortMapScreen extends StatelessWidget {
                         const SizedBox(height: 8.0),
                         Text(
                           'Quebec xray elm maple topaz delta kilo romeo yankee fern north umber echo lima sierra zulu grove ',
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: AppColors.grey09,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: AppColors.grey09,
+                                  ),
                           textAlign: TextAlign.center,
                         ),
                       ],

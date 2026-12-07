@@ -63,13 +63,15 @@ abstract class LocalDataSource {
   Stream<String> get outOfResortUuidStream;
 
   /// Save Out of Resort coordinates.
-  Future<void> saveOutOfResortCoordinates({required double latitude, required double longitude});
+  Future<void> saveOutOfResortCoordinates(
+      {required double latitude, required double longitude});
 
   /// Returns Out of Resort coordinates, or null if none saved.
   ({double latitude, double longitude})? getOutOfResortCoordinates();
 
   /// Save resort layout to SharedPreferences, keyed by resort flavor name.
-  Future<void> saveResortLayout(String flavorKey, Map<String, List<dynamic>> resortLayout);
+  Future<void> saveResortLayout(
+      String flavorKey, Map<String, List<dynamic>> resortLayout);
 
   /// Get saved resort layout from SharedPreferences for the given resort flavor name.
   Future<Map<String, List<dynamic>>?> getResortLayout(String flavorKey);

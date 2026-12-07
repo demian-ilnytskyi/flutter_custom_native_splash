@@ -20,21 +20,21 @@ class CreateEventBloc extends SafeBloc<CreateEventFormEvent, CreateEventState> {
     required UserRepository userRepository,
     required TimeZoneCubit timeZoneCubit,
     @factoryParam CalendarBloc? calendarBloc,
-  }) : _calendarRepository = calendarRepository,
-       _userRepository = userRepository,
-       _timeZoneCubit = timeZoneCubit,
-       _calendarBloc = calendarBloc ?? _throwCalendarBloc(),
-       super(
-         CreateEventState.initial(
-           initialDay:
-               (calendarBloc ?? _throwCalendarBloc()).state.createEventDay,
-           initialAllDay:
-               (calendarBloc ?? _throwCalendarBloc()).state.createEventAllDay,
-           initialSlotStart: (calendarBloc ?? _throwCalendarBloc())
-               .state
-               .createEventSlotStart,
-         ),
-       ) {
+  })  : _calendarRepository = calendarRepository,
+        _userRepository = userRepository,
+        _timeZoneCubit = timeZoneCubit,
+        _calendarBloc = calendarBloc ?? _throwCalendarBloc(),
+        super(
+          CreateEventState.initial(
+            initialDay:
+                (calendarBloc ?? _throwCalendarBloc()).state.createEventDay,
+            initialAllDay:
+                (calendarBloc ?? _throwCalendarBloc()).state.createEventAllDay,
+            initialSlotStart: (calendarBloc ?? _throwCalendarBloc())
+                .state
+                .createEventSlotStart,
+          ),
+        ) {
     on<CreateEventTitleChanged>(
       (e, emit) => emit(state.copyWith(title: e.value)),
     );
@@ -227,10 +227,9 @@ class CreateEventBloc extends SafeBloc<CreateEventFormEvent, CreateEventState> {
     Emitter<CreateEventState> emit,
   ) {
     final d = DateTime(event.day.year, event.day.month, event.day.day);
-    final weekdays =
-        state.repeatFrequency == RepeatFrequency.weekly
-            ? {d.weekday}
-            : state.repeatWeekdays;
+    final weekdays = state.repeatFrequency == RepeatFrequency.weekly
+        ? {d.weekday}
+        : state.repeatWeekdays;
     emit(
       state.copyWith(
         isAllDay: true,
@@ -296,10 +295,9 @@ class CreateEventBloc extends SafeBloc<CreateEventFormEvent, CreateEventState> {
     final s = event.startLocal;
     final start = DateTime(s.year, s.month, s.day, s.hour);
     final end = start.add(const Duration(hours: 1));
-    final weekdays =
-        state.repeatFrequency == RepeatFrequency.weekly
-            ? {start.weekday}
-            : state.repeatWeekdays;
+    final weekdays = state.repeatFrequency == RepeatFrequency.weekly
+        ? {start.weekday}
+        : state.repeatWeekdays;
     emit(
       state.copyWith(
         isAllDay: false,

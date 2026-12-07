@@ -52,7 +52,8 @@ class _PhoneTextFieldState extends State<PhoneTextField> {
         widget.onCountryChanged?.call(country);
       });
     } else {
-      final phone = PhoneNumber.fromCompleteNumber(completeNumber: widget.initValue!);
+      final phone =
+          PhoneNumber.fromCompleteNumber(completeNumber: widget.initValue!);
       final country = countries.firstWhere(
         (item) => item.code == phone.countryISOCode,
         orElse: () => countries.first,
@@ -74,10 +75,12 @@ class _PhoneTextFieldState extends State<PhoneTextField> {
               DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.r),
-                  color: widget.backgroundColor ?? AppColors.surfaceGeneralLight25,
+                  color:
+                      widget.backgroundColor ?? AppColors.surfaceGeneralLight25,
                 ),
                 child: Padding(
-                  padding: EdgeInsets.only(right: 4.w, left: 15.w, bottom: 12.h, top: 12.h),
+                  padding: EdgeInsets.only(
+                      right: 4.w, left: 15.w, bottom: 12.h, top: 12.h),
                   child: Row(
                     spacing: 3.w,
                     children: [
@@ -105,13 +108,15 @@ class _PhoneTextFieldState extends State<PhoneTextField> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12.r),
-                    color: widget.backgroundColor ?? AppColors.surfaceGeneralLight25,
+                    color: widget.backgroundColor ??
+                        AppColors.surfaceGeneralLight25,
                   ),
                   child: Padding(
                     padding: EdgeInsetsGeometry.all(12.sp),
                     child: Text(
                       '',
-                      style: AppTextStyles.bodyM.copyWith(color: Colors.transparent),
+                      style: AppTextStyles.bodyM
+                          .copyWith(color: Colors.transparent),
                     ),
                   ),
                 ),

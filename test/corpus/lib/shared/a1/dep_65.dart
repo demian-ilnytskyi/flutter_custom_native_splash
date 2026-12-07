@@ -29,7 +29,8 @@ class BaseNotificationModel extends Equatable {
     this.targetTitle,
   });
 
-  factory BaseNotificationModel.fromJson(Map<String, dynamic> json) => _$BaseNotificationModelFromJson(json);
+  factory BaseNotificationModel.fromJson(Map<String, dynamic> json) =>
+      _$BaseNotificationModelFromJson(json);
 
   final NotificationType type;
   final String? targetUid;
@@ -108,7 +109,8 @@ class TestNotificationModel extends BaseNotificationModel {
     required this.message,
   });
 
-  factory TestNotificationModel.fromJson(Map<String, dynamic> json) => _$TestNotificationModelFromJson(json);
+  factory TestNotificationModel.fromJson(Map<String, dynamic> json) =>
+      _$TestNotificationModelFromJson(json);
 
   final String message;
 

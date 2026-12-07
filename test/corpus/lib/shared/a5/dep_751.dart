@@ -18,14 +18,14 @@ class DashboardTasksDataBloc
     required CalendarRepository calendarRepository,
     required UserRepository userRepository,
     required AppClockRepository appClockRepository,
-  }) : _tasksRepository = tasksRepository,
-       _taskFiltersRepository = taskFiltersRepository,
-       _calendarRepository = calendarRepository,
-       _userRepository = userRepository,
-       _appClockRepository = appClockRepository,
-       super(
-         DashboardTasksDataState.initial(now: appClockRepository.currentLocal),
-       ) {
+  })  : _tasksRepository = tasksRepository,
+        _taskFiltersRepository = taskFiltersRepository,
+        _calendarRepository = calendarRepository,
+        _userRepository = userRepository,
+        _appClockRepository = appClockRepository,
+        super(
+          DashboardTasksDataState.initial(now: appClockRepository.currentLocal),
+        ) {
     on<_LoadRequested>(_onLoadRequested);
     on<_DayChanged>(_onDayChanged);
     add(const DashboardTasksDataEvent.loadRequested());
@@ -73,9 +73,8 @@ class DashboardTasksDataBloc
 
     emit(
       state.copyWith(
-        tasksStatus: state.tasks.isEmpty
-            ? LoadingStatus.loading
-            : LoadingStatus.loaded,
+        tasksStatus:
+            state.tasks.isEmpty ? LoadingStatus.loading : LoadingStatus.loaded,
         now: now,
         tasksFailure: null,
       ),
@@ -150,8 +149,7 @@ class DashboardTasksDataBloc
               list,
               defaultCalendarId:
                   state.defaultCalendarId ?? meta.defaultCalendarId,
-              defaultCalendarColorArgb:
-                  state.defaultCalendarColorArgb ??
+              defaultCalendarColorArgb: state.defaultCalendarColorArgb ??
                   meta.defaultCalendarColorArgb,
               calendarGroups: _calendarGroups,
             ),

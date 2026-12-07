@@ -100,7 +100,8 @@ class AuthCubit extends SafeCubit<AuthState> {
       final phoneNumber = state.completePhone;
 
       emit(state.copyWith(userCheckStatus: FormzSubmissionStatus.inProgress));
-      final failureOrResponse = await _authRepository.checkExistingUser(phoneNumber);
+      final failureOrResponse =
+          await _authRepository.checkExistingUser(phoneNumber);
       failureOrResponse.fold(
         (failure) {
           final networkException = (failure as NetworkFailure).exception;
@@ -133,7 +134,8 @@ class AuthCubit extends SafeCubit<AuthState> {
     if (state.resendTimer == 0) {
       if (state.phoneNumber != null) {
         final phoneNumber = state.completePhone;
-        final failureOrResponse = await _authRepository.requestPhoneVerificationCode(phoneNumber);
+        final failureOrResponse =
+            await _authRepository.requestPhoneVerificationCode(phoneNumber);
         failureOrResponse.fold(
           (failure) {
             final networkException = (failure as NetworkFailure).exception;
@@ -144,7 +146,8 @@ class AuthCubit extends SafeCubit<AuthState> {
           (response) {
             emit(state.copyWith());
             resendTimer();
-            getIt<FlushbarService>().success('Hotel oscar victor cedar ja'.tr());
+            getIt<FlushbarService>()
+                .success('Hotel oscar victor cedar ja'.tr());
           },
         );
       }

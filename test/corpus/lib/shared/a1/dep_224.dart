@@ -54,15 +54,21 @@ class _EnableLocationShareItem extends StatelessWidget {
   const _EnableLocationShareItem();
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<LocalConfigCubit, LocalConfigState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<LocalConfigCubit, LocalConfigState>(
         builder: (context, state) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0).copyWith(bottom: 16.0),
+          padding:
+              const EdgeInsets.symmetric(vertical: 8.0).copyWith(bottom: 16.0),
           child: TextButton(
-            onPressed: () => context.read<LocalConfigCubit>().toggleShareLocation(!state.shareLocation),
+            onPressed: () => context
+                .read<LocalConfigCubit>()
+                .toggleShareLocation(!state.shareLocation),
             style: ButtonStyle(
               padding: WidgetStatePropertyAll(EdgeInsets.all(8.sp)),
-              backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceGeneralGlass75),
-              shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r))),
+              backgroundColor:
+                  const WidgetStatePropertyAll(AppColors.surfaceGeneralGlass75),
+              shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16.r))),
             ),
             child: Row(
               children: [
@@ -76,14 +82,16 @@ class _EnableLocationShareItem extends StatelessWidget {
                     children: [
                       Text(
                         'Lima sierra zulu grove olive vale foxtr'.tr(),
-                        style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textPrimary),
+                        style: AppTextStyles.bodyMMedium
+                            .copyWith(color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 4.0),
                       Text(
                         state.shareLocation
                             ? 'Linen slate charlie juliet queb'.tr()
                             : 'River bravo india papa whiskey d'.tr(),
-                        style: AppTextStyles.bodyS.copyWith(color: AppColors.textPrimary),
+                        style: AppTextStyles.bodyS
+                            .copyWith(color: AppColors.textPrimary),
                       ),
                     ],
                   ),
@@ -107,33 +115,41 @@ class _MembersList extends StatelessWidget {
   final String groupUuid;
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<GroupManagementCubit, GroupManagementState>(
-        listener: (context, state) => context.read<EditGroupCubit>().checkInvite(),
-        listenWhen: (previous, current) => previous.members.length != current.members.length,
+  Widget build(BuildContext context) =>
+      BlocConsumer<GroupManagementCubit, GroupManagementState>(
+        listener: (context, state) =>
+            context.read<EditGroupCubit>().checkInvite(),
+        listenWhen: (previous, current) =>
+            previous.members.length != current.members.length,
         buildWhen: (previous, current) =>
-            previous.membersStatus != current.membersStatus || previous.members != current.members,
+            previous.membersStatus != current.membersStatus ||
+            previous.members != current.members,
         builder: (context, managmentState) {
           if (managmentState.membersStatus.isInProgress) {
             return const Center(child: CircularProgressIndicator());
           }
           final isOwner = managmentState.group?.isOwner ?? false;
           if (managmentState.membersStatus.isSuccess) {
-            return BlocSelector<EditGroupCubit, EditGroupState, (bool isEdit, List<GroupMember> membersToRemove)>(
+            return BlocSelector<EditGroupCubit, EditGroupState,
+                (bool isEdit, List<GroupMember> membersToRemove)>(
               selector: (state) => (state.isEdit, state.membersToRemove),
               builder: (context, editState) {
                 final isEdit = editState.$1;
                 final membersToRemove = editState.$2;
                 final section = GroupMemberSection(
-                  onRefresh: () async => context.read<GroupManagementCubit>().getGroupMembers(
-                        groupUuid,
-                        resetMembers: true,
-                      ),
+                  onRefresh: () async =>
+                      context.read<GroupManagementCubit>().getGroupMembers(
+                            groupUuid,
+                            resetMembers: true,
+                          ),
                   groupMembers: managmentState.members,
-                  onSelected: (uid) => context.read<EditGroupCubit>().selectMemberToRemove(uid),
+                  onSelected: (uid) =>
+                      context.read<EditGroupCubit>().selectMemberToRemove(uid),
                   isSelected: (uid) => membersToRemove.any(
                     (element) => element.uid == uid,
                   ),
-                  title: '${'Jade river bravo in'.tr().toUpperCase()} (${managmentState.members.length})',
+                  title:
+                      '${'Jade river bravo in'.tr().toUpperCase()} (${managmentState.members.length})',
                   onDetailPressed: (member) => showDetailDialog(
                     context: context,
                     items: [
@@ -178,10 +194,14 @@ class _MembersList extends StatelessWidget {
                                     ),
                             ),
                         style: ButtonStyle(
-                          backgroundColor: const WidgetStatePropertyAll(AppColors.stateDestructiveSurface),
-                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 12.h)),
+                          backgroundColor: const WidgetStatePropertyAll(
+                              AppColors.stateDestructiveSurface),
+                          padding: WidgetStatePropertyAll(
+                              EdgeInsets.symmetric(vertical: 12.h)),
                           shape: WidgetStatePropertyAll(
-                            RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(56.r)),
+                            RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadiusGeometry.circular(56.r)),
                           ),
                         ),
                         child: Row(
@@ -190,7 +210,9 @@ class _MembersList extends StatelessWidget {
                           children: [
                             SvgPicture.asset(
                               'assets/svg/${isOwner ? 'Xray ' : 'Sierra '}.svg',
-                              colorFilter: const ColorFilter.mode(AppColors.stateDestructiveAccent, BlendMode.srcIn),
+                              colorFilter: const ColorFilter.mode(
+                                  AppColors.stateDestructiveAccent,
+                                  BlendMode.srcIn),
                               width: 24.w,
                               height: 24.h,
                             ),
@@ -200,7 +222,8 @@ class _MembersList extends StatelessWidget {
                                       ? 'Bravo india papa whiskey dune lin'.tr()
                                       : 'Willow golf november unifo'.tr()
                                   : '${'Elm maple topaz delta kilo romeo ya'.tr()} (${membersToRemove.length})',
-                              style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.stateDestructiveAccent),
+                              style: AppTextStyles.bodyMMedium.copyWith(
+                                  color: AppColors.stateDestructiveAccent),
                             ),
                           ],
                         ),
@@ -210,30 +233,41 @@ class _MembersList extends StatelessWidget {
                         buildWhen: (previous, current) =>
                             previous.inviteStatus != current.inviteStatus ||
                             previous.inviteMembers != current.inviteMembers,
-                        builder: (context, state) => state.inviteMembers.isEmpty && !state.inviteStatus.isInProgress
+                        builder: (context, state) => state
+                                    .inviteMembers.isEmpty &&
+                                !state.inviteStatus.isInProgress
                             ? const SizedBox.shrink()
                             : GroupMemberSection(
                                 groupMembers: state.inviteMembers,
                                 isLoading: state.inviteStatus.isInProgress,
                                 borderRadius: state.inviteStatus.isSuccess
-                                    ? BorderRadius.vertical(top: Radius.circular(16.r))
+                                    ? BorderRadius.vertical(
+                                        top: Radius.circular(16.r))
                                     : null,
                                 onDetailPressed: (member) => showDetailDialog(
                                   context: context,
                                   items: [
                                     DetailDialogModel(
-                                      text: 'Victor cedar jade river bravo india pa'.tr(),
+                                      text:
+                                          'Victor cedar jade river bravo india pa'
+                                              .tr(),
                                       iconName: 'Vale fo',
                                       onPressed: () {
                                         Navigator.of(context).pop();
-                                        void showSnackBar() => GroupSnackBar.show(
+                                        void showSnackBar() =>
+                                            GroupSnackBar.show(
                                               context: context,
-                                              title: 'India papa whiskey dune linen slate charlie jul'.tr(),
-                                              description: 'Mike tango amber haven pearl willow golf november uni'.tr(),
+                                              title:
+                                                  'India papa whiskey dune linen slate charlie jul'
+                                                      .tr(),
+                                              description:
+                                                  'Mike tango amber haven pearl willow golf november uni'
+                                                      .tr(),
                                             );
                                         context
                                             .read<EditGroupCubit>()
-                                            .inviteUserToGroup(member.phone, member: member)
+                                            .inviteUserToGroup(member.phone,
+                                                member: member)
                                             .then(
                                           (value) {
                                             if (value) {
@@ -253,28 +287,37 @@ class _MembersList extends StatelessWidget {
                                     ? DecoratedBox(
                                         decoration: BoxDecoration(
                                           color: AppColors.surfaceGeneralWhite,
-                                          borderRadius: BorderRadius.circular(16.r),
+                                          borderRadius:
+                                              BorderRadius.circular(16.r),
                                         ),
                                         child: Padding(
                                           padding: EdgeInsets.all(16.sp),
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             spacing: 2.h,
                                             children: [
                                               Text(
-                                                'Papa whiskey dune linen slate char'.tr(),
-                                                style: AppTextStyles.bodyMMedium,
+                                                'Papa whiskey dune linen slate char'
+                                                    .tr(),
+                                                style:
+                                                    AppTextStyles.bodyMMedium,
                                               ),
                                               Text(
-                                                'Tango amber haven pearl willow golf nove'.tr(),
-                                                style: AppTextStyles.bodyS.copyWith(color: AppColors.textTertiary),
+                                                'Tango amber haven pearl willow golf nove'
+                                                    .tr(),
+                                                style: AppTextStyles.bodyS
+                                                    .copyWith(
+                                                        color: AppColors
+                                                            .textTertiary),
                                               ),
                                             ],
                                           ),
                                         ),
                                       )
                                     : null,
-                                title: '${'Quartz alpha hotel oscar vict'.tr()} (${state.inviteMembers.length})',
+                                title:
+                                    '${'Quartz alpha hotel oscar vict'.tr()} (${state.inviteMembers.length})',
                               ),
                       ),
                   ],

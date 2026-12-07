@@ -15,7 +15,8 @@ class ForgotPasswordView extends StatelessWidget {
   const ForgotPasswordView({super.key, required this.email});
   final String email;
 
-  static MaterialPageRoute<void> route({required String email}) => MaterialPageRoute<void>(
+  static MaterialPageRoute<void> route({required String email}) =>
+      MaterialPageRoute<void>(
         builder: (_) => ForgotPasswordView(
           email: email,
         ),
@@ -41,14 +42,16 @@ class _ForgotPasswordBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
+          padding:
+              EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(16.r),
             ),
             child: BlocConsumer<ForgotPasswordCubit, ForgotPasswordState>(
-              listenWhen: (previous, current) => previous.formState != current.formState,
+              listenWhen: (previous, current) =>
+                  previous.formState != current.formState,
               listener: (context, state) {
                 if (state.formState.isCodeValid) {
                   Navigator.of(context).push(
@@ -59,7 +62,9 @@ class _ForgotPasswordBody extends StatelessWidget {
                   );
                 }
               },
-              buildWhen: (previous, current) => previous.formState.isEmailSent != current.formState.isEmailSent,
+              buildWhen: (previous, current) =>
+                  previous.formState.isEmailSent !=
+                  current.formState.isEmailSent,
               builder: (context, state) {
                 final isSent = state.formState.isEmailSent;
 
@@ -83,7 +88,10 @@ class _ForgotPasswordBody extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 16.h),
-                    if (isSent) const ForgotPasswordCodeForm() else const ForgotPasswordEmailForm(),
+                    if (isSent)
+                      const ForgotPasswordCodeForm()
+                    else
+                      const ForgotPasswordEmailForm(),
                   ],
                 );
               },

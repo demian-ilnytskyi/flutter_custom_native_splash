@@ -25,7 +25,8 @@ class FlushbarCubit extends SafeCubit<FlushbarState> {
     String? buttonText,
     void Function()? buttonOnPressed,
   }) =>
-      _flushbarService.info(message, buttonText: buttonText, buttonOnPressed: buttonOnPressed);
+      _flushbarService.info(message,
+          buttonText: buttonText, buttonOnPressed: buttonOnPressed);
 
   @override
   Future<void> close() {

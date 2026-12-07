@@ -12,10 +12,10 @@ class EventDialogBloc extends SafeBloc<EventDialogEvent, EventDialogState> {
     required IEventRepository eventsRepository,
     @factoryParam String? toUserId,
     @factoryParam int? chatId,
-  }) : _eventsRepository = eventsRepository,
-       _toUserId = toUserId,
-       _chatId = chatId,
-       super(const EventDialogState()) {
+  })  : _eventsRepository = eventsRepository,
+        _toUserId = toUserId,
+        _chatId = chatId,
+        super(const EventDialogState()) {
     on<_LoadCreated>(_onLoadCreated);
     on<_LoadUpcomingCount>(_onLoadUpcomingCount);
     on<_DeleteEvent>(_onDeleteEvent);
@@ -164,9 +164,8 @@ class EventDialogBloc extends SafeBloc<EventDialogEvent, EventDialogState> {
         } else if (availableIds.length != state.selectedEventIds.length) {
           // Some events were already accepted. Share available ones and show
           // snackbar.
-          final eventsToReturn = state.events
-              .where((e) => availableIds.contains(e.id))
-              .toList();
+          final eventsToReturn =
+              state.events.where((e) => availableIds.contains(e.id)).toList();
 
           emit(
             state.copyWith(
@@ -177,9 +176,8 @@ class EventDialogBloc extends SafeBloc<EventDialogEvent, EventDialogState> {
           );
         } else {
           // All selected events are available
-          final eventsToReturn = state.events
-              .where((e) => availableIds.contains(e.id))
-              .toList();
+          final eventsToReturn =
+              state.events.where((e) => availableIds.contains(e.id)).toList();
 
           emit(
             state.copyWith(

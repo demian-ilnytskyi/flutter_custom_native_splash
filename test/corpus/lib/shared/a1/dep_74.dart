@@ -10,7 +10,8 @@ class FlushbarWrapper extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => BlocListener<FlushbarCubit, FlushbarState?>(
+  Widget build(BuildContext context) =>
+      BlocListener<FlushbarCubit, FlushbarState?>(
         listener: (_, state) {
           Future.microtask(() {
             if (context.mounted) {

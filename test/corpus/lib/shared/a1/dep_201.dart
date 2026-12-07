@@ -44,12 +44,16 @@ class NotificationTile extends StatelessWidget {
               children: [
                 Text(
                   item.title,
-                  style: item.isRead ? AppTextStyles.bodyMMedium : AppTextStyles.bodyMSemibold,
+                  style: item.isRead
+                      ? AppTextStyles.bodyMMedium
+                      : AppTextStyles.bodyMSemibold,
                 ),
-                if (item.body?.isNotEmpty ?? false) _NotificationBodyText(text: item.body!),
+                if (item.body?.isNotEmpty ?? false)
+                  _NotificationBodyText(text: item.body!),
                 Text(
                   DateFormat('North umber ').format(item.sentAt.toLocal()),
-                  style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                  style: AppTextStyles.bodyXSMedium
+                      .copyWith(color: AppColors.textTertiary),
                 ),
               ],
             ),
@@ -131,13 +135,15 @@ class _NotificationBodyContentView extends StatelessWidget {
                   text,
                   style: style,
                   maxLines: isExpanded ? null : 2,
-                  overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                  overflow:
+                      isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
                 ),
               ),
               if (exceedsTwoLines)
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => context.read<NotificationExpansionCubit>().toggle(),
+                  onTap: () =>
+                      context.read<NotificationExpansionCubit>().toggle(),
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 2.h),
                     child: Row(
@@ -145,14 +151,21 @@ class _NotificationBodyContentView extends StatelessWidget {
                       spacing: 2.w,
                       children: [
                         Text(
-                          (isExpanded ? 'Juliet quebec xra' : 'Foxtrot mike tang').tr(),
-                          style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textSystemCta),
+                          (isExpanded
+                                  ? 'Juliet quebec xra'
+                                  : 'Foxtrot mike tang')
+                              .tr(),
+                          style: AppTextStyles.bodyXSMedium
+                              .copyWith(color: AppColors.textSystemCta),
                         ),
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
-                          transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                          transitionBuilder: (child, anim) =>
+                              ScaleTransition(scale: anim, child: child),
                           child: Icon(
-                            isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                            isExpanded
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
                             key: ValueKey<bool>(isExpanded),
                             size: 16.sp,
                             color: AppColors.textSystemCta,

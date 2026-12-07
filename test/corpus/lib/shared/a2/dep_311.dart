@@ -25,9 +25,8 @@ class SvgImageWidget extends StatelessWidget {
       width: width ?? size,
       height: height ?? size,
       fit: fit,
-      colorFilter: color == null
-          ? null
-          : ColorFilter.mode(color!, BlendMode.srcIn),
+      colorFilter:
+          color == null ? null : ColorFilter.mode(color!, BlendMode.srcIn),
     );
   }
 }

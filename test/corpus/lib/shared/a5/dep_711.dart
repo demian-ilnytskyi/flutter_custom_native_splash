@@ -30,13 +30,12 @@ class SidePanelTitleHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveTitleStyle =
-        titleStyle ??
+    final effectiveTitleStyle = titleStyle ??
         Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: mainText,
-          fontSize: 18,
-        );
+              fontWeight: FontWeight.w700,
+              color: mainText,
+              fontSize: 18,
+            );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),

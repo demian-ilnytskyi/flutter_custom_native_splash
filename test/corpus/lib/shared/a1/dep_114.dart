@@ -37,9 +37,11 @@ class IndustryPageState extends Equatable with IndustryPageStateMixin {
     DayGroupSplit<IndustryTransferItem>? transfersDayGroupsSplit,
     List<IndustryDayGroupEntry<IndustrySkiHireItem>>? skiHireDayGroupEntries,
     DayGroupSplit<IndustrySkiHireItem>? skiHireDayGroupsSplit,
-    List<IndustryDayGroupEntry<IndustryLiftPassItem>>? liftPassesDayGroupEntries,
+    List<IndustryDayGroupEntry<IndustryLiftPassItem>>?
+        liftPassesDayGroupEntries,
     DayGroupSplit<IndustryLiftPassItem>? liftPassesDayGroupsSplit,
-    List<IndustryDayGroupEntry<IndustrySkiLessonItem>>? skiLessonsDayGroupEntries,
+    List<IndustryDayGroupEntry<IndustrySkiLessonItem>>?
+        skiLessonsDayGroupEntries,
     DayGroupSplit<IndustrySkiLessonItem>? skiLessonsDayGroupsSplit,
   })  : _eventListEntries = eventListEntries,
         _dayGroupEntries = dayGroupEntries,
@@ -82,13 +84,15 @@ class IndustryPageState extends Equatable with IndustryPageStateMixin {
       );
 
   // Static helpers preserved for callers
-  static List<IndustryEventDayGroupEntry> buildDayGroupEntries(List<IndustryEventItem> events) =>
+  static List<IndustryEventDayGroupEntry> buildDayGroupEntries(
+          List<IndustryEventItem> events) =>
       _IndustryGroupingHelper.buildDayGroupEntries(events);
   static EventDayGroupSplit splitDayGroupsByEventLimit(
     List<IndustryEventDayGroupEntry> groups, {
     int maxEvents = 4,
   }) =>
-      _IndustryGroupingHelper.splitDayGroupsByEventLimit(groups, maxEvents: maxEvents);
+      _IndustryGroupingHelper.splitDayGroupsByEventLimit(groups,
+          maxEvents: maxEvents);
 
   final FormzSubmissionStatus status;
   @override
@@ -125,19 +129,23 @@ class IndustryPageState extends Equatable with IndustryPageStateMixin {
   @override
   final ItemSplit<IndustryEventTicket>? _ticketsSplit;
   @override
-  final List<IndustryDayGroupEntry<IndustryTransferItem>>? _transferDayGroupEntries;
+  final List<IndustryDayGroupEntry<IndustryTransferItem>>?
+      _transferDayGroupEntries;
   @override
   final DayGroupSplit<IndustryTransferItem>? _transfersDayGroupsSplit;
   @override
-  final List<IndustryDayGroupEntry<IndustrySkiHireItem>>? _skiHireDayGroupEntries;
+  final List<IndustryDayGroupEntry<IndustrySkiHireItem>>?
+      _skiHireDayGroupEntries;
   @override
   final DayGroupSplit<IndustrySkiHireItem>? _skiHireDayGroupsSplit;
   @override
-  final List<IndustryDayGroupEntry<IndustryLiftPassItem>>? _liftPassesDayGroupEntries;
+  final List<IndustryDayGroupEntry<IndustryLiftPassItem>>?
+      _liftPassesDayGroupEntries;
   @override
   final DayGroupSplit<IndustryLiftPassItem>? _liftPassesDayGroupsSplit;
   @override
-  final List<IndustryDayGroupEntry<IndustrySkiLessonItem>>? _skiLessonsDayGroupEntries;
+  final List<IndustryDayGroupEntry<IndustrySkiLessonItem>>?
+      _skiLessonsDayGroupEntries;
   @override
   final DayGroupSplit<IndustrySkiLessonItem>? _skiLessonsDayGroupsSplit;
 

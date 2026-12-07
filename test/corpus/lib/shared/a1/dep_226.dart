@@ -17,7 +17,9 @@ class ProfileStatsDetailCubit extends SafeCubit<ProfileStatsDetailState> {
     this.appStats,
     item12RemoteConfigProvider? remoteConfigProvider,
   })  : _remoteConfigProvider = remoteConfigProvider ??
-            (getIt.isRegistered<item12RemoteConfigProvider>() ? getIt<item12RemoteConfigProvider>() : null),
+            (getIt.isRegistered<item12RemoteConfigProvider>()
+                ? getIt<item12RemoteConfigProvider>()
+                : null),
         super(const ProfileStatsDetailState());
 
   final GeneralStatsModel? appStats;
@@ -39,7 +41,8 @@ class ProfileStatsDetailCubit extends SafeCubit<ProfileStatsDetailState> {
 
   Future<void> getRouteDetail({required String routeUuid}) async {
     emit(state.copyWith(status: FormzSubmissionStatus.inProgress));
-    final failureOrResponse = await _statsRepository.getTrackingRouteDetail(routeUuid: routeUuid);
+    final failureOrResponse =
+        await _statsRepository.getTrackingRouteDetail(routeUuid: routeUuid);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;

@@ -1,0 +1,4 @@
+# Neutral corpus is a standalone test fixture project.
+analyzer:
+  exclude:
+    - "**"

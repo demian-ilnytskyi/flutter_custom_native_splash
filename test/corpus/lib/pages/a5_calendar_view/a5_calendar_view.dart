@@ -195,8 +195,8 @@ class _CalendarInitialEventsLoadState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<CalendarBloc>().add(
-        const CalendarBlocEvent.eventsLoadRequested(),
-      );
+            const CalendarBlocEvent.eventsLoadRequested(),
+          );
     });
   }
 
@@ -206,16 +206,16 @@ class _CalendarInitialEventsLoadState
     if (widget.initSelectEventId != oldWidget.initSelectEventId &&
         widget.initSelectEventId != null) {
       context.read<CalendarBloc>().add(
-        CalendarBlocEvent.selectEventById(
-          widget.initSelectEventId!,
-          date: widget.initSelectEventDate,
-        ),
-      );
+            CalendarBlocEvent.selectEventById(
+              widget.initSelectEventId!,
+              date: widget.initSelectEventDate,
+            ),
+          );
     }
     if (widget.today != oldWidget.today && widget.today) {
       context.read<CalendarBloc>().add(
-        const CalendarBlocEvent.jumpToTodayRequested(),
-      );
+            const CalendarBlocEvent.jumpToTodayRequested(),
+          );
     }
   }
 
@@ -237,8 +237,8 @@ class _CalendarContent extends StatelessWidget {
           listenWhen: (prev, curr) => prev.location.name != curr.location.name,
           listener: (context, _) {
             context.read<CalendarBloc>().add(
-              const CalendarBlocEvent.eventsLoadRequested(),
-            );
+                  const CalendarBlocEvent.eventsLoadRequested(),
+                );
           },
         ),
         BlocListener<UserWatcherBloc, UserWatcherState>(
@@ -247,8 +247,8 @@ class _CalendarContent extends StatelessWidget {
               !_calendarHolidayPrefsEqual(prev.userSetting, curr.userSetting),
           listener: (context, _) {
             context.read<CalendarBloc>().add(
-              const CalendarBlocEvent.eventsLoadRequested(),
-            );
+                  const CalendarBlocEvent.eventsLoadRequested(),
+                );
           },
         ),
         BlocListener<CalendarBloc, CalendarState>(
@@ -260,8 +260,8 @@ class _CalendarContent extends StatelessWidget {
             if (failure != null) {
               context.dialog.showErrorDialog(error: failure);
               context.read<CalendarBloc>().add(
-                const CalendarBlocEvent.actionMessageConsumed(),
-              );
+                    const CalendarBlocEvent.actionMessageConsumed(),
+                  );
               return;
             }
 
@@ -275,8 +275,8 @@ class _CalendarContent extends StatelessWidget {
                 ),
               );
               context.read<CalendarBloc>().add(
-                const CalendarBlocEvent.actionMessageConsumed(),
-              );
+                    const CalendarBlocEvent.actionMessageConsumed(),
+                  );
             }
           },
         ),
@@ -284,11 +284,8 @@ class _CalendarContent extends StatelessWidget {
       child: BlocBuilder<TimeZoneCubit, TimeZoneState>(
         builder: (context, tzState) {
           final location = tzState.location;
-          return BlocSelector<
-            UserWatcherBloc,
-            UserWatcherState,
-            (StartOfWeekEnum, TimeFormatEnum)
-          >(
+          return BlocSelector<UserWatcherBloc, UserWatcherState,
+              (StartOfWeekEnum, TimeFormatEnum)>(
             selector: (state) =>
                 (state.userSetting.startOfWeek, state.userSetting.timeFormat),
             builder: (context, weekPrefs) {
@@ -296,10 +293,8 @@ class _CalendarContent extends StatelessWidget {
               final timeFormat = weekPrefs.$2;
               return BlocBuilder<CalendarBloc, CalendarState>(
                 builder: (context, state) {
-                  final calendarGroups = context
-                      .watch<CalendarGroupsCubit>()
-                      .state
-                      .groups;
+                  final calendarGroups =
+                      context.watch<CalendarGroupsCubit>().state.groups;
                   final allEvents = _applyCalendarFilters(
                     state.events,
                     hiddenCalendarIds: state.hiddenCalendarIds,
@@ -314,8 +309,7 @@ class _CalendarContent extends StatelessWidget {
                   );
                   final selectedEvent = state.selectedEvent;
                   final selectedDay = state.selectedDay;
-                  final showPanel =
-                      state.isCreateEventOpen ||
+                  final showPanel = state.isCreateEventOpen ||
                       selectedEvent != null ||
                       selectedDay != null;
                   final editingEventDetail =
@@ -332,14 +326,12 @@ class _CalendarContent extends StatelessWidget {
                         final allDayPreview = _allDayCreatePreviewRange(state);
                         final allDayPreviewStart = allDayPreview.start;
                         final allDayPreviewEnd = allDayPreview.end;
-                        final liveTimedPreview =
-                            state.isCreateEventOpen &&
+                        final liveTimedPreview = state.isCreateEventOpen &&
                             state.createEventPreviewStartLocal != null &&
                             state.createEventPreviewEndLocal != null &&
                             !state.createEventPreviewIsAllDay;
                         final hasAnyAllDayPreview = allDayPreviewStart != null;
-                        final hasAnyTimedPreview =
-                            liveTimedPreview ||
+                        final hasAnyTimedPreview = liveTimedPreview ||
                             (!state.createEventAllDay &&
                                 !state.createEventPreviewIsAllDay &&
                                 state.createEventSlotStart != null);
@@ -364,8 +356,7 @@ class _CalendarContent extends StatelessWidget {
                           createPreviewAccent: hasAnyAllDayPreview
                               ? _createEventPreviewAccent(context, state)
                               : null,
-                          createPreviewSlotStart:
-                              !liveTimedPreview &&
+                          createPreviewSlotStart: !liveTimedPreview &&
                                   !state.createEventAllDay &&
                                   !state.createEventPreviewIsAllDay &&
                                   state.createEventSlotStart != null
@@ -382,29 +373,29 @@ class _CalendarContent extends StatelessWidget {
                               : null,
                           onEmptyAllDayTap: (day) =>
                               _scheduleOpenCreateAfterOptionalGuard(
-                                gridContext,
-                                guard: guardCreate,
-                                openCreate: () => calendarBloc.add(
-                                  CalendarBlocEvent.createEventForDayRequested(
-                                    day,
-                                  ),
-                                ),
+                            gridContext,
+                            guard: guardCreate,
+                            openCreate: () => calendarBloc.add(
+                              CalendarBlocEvent.createEventForDayRequested(
+                                day,
                               ),
+                            ),
+                          ),
                           onEmptyTimedSlotTap: (day, hour) =>
                               _scheduleOpenCreateAfterOptionalGuard(
-                                gridContext,
-                                guard: guardCreate,
-                                openCreate: () => calendarBloc.add(
-                                  CalendarBlocEvent.createEventForSlotRequested(
-                                    DateTime(
-                                      day.year,
-                                      day.month,
-                                      day.day,
-                                      hour,
-                                    ),
-                                  ),
+                            gridContext,
+                            guard: guardCreate,
+                            openCreate: () => calendarBloc.add(
+                              CalendarBlocEvent.createEventForSlotRequested(
+                                DateTime(
+                                  day.year,
+                                  day.month,
+                                  day.day,
+                                  hour,
                                 ),
                               ),
+                            ),
+                          ),
                           onTimedEventDrop: (updatedEvent, previousOccurrence) {
                             if (previousOccurrence.isHoliday) return;
                             final payload = eventUpdatePayloadAfterDrag(
@@ -422,8 +413,8 @@ class _CalendarContent extends StatelessWidget {
                                     : null,
                                 occurrenceStartUtc:
                                     previousOccurrence.isRecurring
-                                    ? previousOccurrence.startUtc
-                                    : null,
+                                        ? previousOccurrence.startUtc
+                                        : null,
                                 previousOccurrenceForOptimisticUpdate:
                                     previousOccurrence,
                               ),
@@ -493,8 +484,8 @@ class _CalendarContent extends StatelessWidget {
                                     : null,
                                 occurrenceStartUtc:
                                     previousOccurrence.isRecurring
-                                    ? previousOccurrence.startUtc
-                                    : null,
+                                        ? previousOccurrence.startUtc
+                                        : null,
                                 previousOccurrenceForOptimisticUpdate:
                                     previousOccurrence,
                               ),
@@ -505,14 +496,14 @@ class _CalendarContent extends StatelessWidget {
                           ),
                           onEmptyDayTap: (DateTime day) =>
                               _scheduleOpenCreateAfterOptionalGuard(
-                                gridContext,
-                                guard: guardCreate,
-                                openCreate: () => calendarBloc.add(
-                                  CalendarBlocEvent.createEventForDayRequested(
-                                    day,
-                                  ),
-                                ),
+                            gridContext,
+                            guard: guardCreate,
+                            openCreate: () => calendarBloc.add(
+                              CalendarBlocEvent.createEventForDayRequested(
+                                day,
                               ),
+                            ),
+                          ),
                           drawingDays: state.drawingDays,
                           userTasks: visibleUserTasks,
                         );
@@ -586,42 +577,45 @@ class _CalendarContent extends StatelessWidget {
                             ? CreateEventPanel(
                                 localeTag: localeTag,
                                 onClose: () => panelCalendarBloc.add(
-                                  const CalendarBlocEvent.createEventDismissed(),
+                                  const CalendarBlocEvent
+                                      .createEventDismissed(),
                                 ),
                               )
                             : state.selectedEvent != null
-                            ? EventDetailPanel(
-                                event:
-                                    state.eventEditRevertBaseline ??
-                                    state.selectedEvent!,
-                                localeTag: localeTag,
-                                onClose: () => panelCalendarBloc.add(
-                                  const CalendarBlocEvent.selectionCleared(),
-                                ),
-                              )
-                            : DayDetailPanel(
-                                day: dayForPanel!,
-                                events: dayEvents,
-                                dayTasks: dayPanelTasks,
-                                localeTag: localeTag,
-                                timeFormat: timeFormat,
-                                onClose: () => panelCalendarBloc.add(
-                                  const CalendarBlocEvent.selectionCleared(),
-                                ),
-                                onEventTap: (event) {
-                                  if (event.isHoliday) return;
-                                  unawaited(
-                                    selectCalendarEventWithUnsavedGuard(
-                                      panelContext,
-                                      event,
+                                ? EventDetailPanel(
+                                    event: state.eventEditRevertBaseline ??
+                                        state.selectedEvent!,
+                                    localeTag: localeTag,
+                                    onClose: () => panelCalendarBloc.add(
+                                      const CalendarBlocEvent
+                                          .selectionCleared(),
                                     ),
-                                  );
-                                },
-                                onEmptySlotTap: (day, hour) =>
-                                    _scheduleOpenCreateAfterOptionalGuard(
+                                  )
+                                : DayDetailPanel(
+                                    day: dayForPanel!,
+                                    events: dayEvents,
+                                    dayTasks: dayPanelTasks,
+                                    localeTag: localeTag,
+                                    timeFormat: timeFormat,
+                                    onClose: () => panelCalendarBloc.add(
+                                      const CalendarBlocEvent
+                                          .selectionCleared(),
+                                    ),
+                                    onEventTap: (event) {
+                                      if (event.isHoliday) return;
+                                      unawaited(
+                                        selectCalendarEventWithUnsavedGuard(
+                                          panelContext,
+                                          event,
+                                        ),
+                                      );
+                                    },
+                                    onEmptySlotTap: (day, hour) =>
+                                        _scheduleOpenCreateAfterOptionalGuard(
                                       panelContext,
                                       openCreate: () => panelCalendarBloc.add(
-                                        CalendarBlocEvent.createEventForSlotRequested(
+                                        CalendarBlocEvent
+                                            .createEventForSlotRequested(
                                           DateTime(
                                             day.year,
                                             day.month,
@@ -631,26 +625,27 @@ class _CalendarContent extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                onTaskCompletionToggle: (id) =>
-                                    panelCalendarBloc.add(
-                                      CalendarBlocEvent.userTaskCompletionToggled(
+                                    onTaskCompletionToggle: (id) =>
+                                        panelCalendarBloc.add(
+                                      CalendarBlocEvent
+                                          .userTaskCompletionToggled(
                                         id,
                                         occurrenceDateIso: taskLocalDateToIso(
                                           dayForPanel,
                                         ),
                                       ),
                                     ),
-                                onDrawingStatusChanged:
-                                    (
+                                    onDrawingStatusChanged: (
                                       day, {
                                       required bool isEdited,
-                                    }) => panelCalendarBloc.add(
+                                    }) =>
+                                        panelCalendarBloc.add(
                                       CalendarBlocEvent.drawingStatusUpdated(
                                         day,
                                         isEdited: isEdited,
                                       ),
                                     ),
-                              ),
+                                  ),
                       ),
                     );
                   }
@@ -681,8 +676,8 @@ class _CalendarContent extends StatelessWidget {
                                   onCreatePressed: toolbarCreate,
                                   onFilterPressed: () =>
                                       showCalendarColorFilterDialog(
-                                        layoutContext,
-                                      ),
+                                    layoutContext,
+                                  ),
                                 ),
                                 Expanded(child: calendarArea),
                               ],
@@ -709,8 +704,7 @@ class _CalendarContent extends StatelessWidget {
                             children: [
                               Expanded(child: calendarArea),
                               SizedBox(
-                                width:
-                                    MediaQuery.sizeOf(layoutContext).width *
+                                width: MediaQuery.sizeOf(layoutContext).width *
                                     0.35,
                                 child: panel,
                               ),
@@ -741,13 +735,15 @@ class _CalendarContent extends StatelessWidget {
                                 guardCreate: true,
                               ),
                               panel: sidePanel(innerContext),
-                              toolbarCreate: () => _openCreateAfterOptionalGuard(
+                              toolbarCreate: () =>
+                                  _openCreateAfterOptionalGuard(
                                 innerContext,
                                 guard: true,
                                 openCreate: () =>
                                     innerContext.read<CalendarBloc>().add(
-                                      const CalendarBlocEvent.createEventRequested(),
-                                    ),
+                                          const CalendarBlocEvent
+                                              .createEventRequested(),
+                                        ),
                               ),
                             );
                           },
@@ -780,17 +776,15 @@ List<CalendarUiEvent> _applyCalendarFilters(
   if (hiddenCalendarIds.isEmpty) return events;
   final hiddenFallbackColorArgbs = calendarGroups.isEmpty
       ? hiddenCalendarIds
-            .where(TaskSectionIds.calendarOrder.contains)
-            .map(taskCalendarFilterArgb)
-            .toSet()
+          .where(TaskSectionIds.calendarOrder.contains)
+          .map(taskCalendarFilterArgb)
+          .toSet()
       : const <int>{};
-  return events
-      .where((e) {
-        if (hiddenCalendarIds.contains(e.calendarId)) return false;
-        if (hiddenFallbackColorArgbs.isEmpty) return true;
-        return !hiddenFallbackColorArgbs.contains(
-          (e.color ?? amber).toARGB32(),
-        );
-      })
-      .toList(growable: false);
+  return events.where((e) {
+    if (hiddenCalendarIds.contains(e.calendarId)) return false;
+    if (hiddenFallbackColorArgbs.isEmpty) return true;
+    return !hiddenFallbackColorArgbs.contains(
+      (e.color ?? amber).toARGB32(),
+    );
+  }).toList(growable: false);
 }

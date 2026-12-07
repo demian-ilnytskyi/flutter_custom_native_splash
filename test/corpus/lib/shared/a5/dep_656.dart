@@ -143,8 +143,8 @@ Future<RecurrenceRule> _buildRecurrenceRule(CalendarEvent event) async {
     until: endDate != null ? recurrenceUntilUtcFromEndDate(endDate) : null,
     byWeekDays: rruleFreq == Frequency.weekly
         ? (daysOfWeek ?? [templateStartLocal.weekday])
-              .map(ByWeekDayEntry.new)
-              .toList()
+            .map(ByWeekDayEntry.new)
+            .toList()
         : [],
     byMonthDays: rruleFreq == Frequency.monthly || rruleFreq == Frequency.yearly
         ? [templateStartLocal.day]
@@ -252,8 +252,8 @@ Future<List<CalendarUiEvent>> expandRecurringEvents(
     // (rrule / frequency) before the event row is backfilled as recurring.
     final hasRecurrence =
         (e.recurrenceRrule != null && e.recurrenceRrule!.trim().isNotEmpty) ||
-        (e.recurrenceFrequency != null &&
-            e.recurrenceFrequency!.trim().isNotEmpty);
+            (e.recurrenceFrequency != null &&
+                e.recurrenceFrequency!.trim().isNotEmpty);
     if (e.isHoliday && !hasRecurrence) {
       // Extract the calendar date in the user's timezone, not UTC, so the
       // holiday shows on the correct day regardless of the user's offset.

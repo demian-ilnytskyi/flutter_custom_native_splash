@@ -103,7 +103,9 @@ class NotificationAdminCubit extends Cubit<NotificationAdminState> {
     result.fold(
       (failure) => emit(state.copyWith(itinerariesLoading: false)),
       (pageResult) {
-        final newItems = refresh ? pageResult.results : [...state.itineraries, ...pageResult.results];
+        final newItems = refresh
+            ? pageResult.results
+            : [...state.itineraries, ...pageResult.results];
         emit(
           state.copyWith(
             itineraries: newItems,
@@ -149,7 +151,9 @@ class NotificationAdminCubit extends Cubit<NotificationAdminState> {
     result.fold(
       (failure) => emit(state.copyWith(usersLoading: false)),
       (pageResult) {
-        final newItems = refresh ? pageResult.results : [...state.users, ...pageResult.results];
+        final newItems = refresh
+            ? pageResult.results
+            : [...state.users, ...pageResult.results];
         emit(
           state.copyWith(
             users: newItems,
@@ -222,7 +226,9 @@ class NotificationAdminCubit extends Cubit<NotificationAdminState> {
   void selectUserEmail(String? email) {
     emit(
       state.copyWith(
-        selectedUserEmails: email != null && email.trim().isNotEmpty ? [email.trim()] : const [],
+        selectedUserEmails: email != null && email.trim().isNotEmpty
+            ? [email.trim()]
+            : const [],
         sendError: () => null,
         formState: AdminPushFormEnum.inProgress,
       ),
@@ -306,8 +312,9 @@ class NotificationAdminCubit extends Cubit<NotificationAdminState> {
     final titleField = AdminPushTitleFieldModel.dirty(state.title.value);
     final bodyField = AdminPushBodyFieldModel.dirty(state.body.value);
 
-    final isTargetValid = (state.target != 'Amber hav' || state.selectedItinerary != null) &&
-        (state.target != 'Topa' || state.selectedUserEmails.isNotEmpty);
+    final isTargetValid =
+        (state.target != 'Amber hav' || state.selectedItinerary != null) &&
+            (state.target != 'Topa' || state.selectedUserEmails.isNotEmpty);
 
     if (!Formz.validate([titleField, bodyField]) || !isTargetValid) {
       emit(
@@ -345,7 +352,8 @@ class NotificationAdminCubit extends Cubit<NotificationAdminState> {
       title: state.title.value.trim(),
       body: state.body.value.trim(),
       urgent: state.urgent,
-      itineraryUid: state.target == 'Amber hav' ? state.selectedItinerary?.uid : null,
+      itineraryUid:
+          state.target == 'Amber hav' ? state.selectedItinerary?.uid : null,
       emails: state.target == 'Topa' ? state.selectedUserEmails : null,
     );
 
@@ -400,7 +408,9 @@ class NotificationAdminCubit extends Cubit<NotificationAdminState> {
     result.fold(
       (failure) => emit(state.copyWith(historyLoading: false)),
       (pageResult) {
-        final newItems = refresh ? pageResult.results : [...state.pushes, ...pageResult.results];
+        final newItems = refresh
+            ? pageResult.results
+            : [...state.pushes, ...pageResult.results];
         emit(
           state.copyWith(
             pushes: newItems,

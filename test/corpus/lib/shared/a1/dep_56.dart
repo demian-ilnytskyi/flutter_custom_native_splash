@@ -21,7 +21,8 @@ class RouteHistoryCubit extends SafeCubit<RouteHistoryState> {
       : _authRepository = authRepository ?? getIt<AuthRepository>(),
         super(const RouteHistoryState()) {
     _lastUserUuid = _authRepository.currentUser?.userUuid ?? '';
-    _userSessionSubscription = _authRepository.userSession.listen(_onUserSessionChanged);
+    _userSessionSubscription =
+        _authRepository.userSession.listen(_onUserSessionChanged);
   }
 
   final UserRepository _userRepository = getIt<UserRepository>();
@@ -99,7 +100,8 @@ class RouteHistoryCubit extends SafeCubit<RouteHistoryState> {
     );
   }
 
-  Map<DateTime, List<RouteHistoryListItem>> _buildMonthGroups(List<RouteHistoryModel> runs) {
+  Map<DateTime, List<RouteHistoryListItem>> _buildMonthGroups(
+      List<RouteHistoryModel> runs) {
     final groups = <DateTime, List<RouteHistoryListItem>>{};
     for (final run in runs) {
       final monthKey = DateTime(run.createdAt.year, run.createdAt.month);
@@ -131,7 +133,8 @@ class RouteHistoryCubit extends SafeCubit<RouteHistoryState> {
 
   Future<void> getRouteHistoryDetail({required String routeUuid}) async {
     emit(state.copyWith(status: FormzSubmissionStatus.inProgress));
-    final failureOrResponse = await _userRepository.getRouteHistoryDetail(routeUuid: routeUuid);
+    final failureOrResponse =
+        await _userRepository.getRouteHistoryDetail(routeUuid: routeUuid);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;

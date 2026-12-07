@@ -5,7 +5,8 @@ import 'empty_stub.dart';
 import 'empty_stub.dart';
 import 'empty_stub.dart';
 
-Future<DialogResult> showGroupMemberGuideInfoDialog(BuildContext context) async {
+Future<DialogResult> showGroupMemberGuideInfoDialog(
+    BuildContext context) async {
   final result = await showQueuedDialog<DialogResult>(
     context: context,
     barrierColor: AppColors.grey09.withValues(alpha: 0.2),

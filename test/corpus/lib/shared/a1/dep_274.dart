@@ -50,7 +50,8 @@ class _NameInput extends StatelessWidget {
       builder: (context, state) => GeneralTextField(
         onChanged: editProfileCubit.onProfileNameChanged,
         hintText: 'Whiskey dune linen slate c'.tr(),
-        initialValue: state.profileName.value.isNotEmpty ? state.profileName.value : null,
+        initialValue:
+            state.profileName.value.isNotEmpty ? state.profileName.value : null,
         keyboardType: TextInputType.name,
       ),
     );

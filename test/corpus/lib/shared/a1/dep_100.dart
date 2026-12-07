@@ -4,7 +4,8 @@ import 'empty_stub.dart';
 
 part 'empty_stub.dart';
 
-@JsonSerializable(explicitToJson: true, createToJson: true, fieldRename: FieldRename.snake)
+@JsonSerializable(
+    explicitToJson: true, createToJson: true, fieldRename: FieldRename.snake)
 class UserSettingsModel extends Equatable {
   const UserSettingsModel({
     this.beginner = false,
@@ -16,7 +17,8 @@ class UserSettingsModel extends Equatable {
 
   factory UserSettingsModel.empty() => const UserSettingsModel();
 
-  factory UserSettingsModel.fromJson(Map<String, dynamic> json) => _$UserSettingsModelFromJson(json);
+  factory UserSettingsModel.fromJson(Map<String, dynamic> json) =>
+      _$UserSettingsModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$UserSettingsModelToJson(this);
 

@@ -28,11 +28,12 @@ class DashboardBody extends StatelessWidget {
     BuildContext context,
     List<DrawingSheet> sheets, {
     String? folderId,
-  }) => DashboardSheetUtils.handleCreateSheet(
-    context,
-    sheets,
-    folderId: folderId,
-  );
+  }) =>
+      DashboardSheetUtils.handleCreateSheet(
+        context,
+        sheets,
+        folderId: folderId,
+      );
 
   static void handleCreateFolder(BuildContext context) =>
       DashboardSheetUtils.handleCreateFolder(context);
@@ -41,7 +42,8 @@ class DashboardBody extends StatelessWidget {
     BuildContext context,
     DrawingSheet sheet,
     List<DrawingSheet> sheets,
-  ) => DashboardSheetUtils.handleSheetLongPress(context, sheet, sheets);
+  ) =>
+      DashboardSheetUtils.handleSheetLongPress(context, sheet, sheets);
 
   static void handleFolderMenuTap(BuildContext context, SheetFolder folder) =>
       DashboardSheetUtils.handleFolderMenuTap(context, folder);
@@ -106,16 +108,16 @@ class DashboardBody extends StatelessWidget {
     if (selectedIds.isEmpty) return;
 
     context.read<CanvasEditOptionsBloc>().add(
-      CanvasEditOptionsEvent.duplicateSelectedItemsRequested(
-        selectedItemIds: selectedIds,
-        textItems: canvasState.textItems,
-        strokes: canvasState.drawingStrokes,
-        shapes: canvasState.drawingShapes,
-        stickers: canvasState.drawingStickers,
-        itemPositions: canvasState.itemPositions,
-        itemRotations: canvasState.itemRotations,
-      ),
-    );
+          CanvasEditOptionsEvent.duplicateSelectedItemsRequested(
+            selectedItemIds: selectedIds,
+            textItems: canvasState.textItems,
+            strokes: canvasState.drawingStrokes,
+            shapes: canvasState.drawingShapes,
+            stickers: canvasState.drawingStickers,
+            itemPositions: canvasState.itemPositions,
+            itemRotations: canvasState.itemRotations,
+          ),
+        );
   }
 
   static void _deleteSelectedCanvasItems(BuildContext context) {
@@ -124,15 +126,15 @@ class DashboardBody extends StatelessWidget {
     if (selectedIds.isEmpty) return;
 
     context.read<CanvasEditOptionsBloc>().add(
-      CanvasEditOptionsEvent.deleteSelectedItemsRequested(
-        selectedItemIds: selectedIds,
-        textItems: canvasState.textItems,
-        strokes: canvasState.drawingStrokes,
-        shapes: canvasState.drawingShapes,
-        stickers: canvasState.drawingStickers,
-        itemPositions: canvasState.itemPositions,
-      ),
-    );
+          CanvasEditOptionsEvent.deleteSelectedItemsRequested(
+            selectedItemIds: selectedIds,
+            textItems: canvasState.textItems,
+            strokes: canvasState.drawingStrokes,
+            shapes: canvasState.drawingShapes,
+            stickers: canvasState.drawingStickers,
+            itemPositions: canvasState.itemPositions,
+          ),
+        );
   }
 }
 

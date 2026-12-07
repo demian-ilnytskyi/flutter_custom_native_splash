@@ -19,11 +19,11 @@ class CreateEventBlocListener extends StatelessWidget {
           listener: (context, state) {
             if (state.selectionStatus == LocationAutocompleteEnum.success) {
               context.read<CreateEventBloc>().add(
-                CreateEventEvent.submit(
-                  place: state.itemDetail,
-                  fromCitySelection: true,
-                ),
-              );
+                    CreateEventEvent.submit(
+                      place: state.itemDetail,
+                      fromCitySelection: true,
+                    ),
+                  );
             }
           },
         ),
@@ -34,8 +34,9 @@ class CreateEventBlocListener extends StatelessWidget {
             if (state.loadingStatus == LoadingStatus.loaded) {
               final place = getPlaceName(state.initEvent?.place);
               context.read<LocationAutocompleteBloc>().add(
-                LocationAutocompleteEvent.search(place ?? '', isInitial: true),
-              );
+                    LocationAutocompleteEvent.search(place ?? '',
+                        isInitial: true),
+                  );
             }
           },
         ),
@@ -49,8 +50,8 @@ class CreateEventBlocListener extends StatelessWidget {
                 // Previously this path fell through to getDetail(), which then
                 // fired submit on every intermediate transition (3×).
                 context.read<CreateEventBloc>().add(
-                  const CreateEventEvent.submit(fromCitySelection: true),
-                );
+                      const CreateEventEvent.submit(fromCitySelection: true),
+                    );
               } else {
                 locationBloc.add(const LocationAutocompleteEvent.getDetail());
               }

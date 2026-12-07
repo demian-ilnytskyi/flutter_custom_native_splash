@@ -46,15 +46,17 @@ class FoodAndDrinkPage extends StatelessWidget {
                   delegate: _TabBarHeaderDelegate(
                     topSafeArea: topSafeArea,
                     child: PillTabBar(
-                      tabLabels:
-                          _FoodAndDrinkTab.values.map((v) => 'foodAndDrink.tabs.${v.name}'.tr()).toList(),
+                      tabLabels: _FoodAndDrinkTab.values
+                          .map((v) => 'foodAndDrink.tabs.${v.name}'.tr())
+                          .toList(),
                     ),
                   ),
                 ),
               ],
               body: TabBarView(
                 children: [
-                  for (final tab in _FoodAndDrinkTab.values) _VenueList(tab: tab),
+                  for (final tab in _FoodAndDrinkTab.values)
+                    _VenueList(tab: tab),
                 ],
               ),
             ),
@@ -71,21 +73,29 @@ class _VenueList extends StatelessWidget {
   final _FoodAndDrinkTab tab;
 
   @override
-  Widget build(BuildContext context) => BlocSelector<GpsPositionCubit, GpsPositionState, Position?>(
+  Widget build(BuildContext context) =>
+      BlocSelector<GpsPositionCubit, GpsPositionState, Position?>(
         selector: (state) => state.userLocation,
         builder: (context, userLocation) => BlocBuilder<VenueCubit, VenueState>(
           builder: (context, state) {
-            if (state.status == FormzSubmissionStatus.inProgress || state.status == FormzSubmissionStatus.initial) {
+            if (state.status == FormzSubmissionStatus.inProgress ||
+                state.status == FormzSubmissionStatus.initial) {
               return const Center(child: CircularProgressIndicator());
             }
             if (state.status == FormzSubmissionStatus.failure) {
-              return Center(child: Text(state.errorMessage.isNotEmpty ? state.errorMessage : 'Grove olive v'.tr()));
+              return Center(
+                  child: Text(state.errorMessage.isNotEmpty
+                      ? state.errorMessage
+                      : 'Grove olive v'.tr()));
             }
             final venues = switch (tab) {
-              _FoodAndDrinkTab.bars => state.venues.where((v) => v.category == 'Cha'),
-              _FoodAndDrinkTab.restaurants => state.venues.where((v) => v.category == 'Elm maple '),
+              _FoodAndDrinkTab.bars =>
+                state.venues.where((v) => v.category == 'Cha'),
+              _FoodAndDrinkTab.restaurants =>
+                state.venues.where((v) => v.category == 'Elm maple '),
               _FoodAndDrinkTab.onitem2 => state.venues.where((v) => v.onitem2),
-            }.toList();
+            }
+                .toList();
             if (venues.isEmpty) {
               return CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -95,9 +105,12 @@ class _VenueList extends StatelessWidget {
                     sliver: SliverToBoxAdapter(
                       child: ItineraryEmptyState(
                         iconAsset: switch (tab) {
-                          _FoodAndDrinkTab.bars => 'assets/a1_food_and_drink_page_40.svg',
-                          _FoodAndDrinkTab.restaurants => 'assets/a1_food_and_drink_page_39.svg',
-                          _FoodAndDrinkTab.onitem2 => 'assets/a1_food_and_drink_page_41.svg',
+                          _FoodAndDrinkTab.bars =>
+                            'assets/a1_food_and_drink_page_40.svg',
+                          _FoodAndDrinkTab.restaurants =>
+                            'assets/a1_food_and_drink_page_39.svg',
+                          _FoodAndDrinkTab.onitem2 =>
+                            'assets/a1_food_and_drink_page_41.svg',
                         },
                         title: 'Juliet quebec xray elm m'.tr(),
                         subtitle: 'Hotel oscar victor cedar ja'.tr(),
@@ -121,7 +134,8 @@ class _VenueList extends StatelessWidget {
                       padding: EdgeInsets.all(16.sp),
                       sliver: SliverList.separated(
                         itemCount: venues.length,
-                        separatorBuilder: (context, index) => SizedBox(height: 16.h),
+                        separatorBuilder: (context, index) =>
+                            SizedBox(height: 16.h),
                         itemBuilder: (context, index) {
                           final venue = venues[index];
                           return VenueTile(
@@ -131,8 +145,12 @@ class _VenueList extends StatelessWidget {
                             userLongitude: userLocation?.longitude,
                             onTap: (venue.lat != null && venue.lng != null)
                                 ? () {
-                                    context.read<TabsNavigationCubit>().onSet(TabsNavigationEnum.home);
-                                    context.read<FlutterMapManagementCubit>().focusOnCoordinates(
+                                    context
+                                        .read<TabsNavigationCubit>()
+                                        .onSet(TabsNavigationEnum.home);
+                                    context
+                                        .read<FlutterMapManagementCubit>()
+                                        .focusOnCoordinates(
                                           LatLng(venue.lat!, venue.lng!),
                                         );
                                     VenueMapBottomSheet.show(
@@ -149,7 +167,8 @@ class _VenueList extends StatelessWidget {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(child: SafeArea(child: SizedBox(height: 48.h))),
+                SliverToBoxAdapter(
+                    child: SafeArea(child: SizedBox(height: 48.h))),
               ],
             );
           },
@@ -172,7 +191,9 @@ class _TabBarHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => _height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => child;
+  Widget build(
+          BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      child;
 
   @override
   bool shouldRebuild(covariant _TabBarHeaderDelegate oldDelegate) =>

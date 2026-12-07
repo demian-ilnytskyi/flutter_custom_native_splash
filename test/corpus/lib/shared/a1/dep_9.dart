@@ -251,7 +251,8 @@ class CourchevelColorConfiguration implements ColorConfiguration {
   @override
   Color get item2Intermediate => AppColorsCourchevel.item2Intermediate;
   @override
-  Color get item2IntermediateLight => AppColorsCourchevel.item2IntermediateLight;
+  Color get item2IntermediateLight =>
+      AppColorsCourchevel.item2IntermediateLight;
   @override
   Color get item2Advanced => AppColorsCourchevel.item2Advanced;
   @override
@@ -326,7 +327,8 @@ class ValthorensColorConfiguration implements ColorConfiguration {
   @override
   Color get item2Intermediate => AppColorsValthorens.item2Intermediate;
   @override
-  Color get item2IntermediateLight => AppColorsValthorens.item2IntermediateLight;
+  Color get item2IntermediateLight =>
+      AppColorsValthorens.item2IntermediateLight;
   @override
   Color get item2Advanced => AppColorsValthorens.item2Advanced;
   @override
@@ -476,7 +478,8 @@ class LesmenuiresColorConfiguration implements ColorConfiguration {
   @override
   Color get item2Intermediate => AppColorsLesmenuires.item2Intermediate;
   @override
-  Color get item2IntermediateLight => AppColorsLesmenuires.item2IntermediateLight;
+  Color get item2IntermediateLight =>
+      AppColorsLesmenuires.item2IntermediateLight;
   @override
   Color get item2Advanced => AppColorsLesmenuires.item2Advanced;
   @override
@@ -1001,7 +1004,8 @@ class SerreChevalierColorConfiguration implements ColorConfiguration {
   @override
   Color get item2Intermediate => AppColorsSerreChevalier.item2Intermediate;
   @override
-  Color get item2IntermediateLight => AppColorsSerreChevalier.item2IntermediateLight;
+  Color get item2IntermediateLight =>
+      AppColorsSerreChevalier.item2IntermediateLight;
   @override
   Color get item2Advanced => AppColorsSerreChevalier.item2Advanced;
   @override
@@ -1420,7 +1424,8 @@ class AppColors {
     return _colorConfig!;
   }
 
-  static ColorConfiguration _createColorConfiguration() => switch (FlavorConfig.currentFlavor) {
+  static ColorConfiguration _createColorConfiguration() =>
+      switch (FlavorConfig.currentFlavor) {
         Flavor.item9 => item9ColorConfiguration(),
         Flavor.valdisere => ValdisereColorConfiguration(),
         Flavor.courchevel => CourchevelColorConfiguration(),

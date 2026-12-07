@@ -66,7 +66,8 @@ class _RecaptchaImpl<T extends StateStreamable<S>, S> extends StatefulWidget {
   State<_RecaptchaImpl<T, S>> createState() => _RecaptchaImplState();
 }
 
-class _RecaptchaImplState<T extends StateStreamable<S>, S> extends State<_RecaptchaImpl<T, S>> {
+class _RecaptchaImplState<T extends StateStreamable<S>, S>
+    extends State<_RecaptchaImpl<T, S>> {
   late final WebViewController _controller;
   bool _controllerInitialized = false;
   bool _didBypass = false;

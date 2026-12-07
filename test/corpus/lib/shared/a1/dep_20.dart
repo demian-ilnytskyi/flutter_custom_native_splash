@@ -32,7 +32,9 @@ class AreaConfig {
   /// Whether the resort switcher should be locked because GPS or the active
   /// itinerary currently determines the resort, or because this is a dedicated resort build.
   static bool get isLocked =>
-      !FlavorConfig.isMultiResort || _gpsOverride != null || itineraryOverride != null;
+      !FlavorConfig.isMultiResort ||
+      _gpsOverride != null ||
+      itineraryOverride != null;
 
   /// Whether the resort switcher should be locked because GPS currently
   /// places the user inside a resort area.
@@ -48,10 +50,12 @@ class AreaConfig {
 
   /// All resorts a user can manually pick from (excludes [Flavor.general],
   /// which has no real resort data, and [Flavor.item8] which is a dedicated event build).
-  static List<Flavor> get selectableResorts =>
-      Flavor.values.where((flavor) => flavor != Flavor.general && flavor != Flavor.item8).toList();
+  static List<Flavor> get selectableResorts => Flavor.values
+      .where((flavor) => flavor != Flavor.general && flavor != Flavor.item8)
+      .toList();
 
-  static String displayNameFor(Flavor flavor) => 'resort.names.${flavor.name}'.tr();
+  static String displayNameFor(Flavor flavor) =>
+      'resort.names.${flavor.name}'.tr();
 
   /// Canonical (locale-independent) resort names used to match free-text
   /// itinerary data against a [Flavor]. Kept separate from [displayNameFor]
@@ -126,14 +130,18 @@ class AreaConfig {
   /// resorts, so raw distance to each resort's known center is the more
   /// reliable signal than which resorts happen to have dedicated corners.
   static Flavor? detectResortAt(LatLng point) {
-    final matches = selectableResorts.where((flavor) => _areaFor(flavor).containsPointInResort(point)).toList();
+    final matches = selectableResorts
+        .where((flavor) => _areaFor(flavor).containsPointInResort(point))
+        .toList();
     if (matches.isEmpty) return null;
     if (matches.length == 1) return matches.first;
 
     const distance = Distance();
     return matches.reduce(
-      (closest, candidate) => distance.as(LengthUnit.Meter, point, _areaFor(candidate).targetCoordinate) <
-              distance.as(LengthUnit.Meter, point, _areaFor(closest).targetCoordinate)
+      (closest, candidate) => distance.as(LengthUnit.Meter, point,
+                  _areaFor(candidate).targetCoordinate) <
+              distance.as(
+                  LengthUnit.Meter, point, _areaFor(closest).targetCoordinate)
           ? candidate
           : closest,
     );
@@ -153,7 +161,9 @@ class AreaConfig {
   }
 
   static Flavor get _defaultFlavor =>
-      FlavorConfig.currentFlavor == Flavor.lesarcs ? Flavor.lesarcs : Flavor.courchevel;
+      FlavorConfig.currentFlavor == Flavor.lesarcs
+          ? Flavor.lesarcs
+          : Flavor.courchevel;
 
   static AreaRestriction get current => _areaFor(currentFlavor);
 
@@ -223,7 +233,8 @@ class AreaConfig {
     corner2: LatLng(46.79923, 12.02373), // Northeast
     corner3: LatLng(46.40780, 12.02373), // Southeast
     corner4: LatLng(46.40780, 11.55066), // Southwest
-    targetCoordinate: LatLng(46.55195371541478, 11.874539646393538), // Main lift
+    targetCoordinate:
+        LatLng(46.55195371541478, 11.874539646393538), // Main lift
   );
 
   static const AreaRestriction _morzineArea = AreaRestriction(
@@ -359,8 +370,10 @@ class AreaRestriction {
     final lats = c.map((e) => e.latitude).toList();
     final lngs = c.map((e) => e.longitude).toList();
     return LatLngBounds(
-      LatLng(lats.reduce((a, b) => a < b ? a : b), lngs.reduce((a, b) => a < b ? a : b)),
-      LatLng(lats.reduce((a, b) => a > b ? a : b), lngs.reduce((a, b) => a > b ? a : b)),
+      LatLng(lats.reduce((a, b) => a < b ? a : b),
+          lngs.reduce((a, b) => a < b ? a : b)),
+      LatLng(lats.reduce((a, b) => a > b ? a : b),
+          lngs.reduce((a, b) => a > b ? a : b)),
     );
   }
 
@@ -370,7 +383,8 @@ class AreaRestriction {
   /// Check if a coordinate is inside this resort's actual footprint
   /// ([effectiveResortCorners]), as opposed to the (sometimes much larger,
   /// map-panning-only) [corners] bounds used by [containsPoint].
-  bool containsPointInResort(LatLng point) => _isPointInPolygon(point, effectiveResortCorners);
+  bool containsPointInResort(LatLng point) =>
+      _isPointInPolygon(point, effectiveResortCorners);
 
   /// Constrain a coordinate to stay within the area bounds
   /// If the point is outside, it will be moved to the nearest valid position
@@ -412,8 +426,10 @@ class AreaRestriction {
       final edgeStart = corners[i];
       final edgeEnd = corners[j];
 
-      final closestOnEdge = _closestPointOnLineSegment(point, edgeStart, edgeEnd);
-      final distance = const Distance().as(LengthUnit.Meter, point, closestOnEdge);
+      final closestOnEdge =
+          _closestPointOnLineSegment(point, edgeStart, edgeEnd);
+      final distance =
+          const Distance().as(LengthUnit.Meter, point, closestOnEdge);
 
       if (distance < minDistance) {
         minDistance = distance;
@@ -421,11 +437,13 @@ class AreaRestriction {
       }
     }
 
-    return closestPoint ?? targetCoordinate; // Fallback to center if no closest point found
+    return closestPoint ??
+        targetCoordinate; // Fallback to center if no closest point found
   }
 
   /// Find the closest point on a line segment to the given point
-  LatLng _closestPointOnLineSegment(LatLng point, LatLng lineStart, LatLng lineEnd) {
+  LatLng _closestPointOnLineSegment(
+      LatLng point, LatLng lineStart, LatLng lineEnd) {
     final A = point.latitude - lineStart.latitude;
     final B = point.longitude - lineStart.longitude;
     final C = lineEnd.latitude - lineStart.latitude;
@@ -460,7 +478,8 @@ class AreaRestriction {
     if (distance > 100000) return 2.0; // > 100km - huge areas
     if (distance > 50000) return 3.0; // > 50km - very large areas
     if (distance > 30000) return 4.0; // > 30km - large resort complexes
-    if (distance > 20000) return 5.0; // > 20km - large resort areas (Espace Killy)
+    if (distance > 20000)
+      return 5.0; // > 20km - large resort areas (Espace Killy)
     if (distance > 15000) return 6.0; // > 15km - medium-large resorts
     if (distance > 10000) return 7.0; // > 10km - medium resorts
     if (distance > 5000) return 8.0; // > 5km - smaller resorts
@@ -483,7 +502,8 @@ class AreaRestriction {
   }
 
   /// Check if a ray from the point to the right intersects with a line segment
-  bool _rayIntersectsSegment(LatLng point, LatLng segmentStart, LatLng segmentEnd) {
+  bool _rayIntersectsSegment(
+      LatLng point, LatLng segmentStart, LatLng segmentEnd) {
     final px = point.longitude;
     final py = point.latitude;
     final sx = segmentStart.longitude;

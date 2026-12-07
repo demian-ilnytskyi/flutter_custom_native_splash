@@ -46,8 +46,8 @@ class ForgotPasswordEmailForm extends StatelessWidget {
               Center(
                 child: Text(
                   state.failure!,
-                  style:
-                      AppTextStyles.bodySMedium.copyWith(color: AppColors.error),
+                  style: AppTextStyles.bodySMedium
+                      .copyWith(color: AppColors.error),
                   textAlign: TextAlign.center,
                 ),
               ),

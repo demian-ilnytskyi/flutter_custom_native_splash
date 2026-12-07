@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class BackgroundWidget extends StatelessWidget {
-  const BackgroundWidget({super.key, required this.child, this.imageName, this.fit = BoxFit.fill});
+  const BackgroundWidget(
+      {super.key, required this.child, this.imageName, this.fit = BoxFit.fill});
   final Widget child;
   final String? imageName;
   final BoxFit fit;

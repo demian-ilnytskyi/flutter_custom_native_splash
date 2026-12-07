@@ -160,9 +160,8 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
         widget.selectedSheetId != null) {
       _scheduleScroll(sheetId: widget.selectedSheetId);
     } else if (widget.folders.length > oldWidget.folders.length) {
-      final previousFolderIds = oldWidget.folders
-          .map((folder) => folder.id)
-          .toSet();
+      final previousFolderIds =
+          oldWidget.folders.map((folder) => folder.id).toSet();
       final newFolder = widget.folders
           .where((folder) => !previousFolderIds.contains(folder.id))
           .firstOrNull;
@@ -261,7 +260,7 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
   }
 
   ({String sheetId, Offset startGlobal, Offset anchorOffset})?
-  _resolvePendingDragSession(SheetSelectorState state) {
+      _resolvePendingDragSession(SheetSelectorState state) {
     final sheetId = state.pendingLongPressSheetId;
     final startGlobal = state.pendingLongPressStartGlobal;
     final anchorOffset = state.pendingLongPressAnchorOffset;
@@ -310,9 +309,8 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
       return;
     }
 
-    final sheet = widget.sheets
-        .where((entry) => entry.id == pending.sheetId)
-        .firstOrNull;
+    final sheet =
+        widget.sheets.where((entry) => entry.id == pending.sheetId).firstOrNull;
     if (sheet == null) {
       return;
     }
@@ -371,8 +369,8 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
       return;
     }
     context.read<SheetSelectorBloc>().add(
-      const SheetSelectorEvent.setHighlightedSheet(null),
-    );
+          const SheetSelectorEvent.setHighlightedSheet(null),
+        );
   }
 
   void _handleDragPointerMove(Offset globalPosition) {
@@ -380,20 +378,18 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
     _maybeExpandFolderOnDrag(globalPosition);
     _withLocalPosition(globalPosition, (local) {
       context.read<SheetSelectorBloc>().add(
-        SheetSelectorEvent.sheetDragPointerMoved(
-          localPosition: local,
-          globalPosition: globalPosition,
-          folders: widget.folders,
-        ),
-      );
+            SheetSelectorEvent.sheetDragPointerMoved(
+              localPosition: local,
+              globalPosition: globalPosition,
+              folders: widget.folders,
+            ),
+          );
     });
   }
 
   void _finishDragSession() {
-    final fromDrag = context
-        .read<SheetSelectorBloc>()
-        .state
-        .contextMenuDismissedByDrag;
+    final fromDrag =
+        context.read<SheetSelectorBloc>().state.contextMenuDismissedByDrag;
     _dismissContextMenu(fromDrag: fromDrag);
     _lastDragLocalPosition = null;
   }
@@ -402,12 +398,12 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
     _stopAutoScroll();
     _withLocalPosition(event.position, (local) {
       context.read<SheetSelectorBloc>().add(
-        SheetSelectorEvent.sheetDragDropped(
-          localPosition: local,
-          globalPosition: event.position,
-          folders: widget.folders,
-        ),
-      );
+            SheetSelectorEvent.sheetDragDropped(
+              localPosition: local,
+              globalPosition: event.position,
+              folders: widget.folders,
+            ),
+          );
     });
     _finishDragSession();
   }
@@ -415,8 +411,8 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
   void _handleDragPointerCancel() {
     _stopAutoScroll();
     context.read<SheetSelectorBloc>().add(
-      const SheetSelectorEvent.sheetDragEnded(),
-    );
+          const SheetSelectorEvent.sheetDragEnded(),
+        );
     _finishDragSession();
   }
 
@@ -426,8 +422,8 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
     required Offset anchorOffset,
   }) {
     context.read<SheetSelectorBloc>().add(
-      const SheetSelectorEvent.sheetContextMenuDragHandoff(),
-    );
+          const SheetSelectorEvent.sheetContextMenuDragHandoff(),
+        );
 
     _withLocalPosition(globalPosition, (local) {
       context.read<SheetSelectorBloc>()
@@ -500,9 +496,8 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
       expandTriggerKeys: DashboardSheetUtils.folderExpandTriggerKeys,
     );
     if (folderId == null) return;
-    final folder = widget.folders
-        .where((entry) => entry.id == folderId)
-        .firstOrNull;
+    final folder =
+        widget.folders.where((entry) => entry.id == folderId).firstOrNull;
     if (folder == null || folder.isExpanded) return;
     widget.onToggleFolderExpanded?.call(folder);
   }
@@ -521,107 +516,106 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
         : const <DrawingSheet>[];
     final screenSize = MediaQuery.sizeOf(context);
     final topInset = MediaQuery.viewPaddingOf(context).top;
-    final maxHeight =
-        screenSize.height * DashboardConstants.sheetSelectorOverlayMaxHeightFactor;
+    final maxHeight = screenSize.height *
+        DashboardConstants.sheetSelectorOverlayMaxHeightFactor;
 
     return BlocBuilder<SheetSelectorBloc, SheetSelectorState>(
-        buildWhen: (previous, current) =>
-            previous.dragSourceSheetId != current.dragSourceSheetId ||
-            previous.dragLocalPosition != current.dragLocalPosition ||
-            previous.dragAnchorOffset != current.dragAnchorOffset ||
-            previous.hoverDropFolderId != current.hoverDropFolderId ||
-            previous.hoverDropInsertIndex != current.hoverDropInsertIndex ||
-            previous.isDropGapEngaged != current.isDropGapEngaged ||
-            previous.highlightedSheetId != current.highlightedSheetId ||
-            previous.contextMenuSheetId != current.contextMenuSheetId ||
-            previous.contextMenuDismissedByDrag !=
-                current.contextMenuDismissedByDrag ||
-            previous.hideContextMenuPanel != current.hideContextMenuPanel ||
-            previous.suppressContextMenuDismiss !=
-                current.suppressContextMenuDismiss,
-        builder: (context, dragState) {
-          final isTrackingDrag =
-              dragState.dragSourceSheetId != null ||
-              dragState.suppressContextMenuDismiss;
+      buildWhen: (previous, current) =>
+          previous.dragSourceSheetId != current.dragSourceSheetId ||
+          previous.dragLocalPosition != current.dragLocalPosition ||
+          previous.dragAnchorOffset != current.dragAnchorOffset ||
+          previous.hoverDropFolderId != current.hoverDropFolderId ||
+          previous.hoverDropInsertIndex != current.hoverDropInsertIndex ||
+          previous.isDropGapEngaged != current.isDropGapEngaged ||
+          previous.highlightedSheetId != current.highlightedSheetId ||
+          previous.contextMenuSheetId != current.contextMenuSheetId ||
+          previous.contextMenuDismissedByDrag !=
+              current.contextMenuDismissedByDrag ||
+          previous.hideContextMenuPanel != current.hideContextMenuPanel ||
+          previous.suppressContextMenuDismiss !=
+              current.suppressContextMenuDismiss,
+      builder: (context, dragState) {
+        final isTrackingDrag = dragState.dragSourceSheetId != null ||
+            dragState.suppressContextMenuDismiss;
 
-          return Container(
-            width: screenSize.width,
-            height: maxHeight,
-            padding: EdgeInsets.fromLTRB(16, 16 + topInset, 16, 16),
-            decoration: const BoxDecoration(
-              color: mainWhite,
-              border: Border(bottom: BorderSide(color: mainMid)),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(16),
-                bottomRight: Radius.circular(16),
-              ),
+        return Container(
+          width: screenSize.width,
+          height: maxHeight,
+          padding: EdgeInsets.fromLTRB(16, 16 + topInset, 16, 16),
+          decoration: const BoxDecoration(
+            color: mainWhite,
+            border: Border(bottom: BorderSide(color: mainMid)),
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(16),
+              bottomRight: Radius.circular(16),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ListenableBuilder(
-                      listenable: _scrollController,
-                      builder: (context, _) {
-                        return SheetSelectorHeader(
-                          onClose: widget.onClose,
-                          allSheets: widget.sheets,
-                          searchController: _searchController,
-                          onCreateSheet: () => widget.onCreateSheet?.call(null),
-                          onCreateFolder: widget.onCreateFolder,
-                          canScrollUp: _scrollController.canStepScrollUp,
-                          onScrollUp: _scrollToTop,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      key: _scrollViewportKey,
-                      child: _buildSheetScrollArea(
-                        isTrackingDrag: isTrackingDrag,
-                        isSearching: isSearching,
-                        searchResults: searchResults,
-                        dragState: dragState,
-                      ),
-                    ),
-                  ],
-                ),
-                if (dragState.contextMenuSheetId != null)
-                  BlocSelector<SheetSelectorBloc, SheetSelectorState, bool>(
-                    selector: (state) =>
-                        state.hideContextMenuPanel ||
-                        state.contextMenuDismissedByDrag,
-                    builder: (context, hideMenuPanel) {
-                      if (hideMenuPanel) {
-                        return const SizedBox.shrink();
-                      }
-                      return SheetContextMenu(
-                        anchorKey: DashboardSheetUtils.sheetCardKeyFor(
-                          dragState.contextMenuSheetId!,
-                          owner: widget.sheetCardKeySeed,
-                        ),
-                        showMoveOption: true,
-                        showDeleteOption: widget.sheets.length > 1,
-                        onActionSelected: (action) =>
-                            _closeContextMenu(action: action),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ListenableBuilder(
+                    listenable: _scrollController,
+                    builder: (context, _) {
+                      return SheetSelectorHeader(
+                        onClose: widget.onClose,
+                        allSheets: widget.sheets,
+                        searchController: _searchController,
+                        onCreateSheet: () => widget.onCreateSheet?.call(null),
+                        onCreateFolder: widget.onCreateFolder,
+                        canScrollUp: _scrollController.canStepScrollUp,
+                        onScrollUp: _scrollToTop,
                       );
                     },
                   ),
-                Positioned.fill(
-                  key: _layerKey,
-                  child: IgnorePointer(
-                    child: SheetSelectorDragGhost(
-                      layerKey: _layerKey,
-                      scrollContentKey: _scrollContentKey,
+                  const SizedBox(height: 12),
+                  Expanded(
+                    key: _scrollViewportKey,
+                    child: _buildSheetScrollArea(
+                      isTrackingDrag: isTrackingDrag,
+                      isSearching: isSearching,
+                      searchResults: searchResults,
+                      dragState: dragState,
                     ),
                   ),
+                ],
+              ),
+              if (dragState.contextMenuSheetId != null)
+                BlocSelector<SheetSelectorBloc, SheetSelectorState, bool>(
+                  selector: (state) =>
+                      state.hideContextMenuPanel ||
+                      state.contextMenuDismissedByDrag,
+                  builder: (context, hideMenuPanel) {
+                    if (hideMenuPanel) {
+                      return const SizedBox.shrink();
+                    }
+                    return SheetContextMenu(
+                      anchorKey: DashboardSheetUtils.sheetCardKeyFor(
+                        dragState.contextMenuSheetId!,
+                        owner: widget.sheetCardKeySeed,
+                      ),
+                      showMoveOption: true,
+                      showDeleteOption: widget.sheets.length > 1,
+                      onActionSelected: (action) =>
+                          _closeContextMenu(action: action),
+                    );
+                  },
                 ),
-              ],
-            ),
-          );
-        },
+              Positioned.fill(
+                key: _layerKey,
+                child: IgnorePointer(
+                  child: SheetSelectorDragGhost(
+                    layerKey: _layerKey,
+                    scrollContentKey: _scrollContentKey,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -724,8 +718,8 @@ class _SheetSelectorOverlayState extends State<SheetSelectorOverlay> {
             child: Text(
               context.l10n.sheetSearchEmpty,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: context.appThemeExt.textSecondary,
-              ),
+                    color: context.appThemeExt.textSecondary,
+                  ),
             ),
           ),
         ),

@@ -57,8 +57,8 @@ class SendingTextWidget extends StatelessWidget {
   }
 
   Widget _paddingWidget({required Widget child}) => Padding(
-        padding: padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+        padding:
+            padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
         child: child,
       );
 }
-

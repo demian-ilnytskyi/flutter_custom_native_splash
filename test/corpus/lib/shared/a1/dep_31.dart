@@ -52,7 +52,8 @@ class _LoginBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
+          padding:
+              EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.white,
@@ -66,27 +67,35 @@ class _LoginBody extends StatelessWidget {
                     unawaited(
                       Navigator.of(context).pushReplacement(
                         VerifyEmailView.route(
-                          email: user.email.isNotEmpty ? user.email : state.email.value,
+                          email: user.email.isNotEmpty
+                              ? user.email
+                              : state.email.value,
                         ),
                       ),
                     );
                     return;
                   }
-                  final level = await getIt<SubscriptionRepository>().waitForFirstSubscriptionLevel();
+                  final level = await getIt<SubscriptionRepository>()
+                      .waitForFirstSubscriptionLevel();
                   if (!context.mounted) return;
-                  final watcherLevel = getIt<SubscriptionWatcherBloc>().state.subscription;
+                  final watcherLevel =
+                      getIt<SubscriptionWatcherBloc>().state.subscription;
                   final isPaid = watcherLevel.isPaid || level.isPaid;
                   if (isPaid) {
-                    unawaited(Navigator.of(context).pushReplacement(TabsPage.route()));
+                    unawaited(Navigator.of(context)
+                        .pushReplacement(TabsPage.route()));
                   } else {
-                    unawaited(Navigator.of(context).pushReplacement(SubscriptionScreen.route(isGated: true)));
+                    unawaited(Navigator.of(context).pushReplacement(
+                        SubscriptionScreen.route(isGated: true)));
                   }
                 }
               },
               listenWhen: (previous, current) =>
-                  previous.formState != current.formState || previous.agreement != current.agreement,
+                  previous.formState != current.formState ||
+                  previous.agreement != current.agreement,
               buildWhen: (previous, current) =>
-                  previous.formState != current.formState || previous.agreement != current.agreement,
+                  previous.formState != current.formState ||
+                  previous.agreement != current.agreement,
               builder: (context, state) => ListView(
                 padding: EdgeInsets.only(
                   top: 40.h,
@@ -110,7 +119,8 @@ class _LoginBody extends StatelessWidget {
                   ),
                   SizedBox(height: 16.h),
                   GeneralTextField(
-                    onChanged: (email) => context.read<LoginCubit>().emailUpdated(email),
+                    onChanged: (email) =>
+                        context.read<LoginCubit>().emailUpdated(email),
                     hintText: 'Echo lima sie'.tr(),
                     errorText: state.email.error.value,
                     showError: state.formState.isInvalid,
@@ -119,7 +129,8 @@ class _LoginBody extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
                   PasswordTextField(
-                    onChanged: (value) => context.read<LoginCubit>().passwordUpdated(value),
+                    onChanged: (value) =>
+                        context.read<LoginCubit>().passwordUpdated(value),
                     hintText: 'Jade river bravo'.tr(),
                     errorText: state.password.error.value,
                     showError: state.formState.isInvalid,
@@ -132,14 +143,21 @@ class _LoginBody extends StatelessWidget {
                       style: ButtonStyle(
                         alignment: Alignment.centerRight,
                         padding: WidgetStatePropertyAll(
-                          EdgeInsets.symmetric(vertical: 8.h, horizontal: 16.w).copyWith(right: 0),
+                          EdgeInsets.symmetric(vertical: 8.h, horizontal: 16.w)
+                              .copyWith(right: 0),
                         ),
                       ),
-                      onPressed: () => Navigator.of(context)
-                          .push(ForgotPasswordView.route(email: context.read<LoginCubit>().state.email.value)),
+                      onPressed: () => Navigator.of(context).push(
+                          ForgotPasswordView.route(
+                              email: context
+                                  .read<LoginCubit>()
+                                  .state
+                                  .email
+                                  .value)),
                       child: Text(
                         'India papa whisk',
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSystemCta),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.textSystemCta),
                       ),
                     ),
                   ),
@@ -149,15 +167,17 @@ class _LoginBody extends StatelessWidget {
                       context.read<LoginCubit>().submitted();
                     },
                     buttonText: 'Fern north umber'.tr(),
-                    buttonState:
-                        state.formState.isLoading ? ProgressButtonStateEnum.loading : ProgressButtonStateEnum.normal,
+                    buttonState: state.formState.isLoading
+                        ? ProgressButtonStateEnum.loading
+                        : ProgressButtonStateEnum.normal,
                   ),
                   SizedBox(height: 10.h),
                   if (state.failure != null)
                     Center(
                       child: Text(
                         state.failure!,
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.error),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.error),
                       ),
                     ),
                   SizedBox(height: 30.h),
@@ -166,7 +186,8 @@ class _LoginBody extends StatelessWidget {
                     children: [
                       Text(
                         'Kilo romeo yankee fern n'.tr(),
-                        style: AppTextStyles.bodyS.copyWith(color: AppColors.textInactive),
+                        style: AppTextStyles.bodyS
+                            .copyWith(color: AppColors.textInactive),
                       ),
                       InkWell(
                         onTap: () {
@@ -174,15 +195,18 @@ class _LoginBody extends StatelessWidget {
                         },
                         child: Text(
                           ' ${'Maple topaz del'.tr()}',
-                          style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSystemCta),
+                          style: AppTextStyles.bodySMedium
+                              .copyWith(color: AppColors.textSystemCta),
                         ),
                       ),
                     ],
                   ),
                   RecaptchaV3(
                     validAction: () => context.read<LoginCubit>().submitted(),
-                    listener: (refreshToken) => BlocListener<LoginCubit, LoginState>(
-                      listenWhen: (previous, current) => previous.formState != current.formState,
+                    listener: (refreshToken) =>
+                        BlocListener<LoginCubit, LoginState>(
+                      listenWhen: (previous, current) =>
+                          previous.formState != current.formState,
 
                       /// Different [BuildContext] is required in teh listener.
                       /// Listener's context disposes before the [Navigator] is called, therefore using it is considered unsafe.

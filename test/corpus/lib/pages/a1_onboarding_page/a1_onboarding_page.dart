@@ -32,7 +32,8 @@ class OnboardingPage extends StatelessWidget {
         providers: [
           BlocProvider(create: (context) => OnboardingCubit()),
           BlocProvider(create: (context) => EditProfileCubit()),
-          BlocProvider.value(value: getIt<UserDetailsCubit>()..toggleNotifications(true)),
+          BlocProvider.value(
+              value: getIt<UserDetailsCubit>()..toggleNotifications(true)),
           BlocProvider.value(value: getIt<AuthCubit>()),
         ],
         child: const _OnboardingPage(),
@@ -49,7 +50,8 @@ class _OnboardingPage extends StatelessWidget {
     if (isPaid) {
       Navigator.of(context).pushReplacement(TabsPage.route());
     } else {
-      Navigator.of(context).pushReplacement(SubscriptionScreen.route(isGated: true));
+      Navigator.of(context)
+          .pushReplacement(SubscriptionScreen.route(isGated: true));
     }
   }
 
@@ -70,11 +72,13 @@ class _OnboardingPage extends StatelessWidget {
               SnackBar(
                 content: Text(
                   'Sierra zulu grove olive vale foxt',
-                  style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textWhite),
+                  style: AppTextStyles.bodyMMedium
+                      .copyWith(color: AppColors.textWhite),
                 ),
                 backgroundColor: AppColors.red800,
                 duration: const Duration(seconds: 3),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.r)),
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -85,18 +89,21 @@ class _OnboardingPage extends StatelessWidget {
               SnackBar(
                 content: Text(
                   'Fern north umber echo lima sierra zulu ',
-                  style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textWhite),
+                  style: AppTextStyles.bodyMMedium
+                      .copyWith(color: AppColors.textWhite),
                 ),
                 backgroundColor: AppColors.red800,
                 duration: const Duration(seconds: 3),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.r)),
                 behavior: SnackBarBehavior.floating,
               ),
             );
             break;
 
           case OnboardingStatus.permissions:
-            getIt<PermissionHandlerCubit>().requestLocationPermission(context: context, showSnackbar: false);
+            getIt<PermissionHandlerCubit>().requestLocationPermission(
+                context: context, showSnackbar: false);
             break;
 
           default:
@@ -129,19 +136,30 @@ class _OnboardingPage extends StatelessWidget {
                           children: [
                             AnimatedSwitcher(
                               duration: _animationDuration,
-                              transitionBuilder: (Widget child, Animation<double> animation) =>
-                                  FadeTransition(opacity: animation, child: child),
+                              transitionBuilder:
+                                  (Widget child, Animation<double> animation) =>
+                                      FadeTransition(
+                                          opacity: animation, child: child),
                               child: OnboardingHeader(
                                 pageIndex: state.index,
                                 key: ValueKey<int>(state.index),
-                                title: OnboardingStep.fromIndex(state.index).title,
-                                description: OnboardingStep.fromIndex(state.index).description,
+                                title:
+                                    OnboardingStep.fromIndex(state.index).title,
+                                description:
+                                    OnboardingStep.fromIndex(state.index)
+                                        .description,
                               ),
                             ),
-                            if (OnboardingStep.fromIndex(state.index) == OnboardingStep.skillLevel)
-                              SkillSelectorListView(levels: state.skillLevelsMap, onSelect: cubit.onSelectSkillLevel),
-                            if (OnboardingStep.fromIndex(state.index) == OnboardingStep.liftTypes)
-                              LiftSelectorListView(liftTypes: state.liftTypesMap, onSelect: cubit.onSelectLiftType),
+                            if (OnboardingStep.fromIndex(state.index) ==
+                                OnboardingStep.skillLevel)
+                              SkillSelectorListView(
+                                  levels: state.skillLevelsMap,
+                                  onSelect: cubit.onSelectSkillLevel),
+                            if (OnboardingStep.fromIndex(state.index) ==
+                                OnboardingStep.liftTypes)
+                              LiftSelectorListView(
+                                  liftTypes: state.liftTypesMap,
+                                  onSelect: cubit.onSelectLiftType),
                             OnboardingButtons(
                               onNext: cubit.onNext,
                               onSkip: cubit.onSkip,

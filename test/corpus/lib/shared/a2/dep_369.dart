@@ -28,11 +28,11 @@ class EventsBodyDraftsSection extends StatelessWidget {
           child: RefreshIndicator(
             onRefresh: () async {
               context.read<CreatedEventsBloc>().add(
-                const CreatedEventsEvent.loadCreated(refresh: true),
-              );
+                    const CreatedEventsEvent.loadCreated(refresh: true),
+                  );
               context.read<EventCountsBloc>().add(
-                const EventCountsEvent.loadCounts(),
-              );
+                    const EventCountsEvent.loadCounts(),
+                  );
               await Future<void>.delayed(Config.refereshDuration);
             },
             child: NotificationListener<ScrollNotification>(
@@ -46,8 +46,8 @@ class EventsBodyDraftsSection extends StatelessWidget {
 
                   if (distanceToTop <= Config.loadMoreDistanceToTop) {
                     context.read<CreatedEventsBloc>().add(
-                      const CreatedEventsEvent.loadCreated(),
-                    );
+                          const CreatedEventsEvent.loadCreated(),
+                        );
                   }
                 }
 
@@ -85,8 +85,8 @@ class EventsBodyDraftsSection extends StatelessWidget {
                     return TryAgainWidget(
                       failure: state.failure,
                       onPressed: () => context.read<CreatedEventsBloc>().add(
-                        const CreatedEventsEvent.loadCreated(),
-                      ),
+                            const CreatedEventsEvent.loadCreated(),
+                          ),
                       title: context.l10n.weCouldntLoadYourEvents,
                     );
                   }
@@ -100,13 +100,12 @@ class EventsBodyDraftsSection extends StatelessWidget {
                   return ListView.builder(
                     padding: EdgeInsets.all(16.w),
                     physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount:
-                        state.createdEvents.length +
+                    itemCount: state.createdEvents.length +
                         (state.failure != null
                             ? 1
                             : (state.hasMoreCreated
-                                  ? (state.createdEvents.isEmpty ? 6 : 3)
-                                  : 0)),
+                                ? (state.createdEvents.isEmpty ? 6 : 3)
+                                : 0)),
                     itemBuilder: (context, index) {
                       if (index >= state.createdEvents.length) {
                         if (state.status.isError) {
@@ -147,8 +146,8 @@ class EventsBodyDraftsSection extends StatelessWidget {
                           );
                           if (result != null && context.mounted) {
                             context.read<CreatedEventsBloc>().add(
-                              CreatedEventsEvent.updateEvent(result),
-                            );
+                                  CreatedEventsEvent.updateEvent(result),
+                                );
                           }
                         },
                         onDelete: () => _deleteDialog(context, event),
@@ -185,11 +184,11 @@ class EventsBodyDraftsSection extends StatelessWidget {
     context.dialog.showAlertDialog(
       onConfirm: () {
         context.read<CreatedEventsBloc>().add(
-          CreatedEventsEvent.deleteEvent(event.id),
-        );
+              CreatedEventsEvent.deleteEvent(event.id),
+            );
         context.read<EventCountsBloc>().add(
-          const EventCountsEvent.onDeleteEvent(),
-        );
+              const EventCountsEvent.onDeleteEvent(),
+            );
       },
       child: BlocProvider(
         create: (context) => GetIt.I.get<EventDeleteCubit>(),

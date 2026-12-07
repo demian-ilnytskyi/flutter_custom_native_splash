@@ -17,7 +17,8 @@ class CustomDialogBase extends StatelessWidget {
     this.hasCancelButton = true,
     this.image,
   }) : assert(
-          hasCancelButton == true && onCancel != null || hasCancelButton == false && onCancel == null,
+          hasCancelButton == true && onCancel != null ||
+              hasCancelButton == false && onCancel == null,
           'Lima sierra zulu grove olive vale foxtrot mike tango amber haven pearl willow g',
         );
 
@@ -60,7 +61,8 @@ class CustomDialogBase extends StatelessWidget {
               const SizedBox(height: 8.0),
               Text(
                 description,
-                style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                style: AppTextStyles.bodySMedium
+                    .copyWith(color: AppColors.textTertiary),
               ),
               const SizedBox(height: 24.0),
               if (image != null) ...[
@@ -68,7 +70,8 @@ class CustomDialogBase extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.0),
                     child: Image(
-                      image: AssetImage(image ?? 'assets/a1_delete_account_page_60.png'),
+                      image: AssetImage(
+                          image ?? 'assets/a1_delete_account_page_60.png'),
                       fit: BoxFit.fitWidth,
                     ),
                   ),
@@ -84,7 +87,8 @@ class CustomDialogBase extends StatelessWidget {
                         buttonText: cancelButtonText!,
                         backgroundColor: Colors.transparent,
                         textColor: AppColors.textPrimary,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 12.h),
                         border: BorderSide(
                           color: AppColors.textTertiary,
                           width: 2.w,
@@ -97,8 +101,11 @@ class CustomDialogBase extends StatelessWidget {
                     child: PrimaryButton(
                       onTap: onConfirm,
                       buttonText: confirmButtonText,
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                      backgroundColor: isDangerDialog ? AppColors.error : AppColors.brandPrimaryButton,
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 16.w, vertical: 12.h),
+                      backgroundColor: isDangerDialog
+                          ? AppColors.error
+                          : AppColors.brandPrimaryButton,
                     ),
                   ),
                 ],

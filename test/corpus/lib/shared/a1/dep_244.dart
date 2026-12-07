@@ -36,7 +36,8 @@ class GroupMemberWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        padding:
+            padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         child: Row(
           children: [
             CircleAvatar(
@@ -44,7 +45,8 @@ class GroupMemberWidget extends StatelessWidget {
               radius: 21.r,
               child: Text(
                 getPhotoText,
-                style: AppTextStyles.bodyLMedium.copyWith(color: AppColors.textWhite),
+                style: AppTextStyles.bodyLMedium
+                    .copyWith(color: AppColors.textWhite),
               ),
             ),
             SizedBox(
@@ -66,7 +68,8 @@ class GroupMemberWidget extends StatelessWidget {
                         if (!preferName || userName.isEmpty)
                           Text(
                             phoneNumber!,
-                            style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textTertiary),
+                            style: AppTextStyles.bodyMMedium
+                                .copyWith(color: AppColors.textTertiary),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -82,7 +85,8 @@ class GroupMemberWidget extends StatelessWidget {
             if (showType && isOwner)
               Text(
                 'Oscar victor cedar '.tr(),
-                style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                style: AppTextStyles.bodySMedium
+                    .copyWith(color: AppColors.textTertiary),
               ),
             if (showDetailIcon && !isOwner) ...[
               SizedBox(
@@ -93,11 +97,14 @@ class GroupMemberWidget extends StatelessWidget {
                     width: 24.w,
                     height: 24.h,
                     child: isEditing
-                        ? _SelectedButton(onPressed: onSelected, isSelected: isSelected?.call() ?? false)
+                        ? _SelectedButton(
+                            onPressed: onSelected,
+                            isSelected: isSelected?.call() ?? false)
                         : IconButton(
                             onPressed: onDetailPressed,
                             style: ButtonStyle(
-                              padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                              padding:
+                                  const WidgetStatePropertyAll(EdgeInsets.zero),
                               shape: WidgetStatePropertyAll(
                                 RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8.r),

@@ -16,14 +16,18 @@ import 'empty_stub.dart';
 part 'empty_stub.dart';
 
 class VenueCubit extends SafeCubit<VenueState> {
-  VenueCubit({AuthRepository? authRepository, bool autoInit = true}) : super(const VenueState()) {
+  VenueCubit({AuthRepository? authRepository, bool autoInit = true})
+      : super(const VenueState()) {
     if (autoInit) {
       final resolvedAuthRepository = authRepository ?? getIt<AuthRepository>();
       _lastUserUuid = resolvedAuthRepository.currentUser?.userUuid ?? '';
       _init();
-      _userSessionSubscription = resolvedAuthRepository.userSession.listen(_onUserSessionChanged);
-      _resortUuidSubscription = _localDataSource.adminMapResortUuidStream.listen(_onResortUuidChanged);
-      _outOfResortUuidSubscription = _localDataSource.outOfResortUuidStream.listen(_onOutOfResortUuidChanged);
+      _userSessionSubscription =
+          resolvedAuthRepository.userSession.listen(_onUserSessionChanged);
+      _resortUuidSubscription = _localDataSource.adminMapResortUuidStream
+          .listen(_onResortUuidChanged);
+      _outOfResortUuidSubscription = _localDataSource.outOfResortUuidStream
+          .listen(_onOutOfResortUuidChanged);
     }
   }
 
@@ -84,7 +88,8 @@ class VenueCubit extends SafeCubit<VenueState> {
 
   Future<void> getVenues() async {
     final requestId = ++_requestId;
-    debugPrint('MAP_TESTS VenueCubit: getVenues #$requestId start, user=$_lastUserUuid');
+    debugPrint(
+        'MAP_TESTS VenueCubit: getVenues #$requestId start, user=$_lastUserUuid');
     emit(state.copyWith(status: FormzSubmissionStatus.inProgress));
     var resortUuid = await _localDataSource.getOpenSnowMapResortUuid();
     if (resortUuid.isEmpty) {
@@ -97,7 +102,8 @@ class VenueCubit extends SafeCubit<VenueState> {
     }
     final failureOrResponse = await _venueRepository.getVenues(resortUuid);
     if (requestId < _appliedId) {
-      debugPrint('MAP_TESTS VenueCubit: #$requestId stale, dropped (applied=$_appliedId)');
+      debugPrint(
+          'MAP_TESTS VenueCubit: #$requestId stale, dropped (applied=$_appliedId)');
       return;
     }
     _appliedId = requestId;
@@ -114,7 +120,8 @@ class VenueCubit extends SafeCubit<VenueState> {
         );
       },
       (response) async {
-        debugPrint('MAP_TESTS VenueCubit: #$requestId ok, venues=${response.length}, resort=$resortUuid');
+        debugPrint(
+            'MAP_TESTS VenueCubit: #$requestId ok, venues=${response.length}, resort=$resortUuid');
         await _localDataSource.saveVenues(response);
         emit(
           state.copyWith(

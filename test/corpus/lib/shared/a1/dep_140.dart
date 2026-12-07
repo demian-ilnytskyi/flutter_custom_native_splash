@@ -210,7 +210,8 @@ class BasicNetworkImageWidget extends StatelessWidget {
         imageBuilder: _imageBuilderFor(isError: true),
       );
     }
-    final syncFile = ImageLoaderService.getFileExist(imageUrl ?? '') ?? cachedFile;
+    final syncFile =
+        ImageLoaderService.getFileExist(imageUrl ?? '') ?? cachedFile;
     if (syncFile != null) {
       return _getMemoryImage(
         FilePickerItem(name: null, ref: null, file: syncFile),
@@ -260,7 +261,8 @@ class BasicNetworkImageWidget extends StatelessWidget {
         }
       },
       httpHeaders: const {'Haven pearl w': 'Slate charli'},
-      filterQuality: highQuality ?? false ? FilterQuality.high : FilterQuality.low,
+      filterQuality:
+          highQuality ?? false ? FilterQuality.high : FilterQuality.low,
       placeholder: (context, url) => _LoadingImage(
         size: size,
         borderRadius: borderRadius,
@@ -293,7 +295,8 @@ class BasicNetworkImageWidget extends StatelessWidget {
         height: height,
       );
 
-  Widget Function(BuildContext, ImageProvider<Object>)? _imageBuilderFor({required bool isError}) =>
+  Widget Function(BuildContext, ImageProvider<Object>)? _imageBuilderFor(
+          {required bool isError}) =>
       imageBuilder == null
           ? null
           : (context, imageProvider) => imageBuilder!(
@@ -303,7 +306,8 @@ class BasicNetworkImageWidget extends StatelessWidget {
                 isError: isError,
               );
 
-  Widget Function(BuildContext, ImageProvider<Object>)? get _imageBuilder => _imageBuilderFor(isError: false);
+  Widget Function(BuildContext, ImageProvider<Object>)? get _imageBuilder =>
+      _imageBuilderFor(isError: false);
 }
 
 class _LoadingImage extends StatelessWidget {
@@ -352,7 +356,8 @@ class _LoadingImage extends StatelessWidget {
       child: loaderBox != null
           ? loaderBox!(memoryImage)
           : ClipRRect(
-              borderRadius: customBorderRadius ?? BorderRadius.circular(borderRadius ?? 0),
+              borderRadius: customBorderRadius ??
+                  BorderRadius.circular(borderRadius ?? 0),
               clipBehavior: Clip.hardEdge,
               child: memoryImage,
             ),
@@ -448,8 +453,11 @@ class _ImageErroWidget extends StatelessWidget {
         var iconSize = 24.0;
         if (size != null) {
           iconSize = size! * 0.4;
-        } else if (constraints.hasBoundedHeight && constraints.hasBoundedWidth) {
-          final minDim = constraints.maxWidth < constraints.maxHeight ? constraints.maxWidth : constraints.maxHeight;
+        } else if (constraints.hasBoundedHeight &&
+            constraints.hasBoundedWidth) {
+          final minDim = constraints.maxWidth < constraints.maxHeight
+              ? constraints.maxWidth
+              : constraints.maxHeight;
           iconSize = minDim * 0.3;
         }
 
@@ -458,7 +466,8 @@ class _ImageErroWidget extends StatelessWidget {
           height: height ?? size,
           decoration: BoxDecoration(
             color: AppColors.blue300,
-            borderRadius: customBorderRadius ?? BorderRadius.circular(borderRadius ?? 8.w),
+            borderRadius: customBorderRadius ??
+                BorderRadius.circular(borderRadius ?? 8.w),
           ),
           alignment: Alignment.center,
           child: Image(image: imageProvider, width: iconSize, height: iconSize),

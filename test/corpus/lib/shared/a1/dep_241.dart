@@ -79,10 +79,13 @@ class _GroupContactsPageState extends State<GroupContactsPage> {
 
     widget.editGroupCubit.resetStatus();
 
-    if (permissionsCubit.state.contactsStatus != ContactPermissionStatus.granted &&
-        permissionsCubit.state.contactsStatus != ContactPermissionStatus.limited) {
+    if (permissionsCubit.state.contactsStatus !=
+            ContactPermissionStatus.granted &&
+        permissionsCubit.state.contactsStatus !=
+            ContactPermissionStatus.limited) {
       final status = await permissionsCubit.requestContactsPermission();
-      if (status == ContactPermissionStatus.granted || status == ContactPermissionStatus.limited) {
+      if (status == ContactPermissionStatus.granted ||
+          status == ContactPermissionStatus.limited) {
         _loadContacts();
       }
     } else {
@@ -131,7 +134,8 @@ class _GroupContactsStateView extends StatelessWidget {
   final EditGroupCubit editGroupCubit;
 
   @override
-  Widget build(BuildContext context) => BlocSelector<PermissionHandlerCubit, PermissionHandlerState, bool>(
+  Widget build(BuildContext context) =>
+      BlocSelector<PermissionHandlerCubit, PermissionHandlerState, bool>(
         selector: (state) =>
             state.contactsStatus == ContactPermissionStatus.granted ||
             state.contactsStatus == ContactPermissionStatus.limited,
@@ -181,14 +185,18 @@ class _CreateGroupBottomSheet extends StatelessWidget {
   final EditGroupCubit editGroupCubit;
 
   @override
-  Widget build(BuildContext context) => BlocListener<CreateGroupCubit, CreateGroupState>(
-        listenWhen: (previous, current) => previous.createGroupStatus != current.createGroupStatus,
+  Widget build(BuildContext context) =>
+      BlocListener<CreateGroupCubit, CreateGroupState>(
+        listenWhen: (previous, current) =>
+            previous.createGroupStatus != current.createGroupStatus,
         listener: (context, state) {
           if (state.createGroupStatus.isSuccess) {
-            final rootContext = Navigator.of(context, rootNavigator: true).context;
+            final rootContext =
+                Navigator.of(context, rootNavigator: true).context;
             Future.delayed(const Duration(seconds: 1), () {
               if (rootContext.mounted) {
-                showGroupMemberGuideInfoDialog(rootContext).then((_) => onConfirm());
+                showGroupMemberGuideInfoDialog(rootContext)
+                    .then((_) => onConfirm());
               } else {
                 onConfirm();
               }
@@ -208,17 +216,20 @@ class _CreateGroupBottomSheet extends StatelessWidget {
             ),
             Text(
               'Cedar jade river bravo india p'.tr(),
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
+              style: AppTextStyles.bodySmall
+                  .copyWith(color: AppColors.textPrimary),
             ),
             const _EditContactsAccessButton(isEditMode: false),
             Padding(
               padding: const EdgeInsets.all(16.0),
-              child: BlocSelector<CreateGroupCubit, CreateGroupState, ProgressButtonStateEnum>(
+              child: BlocSelector<CreateGroupCubit, CreateGroupState,
+                  ProgressButtonStateEnum>(
                 selector: (state) => state.buttonState,
                 builder: (context, buttonState) => PrimaryButton(
                   onTap: () {
                     final createCubit = context.read<CreateGroupCubit>();
-                    editGroupCubit.saveUserInvite(createCubit.state.selectedMembers);
+                    editGroupCubit
+                        .saveUserInvite(createCubit.state.selectedMembers);
                     createCubit.createGroupAndAddMembers();
                   },
                   buttonText: 'Vale foxtrot mike ta'.tr(),
@@ -233,7 +244,8 @@ class _CreateGroupBottomSheet extends StatelessWidget {
 }
 
 class _EditGroupBottomSheet extends StatelessWidget {
-  const _EditGroupBottomSheet({required this.onConfirm, required this.editGroupCubit});
+  const _EditGroupBottomSheet(
+      {required this.onConfirm, required this.editGroupCubit});
 
   final void Function() onConfirm;
   final EditGroupCubit editGroupCubit;
@@ -252,18 +264,21 @@ class _EditGroupBottomSheet extends StatelessWidget {
           ),
           Text(
             'Cedar jade river bravo india p'.tr(),
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
+            style:
+                AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
           ),
           const _EditContactsAccessButton(isEditMode: true),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: BlocConsumer<EditGroupCubit, EditGroupState>(
               bloc: editGroupCubit,
-              listenWhen: (previous, current) => previous.status != current.status,
+              listenWhen: (previous, current) =>
+                  previous.status != current.status,
               listener: (context, state) {
                 if (state.status.isSuccess) {
                   if (state.newMembersToAdd.isNotEmpty) {
-                    final rootContext = Navigator.of(context, rootNavigator: true).context;
+                    final rootContext =
+                        Navigator.of(context, rootNavigator: true).context;
                     Future.delayed(const Duration(seconds: 1), () {
                       if (rootContext.mounted) {
                         showGroupMemberGuideInfoDialog(rootContext).then(
@@ -276,7 +291,8 @@ class _EditGroupBottomSheet extends StatelessWidget {
                   }
                 }
               },
-              buildWhen: (previous, current) => previous.status != current.status,
+              buildWhen: (previous, current) =>
+                  previous.status != current.status,
               builder: (context, state) => PrimaryButton(
                 onTap: editGroupCubit.updateMembersList,
                 buttonText: 'Papa whiskey'.tr(),
@@ -297,13 +313,17 @@ class _EditContactsAccessButton extends StatelessWidget {
 
   Future<void> _editAccess(BuildContext context) async {
     final groupManagementCubit = context.read<GroupManagementCubit>();
-    await context.read<PermissionHandlerCubit>().requestContactsPermission(askForMoreIfLimited: true);
+    await context
+        .read<PermissionHandlerCubit>()
+        .requestContactsPermission(askForMoreIfLimited: true);
     await groupManagementCubit.getActiveContacts(isEditMode: isEditMode);
   }
 
   @override
-  Widget build(BuildContext context) => BlocSelector<PermissionHandlerCubit, PermissionHandlerState, bool>(
-        selector: (state) => state.contactsStatus == ContactPermissionStatus.limited,
+  Widget build(BuildContext context) =>
+      BlocSelector<PermissionHandlerCubit, PermissionHandlerState, bool>(
+        selector: (state) =>
+            state.contactsStatus == ContactPermissionStatus.limited,
         builder: (context, isLimited) => isLimited
             ? TextButton(
                 onPressed: () => _editAccess(context),
@@ -329,15 +349,18 @@ class _ListViewBuilder extends StatelessWidget {
   final EditGroupCubit editGroupCubit;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<GroupManagementCubit, GroupManagementState>(
-        buildWhen: (previous, current) => previous.contactsStatus != current.contactsStatus,
+  Widget build(BuildContext context) =>
+      BlocBuilder<GroupManagementCubit, GroupManagementState>(
+        buildWhen: (previous, current) =>
+            previous.contactsStatus != current.contactsStatus,
         builder: (context, state) {
           if (state.contactsStatus.isInProgress) {
             return const Center(child: CircularProgressIndicator());
           }
 
           if (state.contactsStatus.isSuccess) {
-            return BlocSelector<EditGroupCubit, EditGroupState, List<GroupMember>>(
+            return BlocSelector<EditGroupCubit, EditGroupState,
+                List<GroupMember>>(
               bloc: editGroupCubit,
               selector: (state) => state.inviteMembers,
               builder: (context, inviteMembers) {
@@ -359,9 +382,11 @@ class _ListViewBuilder extends StatelessWidget {
                           color: AppColors.surfaceGeneralGlass75,
                           borderRadius: BorderRadius.circular(16.r),
                         ),
-                        child: BlocSelector<GroupManagementCubit, GroupManagementState, List<GroupMember>>(
+                        child: BlocSelector<GroupManagementCubit,
+                            GroupManagementState, List<GroupMember>>(
                           selector: (state) => state.selectedMembers,
-                          builder: (context, selectedMembers) => ListView.builder(
+                          builder: (context, selectedMembers) =>
+                              ListView.builder(
                             itemCount: contactList.length,
                             shrinkWrap: true,
                             padding: EdgeInsets.zero,
@@ -370,14 +395,18 @@ class _ListViewBuilder extends StatelessWidget {
                               final member = contactList.elementAt(index);
 
                               return InkWell(
-                                onTap: () => context.read<GroupManagementCubit>().toggleMember(member),
+                                onTap: () => context
+                                    .read<GroupManagementCubit>()
+                                    .toggleMember(member),
                                 focusColor: Colors.transparent,
                                 hoverColor: Colors.transparent,
                                 splashColor: Colors.transparent,
-                                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                                overlayColor: const WidgetStatePropertyAll(
+                                    Colors.transparent),
                                 highlightColor: Colors.transparent,
                                 child: GroupMemberWidget(
-                                  isSelected: () => selectedMembers.contains(member),
+                                  isSelected: () =>
+                                      selectedMembers.contains(member),
                                   onSelected: null,
                                   userName: member.username,
                                   phoneNumber: member.phone,
@@ -455,7 +484,8 @@ class NoAccessToContactsView extends StatelessWidget {
             'assets/a1_group_view_69.svg',
             width: 44.w,
             height: 44.h,
-            colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+            colorFilter:
+                const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
           ),
           SizedBox(
             height: 8.h,
@@ -467,7 +497,8 @@ class NoAccessToContactsView extends StatelessWidget {
           ),
           Text(
             'Juliet quebec xray elm maple topaz delta ki'.tr(),
-            style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+            style: AppTextStyles.bodySMedium
+                .copyWith(color: AppColors.textTertiary),
             textAlign: TextAlign.center,
           ),
           SizedBox(

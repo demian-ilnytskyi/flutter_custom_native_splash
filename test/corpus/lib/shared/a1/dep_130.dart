@@ -9,8 +9,10 @@ class MapOutOfResortGuard extends StatelessWidget {
   const MapOutOfResortGuard({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<PermissionHandlerCubit, PermissionHandlerState>(
-        builder: (context, permissionState) => BlocBuilder<OpenSnowMapCubit, OpenSnowMapState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<PermissionHandlerCubit, PermissionHandlerState>(
+        builder: (context, permissionState) =>
+            BlocBuilder<OpenSnowMapCubit, OpenSnowMapState>(
           builder: (context, snowMapState) {
             if (!permissionState.locationAccessStatus.isAllow) {
               return const SizedBox.shrink();

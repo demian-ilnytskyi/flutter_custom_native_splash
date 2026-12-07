@@ -37,9 +37,9 @@ class YearCalendarView extends StatelessWidget {
       builder: (context, constraints) {
         // Target width per month tile is at most 254px, with a maximum of 4 tiles per row.
         final maxColumnsForWidth = (constraints.maxWidth / 254).floor().clamp(
-          1,
-          4,
-        );
+              1,
+              4,
+            );
         final crossAxisCount = maxColumnsForWidth;
         final tileWidth = constraints.maxWidth / crossAxisCount;
         final childAspectRatio = tileWidth / 253;
@@ -77,9 +77,9 @@ class YearCalendarView extends StatelessWidget {
                     child: Text(
                       DateFormat.MMMM(localeTag).format(firstDayOfMonth),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
                   ),
                   // Header row: week column + day-of-week initials.
@@ -96,7 +96,9 @@ class YearCalendarView extends StatelessWidget {
                         child: Center(
                           child: Text(
                             weekdayLetters[weekdayIndex],
-                            style: Theme.of(context).textTheme.bodySmall
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
                                 ?.copyWith(fontSize: 14, color: mainText),
                           ),
                         ),
@@ -146,11 +148,11 @@ class YearCalendarView extends StatelessWidget {
                                   dayNumber,
                                 );
                                 final isInMonth = day.month == month;
-                                final isSelectedDay =
-                                    selectedDay != null &&
+                                final isSelectedDay = selectedDay != null &&
                                     day.isSameDay(selectedDay!);
                                 final isToday = day.isSameDay(now);
-                                final eventColors = calendarDayEventIndicatorColors(
+                                final eventColors =
+                                    calendarDayEventIndicatorColors(
                                   day,
                                   events,
                                   location,
@@ -183,8 +185,10 @@ class YearCalendarView extends StatelessWidget {
                                               borderType: BorderType.RRect,
                                               radius: const Radius.circular(10),
                                               child: Container(
-                                                width: MonthGridDayCell.designWidth,
-                                                height: MonthGridDayCell.resolveHeight(
+                                                width: MonthGridDayCell
+                                                    .designWidth,
+                                                height: MonthGridDayCell
+                                                    .resolveHeight(
                                                   fontSize: 14,
                                                 ),
                                                 decoration: BoxDecoration(
@@ -198,7 +202,8 @@ class YearCalendarView extends StatelessWidget {
                                                 child: Column(
                                                   children: [
                                                     const SizedBox(
-                                                      height: MonthGridDayCell.topPadding,
+                                                      height: MonthGridDayCell
+                                                          .topPadding,
                                                     ),
                                                     MonthGridDayNumber(
                                                       day: day.day,
@@ -211,7 +216,8 @@ class YearCalendarView extends StatelessWidget {
                                                           : FontWeight.w400,
                                                     ),
                                                     const SizedBox(
-                                                      height: MonthGridDayCell.numberToDotsGap,
+                                                      height: MonthGridDayCell
+                                                          .numberToDotsGap,
                                                     ),
                                                     MonthGridDayEventDots(
                                                       colors: eventColors,
@@ -230,8 +236,10 @@ class YearCalendarView extends StatelessWidget {
                                               fontWeight: isToday
                                                   ? FontWeight.w600
                                                   : FontWeight.w400,
-                                              todayBackgroundColor: appColorBlack,
-                                              highlightTodayOnlyWhenInMonth: false,
+                                              todayBackgroundColor:
+                                                  appColorBlack,
+                                              highlightTodayOnlyWhenInMonth:
+                                                  false,
                                             ),
                                     ),
                                   ),

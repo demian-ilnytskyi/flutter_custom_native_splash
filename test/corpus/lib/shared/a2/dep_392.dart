@@ -9,7 +9,7 @@ part 'empty_stub.dart';
 class AttendanceVerificationCubit
     extends SafeCubit<AttendanceVerificationState> {
   AttendanceVerificationCubit(this._eventRepository)
-    : super(const AttendanceVerificationState()) {
+      : super(const AttendanceVerificationState()) {
     checkPendingVerifications();
   }
 

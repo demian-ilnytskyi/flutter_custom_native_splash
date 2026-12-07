@@ -20,23 +20,23 @@ class DashboardCalendarDataBloc
     required UserRepository userRepository,
     required AppClockRepository appClockRepository,
     required CalendarSessionRepository calendarSessionRepository,
-  }) : _calendarRepository = calendarRepository,
-       _userRepository = userRepository,
-       _appClockRepository = appClockRepository,
-       _calendarSessionRepository = calendarSessionRepository,
-       super(
-         DashboardCalendarDataState.initial(
-           now: appClockRepository.currentLocal,
-         ),
-       ) {
+  })  : _calendarRepository = calendarRepository,
+        _userRepository = userRepository,
+        _appClockRepository = appClockRepository,
+        _calendarSessionRepository = calendarSessionRepository,
+        super(
+          DashboardCalendarDataState.initial(
+            now: appClockRepository.currentLocal,
+          ),
+        ) {
     on<_LoadRequested>(_onLoadRequested);
     on<_DayChanged>(_onDayChanged);
     add(const DashboardCalendarDataEvent.loadRequested());
     _dayChangesSubscription = _appClockRepository.dayChanges.listen((now) {
       add(DashboardCalendarDataEvent.dayChanged(now));
     });
-    _sessionEventsSubscription = _calendarSessionRepository.sessionEventsUpdated
-        .listen((_) {
+    _sessionEventsSubscription =
+        _calendarSessionRepository.sessionEventsUpdated.listen((_) {
       add(const DashboardCalendarDataEvent.loadRequested());
     });
   }
@@ -88,9 +88,8 @@ class DashboardCalendarDataBloc
 
     emit(
       state.copyWith(
-        eventsStatus: state.events.isEmpty
-            ? LoadingStatus.loading
-            : LoadingStatus.loaded,
+        eventsStatus:
+            state.events.isEmpty ? LoadingStatus.loading : LoadingStatus.loaded,
         now: now,
         eventsFailure: null,
       ),

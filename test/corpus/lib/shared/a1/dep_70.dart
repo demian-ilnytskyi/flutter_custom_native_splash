@@ -35,14 +35,12 @@ class SubscriptionWatcherBloc
   }
 
   void _onSubscriptionWatcherInitialized() {
-    _subscriptionUserSubscription = _subscriptionRepository
-        .subscriptionStatusStream
-        .listen(
-          (subscription) =>
-              add(SubscriptionChanged(subscription: subscription)),
-          onError: (Object error, StackTrace stack) =>
-              add(FailureEvent(stack: stack, error: error)),
-        );
+    _subscriptionUserSubscription =
+        _subscriptionRepository.subscriptionStatusStream.listen(
+      (subscription) => add(SubscriptionChanged(subscription: subscription)),
+      onError: (Object error, StackTrace stack) =>
+          add(FailureEvent(stack: stack, error: error)),
+    );
   }
 
   void _onSubscriptionChanged(
@@ -50,7 +48,8 @@ class SubscriptionWatcherBloc
     Emitter<SubscriptionWatcherState> emit,
   ) {
     final level = event.subscription ?? SubscriptionLevel.none;
-    unawaited(_analytics?.subscriptionStatusChecked(isSubscribed: level.isPaid));
+    unawaited(
+        _analytics?.subscriptionStatusChecked(isSubscribed: level.isPaid));
     emit(
       SubscriptionWatcherState(
         subscription: level,

@@ -14,22 +14,22 @@ class DashboardWeatherDataBloc
   DashboardWeatherDataBloc({
     required IWeatherRepository weatherRepository,
     required UserRepository userRepository,
-  }) : _weatherRepository = weatherRepository,
-       _userRepository = userRepository,
-       super(
-         DashboardWeatherDataState.initial(
-           displaySettings: WeatherDisplaySettings.fromUserSetting(
-             userRepository.currentUserSetting,
-           ),
-         ),
-       ) {
+  })  : _weatherRepository = weatherRepository,
+        _userRepository = userRepository,
+        super(
+          DashboardWeatherDataState.initial(
+            displaySettings: WeatherDisplaySettings.fromUserSetting(
+              userRepository.currentUserSetting,
+            ),
+          ),
+        ) {
     on<_LoadRequested>(_onLoadRequested);
     on<_DisplaySettingsChanged>(_onDisplaySettingsChanged);
     add(const DashboardWeatherDataEvent.loadRequested());
-    _displaySettingsSubscription = _weatherRepository.displaySettingsChanges
-        .listen((settings) {
-          add(DashboardWeatherDataEvent.displaySettingsChanged(settings));
-        });
+    _displaySettingsSubscription =
+        _weatherRepository.displaySettingsChanges.listen((settings) {
+      add(DashboardWeatherDataEvent.displaySettingsChanged(settings));
+    });
   }
 
   final IWeatherRepository _weatherRepository;

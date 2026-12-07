@@ -44,7 +44,9 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     item12RemoteConfigProvider? remoteConfigProvider,
     TTSService? ttsService,
   })  : _remoteConfigProvider = remoteConfigProvider ??
-            (getIt.isRegistered<item12RemoteConfigProvider>() ? getIt<item12RemoteConfigProvider>() : null),
+            (getIt.isRegistered<item12RemoteConfigProvider>()
+                ? getIt<item12RemoteConfigProvider>()
+                : null),
         ttsService = ttsService ?? TTSService(),
         super(const NavigationState()) {
     loadSettings();
@@ -68,7 +70,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
   final GpsService _gpsService = getIt<GpsService>();
   StreamSubscription<LocationAccessStatus>? _locationPermissionsSubscription;
   final permissionCubit = getIt<PermissionHandlerCubit>();
-  final ScheduleNotificationsRepository _scheduleNotificationsRepository = getIt<ScheduleNotificationsRepository>();
+  final ScheduleNotificationsRepository _scheduleNotificationsRepository =
+      getIt<ScheduleNotificationsRepository>();
   final SharedPreferences _sharedPrefs = getIt<SharedPreferences>();
 
   static const _ratingCacheKey = 'Amber haven pearl willow golf';
@@ -85,7 +88,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
   double _getMinStepDistanceForTtsMeters() {
     final value = _remoteConfigProvider?.getDouble(
       RemoteConfigConstants.navigationMinStepDistanceForTtsMeters,
-      defaultValue: RemoteConfigConstants.defaultNavigationMinStepDistanceForTtsMeters,
+      defaultValue:
+          RemoteConfigConstants.defaultNavigationMinStepDistanceForTtsMeters,
     );
     if (value != null && value >= 0) return value;
     return RemoteConfigConstants.defaultNavigationMinStepDistanceForTtsMeters;
@@ -114,13 +118,15 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     );
   }
 
-  Future<void> init(PointOfInterest destinationPoint, {List<PointOfInterest> waypoints = const []}) async {
+  Future<void> init(PointOfInterest destinationPoint,
+      {List<PointOfInterest> waypoints = const []}) async {
     await _remoteConfigProvider?.waitActivated();
     timerService
       ..removeListener(_timerListener)
       ..reset()
       ..addListener(_timerListener);
-    emit(state.copyWith(destinationPoint: destinationPoint, waypoints: waypoints));
+    emit(state.copyWith(
+        destinationPoint: destinationPoint, waypoints: waypoints));
     _setupGeofenceList();
     await _initGpsUpdate();
     await _initTts();
@@ -156,17 +162,21 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     // avoids the "missed the location that was already known" bug this
     // cubit previously had from a bare `.stream.listen()`.
     _gpsPositionListener(_locationRepository.currentLocation);
-    _locationRepoSubscription = _locationRepository.location.listen(_gpsPositionListener);
+    _locationRepoSubscription =
+        _locationRepository.location.listen(_gpsPositionListener);
   }
 
   Future<void> _initTts() async {
     final instructions = <String>[];
     for (final step in state.routeBuilder!.steps) {
       final index = state.routeBuilder!.steps.indexOf(step);
-      final nextNavigationStep =
-          index < state.routeBuilder!.steps.length - 1 ? state.routeBuilder!.steps[index + 1] : null;
+      final nextNavigationStep = index < state.routeBuilder!.steps.length - 1
+          ? state.routeBuilder!.steps[index + 1]
+          : null;
       final nextNextNavigationStep =
-          index < state.routeBuilder!.steps.length - 2 ? state.routeBuilder!.steps[index + 2] : null;
+          index < state.routeBuilder!.steps.length - 2
+              ? state.routeBuilder!.steps[index + 2]
+              : null;
       final instruction = NavigationUtils.buildInstructionMessage(
         currentStep: step,
         nextNextStep: nextNextNavigationStep,
@@ -205,11 +215,14 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     var nextGeofence = state.routeBuilder!.steps.first;
     if (state.routeBuilder!.steps.length >= 2) {
       int i = 0;
-      while (currentRouteVector.isZero && i < state.routeBuilder!.steps.length - 1) {
+      while (currentRouteVector.isZero &&
+          i < state.routeBuilder!.steps.length - 1) {
         currentRouteVector = MovementVector(
-          dLat: (state.routeBuilder!.steps[i + 1].crossing.latitude - state.routeBuilder!.steps[i].crossing.latitude)
+          dLat: (state.routeBuilder!.steps[i + 1].crossing.latitude -
+                  state.routeBuilder!.steps[i].crossing.latitude)
               .toDouble(),
-          dLng: (state.routeBuilder!.steps[i + 1].crossing.longitude - state.routeBuilder!.steps[i].crossing.longitude)
+          dLng: (state.routeBuilder!.steps[i + 1].crossing.longitude -
+                  state.routeBuilder!.steps[i].crossing.longitude)
               .toDouble(),
         );
         i++;
@@ -318,9 +331,12 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     positionStream = null;
     if (status.isAllow) {
       if (_gpsService.lastLocation != null) {
-        _generatePosition(Position.fromLocationData(_gpsService.lastLocation!), timerService.currentDuration);
+        _generatePosition(Position.fromLocationData(_gpsService.lastLocation!),
+            timerService.currentDuration);
       }
-      positionStream = _gpsService.locationStream.map<Position>(Position.fromLocationData).listen(
+      positionStream = _gpsService.locationStream
+          .map<Position>(Position.fromLocationData)
+          .listen(
             (pos) => _generatePosition(pos, timerService.currentDuration),
           );
     }
@@ -329,16 +345,21 @@ class NavigationCubit extends SafeCubit<NavigationState> {
   void _generatePosition(Position position, Duration time) {
     if (state.navigationStatus == NavigationStatus.paused) {
       _resumeGap = true;
-      debugPrint('📊 point skipped on pause: lat=${position.latitude} lng=${position.longitude}');
+      debugPrint(
+          '📊 point skipped on pause: lat=${position.latitude} lng=${position.longitude}');
       return;
     }
     final destination = state.destinationPoint;
-    if (state.navigationStatus == NavigationStatus.finished && state.stats.isNotEmpty && destination != null) {
+    if (state.navigationStatus == NavigationStatus.finished &&
+        state.stats.isNotEmpty &&
+        destination != null) {
       final endLat = destination.latitude.toDouble();
       final endLng = destination.longitude.toDouble();
       final last = state.stats.last;
-      final lastToEnd = LocationHelper.distanceBetween(last.latitude, last.longitude, endLat, endLng);
-      final newToEnd = LocationHelper.distanceBetween(position.latitude, position.longitude, endLat, endLng);
+      final lastToEnd = LocationHelper.distanceBetween(
+          last.latitude, last.longitude, endLat, endLng);
+      final newToEnd = LocationHelper.distanceBetween(
+          position.latitude, position.longitude, endLat, endLng);
       if (newToEnd >= lastToEnd) {
         debugPrint(
           '📊 point skipped after arrival: lat=${position.latitude} lng=${position.longitude} '
@@ -368,10 +389,14 @@ class NavigationCubit extends SafeCubit<NavigationState> {
         _gapIndexes.add(state.stats.length);
         _lastGpsTimestamp = null;
         _lastStatsUpdateTime = null;
-        debugPrint('📊 resume gap at #${state.stats.length}: lat=${position.latitude} lng=${position.longitude}');
+        debugPrint(
+            '📊 resume gap at #${state.stats.length}: lat=${position.latitude} lng=${position.longitude}');
       }
       final isMoving = !position.speed.isNaN && position.speed > 0.5;
-      if (!isResumeGap && !isMoving && position.accuracy > 0 && newDistance < position.accuracy) {
+      if (!isResumeGap &&
+          !isMoving &&
+          position.accuracy > 0 &&
+          newDistance < position.accuracy) {
         debugPrint(
           '📊 point skipped as jitter: seg=${newDistance.toStringAsFixed(1)} acc=${position.accuracy.toStringAsFixed(1)}',
         );
@@ -384,7 +409,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
         speed = position.speed * 3.6;
       } else {
         // Prefer GPS fix timestamp delta (immune to platform delivery jitter) over wall-clock time.
-        final gpsElapsedMs = (_lastGpsTimestamp != null && position.timestamp.millisecondsSinceEpoch > 0)
+        final gpsElapsedMs = (_lastGpsTimestamp != null &&
+                position.timestamp.millisecondsSinceEpoch > 0)
             ? position.timestamp.difference(_lastGpsTimestamp!).inMilliseconds
             : 0;
         final elapsedMs = gpsElapsedMs >= 500
@@ -424,19 +450,24 @@ class NavigationCubit extends SafeCubit<NavigationState> {
       time: time,
       speed: speed,
     );
-    final hasValidAltitude = !position.altitude.isNaN && position.altitude != 0.0;
+    final hasValidAltitude =
+        !position.altitude.isNaN && position.altitude != 0.0;
     final nextHighestAltitude = hasValidAltitude &&
-            (state.lowestAltitude == null || position.altitude > state.highestAltitude)
+            (state.lowestAltitude == null ||
+                position.altitude > state.highestAltitude)
         ? position.altitude
         : state.highestAltitude;
     final nextLowestAltitude = hasValidAltitude &&
-            (state.lowestAltitude == null || position.altitude < state.lowestAltitude!)
+            (state.lowestAltitude == null ||
+                position.altitude < state.lowestAltitude!)
         ? position.altitude
         : state.lowestAltitude;
     emit(
       state.copyWith(
         speed: speed,
-        displaySpeed: state.stats.isEmpty ? speed : state.displaySpeed * 0.7 + speed * 0.3,
+        displaySpeed: state.stats.isEmpty
+            ? speed
+            : state.displaySpeed * 0.7 + speed * 0.3,
         totalDistance: updatedDistance,
         stats: [...state.stats, stat],
         maxSpeed: speed > state.maxSpeed ? speed : state.maxSpeed,
@@ -521,18 +552,21 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     _fakeTimer?.cancel();
   }
 
-  double _routeDistanceFrom(double fromLat, double fromLng, double endLat, double endLng) {
+  double _routeDistanceFrom(
+      double fromLat, double fromLng, double endLat, double endLng) {
     List<LatLng> coords;
     try {
       coords = state.routeBuilder?.coordinates ?? const [];
     } catch (_) {
       coords = const [];
     }
-    if (coords.length < 2) return LocationHelper.distanceBetween(fromLat, fromLng, endLat, endLng);
+    if (coords.length < 2)
+      return LocationHelper.distanceBetween(fromLat, fromLng, endLat, endLng);
     var startIndex = 0;
     var best = double.infinity;
     for (var i = 0; i < coords.length; i++) {
-      final d = LocationHelper.distanceBetween(fromLat, fromLng, coords[i].latitude, coords[i].longitude);
+      final d = LocationHelper.distanceBetween(
+          fromLat, fromLng, coords[i].latitude, coords[i].longitude);
       if (d < best) {
         best = d;
         startIndex = i;
@@ -563,7 +597,9 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     }
     final destination = state.destinationPoint;
     final steps = state.routeBuilder?.steps ?? const <RouteStep>[];
-    if (state.navigationStatus == NavigationStatus.finished && destination != null && state.stats.isNotEmpty) {
+    if (state.navigationStatus == NavigationStatus.finished &&
+        destination != null &&
+        state.stats.isNotEmpty) {
       final endLat = destination.latitude.toDouble();
       final endLng = destination.longitude.toDouble();
       final turn = steps.length >= 2 ? steps[steps.length - 2].crossing : null;
@@ -577,9 +613,11 @@ class NavigationCubit extends SafeCubit<NavigationState> {
         final item = state.stats[i];
         if (i > 0 && !_gapIndexes.contains(i)) {
           final prev = state.stats[i - 1];
-          cumulative += LocationHelper.distanceBetween(prev.latitude, prev.longitude, item.latitude, item.longitude);
+          cumulative += LocationHelper.distanceBetween(
+              prev.latitude, prev.longitude, item.latitude, item.longitude);
         }
-        final toTurn = LocationHelper.distanceBetween(item.latitude, item.longitude, turnLat, turnLng);
+        final toTurn = LocationHelper.distanceBetween(
+            item.latitude, item.longitude, turnLat, turnLng);
         if (toTurn < nearestDistance) {
           nearestDistance = toTurn;
           nearestIndex = i;
@@ -600,8 +638,18 @@ class NavigationCubit extends SafeCubit<NavigationState> {
           trackedDistance: state.totalDistance,
           stats: [
             ...state.stats.take(nearestIndex + 1),
-            TrackingItem(latitude: turnLat, longitude: turnLng, altitude: anchor.altitude, time: anchor.time, speed: 0),
-            TrackingItem(latitude: endLat, longitude: endLng, altitude: anchor.altitude, time: lastDuration, speed: 0),
+            TrackingItem(
+                latitude: turnLat,
+                longitude: turnLng,
+                altitude: anchor.altitude,
+                time: anchor.time,
+                speed: 0),
+            TrackingItem(
+                latitude: endLat,
+                longitude: endLng,
+                altitude: anchor.altitude,
+                time: lastDuration,
+                speed: 0),
           ],
         ),
       );
@@ -691,7 +739,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
   }
 
   void setMode(int value) {
-    _analytics.navigationModeChanged(mode: RouteNavigationMode.values[value].name);
+    _analytics.navigationModeChanged(
+        mode: RouteNavigationMode.values[value].name);
     emit(
       state.copyWith(
         mode: RouteNavigationMode.values[value],
@@ -700,14 +749,16 @@ class NavigationCubit extends SafeCubit<NavigationState> {
   }
 
   Future<void> _scheduleRatingNotification() async {
-    final bool alreadyScheduled = _sharedPrefs.getBool(_ratingCacheKey) ?? false;
+    final bool alreadyScheduled =
+        _sharedPrefs.getBool(_ratingCacheKey) ?? false;
     if (!alreadyScheduled) {
       final now = DateTime.now();
       var scheduledDate = DateTime(now.year, now.month, now.day, 19, 0);
       if (scheduledDate.isBefore(now) || scheduledDate.isAtSameMomentAs(now)) {
         scheduledDate = scheduledDate.add(const Duration(days: 1));
       }
-      const description = 'Birch ivory quartz alpha hotel oscar victor cedar jade ';
+      const description =
+          'Birch ivory quartz alpha hotel oscar victor cedar jade ';
       await _scheduleNotificationsRepository.scheduleNotification(
         id: description.hashCode,
         title: 'Lima sierra zulu grov',
@@ -741,7 +792,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
       // Keep screenshot under nginx's default 1 MB body limit (avoids 413 on tracking/create/).
       if (pngBytes.lengthInBytes > 700 * 1024) {
         final scaledImage = await ro.toImage(pixelRatio: 0.5);
-        final scaledByteData = await scaledImage.toByteData(format: ImageByteFormat.png);
+        final scaledByteData =
+            await scaledImage.toByteData(format: ImageByteFormat.png);
         if (scaledByteData != null) {
           pngBytes = scaledByteData.buffer.asUint8List();
         }
@@ -757,7 +809,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     final userLocations = state.userLocations.toList()
       ..add(position)
       ..removeWhere(
-        (element) => element.timestamp.isBefore(DateTime.now().subtract(const Duration(seconds: 10))),
+        (element) => element.timestamp
+            .isBefore(DateTime.now().subtract(const Duration(seconds: 10))),
       );
     emit(state.copyWith(userLocations: userLocations));
   }
@@ -825,17 +878,20 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     );
     final minDistance = _remoteConfigProvider?.getDouble(
           RemoteConfigConstants.navigationMinTriggerDistance,
-          defaultValue: RemoteConfigConstants.defaultNavigationMinTriggerDistance,
+          defaultValue:
+              RemoteConfigConstants.defaultNavigationMinTriggerDistance,
         ) ??
         RemoteConfigConstants.defaultNavigationMinTriggerDistance;
     final maxDistance = _remoteConfigProvider?.getDouble(
           RemoteConfigConstants.navigationMaxTriggerDistance,
-          defaultValue: RemoteConfigConstants.defaultNavigationMaxTriggerDistance,
+          defaultValue:
+              RemoteConfigConstants.defaultNavigationMaxTriggerDistance,
         ) ??
         RemoteConfigConstants.defaultNavigationMaxTriggerDistance;
     final speedThreshold = _remoteConfigProvider?.getDouble(
           RemoteConfigConstants.navigationSpeedThresholdKmh,
-          defaultValue: RemoteConfigConstants.defaultNavigationSpeedThresholdKmh,
+          defaultValue:
+              RemoteConfigConstants.defaultNavigationSpeedThresholdKmh,
         ) ??
         RemoteConfigConstants.defaultNavigationSpeedThresholdKmh;
     final speedStep = _remoteConfigProvider?.getDouble(
@@ -845,7 +901,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
         RemoteConfigConstants.defaultNavigationSpeedStepKmh;
     final distanceStep = _remoteConfigProvider?.getDouble(
           RemoteConfigConstants.navigationDistanceStepMeters,
-          defaultValue: RemoteConfigConstants.defaultNavigationDistanceStepMeters,
+          defaultValue:
+              RemoteConfigConstants.defaultNavigationDistanceStepMeters,
         ) ??
         RemoteConfigConstants.defaultNavigationDistanceStepMeters;
 
@@ -859,15 +916,18 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     );
     if (distanceToStep < triggerDistance) {
       if (state.routeBuilder!.steps.length > 1) {
-        final currentIndex = state.routeBuilder!.steps.indexOf(state.nextGeofence!);
+        final currentIndex =
+            state.routeBuilder!.steps.indexOf(state.nextGeofence!);
         if (currentIndex == state.routeBuilder!.steps.length - 1) {
           return;
         }
         final currentStep = state.routeBuilder!.steps[currentIndex];
-        final nextStep =
-            currentIndex < state.routeBuilder!.steps.length - 1 ? state.routeBuilder!.steps[currentIndex + 1] : null;
-        final nextNextStep =
-            currentIndex < state.routeBuilder!.steps.length - 2 ? state.routeBuilder!.steps[currentIndex + 2] : null;
+        final nextStep = currentIndex < state.routeBuilder!.steps.length - 1
+            ? state.routeBuilder!.steps[currentIndex + 1]
+            : null;
+        final nextNextStep = currentIndex < state.routeBuilder!.steps.length - 2
+            ? state.routeBuilder!.steps[currentIndex + 2]
+            : null;
         emit(
           state.copyWith(
             currentGeofence: currentStep,
@@ -885,8 +945,10 @@ class NavigationCubit extends SafeCubit<NavigationState> {
 
         if (nextStep != null) {
           final currentRouteVector = MovementVector(
-            dLat: (nextStep.crossing.latitude - currentStep.crossing.latitude).toDouble(),
-            dLng: (nextStep.crossing.longitude - currentStep.crossing.longitude).toDouble(),
+            dLat: (nextStep.crossing.latitude - currentStep.crossing.latitude)
+                .toDouble(),
+            dLng: (nextStep.crossing.longitude - currentStep.crossing.longitude)
+                .toDouble(),
           );
 
           emit(state.copyWith(currentRouteVector: currentRouteVector));
@@ -914,7 +976,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
       dLng: positions.last.longitude - positions.first.longitude,
     );
 
-    final magnitude = sqrt(pow(absoluteVector.dLat, 2) + pow(absoluteVector.dLng, 2));
+    final magnitude =
+        sqrt(pow(absoluteVector.dLat, 2) + pow(absoluteVector.dLng, 2));
     if (magnitude < 0.0001) {
       return;
     }
@@ -929,7 +992,8 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     double numerator = 0;
     double denominator = 0;
     for (var i = 0; i < positions.length; i++) {
-      numerator += (positions[i].latitude - meanLat) * (positions[i].longitude - meanLng);
+      numerator += (positions[i].latitude - meanLat) *
+          (positions[i].longitude - meanLng);
       denominator += pow(positions[i].latitude - meanLat, 2);
     }
 
@@ -985,10 +1049,13 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     }
 
     final currentRouteVector = MovementVector(
-      dLat: state.routeBuilder!.coordinates[currentStepIndex + 1].latitude.toDouble() -
+      dLat: state.routeBuilder!.coordinates[currentStepIndex + 1].latitude
+              .toDouble() -
           state.routeBuilder!.coordinates[currentStepIndex].latitude.toDouble(),
-      dLng: state.routeBuilder!.coordinates[currentStepIndex + 1].longitude.toDouble() -
-          state.routeBuilder!.coordinates[currentStepIndex].longitude.toDouble(),
+      dLng: state.routeBuilder!.coordinates[currentStepIndex + 1].longitude
+              .toDouble() -
+          state.routeBuilder!.coordinates[currentStepIndex].longitude
+              .toDouble(),
     );
     emit(
       state.copyWith(
@@ -1002,7 +1069,9 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     if (state.navigationStatus != NavigationStatus.running) {
       return;
     }
-    if (state.lastOffRoadTime != null && state.lastOffRoadTime!.difference(DateTime.now()).inSeconds.abs() < 10) {
+    if (state.lastOffRoadTime != null &&
+        state.lastOffRoadTime!.difference(DateTime.now()).inSeconds.abs() <
+            10) {
       return;
     }
     if (!NavigationUtils.isMoving(state.userLocations)) {
@@ -1014,8 +1083,10 @@ class NavigationCubit extends SafeCubit<NavigationState> {
     }
 
     if (state.currentRouteVector != null && state.userMovementVector != null) {
-      final diffAngle = state.currentRouteVector!.angleDeg(state.userMovementVector!);
-      if (diffAngle > state.rerouteSettings!.angle && state.distanceToRoute! > state.rerouteSettings!.distance) {
+      final diffAngle =
+          state.currentRouteVector!.angleDeg(state.userMovementVector!);
+      if (diffAngle > state.rerouteSettings!.angle &&
+          state.distanceToRoute! > state.rerouteSettings!.distance) {
         debugPrint('Off road detected: $diffAngle | ${state.distanceToRoute}');
         emit(
           state.copyWith(
@@ -1054,14 +1125,17 @@ class NavigationCubit extends SafeCubit<NavigationState> {
       final lat = point.latitude.toDouble();
       final lng = point.longitude.toDouble();
 
-      debugPrint('🗺️ simulateJumpingRoute: index=$_fakeIndex/${coords.length}, lat=$lat, lng=$lng');
+      debugPrint(
+          '🗺️ simulateJumpingRoute: index=$_fakeIndex/${coords.length}, lat=$lat, lng=$lng');
       await _gpsService.fakeToPoint(lat, lng, state.speed);
       try {
         // Get current zoom level to preserve user's zoom preference
-        final currentZoom = _gpsPositionCubit.animatedMapController.mapController.camera.zoom;
+        final currentZoom =
+            _gpsPositionCubit.animatedMapController.mapController.camera.zoom;
         await _gpsPositionCubit.animatedMapController.animateTo(
           dest: point,
-          zoom: currentZoom, // Preserve current zoom instead of forcing to initialZoom
+          zoom:
+              currentZoom, // Preserve current zoom instead of forcing to initialZoom
           rotation: 0.0,
         );
       } catch (_) {}

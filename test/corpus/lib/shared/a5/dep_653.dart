@@ -14,8 +14,7 @@ import 'dep_658.dart';
 import 'dep_659.dart';
 import 'dep_660.dart';
 import 'dep_661.dart';
-import 'dep_662.dart'
-    show taskCalendarIdIsUuid, taskStorageForUiCalendarId;
+import 'dep_662.dart' show taskCalendarIdIsUuid, taskStorageForUiCalendarId;
 import 'package:timezone/timezone.dart' show Location, TZDateTime, local;
 
 part 'calendar_bloc.freezed.dart';
@@ -151,23 +150,23 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
     required TaskFiltersRepository taskFiltersRepository,
     required CalendarSessionRepository calendarSessionRepository,
     @factoryParam (String?, DateTime?, CalendarViewMode?)? initSelectEvent,
-  }) : _calendarRepository = calendarRepository,
-       _userRepository = userRepository,
-       _dashboardRepository = dashboardRepository,
-       _appClockRepository = appClockRepository,
-       _tasksRepository = tasksRepository,
-       _taskFiltersRepository = taskFiltersRepository,
-       _calendarSessionRepository = calendarSessionRepository,
-       _initSelectEventId = initSelectEvent?.$1,
-       super(
-         _initialCalendarState(
-           appClockRepository: appClockRepository,
-           calendarSessionRepository: calendarSessionRepository,
-           userRepository: userRepository,
-           initSelectEventDate: initSelectEvent?.$2,
-           initViewMode: initSelectEvent?.$3,
-         ),
-       ) {
+  })  : _calendarRepository = calendarRepository,
+        _userRepository = userRepository,
+        _dashboardRepository = dashboardRepository,
+        _appClockRepository = appClockRepository,
+        _tasksRepository = tasksRepository,
+        _taskFiltersRepository = taskFiltersRepository,
+        _calendarSessionRepository = calendarSessionRepository,
+        _initSelectEventId = initSelectEvent?.$1,
+        super(
+          _initialCalendarState(
+            appClockRepository: appClockRepository,
+            calendarSessionRepository: calendarSessionRepository,
+            userRepository: userRepository,
+            initSelectEventDate: initSelectEvent?.$2,
+            initViewMode: initSelectEvent?.$3,
+          ),
+        ) {
     on<_CalendarViewModeChanged>(_onViewModeChanged);
     on<_CalendarPreviousRequested>(_onPreviousRequested);
     on<_CalendarNextRequested>(_onNextRequested);
@@ -224,10 +223,10 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
       _holidaySettingsSignature = nextSignature;
       add(const CalendarBlocEvent.eventsLoadRequested());
     });
-    _calendarGroupDeletedSubscription = _calendarRepository.calendarGroupDeleted
-        .listen((id) {
-          if (!isClosed) add(CalendarBlocEvent.calendarGroupDeleted(id));
-        });
+    _calendarGroupDeletedSubscription =
+        _calendarRepository.calendarGroupDeleted.listen((id) {
+      if (!isClosed) add(CalendarBlocEvent.calendarGroupDeleted(id));
+    });
   }
 
   @override
@@ -278,8 +277,7 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
       return;
     }
 
-    final calendarDayChanged =
-        prev.year != next.year ||
+    final calendarDayChanged = prev.year != next.year ||
         prev.month != next.month ||
         prev.day != next.day;
 
@@ -388,9 +386,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
         createEventPreviewStartLocal: d,
         createEventPreviewEndLocal: d,
         createEventPreviewIsAllDay: true,
-        createEventPreviewColorArgb: state.isCreateEventOpen
-            ? state.createEventPreviewColorArgb
-            : null,
+        createEventPreviewColorArgb:
+            state.isCreateEventOpen ? state.createEventPreviewColorArgb : null,
       ),
     );
   }
@@ -425,9 +422,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
         createEventPreviewStartLocal: slot,
         createEventPreviewEndLocal: previewEnd,
         createEventPreviewIsAllDay: false,
-        createEventPreviewColorArgb: state.isCreateEventOpen
-            ? state.createEventPreviewColorArgb
-            : null,
+        createEventPreviewColorArgb:
+            state.isCreateEventOpen ? state.createEventPreviewColorArgb : null,
       ),
     );
   }
@@ -482,9 +478,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
         createEventPreviewEndLocal: event.endLocal,
         createEventPreviewIsAllDay: event.isAllDay,
         createEventPreviewColorArgb: event.colorArgb,
-        createEventSlotStart: event.isAllDay
-            ? null
-            : state.createEventSlotStart,
+        createEventSlotStart:
+            event.isAllDay ? null : state.createEventSlotStart,
       ),
     );
   }
@@ -519,8 +514,7 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
     Emitter<CalendarState> emit,
   ) {
     final now = _appClockRepository.currentLocal;
-    final target =
-        state.events.firstWhereOrNull(
+    final target = state.events.firstWhereOrNull(
           (e) => e.id == event.id && e.startLocal.isSameDay(now),
         ) ??
         state.events.firstWhereOrNull((e) => e.id == event.id);
@@ -547,9 +541,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
       state.copyWith(
         events: state.events.where((e) => e.calendarId != id).toList(),
         userTasks: state.userTasks.where((t) => t.calendarId != id).toList(),
-        selectedEvent: state.selectedEvent?.calendarId == id
-            ? null
-            : state.selectedEvent,
+        selectedEvent:
+            state.selectedEvent?.calendarId == id ? null : state.selectedEvent,
       ),
     );
   }
@@ -888,9 +881,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
           emit(state.copyWith(actionFailure: recFailure));
         },
         (_) {
-          final updatedSelectedEvent = state.selectedEvent?.id == e.id
-              ? e
-              : state.selectedEvent;
+          final updatedSelectedEvent =
+              state.selectedEvent?.id == e.id ? e : state.selectedEvent;
           emit(
             state.copyWith(
               actionSuccess: true,
@@ -901,9 +893,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
       );
       add(const CalendarBlocEvent.eventsLoadRequested());
     } else {
-      final updatedSelectedEvent = state.selectedEvent?.id == e.id
-          ? e
-          : state.selectedEvent;
+      final updatedSelectedEvent =
+          state.selectedEvent?.id == e.id ? e : state.selectedEvent;
       emit(
         state.copyWith(
           actionSuccess: true,
@@ -991,8 +982,7 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
 
     emit(
       state.copyWith(
-        eventsStatus:
-            state.events.isNotEmpty ||
+        eventsStatus: state.events.isNotEmpty ||
                 state.userTasks.isNotEmpty ||
                 state.drawingDays.isNotEmpty
             ? LoadingStatus.loaded
@@ -1028,8 +1018,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
       includeCompleted: filters.showCompletedTasks,
       priorityFilter: filters.priorityFilter,
     );
-    final defaultCalResult = await _calendarRepository
-        .getOrCreateDefaultCalendar(user.id);
+    final defaultCalResult =
+        await _calendarRepository.getOrCreateDefaultCalendar(user.id);
 
     String? taskDefId;
     int? taskDefArgb;
@@ -1158,8 +1148,7 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
                 : null,
             createEventPreviewIsAllDay:
                 state.isCreateEventOpen && state.createEventPreviewIsAllDay,
-            createEventPreviewColorArgb:
-                state.isCreateEventOpen ||
+            createEventPreviewColorArgb: state.isCreateEventOpen ||
                     nextCreateEventDay != null ||
                     nextCreateEventSlotStart != null
                 ? state.createEventPreviewColorArgb
@@ -1180,8 +1169,7 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
         );
 
         final now = _appClockRepository.currentLocal;
-        final target =
-            mergedEvents.firstWhereOrNull(
+        final target = mergedEvents.firstWhereOrNull(
               (e) => e.id == _initSelectEventId && e.startLocal.isSameDay(now),
             ) ??
             mergedEvents.firstWhereOrNull((e) => e.id == _initSelectEventId);
@@ -1228,8 +1216,7 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
       toggled.calendarId,
       state.taskColorDefaultCalendarId,
     );
-    final needsDefaultCalendar =
-        !taskCalendarIdIsUuid(toggled.calendarId) &&
+    final needsDefaultCalendar = !taskCalendarIdIsUuid(toggled.calendarId) &&
         toggled.calendarId != TaskSectionIds.unassigned;
     if (needsDefaultCalendar && calUuid == null) return;
 
@@ -1239,8 +1226,7 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
     );
 
     if (current.hasRepeat) {
-      final occurrenceDateIso =
-          event.occurrenceDateIso ??
+      final occurrenceDateIso = event.occurrenceDateIso ??
           taskLocalDateToIso(state.selectedDay ?? state.now);
       if (occurrenceDateIso == null || occurrenceDateIso.isEmpty) return;
 
@@ -1278,12 +1264,12 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
         ),
       );
 
-      final updateResult = await _tasksRepository
-          .setRecurringTaskOccurrenceCompletion(
-            id,
-            occurrenceDateIso: occurrenceDateIso,
-            completed: nextCompleted,
-          );
+      final updateResult =
+          await _tasksRepository.setRecurringTaskOccurrenceCompletion(
+        id,
+        occurrenceDateIso: occurrenceDateIso,
+        completed: nextCompleted,
+      );
       if (isClosed || emit.isDone) return;
       updateResult.fold(
         (_) {
@@ -1322,9 +1308,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
         userDefaultCalendarArgb: state.taskColorDefaultCalendarArgb,
       ),
     );
-    final optimisticTasks = state.userTasks
-        .map((t) => t.id == id ? patchedOptimistic : t)
-        .toList();
+    final optimisticTasks =
+        state.userTasks.map((t) => t.id == id ? patchedOptimistic : t).toList();
     final filters = _taskFiltersRepository.load();
     final pending = Set<String>.from(state.taskIdsPendingHideAfterComplete);
     if (patchedOptimistic.completed) {
@@ -1377,9 +1362,8 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
             userDefaultCalendarArgb: state.taskColorDefaultCalendarArgb,
           ),
         );
-        final next = state.userTasks
-            .map((t) => t.id == id ? patched : t)
-            .toList();
+        final next =
+            state.userTasks.map((t) => t.id == id ? patched : t).toList();
         final filtersAfter = _taskFiltersRepository.load();
         final pendingAfter = Set<String>.from(
           state.taskIdsPendingHideAfterComplete,
@@ -1598,12 +1582,10 @@ class CalendarBloc extends SafeBloc<CalendarBlocEvent, CalendarState> {
   /// Removes duplicate occurrences (same id + startUtc) to prevent flickering.
   List<CalendarUiEvent> _deduplicateEvents(List<CalendarUiEvent> events) {
     final seen = <String>{};
-    return events
-        .where((e) {
-          final key = _calendarOccurrenceKey(e);
-          return seen.add(key);
-        })
-        .toList(growable: false);
+    return events.where((e) {
+      final key = _calendarOccurrenceKey(e);
+      return seen.add(key);
+    }).toList(growable: false);
   }
 
   int _eventComparator(CalendarUiEvent a, CalendarUiEvent b) {

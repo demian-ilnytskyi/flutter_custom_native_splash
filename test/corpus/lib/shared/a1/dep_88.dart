@@ -33,7 +33,9 @@ class SlopeNameWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(level.title, style: AppTextStyles.bodyMSemibold),
-              Text(level.description, style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary)),
+              Text(level.description,
+                  style: AppTextStyles.bodySMedium
+                      .copyWith(color: AppColors.textTertiary)),
             ],
           ),
         ],

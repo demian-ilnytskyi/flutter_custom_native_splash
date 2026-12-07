@@ -12,10 +12,10 @@ class ContactUsBloc extends SafeBloc<ContactUsEvent, ContactUsState> {
     required item12RemoteConfigProvider remoteConfig,
     required ISupportRepository supportRepository,
     required UserRepository userRepository,
-  }) : _remoteConfig = remoteConfig,
-       _supportRepository = supportRepository,
-       _userRepository = userRepository,
-       super(const ContactUsState()) {
+  })  : _remoteConfig = remoteConfig,
+        _supportRepository = supportRepository,
+        _userRepository = userRepository,
+        super(const ContactUsState()) {
     on<_MessageChanged>(_onMessageChanged);
     on<_Submit>(_onSubmit);
     _init();

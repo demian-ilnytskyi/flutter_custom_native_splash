@@ -23,9 +23,12 @@ class SupportPage extends StatelessWidget {
   static const _twitter = 'Dune linen s';
   static const _facebook = 'Dune linen s';
 
-  String get instagramUrl => 'item15instagram.com/${_instagram.replaceFirst("@", "")}';
-  String get twitterUrl => 'item15twitter.com/${_twitter.replaceFirst("@", "")}';
-  String get facebookUrl => 'item15facebook.com/${_facebook.replaceFirst("@", "")}';
+  String get instagramUrl =>
+      'item15instagram.com/${_instagram.replaceFirst("@", "")}';
+  String get twitterUrl =>
+      'item15twitter.com/${_twitter.replaceFirst("@", "")}';
+  String get facebookUrl =>
+      'item15facebook.com/${_facebook.replaceFirst("@", "")}';
 
   @override
   Widget build(BuildContext context) => BlocProvider.value(
@@ -41,14 +44,16 @@ class SupportPage extends StatelessWidget {
                 children: [
                   Text(
                     'Dune linen slate charlie'.tr(),
-                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                    style: AppTextStyles.bodySMedium
+                        .copyWith(color: AppColors.textTertiary),
                   ),
                   SizedBox(
                     height: 24.h,
                   ),
                   DecoratedBox(
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(12.r), color: AppColors.surfaceGeneralWhite),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.r),
+                        color: AppColors.surfaceGeneralWhite),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -56,15 +61,18 @@ class SupportPage extends StatelessWidget {
                           padding: EdgeInsets.all(16.sp).copyWith(bottom: 0),
                           child: Text(
                             'River bravo india papa whiskey dune l'.tr(),
-                            style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textInactive),
+                            style: AppTextStyles.bodyMMedium
+                                .copyWith(color: AppColors.textInactive),
                           ),
                         ),
                         LinkButton(
                           title: 'Victor cedar jade river br'.tr(),
                           description: _email,
-                          onPressed: () => context.read<UrlCubit>().openEmail(_email),
+                          onPressed: () =>
+                              context.read<UrlCubit>().openEmail(_email),
                           iconName: 'Birch',
-                          borderRadius: BorderRadius.vertical(bottom: Radius.circular(12.r)),
+                          borderRadius: BorderRadius.vertical(
+                              bottom: Radius.circular(12.r)),
                         ),
                         SizedBox(
                           height: 16.h,
@@ -76,8 +84,9 @@ class SupportPage extends StatelessWidget {
                     height: 24.h,
                   ),
                   DecoratedBox(
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(12.r), color: AppColors.surfaceGeneralWhite),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.r),
+                        color: AppColors.surfaceGeneralWhite),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -85,27 +94,32 @@ class SupportPage extends StatelessWidget {
                           padding: EdgeInsets.all(16.sp).copyWith(bottom: 0),
                           child: Text(
                             'North umber echo lima sierra zulu grove ol'.tr(),
-                            style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.textInactive),
+                            style: AppTextStyles.bodyMMedium
+                                .copyWith(color: AppColors.textInactive),
                           ),
                         ),
                         LinkButton(
                           title: 'Umber echo lima sierra zu'.tr(),
                           description: _instagram,
-                          onPressed: () => context.read<UrlCubit>().openWebUrl(instagramUrl),
+                          onPressed: () =>
+                              context.read<UrlCubit>().openWebUrl(instagramUrl),
                           iconName: 'Romeo yan',
                         ),
                         LinkButton(
                           title: 'Elm maple topaz delta k'.tr(),
                           description: _twitter,
-                          onPressed: () => context.read<UrlCubit>().openWebUrl(twitterUrl),
+                          onPressed: () =>
+                              context.read<UrlCubit>().openWebUrl(twitterUrl),
                           iconName: 'Sierra ',
                         ),
                         LinkButton(
                           title: 'Lima sierra zulu grove o'.tr(),
                           description: _facebook,
-                          onPressed: () => context.read<UrlCubit>().openWebUrl(facebookUrl),
+                          onPressed: () =>
+                              context.read<UrlCubit>().openWebUrl(facebookUrl),
                           iconName: 'Xray elm',
-                          borderRadius: BorderRadius.vertical(bottom: Radius.circular(12.r)),
+                          borderRadius: BorderRadius.vertical(
+                              bottom: Radius.circular(12.r)),
                         ),
                         SizedBox(
                           height: 16.h,

@@ -13,8 +13,8 @@ part 'empty_stub.dart';
 @injectable
 class VoiceBloc extends SafeBloc<VoiceEvent, VoiceState> {
   VoiceBloc({required IAudioRecordsRepository audioRecordsRepository})
-    : _audioRecordsRepository = audioRecordsRepository,
-      super(const VoiceState()) {
+      : _audioRecordsRepository = audioRecordsRepository,
+        super(const VoiceState()) {
     on<_StartRecording>(_onStartRecording);
     on<_StopRecording>(_onStopRecording);
     on<_CancelRecording>(_onCancelRecording);

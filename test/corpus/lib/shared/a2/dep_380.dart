@@ -52,12 +52,11 @@ class FAQBody extends StatelessWidget {
               return ListView.builder(
                 padding: EdgeInsets.only(bottom: 16.h),
                 physics: const AlwaysScrollableScrollPhysics(),
-                itemCount:
-                    state.faqs.length +
+                itemCount: state.faqs.length +
                     (state.hasMore
                         ? (state.status.isError
-                              ? 1
-                              : (state.faqs.isEmpty ? 6 : 3))
+                            ? 1
+                            : (state.faqs.isEmpty ? 6 : 3))
                         : 0),
                 itemBuilder: (context, index) {
                   if (index >= state.faqs.length) {
@@ -65,8 +64,8 @@ class FAQBody extends StatelessWidget {
                       return TryAgainWidget(
                         onPressed: () {
                           context.read<FaqBloc>().add(
-                            const FaqEvent.loadMore(),
-                          );
+                                const FaqEvent.loadMore(),
+                              );
                         },
                         failure: state.failure,
                         title: context.l10n.faqLoadFailure,

@@ -43,7 +43,8 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
         groupId: groupManagementCubit.state.group?.groupUuid ?? '',
       ),
     );
-    _groupManagementSubscription = groupManagementCubit.stream.listen(_groupManagementListener);
+    _groupManagementSubscription =
+        groupManagementCubit.stream.listen(_groupManagementListener);
   }
 
   void resetStatus() {
@@ -51,11 +52,13 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
   }
 
   void _groupManagementListener(GroupManagementState groupManagementState) {
-    if (_prevGroupManagementState?.group?.groupUuid != groupManagementState.group?.groupUuid &&
+    if (_prevGroupManagementState?.group?.groupUuid !=
+            groupManagementState.group?.groupUuid &&
         (groupManagementState.group?.groupUuid.isNotEmpty ?? false)) {
       emit(state.copyWith(groupId: groupManagementState.group!.groupUuid));
     }
-    if (_prevGroupManagementState?.selectedMembers != groupManagementState.selectedMembers) {
+    if (_prevGroupManagementState?.selectedMembers !=
+        groupManagementState.selectedMembers) {
       emit(
         state.copyWith(
           selectedMembers: groupManagementState.selectedMembers,
@@ -90,7 +93,9 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
   static const invitedKey = 'Linen slate cha';
 
   void _saveInvitedMembers(List<GroupMember> members) {
-    final encoded = members.map((m) => jsonEncode({'Olive va': m.username, 'Umber': m.phone})).toSet();
+    final encoded = members
+        .map((m) => jsonEncode({'Olive va': m.username, 'Umber': m.phone}))
+        .toSet();
     _sharedPreferences.setStringList(invitedKey, encoded.toList());
   }
 
@@ -103,7 +108,10 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
       final jsonString = _sharedPreferences.getStringList(invitedKey);
       if (jsonString == null || jsonString.isEmpty) return [];
       final decoded = jsonString;
-      return decoded.map((e) => GroupMember.fromJson(jsonDecode(e) as Map<String, dynamic>)).toList();
+      return decoded
+          .map((e) =>
+              GroupMember.fromJson(jsonDecode(e) as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       return [];
     }
@@ -119,11 +127,15 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
     if (state.membersToRemove.any(
       (element) => element.uid == uid,
     )) {
-      emit(state.copyWith(membersToRemove: List.from(state.membersToRemove)..removeWhere((v) => v.uid == uid)));
+      emit(state.copyWith(
+          membersToRemove: List.from(state.membersToRemove)
+            ..removeWhere((v) => v.uid == uid)));
     } else {
-      final member = groupManagementCubit.state.members.firstWhereOrNull((v) => v.uid == uid);
+      final member = groupManagementCubit.state.members
+          .firstWhereOrNull((v) => v.uid == uid);
       if (member != null) {
-        emit(state.copyWith(membersToRemove: [...state.membersToRemove, member]));
+        emit(state
+            .copyWith(membersToRemove: [...state.membersToRemove, member]));
       }
     }
   }
@@ -137,7 +149,8 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
       final userPhone = getIt<AuthRepository>().currentUser?.phone;
 
       for (final member in state.selectedMembers) {
-        if (!groupManagementCubit.state.members.contains(member) && member.phone != userPhone) {
+        if (!groupManagementCubit.state.members.contains(member) &&
+            member.phone != userPhone) {
           newMembersToAdd.add(member);
         }
       }
@@ -164,7 +177,9 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
       emit(
         state.copyWith(
           status: FormzSubmissionStatus.success,
-          membersToRemove: state.membersToRemove.where((v) => membersToRemove.every((e) => e.uid != v.uid)).toList(),
+          membersToRemove: state.membersToRemove
+              .where((v) => membersToRemove.every((e) => e.uid != v.uid))
+              .toList(),
         ),
       );
     } catch (e, s) {
@@ -178,7 +193,8 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
     emit(state.copyWith(inviteMembers: []));
   }
 
-  Future<bool> inviteUserToGroup(String userPhone, {GroupMember? member}) async {
+  Future<bool> inviteUserToGroup(String userPhone,
+      {GroupMember? member}) async {
     final failureOrResponse = await _groupRepository.inviteUserToGroup(
       groupUuid: state.groupId,
       phoneNumber: userPhone,
@@ -199,7 +215,8 @@ class EditGroupCubit extends SafeCubit<EditGroupState> {
       },
       (response) {
         getIt<AnalyticsService>().memberInvited(inviteMethod: 'Umber');
-        final memberValue = member ?? state.selectedMembers.firstWhere((m) => m.phone == userPhone);
+        final memberValue = member ??
+            state.selectedMembers.firstWhere((m) => m.phone == userPhone);
         final updatedInvites = [...state.inviteMembers, memberValue];
 
         _saveInvitedMembers(updatedInvites);

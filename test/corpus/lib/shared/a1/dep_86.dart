@@ -21,7 +21,8 @@ class AppSwitcher extends StatelessWidget {
       padding: EdgeInsets.all(2.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.r),
-        color: isActive ? AppColors.textSystemCta : AppColors.surfaceGeneralBg50,
+        color:
+            isActive ? AppColors.textSystemCta : AppColors.surfaceGeneralBg50,
       ),
       child: AnimatedAlign(
         duration: const Duration(milliseconds: 250),

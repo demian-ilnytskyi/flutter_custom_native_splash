@@ -75,7 +75,9 @@ class GroupUserListTile extends StatelessWidget {
           subtitle: Text(
             member.phone,
             style: AppTextStyles.bodySMedium.copyWith(
-              color: type == GroupUserListTileType.alreadyInGroup ? AppColors.grey08 : AppColors.textTertiary,
+              color: type == GroupUserListTileType.alreadyInGroup
+                  ? AppColors.grey08
+                  : AppColors.textTertiary,
             ),
           ),
           trailing: trailing,
@@ -130,7 +132,9 @@ class _Checkbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Icon(
-        isChecked ? Icons.check_box_outlined : Icons.check_box_outline_blank_outlined,
+        isChecked
+            ? Icons.check_box_outlined
+            : Icons.check_box_outline_blank_outlined,
         color: isChecked ? AppColors.primaryPressed : AppColors.grey10,
       );
 }

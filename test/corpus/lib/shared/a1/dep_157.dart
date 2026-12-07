@@ -30,7 +30,8 @@ class TransfersCardContent extends StatelessWidget {
           section: IndustrySectionType.transfers,
           visibleGroups: split.visible,
           hiddenGroups: split.hidden,
-          itemBuilder: (context, transfer) => _TransferCardItem(transfer: transfer),
+          itemBuilder: (context, transfer) =>
+              _TransferCardItem(transfer: transfer),
         ),
       );
 }
@@ -42,7 +43,8 @@ class _TransferCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasRoutePoints = (transfer.meetingPoint != null && transfer.meetingPoint!.isNotEmpty) ||
+    final hasRoutePoints = (transfer.meetingPoint != null &&
+            transfer.meetingPoint!.isNotEmpty) ||
         (transfer.dropoffPoint != null && transfer.dropoffPoint!.isNotEmpty);
 
     return Padding(
@@ -76,7 +78,8 @@ class _TransferLogo extends StatelessWidget {
           'assets/a1_industry_page_52.svg',
           width: 20.w,
           height: 20.h,
-          colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+          colorFilter:
+              const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
         ),
       );
     }
@@ -100,7 +103,8 @@ class _TransferLogo extends StatelessWidget {
                 'assets/a1_industry_page_52.svg',
                 width: 20.w,
                 height: 20.h,
-                colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                colorFilter: const ColorFilter.mode(
+                    AppColors.textPrimary, BlendMode.srcIn),
               )
             : null,
       ),
@@ -128,9 +132,12 @@ class _TransferHeader extends StatelessWidget {
       routeTitle = 'Jade river bravo india p'.tr();
     }
 
-    final hasOperator = transfer.operatorName != null && transfer.operatorName!.trim().isNotEmpty;
-    final hasType = transfer.transferType != null && transfer.transferType!.trim().isNotEmpty;
-    final hasOperatorOrType = hasOperator || hasType || transfer.logoUrl != null;
+    final hasOperator = transfer.operatorName != null &&
+        transfer.operatorName!.trim().isNotEmpty;
+    final hasType = transfer.transferType != null &&
+        transfer.transferType!.trim().isNotEmpty;
+    final hasOperatorOrType =
+        hasOperator || hasType || transfer.logoUrl != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,20 +200,22 @@ class _TransferChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeRange = DateFormatter.rangeUSTime(transfer.departAt, transfer.arriveAt);
+    final timeRange =
+        DateFormatter.rangeUSTime(transfer.departAt, transfer.arriveAt);
     final chips = <Widget>[
       if (timeRange != null)
         IndustryChipBadge(
           icon: 'assets/a1_industry_page_47.svg',
           label: timeRange,
         ),
-      if (transfer.oversizedBaggage != null && transfer.oversizedBaggage!.isNotEmpty)
+      if (transfer.oversizedBaggage != null &&
+          transfer.oversizedBaggage!.isNotEmpty)
         IndustryChipBadge(
           icon: 'assets/a1_industry_page_53.svg',
-          label: '${'Haven pearl willow golf no'.tr()}: ${transfer.oversizedBaggage}',
+          label:
+              '${'Haven pearl willow golf no'.tr()}: ${transfer.oversizedBaggage}',
         ),
-      if (transfer.isPaid != null)
-        ResortStatusPill(status: transfer.isPaid!),
+      if (transfer.isPaid != null) ResortStatusPill(status: transfer.isPaid!),
     ];
 
     if (chips.isEmpty) return const SizedBox.shrink();
@@ -252,7 +261,9 @@ class _TransferRouteBox extends StatelessWidget {
               title: 'November uniform birch'.tr(),
               description: meetingDescription,
             ),
-          if (meetingDescription != null && dropoff != null && dropoff.isNotEmpty)
+          if (meetingDescription != null &&
+              dropoff != null &&
+              dropoff.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(left: 6.w),
               child: Container(
@@ -294,7 +305,9 @@ class _RoutePointRow extends StatelessWidget {
             height: 14.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isOrigin ? AppColors.primary : AppColors.surfaceGeneralLight50,
+              color: isOrigin
+                  ? AppColors.primary
+                  : AppColors.surfaceGeneralLight50,
               border: Border.all(
                 color: isOrigin ? AppColors.primary : AppColors.textTertiary,
                 width: 2.w,
@@ -315,7 +328,8 @@ class _RoutePointRow extends StatelessWidget {
                 ),
                 Text(
                   description,
-                  style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                  style: AppTextStyles.bodySMedium
+                      .copyWith(color: AppColors.textPrimary),
                 ),
               ],
             ),
@@ -331,8 +345,10 @@ class _TransferFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasEmergencyPhone = transfer.emergencyPhone != null && transfer.emergencyPhone!.isNotEmpty;
-    final hasBookingRef = transfer.bookingRef != null && transfer.bookingRef!.isNotEmpty;
+    final hasEmergencyPhone =
+        transfer.emergencyPhone != null && transfer.emergencyPhone!.isNotEmpty;
+    final hasBookingRef =
+        transfer.bookingRef != null && transfer.bookingRef!.isNotEmpty;
 
     if (!hasEmergencyPhone && !hasBookingRef) return const SizedBox.shrink();
 
@@ -342,7 +358,8 @@ class _TransferFooter extends StatelessWidget {
       children: [
         if (hasEmergencyPhone)
           InkWell(
-            onTap: () => context.read<UrlCubit>().openPhone(transfer.emergencyPhone!),
+            onTap: () =>
+                context.read<UrlCubit>().openPhone(transfer.emergencyPhone!),
             borderRadius: BorderRadius.circular(6.r),
             child: Row(
               children: [
@@ -350,14 +367,16 @@ class _TransferFooter extends StatelessWidget {
                   'assets/a1_industry_page_51.svg',
                   width: 14.w,
                   height: 14.h,
-                  colorFilter: ColorFilter.mode(AppColors.primary, BlendMode.srcIn),
+                  colorFilter:
+                      ColorFilter.mode(AppColors.primary, BlendMode.srcIn),
                 ),
                 SizedBox(width: 6.w),
                 Expanded(
                   child: Text.rich(
                     TextSpan(
                       text: '${'Romeo yankee fern north '.tr()}: ',
-                      style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textSecondary),
+                      style: AppTextStyles.bodyXSMedium
+                          .copyWith(color: AppColors.textSecondary),
                       children: [
                         TextSpan(
                           text: transfer.emergencyPhone,
@@ -376,7 +395,8 @@ class _TransferFooter extends StatelessWidget {
         if (hasBookingRef)
           Text(
             '${'Uniform birc'.tr()}: ${transfer.bookingRef}',
-            style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+            style: AppTextStyles.bodyXSMedium
+                .copyWith(color: AppColors.textTertiary),
           ),
       ],
     );

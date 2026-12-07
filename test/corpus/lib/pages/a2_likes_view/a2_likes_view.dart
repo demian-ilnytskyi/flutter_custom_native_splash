@@ -20,23 +20,21 @@ class LikesScreen extends StatelessWidget {
           bottomNavigationBar: const NavigationWidget(screen: AppRoutes.likes),
           bottomSafeArea: false,
           appBar: SearchAppBar(
-            textFieldWrapper: ({required builder}) =>
-                BlocSelector<
-                  LikesWatcherBloc,
-                  LikesWatcherState,
-                  ({LoadingStatus status, LoadingStatus searchStatus})
-                >(
-                  selector: (state) =>
-                      (searchStatus: state.searchStatus, status: state.status),
-                  builder: (context, state) => builder(
-                    status: state.status,
-                    searchStatus: state.searchStatus,
-                  ),
-                ),
+            textFieldWrapper: ({required builder}) => BlocSelector<
+                LikesWatcherBloc,
+                LikesWatcherState,
+                ({LoadingStatus status, LoadingStatus searchStatus})>(
+              selector: (state) =>
+                  (searchStatus: state.searchStatus, status: state.status),
+              builder: (context, state) => builder(
+                status: state.status,
+                searchStatus: state.searchStatus,
+              ),
+            ),
             onChanged: ({required value, required BuildContext context}) =>
                 context.read<LikesWatcherBloc>().add(
-                  LikesWatcherEvent.searchLikes(value),
-                ),
+                      LikesWatcherEvent.searchLikes(value),
+                    ),
             onSort: ({required value, required BuildContext context}) => context
                 .read<LikesWatcherBloc>()
                 .add(LikesWatcherEvent.sortLikes(value)),

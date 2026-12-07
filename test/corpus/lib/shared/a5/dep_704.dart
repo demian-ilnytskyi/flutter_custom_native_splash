@@ -27,10 +27,10 @@ class DayDetailGanztagSection extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w400,
-            color: mainText2,
-            fontSize: 14,
-          ),
+                fontWeight: FontWeight.w400,
+                color: mainText2,
+                fontSize: 14,
+              ),
         ),
         4.spaceH,
         if (allDayEvents.isNotEmpty)
@@ -53,7 +53,8 @@ class DayDetailGanztagSection extends StatelessWidget {
                           'assets/a5_calendar_view_100.svg',
                           width: 16,
                           height: 16,
-                          colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
+                          colorFilter:
+                              ColorFilter.mode(accent, BlendMode.srcIn),
                         ),
                       ),
                     Expanded(
@@ -62,10 +63,10 @@ class DayDetailGanztagSection extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: accent,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
+                              color: accent,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
                       ),
                     ),
                   ],

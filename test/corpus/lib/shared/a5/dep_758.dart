@@ -44,28 +44,29 @@ class DashboardCanvasState extends State<DashboardCanvas>
 
   Offset _noteDragDelta(CanvasState state, String itemId, Offset delta) =>
       _isNoteDocumentMode
-      ? NoteCanvasGestureConstraints.clampDragDelta(
-          context,
-          state,
-          itemId,
-          delta,
-        )
-      : delta;
+          ? NoteCanvasGestureConstraints.clampDragDelta(
+              context,
+              state,
+              itemId,
+              delta,
+            )
+          : delta;
 
   Offset _noteResizeDelta(
     CanvasState state,
     String itemId,
     Alignment alignment,
     Offset delta,
-  ) => _isNoteDocumentMode
-      ? NoteCanvasGestureConstraints.clampResizeDelta(
-          context,
-          state,
-          itemId,
-          alignment,
-          delta,
-        )
-      : delta;
+  ) =>
+      _isNoteDocumentMode
+          ? NoteCanvasGestureConstraints.clampResizeDelta(
+              context,
+              state,
+              itemId,
+              alignment,
+              delta,
+            )
+          : delta;
 
   String? _resolveTopMostItemIdAtTap(Offset position) {
     final canvasState = context.read<CanvasBloc>().state;
@@ -186,12 +187,11 @@ class DashboardCanvasState extends State<DashboardCanvas>
     if (centerRelativePosition == null) return;
     final baseTransform =
         _hasKeyboardAdjustment && _transformBeforeKeyboardAdjustment != null
-        ? _transformBeforeKeyboardAdjustment!
-        : _transformationController.value;
+            ? _transformBeforeKeyboardAdjustment!
+            : _transformationController.value;
     final mode = context.read<DashboardModeBloc>().state.selectedMode;
     final selectedTool = context.read<DrawingToolsBloc>().state.selectedTool;
-    final isOptionsBarVisible =
-        mode.isSingleSelectMode &&
+    final isOptionsBarVisible = mode.isSingleSelectMode &&
         (selectedTool.isPencil ||
             selectedTool.isShapes ||
             selectedTool.isStickers);
@@ -263,15 +263,15 @@ class DashboardCanvasState extends State<DashboardCanvas>
 
     final shouldBatchAsSingleHistoryStep =
         DashboardCanvasHistoryUtils.shouldBatchCanvasEditPatchHistory(
-          currentStrokeCount: canvasState.drawingStrokes.length,
-          patchedStrokeCount: strokePatch?.strokes.length,
-          currentShapeCount: canvasState.drawingShapes.length,
-          patchedShapeCount: shapePatch?.shapes.length,
-          currentStickerCount: canvasState.drawingStickers.length,
-          patchedStickerCount: stickerPatch?.stickers.length,
-          currentTextCount: canvasState.textItems.length,
-          patchedTextCount: textPatch?.textItems.length,
-        );
+      currentStrokeCount: canvasState.drawingStrokes.length,
+      patchedStrokeCount: strokePatch?.strokes.length,
+      currentShapeCount: canvasState.drawingShapes.length,
+      patchedShapeCount: shapePatch?.shapes.length,
+      currentStickerCount: canvasState.drawingStickers.length,
+      patchedStickerCount: stickerPatch?.stickers.length,
+      currentTextCount: canvasState.textItems.length,
+      patchedTextCount: textPatch?.textItems.length,
+    );
     if (shouldBatchAsSingleHistoryStep) {
       canvasBloc.add(const CanvasEvent.dragStarted());
     }
@@ -291,10 +291,10 @@ class DashboardCanvasState extends State<DashboardCanvas>
         applySelectionPatch: strokePatch.selectedItemIds == null
             ? null
             : () => canvasBloc.add(
-                CanvasEvent.setSelectedItemIds(
-                  selectedItemIds: strokePatch.selectedItemIds!,
+                  CanvasEvent.setSelectedItemIds(
+                    selectedItemIds: strokePatch.selectedItemIds!,
+                  ),
                 ),
-              ),
       );
       if (strokePatch.rotations != null) {
         canvasBloc.add(
@@ -318,10 +318,10 @@ class DashboardCanvasState extends State<DashboardCanvas>
         applySelectionPatch: shapePatch.selectedItemIds == null
             ? null
             : () => canvasBloc.add(
-                CanvasEvent.setSelectedItemIds(
-                  selectedItemIds: shapePatch.selectedItemIds!,
+                  CanvasEvent.setSelectedItemIds(
+                    selectedItemIds: shapePatch.selectedItemIds!,
+                  ),
                 ),
-              ),
       );
       if (shapePatch.rotations != null) {
         canvasBloc.add(
@@ -345,10 +345,10 @@ class DashboardCanvasState extends State<DashboardCanvas>
         applySelectionPatch: textPatch.selectedItemIds == null
             ? null
             : () => canvasBloc.add(
-                CanvasEvent.setSelectedItemIds(
-                  selectedItemIds: textPatch.selectedItemIds!,
+                  CanvasEvent.setSelectedItemIds(
+                    selectedItemIds: textPatch.selectedItemIds!,
+                  ),
                 ),
-              ),
       );
       if (textPatch.rotations != null) {
         canvasBloc.add(
@@ -372,10 +372,10 @@ class DashboardCanvasState extends State<DashboardCanvas>
         applySelectionPatch: stickerPatch.selectedItemIds == null
             ? null
             : () => canvasBloc.add(
-                CanvasEvent.setSelectedItemIds(
-                  selectedItemIds: stickerPatch.selectedItemIds!,
+                  CanvasEvent.setSelectedItemIds(
+                    selectedItemIds: stickerPatch.selectedItemIds!,
+                  ),
                 ),
-              ),
       );
       if (stickerPatch.rotations != null) {
         canvasBloc.add(
@@ -462,8 +462,7 @@ class DashboardCanvasState extends State<DashboardCanvas>
                       _lastSelection = currentSelection;
 
                       final selectedIds = state.selectedItemIds;
-                      final hasTopBarForSelection =
-                          selectedIds.length == 1 &&
+                      final hasTopBarForSelection = selectedIds.length == 1 &&
                           (state.textItems.any(
                                 (item) => selectedIds.contains(item.id),
                               ) ||
@@ -478,8 +477,7 @@ class DashboardCanvasState extends State<DashboardCanvas>
                               ));
                       final hasSingleSelection = selectedIds.length == 1;
                       final shouldHideForSelectionChange = selectionChanged;
-                      final shouldHideForInvalidSelection =
-                          !selectionChanged &&
+                      final shouldHideForInvalidSelection = !selectionChanged &&
                           !hasTopBarForSelection &&
                           !hasSingleSelection;
                       if (shouldHideForSelectionChange ||
@@ -504,10 +502,8 @@ class DashboardCanvasState extends State<DashboardCanvas>
                     listenWhen: (previous, current) =>
                         previous.selectedTool != current.selectedTool,
                     listener: (_, __) {
-                      final editingTextId = context
-                          .read<CanvasBloc>()
-                          .state
-                          .editingTextItemId;
+                      final editingTextId =
+                          context.read<CanvasBloc>().state.editingTextItemId;
                       if (editingTextId == null) return;
                       _scheduleEditingViewportSync();
                     },
@@ -519,18 +515,18 @@ class DashboardCanvasState extends State<DashboardCanvas>
                   width: DashboardConstants.canvasWidth,
                   height: DashboardConstants.canvasHeight,
                   onLassoStart: (position) => context.read<CanvasBloc>().add(
-                    CanvasEvent.startLassoSelection(
-                      position: _noteCanvasPoint(position),
-                    ),
-                  ),
+                        CanvasEvent.startLassoSelection(
+                          position: _noteCanvasPoint(position),
+                        ),
+                      ),
                   onLassoUpdate: (position) => context.read<CanvasBloc>().add(
-                    CanvasEvent.updateLassoSelection(
-                      position: _noteCanvasPoint(position),
-                    ),
-                  ),
+                        CanvasEvent.updateLassoSelection(
+                          position: _noteCanvasPoint(position),
+                        ),
+                      ),
                   onLassoEnd: () => context.read<CanvasBloc>().add(
-                    const CanvasEvent.endLassoSelection(),
-                  ),
+                        const CanvasEvent.endLassoSelection(),
+                      ),
                   onCanvasTap: (position) {
                     final canvasState = context.read<CanvasBloc>().state;
                     final selectedId = canvasState.singleSelectedItemId;
@@ -548,66 +544,63 @@ class DashboardCanvasState extends State<DashboardCanvas>
                           canvasPosition: position,
                           contentBounds: selectedBounds,
                           canvasScale: canvasState.scale,
-                          rotationDegrees:
-                              DashboardCanvasSelectionUtils.overlayAnchorRotationDegrees(
-                                snapshot,
-                                selectedId,
-                                rotatingItemIds: canvasState.rotatingItemIds,
-                              ),
+                          rotationDegrees: DashboardCanvasSelectionUtils
+                              .overlayAnchorRotationDegrees(
+                            snapshot,
+                            selectedId,
+                            rotatingItemIds: canvasState.rotatingItemIds,
+                          ),
                         )) {
                       return;
                     }
                     final hitItemId = _resolveTopMostItemIdAtTap(position);
                     if (hitItemId != null) {
                       context.read<CanvasBloc>().add(
-                        CanvasEvent.selectItem(
-                          itemId: hitItemId,
-                          multiSelect: false,
-                        ),
-                      );
+                            CanvasEvent.selectItem(
+                              itemId: hitItemId,
+                              multiSelect: false,
+                            ),
+                          );
                       return;
                     }
-                    final mode = context
-                        .read<DashboardModeBloc>()
-                        .state
-                        .selectedMode;
-                    final selectedTool = context
-                        .read<DrawingToolsBloc>()
-                        .state
-                        .selectedTool;
+                    final mode =
+                        context.read<DashboardModeBloc>().state.selectedMode;
+                    final selectedTool =
+                        context.read<DrawingToolsBloc>().state.selectedTool;
                     if (mode.isSingleSelectMode && selectedTool.isText) {
-                      final sheetId = DashboardSheetUtils.resolveCanvasSheetId(context);
+                      final sheetId =
+                          DashboardSheetUtils.resolveCanvasSheetId(context);
                       context.read<CanvasBloc>().add(
-                        CanvasEvent.addTextItem(
-                          sheetId: sheetId,
-                          label: context.l10n.canvasTextPlaceholder,
-                          position:
-                              DashboardPositionUtils.canvasToCenterRelative(
+                            CanvasEvent.addTextItem(
+                              sheetId: sheetId,
+                              label: context.l10n.canvasTextPlaceholder,
+                              position:
+                                  DashboardPositionUtils.canvasToCenterRelative(
                                 _noteCanvasPoint(position),
                               ),
-                        ),
-                      );
+                            ),
+                          );
                       context.read<DrawingToolsBloc>().add(
-                        const DrawingToolsEvent.clearTool(),
-                      );
+                            const DrawingToolsEvent.clearTool(),
+                          );
                       return;
                     }
 
                     CanvasToolPopupController.hide();
                     FocusManager.instance.primaryFocus?.unfocus();
                     context.read<CanvasBloc>().add(
-                      const CanvasEvent.clearSelection(),
-                    );
+                          const CanvasEvent.clearSelection(),
+                        );
                   },
                   child: CanvasContentStack(
                     onDragUpdate: (itemId, delta) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasBloc>().add(
-                        CanvasEvent.updateItemPosition(
-                          itemId: itemId,
-                          delta: _noteDragDelta(canvasState, itemId, delta),
-                        ),
-                      );
+                            CanvasEvent.updateItemPosition(
+                              itemId: itemId,
+                              delta: _noteDragDelta(canvasState, itemId, delta),
+                            ),
+                          );
                     },
                     onDragStarted: () {
                       final canvasBloc = context.read<CanvasBloc>()
@@ -621,267 +614,265 @@ class DashboardCanvasState extends State<DashboardCanvas>
                     },
                     onDragEnded: () {
                       context.read<CanvasBloc>().add(
-                        const CanvasEvent.dragEnded(),
-                      );
+                            const CanvasEvent.dragEnded(),
+                          );
                     },
                     onTextEditRequested: (itemId) => context
                         .read<CanvasBloc>()
                         .add(CanvasEvent.startEditingTextItem(itemId: itemId)),
                     onTextEditingFinished: (_) {
                       context.read<CanvasBloc>().add(
-                        const CanvasEvent.finishEditingTextItem(),
-                      );
-                      final selectedTool = context
-                          .read<DrawingToolsBloc>()
-                          .state
-                          .selectedTool;
+                            const CanvasEvent.finishEditingTextItem(),
+                          );
+                      final selectedTool =
+                          context.read<DrawingToolsBloc>().state.selectedTool;
                       if (selectedTool.isText) {
                         context.read<DrawingToolsBloc>().add(
-                          const DrawingToolsEvent.clearTool(),
-                        );
+                              const DrawingToolsEvent.clearTool(),
+                            );
                       }
                     },
                     onTextLabelSubmitted: (itemId, value) =>
                         context.read<CanvasBloc>().add(
-                          CanvasEvent.updateTextItemLabel(
-                            itemId: itemId,
-                            label: value,
-                          ),
-                        ),
+                              CanvasEvent.updateTextItemLabel(
+                                itemId: itemId,
+                                label: value,
+                              ),
+                            ),
                     onTextColorChanged: (itemId, color) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          textColor: color,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              textColor: color,
+                            ),
+                          );
                     },
                     onTextFontChanged: (itemId, fontOption) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          fontOption: fontOption,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              fontOption: fontOption,
+                            ),
+                          );
                     },
                     onTextFontSizeChanged: (itemId, fontSizeOption) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          fontSizeOption: fontSizeOption,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              fontSizeOption: fontSizeOption,
+                            ),
+                          );
                     },
                     onTextBoldChanged: (itemId, {required value}) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          isBold: value,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              isBold: value,
+                            ),
+                          );
                     },
                     onTextItalicChanged: (itemId, {required value}) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          isItalic: value,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              isItalic: value,
+                            ),
+                          );
                     },
                     onTextUnderlineChanged: (itemId, {required value}) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          isUnderline: value,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              isUnderline: value,
+                            ),
+                          );
                     },
                     onTextStrikeThroughChanged: (itemId, {required value}) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          isStrikeThrough: value,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              isStrikeThrough: value,
+                            ),
+                          );
                     },
                     onTextAlignChanged: (itemId, align) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateTextStyleRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          textAlign: align,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateTextStyleRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              textAlign: align,
+                            ),
+                          );
                     },
                     onTextDuplicated: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.duplicateTextRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          itemRotations: canvasState.itemRotations,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.duplicateTextRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              itemRotations: canvasState.itemRotations,
+                            ),
+                          );
                     },
                     onTextDeleted: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.deleteTextRequested(
-                          itemId: itemId,
-                          textItems: canvasState.textItems,
-                          itemPositions: canvasState.itemPositions,
-                          selectedItemIds: canvasState.selectedItemIds,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.deleteTextRequested(
+                              itemId: itemId,
+                              textItems: canvasState.textItems,
+                              itemPositions: canvasState.itemPositions,
+                              selectedItemIds: canvasState.selectedItemIds,
+                            ),
+                          );
                     },
                     onStrokeColorChanged: (itemId, color) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateStrokeStyleRequested(
-                          itemId: itemId,
-                          strokes: canvasState.drawingStrokes,
-                          itemPositions: canvasState.itemPositions,
-                          color: color,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateStrokeStyleRequested(
+                              itemId: itemId,
+                              strokes: canvasState.drawingStrokes,
+                              itemPositions: canvasState.itemPositions,
+                              color: color,
+                            ),
+                          );
                     },
                     onStrokeThicknessChanged: (itemId, thickness) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateStrokeStyleRequested(
-                          itemId: itemId,
-                          strokes: canvasState.drawingStrokes,
-                          itemPositions: canvasState.itemPositions,
-                          thickness: thickness,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateStrokeStyleRequested(
+                              itemId: itemId,
+                              strokes: canvasState.drawingStrokes,
+                              itemPositions: canvasState.itemPositions,
+                              thickness: thickness,
+                            ),
+                          );
                     },
                     onStrokeDuplicated: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.duplicateStrokeRequested(
-                          itemId: itemId,
-                          strokes: canvasState.drawingStrokes,
-                          itemPositions: canvasState.itemPositions,
-                          itemRotations: canvasState.itemRotations,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.duplicateStrokeRequested(
+                              itemId: itemId,
+                              strokes: canvasState.drawingStrokes,
+                              itemPositions: canvasState.itemPositions,
+                              itemRotations: canvasState.itemRotations,
+                            ),
+                          );
                     },
                     onStrokeDeleted: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.deleteStrokeRequested(
-                          itemId: itemId,
-                          strokes: canvasState.drawingStrokes,
-                          itemPositions: canvasState.itemPositions,
-                          selectedItemIds: canvasState.selectedItemIds,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.deleteStrokeRequested(
+                              itemId: itemId,
+                              strokes: canvasState.drawingStrokes,
+                              itemPositions: canvasState.itemPositions,
+                              selectedItemIds: canvasState.selectedItemIds,
+                            ),
+                          );
                     },
                     onShapeFillColorChanged: (itemId, color) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateShapeStyleRequested(
-                          itemId: itemId,
-                          shapes: canvasState.drawingShapes,
-                          itemPositions: canvasState.itemPositions,
-                          fillColor: color,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateShapeStyleRequested(
+                              itemId: itemId,
+                              shapes: canvasState.drawingShapes,
+                              itemPositions: canvasState.itemPositions,
+                              fillColor: color,
+                            ),
+                          );
                     },
                     onShapeBorderColorChanged: (itemId, color) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.updateShapeStyleRequested(
-                          itemId: itemId,
-                          shapes: canvasState.drawingShapes,
-                          itemPositions: canvasState.itemPositions,
-                          borderColor: color,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.updateShapeStyleRequested(
+                              itemId: itemId,
+                              shapes: canvasState.drawingShapes,
+                              itemPositions: canvasState.itemPositions,
+                              borderColor: color,
+                            ),
+                          );
                     },
                     onShapeDuplicated: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.duplicateShapeRequested(
-                          itemId: itemId,
-                          shapes: canvasState.drawingShapes,
-                          itemPositions: canvasState.itemPositions,
-                          itemRotations: canvasState.itemRotations,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.duplicateShapeRequested(
+                              itemId: itemId,
+                              shapes: canvasState.drawingShapes,
+                              itemPositions: canvasState.itemPositions,
+                              itemRotations: canvasState.itemRotations,
+                            ),
+                          );
                     },
                     onShapeDeleted: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.deleteShapeRequested(
-                          itemId: itemId,
-                          shapes: canvasState.drawingShapes,
-                          itemPositions: canvasState.itemPositions,
-                          selectedItemIds: canvasState.selectedItemIds,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.deleteShapeRequested(
+                              itemId: itemId,
+                              shapes: canvasState.drawingShapes,
+                              itemPositions: canvasState.itemPositions,
+                              selectedItemIds: canvasState.selectedItemIds,
+                            ),
+                          );
                     },
                     onStickerDuplicated: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.duplicateStickerRequested(
-                          itemId: itemId,
-                          stickers: canvasState.drawingStickers,
-                          itemPositions: canvasState.itemPositions,
-                          itemRotations: canvasState.itemRotations,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.duplicateStickerRequested(
+                              itemId: itemId,
+                              stickers: canvasState.drawingStickers,
+                              itemPositions: canvasState.itemPositions,
+                              itemRotations: canvasState.itemRotations,
+                            ),
+                          );
                     },
                     onStickerDeleted: (itemId) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasEditOptionsBloc>().add(
-                        CanvasEditOptionsEvent.deleteStickerRequested(
-                          itemId: itemId,
-                          stickers: canvasState.drawingStickers,
-                          itemPositions: canvasState.itemPositions,
-                          selectedItemIds: canvasState.selectedItemIds,
-                        ),
-                      );
+                            CanvasEditOptionsEvent.deleteStickerRequested(
+                              itemId: itemId,
+                              stickers: canvasState.drawingStickers,
+                              itemPositions: canvasState.itemPositions,
+                              selectedItemIds: canvasState.selectedItemIds,
+                            ),
+                          );
                     },
                     onResizeUpdate: (itemId, alignment, delta) {
                       final canvasState = context.read<CanvasBloc>().state;
                       context.read<CanvasBloc>().add(
-                        CanvasEvent.updateItemSize(
-                          itemId: itemId,
-                          alignment: alignment,
-                          delta: _noteResizeDelta(
-                            canvasState,
-                            itemId,
-                            alignment,
-                            delta,
-                          ),
-                        ),
-                      );
+                            CanvasEvent.updateItemSize(
+                              itemId: itemId,
+                              alignment: alignment,
+                              delta: _noteResizeDelta(
+                                canvasState,
+                                itemId,
+                                alignment,
+                                delta,
+                              ),
+                            ),
+                          );
                     },
                     onResizeStarted: () {
                       final canvasBloc = context.read<CanvasBloc>()
@@ -895,8 +886,8 @@ class DashboardCanvasState extends State<DashboardCanvas>
                     },
                     onResizeEnded: () {
                       context.read<CanvasBloc>().add(
-                        const CanvasEvent.dragEnded(),
-                      );
+                            const CanvasEvent.dragEnded(),
+                          );
                     },
                   ),
                 ),

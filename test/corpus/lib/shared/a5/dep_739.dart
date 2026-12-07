@@ -23,10 +23,10 @@ class _ReviewCardState extends State<ReviewCard> {
   }
 
   void _goToPage(int page) => _pageController.animateToPage(
-    page,
-    duration: const Duration(milliseconds: 300),
-    curve: Curves.easeInOut,
-  );
+        page,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
 
   void _goToPrevious() =>
       _goToPage((_currentPage - 1 + _totalPages) % _totalPages);
@@ -173,7 +173,8 @@ class _ReviewNavigation extends StatelessWidget {
           onTap: onPrevious,
         ),
         DotsIndicator(count: totalPages, activeIndex: currentPage),
-        _ArrowButton(assetPath: 'assets/a5_calendar_view_97.svg', onTap: onNext),
+        _ArrowButton(
+            assetPath: 'assets/a5_calendar_view_97.svg', onTap: onNext),
       ],
     );
   }

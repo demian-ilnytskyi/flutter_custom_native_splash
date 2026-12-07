@@ -17,14 +17,12 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
     required Widget Function({
       required LoadingStatus status,
       required LoadingStatus searchStatus,
-    })
-    builder,
-  })
-  textFieldWrapper;
+    }) builder,
+  }) textFieldWrapper;
   final void Function({required String value, required BuildContext context})?
-  onChanged;
+      onChanged;
   final void Function({required SortEnum value, required BuildContext context})?
-  onSort;
+      onSort;
   final SortEnum? Function(BuildContext context) selectedSort;
 
   @override
@@ -38,34 +36,34 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: textFieldWrapper(
             builder: ({required searchStatus, required status}) =>
                 TextFieldWidget(
-                  hintText: context.l10n.search,
-                  onChanged: (value) =>
-                      onChanged?.call(value: value, context: context),
-                  prefixIcon: Padding(
-                    padding: EdgeInsets.all(4.sp),
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      child: searchStatus.isLoading
-                          ? SizedBox(
-                              width: 20.w,
-                              height: 20.h,
-                              child: const CircularProgressIndicator(),
-                            )
-                          : SvgImageWidget(
-                              'assets/a2_chats_view_82.svg',
-                              color: backgroundlight,
-                              size: 20.sp,
-                              fit: BoxFit.none,
-                            ),
-                    ),
-                  ),
-                  prefixIconConstraints: BoxConstraints(
-                    maxHeight: 34,
-                    maxWidth: 32.w,
-                  ),
-                  fillColor: searchFieldColor,
-                  contentPadding: EdgeInsets.zero,
+              hintText: context.l10n.search,
+              onChanged: (value) =>
+                  onChanged?.call(value: value, context: context),
+              prefixIcon: Padding(
+                padding: EdgeInsets.all(4.sp),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: searchStatus.isLoading
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.h,
+                          child: const CircularProgressIndicator(),
+                        )
+                      : SvgImageWidget(
+                          'assets/a2_chats_view_82.svg',
+                          color: backgroundlight,
+                          size: 20.sp,
+                          fit: BoxFit.none,
+                        ),
                 ),
+              ),
+              prefixIconConstraints: BoxConstraints(
+                maxHeight: 34,
+                maxWidth: 32.w,
+              ),
+              fillColor: searchFieldColor,
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
         ),
         SizedBox(width: 10.w),

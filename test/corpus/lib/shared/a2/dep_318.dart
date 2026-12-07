@@ -66,16 +66,12 @@ class _MatchesListState extends State<MatchesList> {
             ),
           );
         }
-        final length =
-            state.matches.length +
+        final length = state.matches.length +
             (state.matchesStatus.isError
                 ? 1
                 : (state.hasMoreMatches ? (state.matches.isEmpty ? 6 : 4) : 0));
-        return BlocSelector<
-          SubscriptionWatcherBloc,
-          SubscriptionWatcherState,
-          bool
-        >(
+        return BlocSelector<SubscriptionWatcherBloc, SubscriptionWatcherState,
+            bool>(
           selector: (state) {
             return state.subscription.isPaid;
           },
@@ -149,8 +145,8 @@ class _MatchesItem extends StatelessWidget {
             ? null
             : () {
                 context.read<ChatsBloc>().add(
-                  ChatsEvent.matchOpen(profileId: id!, isRead: isRead),
-                );
+                      ChatsEvent.matchOpen(profileId: id!, isRead: isRead),
+                    );
                 context.pushNamed(
                   AppRoutes.newChat.name,
                   queryParameters: {UrlParameters.userId: id},
@@ -201,8 +197,8 @@ class _ErrorItem extends StatelessWidget {
       child: GestureDetector(
         onTap: () {
           context.read<ChatsBloc>().add(
-            const ChatsEvent.load(isMatchesMore: true),
-          );
+                const ChatsEvent.load(isMatchesMore: true),
+              );
         },
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8),
@@ -226,8 +222,9 @@ class _ErrorItem extends StatelessWidget {
                 ),
                 onPressed: () {
                   context.read<ChatsBloc>().add(
-                    const ChatsEvent.load(isMatchesMore: true, refresh: true),
-                  );
+                        const ChatsEvent.load(
+                            isMatchesMore: true, refresh: true),
+                      );
                 },
                 icon: const Center(
                   child: Icon(Icons.refresh_rounded, color: red, size: 32),

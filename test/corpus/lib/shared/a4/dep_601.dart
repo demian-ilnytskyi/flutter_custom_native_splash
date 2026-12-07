@@ -66,9 +66,8 @@ class _ToggleChip extends StatelessWidget {
     final selectedColor = isDark ? theme.accentWhite : theme.primary500;
     final unselectedColor = isDark ? Colors.transparent : theme.fieldFill;
     final selectedTextColor = isDark ? theme.blackPrimary : theme.accentWhite;
-    final unselectedTextColor = isDark
-        ? theme.accentWhite
-        : theme.textText1Inverse;
+    final unselectedTextColor =
+        isDark ? theme.accentWhite : theme.textText1Inverse;
 
     return Expanded(
       child: GestureDetector(

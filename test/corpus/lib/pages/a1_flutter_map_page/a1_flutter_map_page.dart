@@ -41,7 +41,8 @@ class _MapPageManagementLayer extends StatefulWidget {
   final GlobalKey<ScaffoldState> mainScaffoldKey;
 
   @override
-  State<_MapPageManagementLayer> createState() => __MapPageManagementLayerState();
+  State<_MapPageManagementLayer> createState() =>
+      __MapPageManagementLayerState();
 }
 
 class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
@@ -60,12 +61,15 @@ class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    final hasAdminAccess = context.read<NotificationAdminAppsCubit>().state.hasAdminAccess;
+    final hasAdminAccess =
+        context.read<NotificationAdminAppsCubit>().state.hasAdminAccess;
     final hasIndustryData = context.read<IndustryPageCubit>().state.isNotEmpty;
     _cachedHasAdminAccess = hasAdminAccess;
     _cachedHasIndustryData = hasIndustryData;
-    _visibleTabs = HomeNavigationEnum.visibleTabs(hasAdminAccess: hasAdminAccess, hasIndustryData: hasIndustryData);
-    _homeTabController = TabController(length: _visibleTabs.length, vsync: this)..addListener(homeTabListener);
+    _visibleTabs = HomeNavigationEnum.visibleTabs(
+        hasAdminAccess: hasAdminAccess, hasIndustryData: hasIndustryData);
+    _homeTabController = TabController(length: _visibleTabs.length, vsync: this)
+      ..addListener(homeTabListener);
 
     final gpsInitStatus = getIt<GpsPositionCubit>().state.initStatus;
     if (gpsInitStatus.isInitial) {
@@ -80,7 +84,8 @@ class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
         await mapCubit.ensureMapInitialized();
       }
 
-      if (mapCubit.state.mapController != null && _animatedMapController == null) {
+      if (mapCubit.state.mapController != null &&
+          _animatedMapController == null) {
         _createAnimatedMapControllerSync(mapCubit.state);
       }
     });
@@ -118,8 +123,10 @@ class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
     }
   }
 
-  void _updateTabs({required bool hasAdminAccess, required bool hasIndustryData}) {
-    if (_cachedHasAdminAccess == hasAdminAccess && _cachedHasIndustryData == hasIndustryData) return;
+  void _updateTabs(
+      {required bool hasAdminAccess, required bool hasIndustryData}) {
+    if (_cachedHasAdminAccess == hasAdminAccess &&
+        _cachedHasIndustryData == hasIndustryData) return;
     _cachedHasAdminAccess = hasAdminAccess;
     _cachedHasIndustryData = hasIndustryData;
     final newTabs = HomeNavigationEnum.visibleTabs(
@@ -137,12 +144,14 @@ class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
     _homeTabController = TabController(
       length: _visibleTabs.length,
       vsync: this,
-      initialIndex: (targetIndex >= 0 ? targetIndex : _homeTabController.index).clamp(0, _visibleTabs.length - 1),
+      initialIndex: (targetIndex >= 0 ? targetIndex : _homeTabController.index)
+          .clamp(0, _visibleTabs.length - 1),
     )..addListener(homeTabListener);
 
     if (!_visibleTabs.contains(currentNav)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_visibleTabs.contains(context.read<HomeNavigationCubit>().state)) {
+        if (mounted &&
+            !_visibleTabs.contains(context.read<HomeNavigationCubit>().state)) {
           context.read<HomeNavigationCubit>().onSet(HomeNavigationEnum.map);
         }
       });
@@ -150,16 +159,21 @@ class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
   }
 
   void _createAnimatedMapControllerSync(FlutterMapManagementState state) {
-    _animatedMapController = AnimatedMapController(vsync: this, mapController: state.mapController);
+    _animatedMapController =
+        AnimatedMapController(vsync: this, mapController: state.mapController);
     getIt<GpsPositionCubit>().animatedMapController = _animatedMapController!;
     setState(() {});
 
     if (state.userLocationCoords != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         final currentZoom = _animatedMapController!.mapController.camera.zoom;
-        final zoomToUse = currentZoom > FlutterMapConfig.minZoom ? currentZoom : FlutterMapConfig.initialZoom;
+        final zoomToUse = currentZoom > FlutterMapConfig.minZoom
+            ? currentZoom
+            : FlutterMapConfig.initialZoom;
         await _animatedMapController!.animateTo(
-          dest: state.isUserInsideArea ? state.userLocationCoords : AreaConfig.current.targetCoordinate,
+          dest: state.isUserInsideArea
+              ? state.userLocationCoords
+              : AreaConfig.current.targetCoordinate,
           zoom: zoomToUse,
           rotation: 0.0,
         );
@@ -173,11 +187,14 @@ class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
         visibleTabs: _visibleTabs,
         onTabsUpdate: ({required hasAdminAccess, required hasIndustryData}) {
           setState(() {
-            _updateTabs(hasAdminAccess: hasAdminAccess, hasIndustryData: hasIndustryData);
+            _updateTabs(
+                hasAdminAccess: hasAdminAccess,
+                hasIndustryData: hasIndustryData);
           });
         },
         onAnimateToTab: (targetIndex) {
-          if (_homeTabController.index != targetIndex && !_homeTabController.indexIsChanging) {
+          if (_homeTabController.index != targetIndex &&
+              !_homeTabController.indexIsChanging) {
             _homeTabController.animateTo(targetIndex);
           }
         },
@@ -188,7 +205,8 @@ class __MapPageManagementLayerState extends State<_MapPageManagementLayer>
           homeTabController: _homeTabController,
           visibleTabs: _visibleTabs,
           hideOutOfAreaPopup: _hideOutOfAreaPopup,
-          onDismissOutOfAreaPopup: () => setState(() => _hideOutOfAreaPopup = true),
+          onDismissOutOfAreaPopup: () =>
+              setState(() => _hideOutOfAreaPopup = true),
           onAddEmptyRoute: () {
             context.read<FlutterMapManagementCubit>().addEmptyRoute();
             _homeTabController.animateTo(0);

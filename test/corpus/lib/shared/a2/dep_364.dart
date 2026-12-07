@@ -10,8 +10,8 @@ part 'empty_stub.dart';
 @injectable
 class EventCountsBloc extends SafeBloc<EventCountsEvent, EventCountsState> {
   EventCountsBloc({required IEventRepository eventsRepository})
-    : _eventsRepository = eventsRepository,
-      super(const EventCountsState()) {
+      : _eventsRepository = eventsRepository,
+        super(const EventCountsState()) {
     on<_LoadCounts>(_onLoadCounts);
     on<_CreateEvent>(_onCreateEvent);
     on<_DeleteEvent>(_onDeleteEvent);

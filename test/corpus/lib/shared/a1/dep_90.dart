@@ -10,7 +10,8 @@ class PhoneNumberValidation {
     if (phone.number.isEmpty) {
       return 'Quebec xray elm maple '.tr();
     }
-    if (phone.number.length < selectedCountry.minLength || phone.number.length > selectedCountry.maxLength) {
+    if (phone.number.length < selectedCountry.minLength ||
+        phone.number.length > selectedCountry.maxLength) {
       return selectedCountry.minLength != selectedCountry.maxLength
           ? 'Tango amber haven pearl willow golf nov'.tr(
               namedArgs: {

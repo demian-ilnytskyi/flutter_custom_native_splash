@@ -60,7 +60,8 @@ class _TabsPageState extends State<TabsPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        final isPaid = getIt<SubscriptionWatcherBloc>().state.subscription.isPaid;
+        final isPaid =
+            getIt<SubscriptionWatcherBloc>().state.subscription.isPaid;
         if (!isPaid) {
           Navigator.of(context).pushAndRemoveUntil(
             SubscriptionScreen.route(isGated: true),
@@ -95,8 +96,9 @@ class _TabsPageState extends State<TabsPage> {
             value: getIt<UserNotificationsCubit>()..fetchUnreadCount(),
           ),
           BlocProvider<RatingDialogCubit>(
-            create: (context) =>
-                RatingDialogCubit(scheduleNotificationsRepository: getIt<ScheduleNotificationsRepository>()),
+            create: (context) => RatingDialogCubit(
+                scheduleNotificationsRepository:
+                    getIt<ScheduleNotificationsRepository>()),
           ),
           BlocProvider<MapSearchCubit>(create: (context) => MapSearchCubit()),
           BlocProvider<NavigationCubit>(create: (context) => NavigationCubit()),
@@ -122,20 +124,26 @@ class _TabsPageState extends State<TabsPage> {
         child: MultiBlocListener(
           listeners: [
             BlocListener<TabsNavigationCubit, TabsNavigationEnum>(
-              listenWhen: (previous, current) => previous != current && current == TabsNavigationEnum.home,
-              listener: (context, state) => context.read<UserNotificationsCubit>().fetchUnreadCount(),
+              listenWhen: (previous, current) =>
+                  previous != current && current == TabsNavigationEnum.home,
+              listener: (context, state) =>
+                  context.read<UserNotificationsCubit>().fetchUnreadCount(),
             ),
             BlocListener<NavigationCubit, NavigationState>(
               listenWhen: (previous, current) =>
                   previous.submitStatus != current.submitStatus &&
                   current.submitStatus == FormzSubmissionStatus.success,
-              listener: (context, state) => context.read<RouteHistoryCubit>().fetchRouteHistory(isInit: true),
+              listener: (context, state) => context
+                  .read<RouteHistoryCubit>()
+                  .fetchRouteHistory(isInit: true),
             ),
             BlocListener<ItineraryCubit, ItineraryState>(
-              listenWhen: (previous, current) => !_hasShownItineraryCountdown && current.daysUntilTrip != null,
+              listenWhen: (previous, current) =>
+                  !_hasShownItineraryCountdown && current.daysUntilTrip != null,
               listener: (context, state) {
                 _hasShownItineraryCountdown = true;
-                showItineraryCountdownDialog(context, daysUntilTrip: state.daysUntilTrip!);
+                showItineraryCountdownDialog(context,
+                    daysUntilTrip: state.daysUntilTrip!);
               },
             ),
           ],
@@ -181,7 +189,8 @@ class _TabsNavigationView extends StatefulWidget {
   State<_TabsNavigationView> createState() => __TabsNavigationViewState();
 }
 
-class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerProviderStateMixin {
+class __TabsNavigationViewState extends State<_TabsNavigationView>
+    with TickerProviderStateMixin {
   /// Tab controllers to handle Profile and Resort tabs. They connect the navigation in AppBars with the body views.
   /// Navigations are handled by their respective Cubits.
   late TabController _profileTabController;
@@ -208,12 +217,15 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<PermissionHandlerCubit>().handleAppResumeLocationPrompt(context);
+        context
+            .read<PermissionHandlerCubit>()
+            .handleAppResumeLocationPrompt(context);
       }
     });
   }
 
-  void _rebuildTabsIfNeeded(bool hasActiveItinerary, bool hasVenues, bool hasAdminAccess) {
+  void _rebuildTabsIfNeeded(
+      bool hasActiveItinerary, bool hasVenues, bool hasAdminAccess) {
     if (_cachedForHasActiveItinerary == hasActiveItinerary &&
         _cachedForHasVenues == hasVenues &&
         _cachedForHasAdminAccess == hasAdminAccess) {
@@ -224,7 +236,8 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
     _cachedForHasAdminAccess = hasAdminAccess;
 
     _visibleTabs = TabsNavigationEnum.values
-        .where((tab) => tab != TabsNavigationEnum.itinerary || hasActiveItinerary)
+        .where(
+            (tab) => tab != TabsNavigationEnum.itinerary || hasActiveItinerary)
         .where((tab) => tab != TabsNavigationEnum.foodAndDrink || hasVenues)
         .where((tab) => tab != TabsNavigationEnum.admin || hasAdminAccess)
         .toList();
@@ -241,7 +254,8 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
     final currentTab = context.read<TabsNavigationCubit>().state;
     if (!_visibleTabs.contains(currentTab)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_visibleTabs.contains(context.read<TabsNavigationCubit>().state)) {
+        if (mounted &&
+            !_visibleTabs.contains(context.read<TabsNavigationCubit>().state)) {
           context.read<TabsNavigationCubit>().onSet(TabsNavigationEnum.home);
         }
       });
@@ -378,8 +392,10 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
                   }
                 },
               ),
-              BlocListener<FlutterMapManagementCubit, FlutterMapManagementState>(
-                listenWhen: (previous, current) => previous.bottomSheetHandler != current.bottomSheetHandler,
+              BlocListener<FlutterMapManagementCubit,
+                  FlutterMapManagementState>(
+                listenWhen: (previous, current) =>
+                    previous.bottomSheetHandler != current.bottomSheetHandler,
                 listener: (context, state) {
                   switch (state.bottomSheetHandler) {
                     case MapBottomSheetsHandler.routeBuilder:
@@ -389,7 +405,8 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
                       final intermediateWaypoints = routePoints.length > 2
                           ? routePoints.sublist(1, routePoints.length - 1)
                           : const <PointOfInterest>[];
-                      context.read<NavigationCubit>().init(routePoints.last, waypoints: intermediateWaypoints);
+                      context.read<NavigationCubit>().init(routePoints.last,
+                          waypoints: intermediateWaypoints);
                       break;
                     case MapBottomSheetsHandler.none:
                       break;
@@ -403,26 +420,35 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
                   }
                 },
               ),
-              BlocListener<NotificationsManagerCubit, NotificationsManagerState>(
+              BlocListener<NotificationsManagerCubit,
+                  NotificationsManagerState>(
                 bloc: getIt<NotificationsManagerCubit>()
                   ..initState()
                   ..notificationsReady(),
                 listenWhen: (previous, current) =>
-                    previous.notification != current.notification || current.notification != null,
+                    previous.notification != current.notification ||
+                    current.notification != null,
                 listener: (context, notificationsState) async {
                   if (notificationsState.notification != null) {
                     final notification = notificationsState.notification!;
-                    context.read<NotificationsManagerCubit>().consumeNotification();
+                    context
+                        .read<NotificationsManagerCubit>()
+                        .consumeNotification();
 
-                    if (notification.type == NotificationType.user_group_invite &&
+                    if (notification.type ==
+                            NotificationType.user_group_invite &&
                         notification is GroupInviteNotificationModel) {
-                      context.read<GroupManagementCubit>().addPendingInvite(notification);
+                      context
+                          .read<GroupManagementCubit>()
+                          .addPendingInvite(notification);
                     }
 
                     if (context.mounted &&
                         getIt.isRegistered<NotificationRepository>() &&
-                        !getIt<NotificationRepository>().isNotificationsPageActive) {
-                      unawaited(getIt<AnalyticsService>().notificationsOpened());
+                        !getIt<NotificationRepository>()
+                            .isNotificationsPageActive) {
+                      unawaited(
+                          getIt<AnalyticsService>().notificationsOpened());
                       await Navigator.of(context).push(
                         NotificationsPage.route(
                           targetNotificationUid: notification.targetUid,
@@ -430,7 +456,9 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
                         ),
                       );
                       if (context.mounted) {
-                        unawaited(context.read<UserNotificationsCubit>().fetchUnreadCount());
+                        unawaited(context
+                            .read<UserNotificationsCubit>()
+                            .fetchUnreadCount());
                       }
                     }
                   }
@@ -438,18 +466,26 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
               ),
             ],
             child: FlushbarWrapper(
-              child: BlocSelector<NotificationAdminAppsCubit, NotificationAdminAppsState, bool>(
+              child: BlocSelector<NotificationAdminAppsCubit,
+                  NotificationAdminAppsState, bool>(
                 selector: (state) => state.hasAdminAccess,
-                builder: (context, hasAdminAccess) => BlocSelector<ItineraryCubit, ItineraryState, bool>(
+                builder: (context, hasAdminAccess) =>
+                    BlocSelector<ItineraryCubit, ItineraryState, bool>(
                   selector: (state) => state.hasActiveItinerary,
-                  builder: (context, hasActiveItinerary) => BlocSelector<VenueCubit, VenueState, bool>(
+                  builder: (context, hasActiveItinerary) =>
+                      BlocSelector<VenueCubit, VenueState, bool>(
                     selector: (state) => state.venues.isNotEmpty,
                     builder: (context, hasVenues) {
-                      _rebuildTabsIfNeeded(hasActiveItinerary, hasVenues, hasAdminAccess);
-                      return BlocBuilder<TabsNavigationCubit, TabsNavigationEnum>(
+                      _rebuildTabsIfNeeded(
+                          hasActiveItinerary, hasVenues, hasAdminAccess);
+                      return BlocBuilder<TabsNavigationCubit,
+                          TabsNavigationEnum>(
                         builder: (context, state) {
                           final tabIndex = _visibleTabs.indexOf(state);
-                          final currentIndex = tabIndex >= 0 && tabIndex < _cachedTabPages.length ? tabIndex : 0;
+                          final currentIndex =
+                              tabIndex >= 0 && tabIndex < _cachedTabPages.length
+                                  ? tabIndex
+                                  : 0;
                           return Scaffold(
                             resizeToAvoidBottomInset: false,
                             extendBodyBehindAppBar: true,
@@ -475,14 +511,14 @@ class __TabsNavigationViewState extends State<_TabsNavigationView> with TickerPr
                           );
                         },
                       );
-                  },
+                    },
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 }
 
 class _BottomNavigationBar extends StatefulWidget {
@@ -498,7 +534,8 @@ class _BottomNavigationBar extends StatefulWidget {
   State<_BottomNavigationBar> createState() => _BottomNavigationBarState();
 }
 
-class _BottomNavigationBarState extends State<_BottomNavigationBar> with TickerProviderStateMixin {
+class _BottomNavigationBarState extends State<_BottomNavigationBar>
+    with TickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -531,7 +568,8 @@ class _BottomNavigationBarState extends State<_BottomNavigationBar> with TickerP
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<TabsNavigationCubit, TabsNavigationEnum>(
+  Widget build(BuildContext context) =>
+      BlocConsumer<TabsNavigationCubit, TabsNavigationEnum>(
         listenWhen: (previous, current) => previous.index != current.index,
         listener: (context, state) {
           final index = widget.visibleTabs.indexOf(state);

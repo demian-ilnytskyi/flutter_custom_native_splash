@@ -40,9 +40,11 @@ class _EnableLocationShareItem extends StatelessWidget {
   const _EnableLocationShareItem();
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<LocalConfigCubit, LocalConfigState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<LocalConfigCubit, LocalConfigState>(
         builder: (context, state) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0).copyWith(bottom: 16.0),
+          padding:
+              const EdgeInsets.symmetric(vertical: 8.0).copyWith(bottom: 16.0),
           child: LocationShareSwitchTile(
             value: state.shareLocation,
             onChanged: context.read<LocalConfigCubit>().toggleShareLocation,
@@ -75,7 +77,8 @@ class _MembersCountSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider.value(
-        value: context.read<GroupManagementCubit>()..getGroupMembers(groupUuid, resetMembers: true),
+        value: context.read<GroupManagementCubit>()
+          ..getGroupMembers(groupUuid, resetMembers: true),
         child: BlocBuilder<GroupManagementCubit, GroupManagementState>(
           builder: (context, state) {
             if (state.membersStatus.isInProgress) {
@@ -156,7 +159,8 @@ class _MembersList extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<GroupManagementCubit, GroupManagementState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<GroupManagementCubit, GroupManagementState>(
         builder: (context, state) {
           if (state.membersStatus.isInProgress) {
             return const Center(child: CircularProgressIndicator());
@@ -166,10 +170,11 @@ class _MembersList extends StatelessWidget {
               color: AppColors.white,
               backgroundColor: AppColors.brandDark,
               triggerMode: RefreshIndicatorTriggerMode.onEdge,
-              onRefresh: () async => context.read<GroupManagementCubit>().getGroupMembers(
-                    groupUuid,
-                    resetMembers: true,
-                  ),
+              onRefresh: () async =>
+                  context.read<GroupManagementCubit>().getGroupMembers(
+                        groupUuid,
+                        resetMembers: true,
+                      ),
               child: ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
@@ -201,7 +206,8 @@ class _MembersList extends StatelessWidget {
     required int index,
     required GroupMember member,
   }) {
-    final bool isUser = context.read<UserDetailsCubit>().state.phone == member.phone;
+    final bool isUser =
+        context.read<UserDetailsCubit>().state.phone == member.phone;
     if (isUser) {
       return GroupUserListTileType.user;
     }

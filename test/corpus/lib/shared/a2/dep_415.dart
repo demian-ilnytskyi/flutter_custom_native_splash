@@ -95,7 +95,6 @@ class LoginBody extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                     SizedBox(height: 16.h),
-
                     AppButton(
                       onPressed: () {
                         // Navigate to the new screen when the button is pressed
@@ -127,7 +126,6 @@ class LoginBody extends StatelessWidget {
                       borderWidth: 1.w,
                     ),
                     SizedBox(height: 16.h),
-
                     Row(
                       children: [
                         Expanded(
@@ -145,7 +143,6 @@ class LoginBody extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(width: 10.h),
-
                         Expanded(
                           child: Divider(
                             color: welcomeHintText,
@@ -156,7 +153,6 @@ class LoginBody extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: 24.h),
-
                     AuthenticationServiceHelperWidget(
                       waitText: context.l10n.loggingInWait,
                       builder: ({required loading}) {
@@ -167,7 +163,6 @@ class LoginBody extends StatelessWidget {
                             const Spacer(),
                             InkWell(
                               borderRadius: BorderRadius.circular(10.r),
-
                               onTap: loading
                                   ? null
                                   : () async {
@@ -197,7 +192,6 @@ class LoginBody extends StatelessWidget {
                                 ),
                                 child: SvgPicture.asset(
                                   'assets/a2_login_screen_91.svg',
-
                                   colorFilter: const ColorFilter.mode(
                                     newAppColor,
                                     BlendMode.srcIn,

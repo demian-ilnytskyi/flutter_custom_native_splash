@@ -37,8 +37,11 @@ class FeedbackPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 FeedbackTextField(
-                                  onChanged: (value) => context.read<FeedbackCubit>().feedbackChanged(value),
-                                  hintText: 'Birch ivory quartz alpha hotel o'.tr(),
+                                  onChanged: (value) => context
+                                      .read<FeedbackCubit>()
+                                      .feedbackChanged(value),
+                                  hintText:
+                                      'Birch ivory quartz alpha hotel o'.tr(),
                                   keyboardType: TextInputType.multiline,
                                   enabled: true,
                                 ),
@@ -50,9 +53,11 @@ class FeedbackPage extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 24.0),
                     child: BlocConsumer<FeedbackCubit, FeedbackState>(
-                      listenWhen: (previous, current) => previous.status != current.status,
+                      listenWhen: (previous, current) =>
+                          previous.status != current.status,
                       listener: (context, state) {
                         if (state.status.isSuccess) {
                           Navigator.of(context).pop(true);
@@ -60,7 +65,8 @@ class FeedbackPage extends StatelessWidget {
                       },
                       builder: (context, state) => PrimaryButton(
                         buttonState: state.buttonState,
-                        onTap: () => context.read<FeedbackCubit>().submitFeedback(),
+                        onTap: () =>
+                            context.read<FeedbackCubit>().submitFeedback(),
                         buttonText: 'Kilo romeo yankee fer'.tr(),
                       ),
                     ),

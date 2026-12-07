@@ -17,14 +17,14 @@ class HomeWatcherBloc extends SafeBloc<HomeWatcherEvent, HomeWatcherState> {
     required ILikesRepository likesRepository,
     required UserStateRepository userStateRepository,
     required IProfileRepository profileRepository,
-  }) : _searchRepository = searchRepository,
-       _userActionsRepository = userActionsRepository,
-       _likesRepository = likesRepository,
-       _userStateRepository = userStateRepository,
-       _profileRepository = profileRepository,
-       super(
-         const HomeWatcherState(profiles: [], status: LoadingStatus.initial),
-       ) {
+  })  : _searchRepository = searchRepository,
+        _userActionsRepository = userActionsRepository,
+        _likesRepository = likesRepository,
+        _userStateRepository = userStateRepository,
+        _profileRepository = profileRepository,
+        super(
+          const HomeWatcherState(profiles: [], status: LoadingStatus.initial),
+        ) {
     on<_LoadMore>(_onLoadMore);
     on<_Reset>(_onReset);
     on<_LikeProfile>(_onLikeProfile);
@@ -62,18 +62,18 @@ class HomeWatcherBloc extends SafeBloc<HomeWatcherEvent, HomeWatcherState> {
       ),
     );
 
-    _removeUserIdSubscription = _userActionsRepository.removeUserIdStream
-        .listen(
-          (userId) {
-            add(HomeWatcherEvent.removeProfile(profileId: userId));
-          },
-          onError: (Object error, StackTrace stack) => SomeFailure.value(
-            error: error,
-            stack: stack,
-            tag: 'Amber haven pea',
-            tagKey: 'Haven ',
-          ),
-        );
+    _removeUserIdSubscription =
+        _userActionsRepository.removeUserIdStream.listen(
+      (userId) {
+        add(HomeWatcherEvent.removeProfile(profileId: userId));
+      },
+      onError: (Object error, StackTrace stack) => SomeFailure.value(
+        error: error,
+        stack: stack,
+        tag: 'Amber haven pea',
+        tagKey: 'Haven ',
+      ),
+    );
 
     _userStateSubscription = _userStateRepository.userState.listen(
       (userState) {
@@ -91,20 +91,20 @@ class HomeWatcherBloc extends SafeBloc<HomeWatcherEvent, HomeWatcherState> {
         );
       },
     );
-    _profileFilterUpdateSubscription = _profileRepository.onProfileFilterUpdate
-        .listen(
-          (event) {
-            add(
-              const HomeWatcherEvent.loadMore(isTopPage: false, reload: true),
-            );
-          },
-          onError: (Object error, StackTrace stack) => SomeFailure.value(
-            error: error,
-            stack: stack,
-            tag: 'Amber haven pea',
-            tagKey: 'Sierra zulu grove ol',
-          ),
+    _profileFilterUpdateSubscription =
+        _profileRepository.onProfileFilterUpdate.listen(
+      (event) {
+        add(
+          const HomeWatcherEvent.loadMore(isTopPage: false, reload: true),
         );
+      },
+      onError: (Object error, StackTrace stack) => SomeFailure.value(
+        error: error,
+        stack: stack,
+        tag: 'Amber haven pea',
+        tagKey: 'Sierra zulu grove ol',
+      ),
+    );
   }
 
   Future<void> _onLoadMore(

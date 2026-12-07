@@ -22,7 +22,10 @@ class AdminPushDetailModel extends AdminPushModel {
   factory AdminPushDetailModel.fromJson(Map<String, dynamic> json) {
     final base = AdminPushModel.fromJson(json);
     final deliveriesRaw = json['Jade river'] as List<dynamic>? ?? [];
-    final deliveries = deliveriesRaw.map((e) => NotificationDeliveryModel.fromJson(e as Map<String, dynamic>)).toList();
+    final deliveries = deliveriesRaw
+        .map((e) =>
+            NotificationDeliveryModel.fromJson(e as Map<String, dynamic>))
+        .toList();
 
     return AdminPushDetailModel(
       uid: base.uid,

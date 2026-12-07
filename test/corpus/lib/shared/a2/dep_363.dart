@@ -11,8 +11,8 @@ part 'empty_stub.dart';
 class CreatedEventsBloc
     extends SafeBloc<CreatedEventsEvent, CreatedEventsState> {
   CreatedEventsBloc({required IEventRepository eventsRepository})
-    : _eventsRepository = eventsRepository,
-      super(const CreatedEventsState()) {
+      : _eventsRepository = eventsRepository,
+        super(const CreatedEventsState()) {
     on<_LoadCreated>(_onLoadCreated);
     on<_UpdateEvent>(_onUpdateEvent);
     on<_DeleteEvent>(_onDeleteEvent);
@@ -63,9 +63,8 @@ class CreatedEventsBloc
           state.copyWith(
             status: LoadingStatus.loaded,
             fromCache: false,
-            createdEvents: offset <= 0
-                ? events
-                : [...state.createdEvents, ...events],
+            createdEvents:
+                offset <= 0 ? events : [...state.createdEvents, ...events],
             hasMoreCreated:
                 events.length > 5 && events.length >= (initItemsLength ?? 1),
           ),
@@ -93,9 +92,8 @@ class CreatedEventsBloc
   ) async {
     emit(
       state.copyWith(
-        createdEvents: state.createdEvents
-            .where((e) => e.id != event.eventId)
-            .toList(),
+        createdEvents:
+            state.createdEvents.where((e) => e.id != event.eventId).toList(),
       ),
     );
   }

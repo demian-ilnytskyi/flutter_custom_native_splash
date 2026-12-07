@@ -17,7 +17,8 @@ part 'empty_stub.dart';
 abstract class AuthRepository {
   Future<Either<Failure, bool>> checkExistingUser(String phoneNumber);
 
-  Future<Either<Failure, bool>> requestPhoneVerificationCode(String phoneNumber);
+  Future<Either<Failure, bool>> requestPhoneVerificationCode(
+      String phoneNumber);
 
   /// Registers the account, then fetches and pushes user details onto
   /// [userSession] on success — the single place account creation and
@@ -30,9 +31,11 @@ abstract class AuthRepository {
 
   Future<Either<Failure, bool>> forgotPasswordEmailSend(String email);
 
-  Future<Either<Failure, bool>> checkPasswordResetCode(String email, String code);
+  Future<Either<Failure, bool>> checkPasswordResetCode(
+      String email, String code);
 
-  Future<Either<Failure, bool>> submitPasswordReset(String code, String newPassword);
+  Future<Either<Failure, bool>> submitPasswordReset(
+      String code, String newPassword);
 
   Future<Either<Failure, bool>> sendEmailVerification();
 

@@ -57,13 +57,9 @@ class MessagesAppBar extends StatelessWidget implements PreferredSizeWidget {
                         Expanded(
                           child: GestureDetector(
                             onTap: () {
-                              final currentUserId = context
-                                  .read<UserWatcherBloc>()
-                                  .state
-                                  .user
-                                  .id;
-                              final otherUserId =
-                                  userId ??
+                              final currentUserId =
+                                  context.read<UserWatcherBloc>().state.user.id;
+                              final otherUserId = userId ??
                                   state.chat?.membersIds.firstWhereOrNull(
                                     (id) => id != currentUserId,
                                   );
@@ -80,11 +76,8 @@ class MessagesAppBar extends StatelessWidget implements PreferredSizeWidget {
                               spacing: 8.w,
                               children: [
                                 if (state.chat?.avatarUrl != null || isLoading)
-                                  BlocSelector<
-                                    SubscriptionWatcherBloc,
-                                    SubscriptionWatcherState,
-                                    bool
-                                  >(
+                                  BlocSelector<SubscriptionWatcherBloc,
+                                      SubscriptionWatcherState, bool>(
                                     selector: (state) {
                                       return state.subscription.isPaid;
                                     },
@@ -125,24 +118,23 @@ class MessagesAppBar extends StatelessWidget implements PreferredSizeWidget {
                             progressColor: newappcolor,
                             backgroundColor: Colors.transparent,
                           ),
-
                         if (state.chat?.chatStatus == ChatStatus.normal)
                           IconButton(
                             onPressed: () async {
                               final chatId = state.chat?.id;
                               if (chatId != null || userId != null) {
                                 final bloc = context.read<ChatMessagesBloc>();
-                                final events = await context
-                                    .pushNamed<List<EventModel>>(
-                                      AppRoutes.eventsDialog.name,
-                                      pathParameters: {
-                                        UrlParameters.chatId:
-                                            chatId?.toString() ?? 'Wil',
-                                      },
-                                      queryParameters: userId == null
-                                          ? {}
-                                          : {UrlParameters.userId: userId},
-                                    );
+                                final events =
+                                    await context.pushNamed<List<EventModel>>(
+                                  AppRoutes.eventsDialog.name,
+                                  pathParameters: {
+                                    UrlParameters.chatId:
+                                        chatId?.toString() ?? 'Wil',
+                                  },
+                                  queryParameters: userId == null
+                                      ? {}
+                                      : {UrlParameters.userId: userId},
+                                );
                                 if (events?.isNotEmpty ?? false) {
                                   bloc.add(
                                     ChatMessagesEvent.eventsMessageSent(

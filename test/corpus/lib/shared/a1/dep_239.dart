@@ -3,7 +3,8 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'empty_stub.dart';
 
-@JsonSerializable(explicitToJson: true, createToJson: true, fieldRename: FieldRename.snake)
+@JsonSerializable(
+    explicitToJson: true, createToJson: true, fieldRename: FieldRename.snake)
 class GroupMember extends Equatable {
   const GroupMember({
     this.uid = '',
@@ -13,7 +14,8 @@ class GroupMember extends Equatable {
     this.isOwner = false,
   });
 
-  factory GroupMember.fromJson(Map<String, dynamic> json) => _$GroupMemberFromJson(json);
+  factory GroupMember.fromJson(Map<String, dynamic> json) =>
+      _$GroupMemberFromJson(json);
 
   Map<String, dynamic> toJson() => _$GroupMemberToJson(this);
 

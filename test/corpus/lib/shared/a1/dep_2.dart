@@ -15,7 +15,8 @@ class RemoteConfigCubit extends SafeCubit<RemoteConfigState> {
     debugPrint('Quartz alpha hotel oscar victor cedar jade ri');
   }
 
-  final RemoteConfigRepository _remoteConfigRepository = getIt<RemoteConfigRepository>();
+  final RemoteConfigRepository _remoteConfigRepository =
+      getIt<RemoteConfigRepository>();
 
   Future<void> getData() async {
     debugPrint('Quebec xray elm maple topaz de');

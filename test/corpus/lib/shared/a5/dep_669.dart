@@ -66,8 +66,7 @@ class EventDetailState extends Equatable {
       ),
       selectedColor: selectedColor,
       selectedCalendarId: event.calendarId,
-      selectedLocations:
-          selectedLocations ??
+      selectedLocations: selectedLocations ??
           (event.location != null && event.location!.trim().isNotEmpty
               ? [event.location!]
               : []),
@@ -144,9 +143,8 @@ class EventDetailState extends Equatable {
       }
     }
     final origLocation = e.location;
-    final newLocation = selectedLocations.isNotEmpty
-        ? selectedLocations.first
-        : null;
+    final newLocation =
+        selectedLocations.isNotEmpty ? selectedLocations.first : null;
     if ((origLocation ?? '') != (newLocation ?? '')) return true;
     if (!_eventDetailInviteesEqual(selectedInvitees, baselineInvitees)) {
       return true;
@@ -192,46 +190,44 @@ class EventDetailState extends Equatable {
       endDate: endDate != null ? endDate() : this.endDate,
       startPickerMonth: startPickerMonth ?? this.startPickerMonth,
       endPickerMonth: endPickerMonth ?? this.endPickerMonth,
-      selectedColor: selectedColor != null
-          ? selectedColor()
-          : this.selectedColor,
+      selectedColor:
+          selectedColor != null ? selectedColor() : this.selectedColor,
       selectedCalendarId: selectedCalendarId != null
           ? selectedCalendarId()!
           : this.selectedCalendarId,
       selectedLocations: selectedLocations ?? this.selectedLocations,
       selectedInvitees: selectedInvitees ?? this.selectedInvitees,
       baselineInvitees: baselineInvitees ?? this.baselineInvitees,
-      calendarCommand: calendarCommand != null
-          ? calendarCommand()
-          : this.calendarCommand,
+      calendarCommand:
+          calendarCommand != null ? calendarCommand() : this.calendarCommand,
       isSaving: isSaving ?? this.isSaving,
     );
   }
 
   @override
   List<Object?> get props => [
-    originalEvent,
-    calendarLocation,
-    title,
-    description,
-    startLocal,
-    endLocal,
-    isAllDay,
-    isRepeating,
-    repeatFrequency,
-    repeatWeekdays,
-    hasEndDate,
-    endDate,
-    startPickerMonth,
-    endPickerMonth,
-    selectedColor,
-    selectedCalendarId,
-    selectedLocations,
-    selectedInvitees,
-    baselineInvitees,
-    calendarCommand,
-    isSaving,
-  ];
+        originalEvent,
+        calendarLocation,
+        title,
+        description,
+        startLocal,
+        endLocal,
+        isAllDay,
+        isRepeating,
+        repeatFrequency,
+        repeatWeekdays,
+        hasEndDate,
+        endDate,
+        startPickerMonth,
+        endPickerMonth,
+        selectedColor,
+        selectedCalendarId,
+        selectedLocations,
+        selectedInvitees,
+        baselineInvitees,
+        calendarCommand,
+        isSaving,
+      ];
 }
 
 ({DateTime start, DateTime end}) _eventWallClockBaseline(

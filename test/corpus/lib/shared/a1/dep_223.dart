@@ -20,15 +20,18 @@ class _ProfileGroupViewState extends State<ProfileGroupView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        final hasGroup = context.read<UserDetailsCubit>().state.currentGroup.isNotEmpty;
+        final hasGroup =
+            context.read<UserDetailsCubit>().state.currentGroup.isNotEmpty;
         context.read<AnalyticsCubit>().groupTabViewed(hasGroup: hasGroup);
       }
     });
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<UserDetailsCubit, UserDetails>(
-        listenWhen: (previous, current) => previous.currentGroup != current.currentGroup,
+  Widget build(BuildContext context) =>
+      BlocConsumer<UserDetailsCubit, UserDetails>(
+        listenWhen: (previous, current) =>
+            previous.currentGroup != current.currentGroup,
         listener: (context, state) {},
         builder: (context, state) {
           switch (state.groupView) {

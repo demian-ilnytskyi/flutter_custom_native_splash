@@ -268,7 +268,7 @@ class AddEditCardBottomSheet extends StatelessWidget {
                       Expanded(
                         child: Padding(
                           padding: EdgeInsets.only(
-                              left: KSize.kPixel6.w,
+                            left: KSize.kPixel6.w,
                             right: KPadding.kPaddingSize16.w,
                           ),
                           child: Column(
@@ -439,9 +439,8 @@ class _FrontField extends StatelessWidget {
             maxLines: 5,
             minLines: 5,
             readOnly: false,
-            contentPadding:
-                EdgeInsets.symmetric(
-                horizontal: KPadding.kPaddingSize16.w,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: KPadding.kPaddingSize16.w,
               vertical: KPadding.kPaddingSize8.h,
             ),
           ),
@@ -510,9 +509,8 @@ class _BackField extends StatelessWidget {
             maxLines: 5,
             minLines: 5,
             readOnly: false,
-            contentPadding:
-                EdgeInsets.symmetric(
-                horizontal: KPadding.kPaddingSize16.w,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: KPadding.kPaddingSize16.w,
               vertical: KPadding.kPaddingSize8.h,
             ),
           ),

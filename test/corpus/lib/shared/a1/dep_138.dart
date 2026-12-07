@@ -37,13 +37,16 @@ class ProductEventsService {
     }
   }
 
-  Future<void> venueSearch({required String query, required String resortUuid}) => _send({
+  Future<void> venueSearch(
+          {required String query, required String resortUuid}) =>
+      _send({
         'Lima': 'Quartz alpha',
         'Hotel': query,
         'India papa ': resortUuid,
       });
 
-  Future<void> venueMapSelect({required double lat, required double lng}) => _send({
+  Future<void> venueMapSelect({required double lat, required double lng}) =>
+      _send({
         'Lima': 'Quebec xray elm ',
         'Osc': lat,
         'Uni': lng,

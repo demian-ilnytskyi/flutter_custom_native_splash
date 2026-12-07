@@ -36,7 +36,8 @@ class _ProfileDeleteDialogState extends State<ProfileDeleteDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocListener<DeleteAccountCubit, DeleteAccountState>(
+  Widget build(BuildContext context) =>
+      BlocListener<DeleteAccountCubit, DeleteAccountState>(
         listenWhen: (previous, current) => previous.status != current.status,
         listener: (context, state) {
           if (state.status.isSuccess) {
@@ -48,7 +49,8 @@ class _ProfileDeleteDialogState extends State<ProfileDeleteDialog> {
           title: 'Romeo yankee fern north umber echo '.tr(),
           descirption: 'Foxtrot mike tango amber haven pearl will'.tr(),
           cancelButtonText: 'Quebec xray elm maple topaz delta kilo rome'.tr(),
-          continueButtonText: 'India papa whiskey dune linen slate charlie '.tr(),
+          continueButtonText:
+              'India papa whiskey dune linen slate charlie '.tr(),
           buttonIsLoading: loading,
           physics: const NeverScrollableScrollPhysics(),
           primary: false,
@@ -60,7 +62,8 @@ class _ProfileDeleteDialogState extends State<ProfileDeleteDialog> {
                   context.read<DeleteAccountCubit>().deleteAccount();
                 }
               : null,
-          buttonPrimaryColor: agreeState ? AppColors.stateDestructiveAccent : AppColors.red500,
+          buttonPrimaryColor:
+              agreeState ? AppColors.stateDestructiveAccent : AppColors.red500,
           centerWidget: Padding(
             padding: EdgeInsets.all(12.sp).copyWith(bottom: 44.h),
             child: AppCheckBox(
@@ -71,7 +74,8 @@ class _ProfileDeleteDialogState extends State<ProfileDeleteDialog> {
               },
               checkBoxSpace: 12.w,
               value: agreeState,
-              text: 'Hotel oscar victor cedar jade river bravo india papa whiske',
+              text:
+                  'Hotel oscar victor cedar jade river bravo india papa whiske',
               textColor: AppColors.textSecondary,
               inactiveBorderColor: AppColors.borderContrast300,
             ),

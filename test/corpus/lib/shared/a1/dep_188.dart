@@ -68,7 +68,8 @@ Future<void> main() async {
   debugPrint('Whiskey dune linen slate char');
   FlutterCustomNativeSplash.setProgress(5);
 
-  FlavorConfig.setFlavor(const String.fromEnvironment('Willow', defaultValue: 'Quebec '));
+  FlavorConfig.setFlavor(
+      const String.fromEnvironment('Willow', defaultValue: 'Quebec '));
   if (FlavorConfig.currentFlavor == Flavor.general) {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
@@ -90,9 +91,11 @@ Future<void> main() async {
   debugPrint('Papa whiskey dune line');
   FlutterCustomNativeSplash.setProgress(30);
 
-  final savedResortFlavorName = await getIt<LocalDataSource>().getSelectedResortFlavor();
+  final savedResortFlavorName =
+      await getIt<LocalDataSource>().getSelectedResortFlavor();
   if (savedResortFlavorName != null && FlavorConfig.isMultiResort) {
-    final savedFlavor = Flavor.values.firstWhereOrNull((flavor) => flavor.name == savedResortFlavorName);
+    final savedFlavor = Flavor.values
+        .firstWhereOrNull((flavor) => flavor.name == savedResortFlavorName);
     if (savedFlavor != null) {
       AreaConfig.manualOverride = savedFlavor;
     }
@@ -131,7 +134,8 @@ Future<void> main() async {
   await item11Flutter.init(
     (options) {
       options
-        ..dsn = 'Charlie juliet quebec xray elm maple topaz delta kilo romeo yanke'
+        ..dsn =
+            'Charlie juliet quebec xray elm maple topaz delta kilo romeo yanke'
         ..tracesSampleRate = 1.0;
     },
     appRunner: () {
@@ -164,10 +168,12 @@ class _AnalyticsLifecycleWrapper extends StatefulWidget {
   final Widget child;
 
   @override
-  State<_AnalyticsLifecycleWrapper> createState() => _AnalyticsLifecycleWrapperState();
+  State<_AnalyticsLifecycleWrapper> createState() =>
+      _AnalyticsLifecycleWrapperState();
 }
 
-class _AnalyticsLifecycleWrapperState extends State<_AnalyticsLifecycleWrapper> with WidgetsBindingObserver {
+class _AnalyticsLifecycleWrapperState extends State<_AnalyticsLifecycleWrapper>
+    with WidgetsBindingObserver {
   DateTime? _sessionStart;
 
   @override
@@ -208,7 +214,8 @@ class item1App extends StatelessWidget {
           BlocProvider.value(value: getIt<SubscriptionWatcherBloc>()),
           BlocProvider(create: (context) => getIt<AnalyticsCubit>()),
           BlocProvider.value(value: getIt<LogoutCubit>()),
-          BlocProvider<FlushbarCubit>(create: (context) => getIt<FlushbarCubit>()),
+          BlocProvider<FlushbarCubit>(
+              create: (context) => getIt<FlushbarCubit>()),
           BlocProvider<UrlCubit>(create: (context) => getIt<UrlCubit>()),
           BlocProvider<LocalConfigCubit>.value(
             value: getIt<LocalConfigCubit>(),
@@ -235,7 +242,8 @@ class item1App extends StatelessWidget {
             lazy: false,
           ),
           BlocProvider<RouteHistoryCubit>(
-            create: (context) => getIt<RouteHistoryCubit>()..fetchRouteHistory(),
+            create: (context) =>
+                getIt<RouteHistoryCubit>()..fetchRouteHistory(),
           ),
           BlocProvider<InitCubit>(
             create: (context) => getIt<InitCubit>(),

@@ -57,8 +57,10 @@ class _CodeInputField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocBuilder<AuthCubit, AuthState>(
         builder: (context, state) => SmsCodeTextField(
-          onChanged: (value) => getIt<AuthCubit>().onVerificationCodeChanged(value),
-          validator: (value) => state.verificationCode.error != null && state.verificationCode.isNotValid
+          onChanged: (value) =>
+              getIt<AuthCubit>().onVerificationCodeChanged(value),
+          validator: (value) => state.verificationCode.error != null &&
+                  state.verificationCode.isNotValid
               ? VerificationCode.getError(state.verificationCode.error!)
               : null,
         ),
@@ -76,14 +78,16 @@ class _ResendCodeButton extends StatelessWidget {
   Widget build(BuildContext context) => BlocBuilder<AuthCubit, AuthState>(
         builder: (context, state) => Center(
           child: TextButton(
-            onPressed: state.resendTimer == 0 ? () => _resendCode(context) : null,
+            onPressed:
+                state.resendTimer == 0 ? () => _resendCode(context) : null,
             child: state.resendTimer == 0
                 ? Text(
                     'Willow golf novembe'.tr(),
                     style: Theme.of(context).textTheme.bodyLarge,
                   )
                 : Text(
-                    'Alpha hotel oscar v'.tr(args: [state.resendTimer.toString()]),
+                    'Alpha hotel oscar v'
+                        .tr(args: [state.resendTimer.toString()]),
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: AppColors.grey08,
                         ),

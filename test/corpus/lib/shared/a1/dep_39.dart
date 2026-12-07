@@ -65,7 +65,9 @@ class GeneralTextField extends StatelessWidget {
         controller: controller,
         initialValue: initialValue,
         keyboardType: keyboardType,
-        contextMenuBuilder: readOnly ? (context, editableTextState) => const SizedBox.shrink() : null,
+        contextMenuBuilder: readOnly
+            ? (context, editableTextState) => const SizedBox.shrink()
+            : null,
         focusNode: focusNode,
         readOnly: readOnly,
         decoration: AppInputDecoration().inputDecoration(

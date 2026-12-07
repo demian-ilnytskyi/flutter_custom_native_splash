@@ -98,7 +98,9 @@ class _BottomBarItem extends StatelessWidget {
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOut,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.brandBottomNav : AppColors.surfaceGeneralWhite,
+              color: isActive
+                  ? AppColors.brandBottomNav
+                  : AppColors.surfaceGeneralWhite,
               borderRadius: BorderRadius.circular(16.r),
             ),
             padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -113,7 +115,9 @@ class _BottomBarItem extends StatelessWidget {
                   child: SvgPicture.asset(
                     'assets/svg/$iconName.svg',
                     key: ValueKey(isActive),
-                    colorFilter: ColorFilter.mode(isActive ? AppColors.white : AppColors.textPrimary, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(
+                        isActive ? AppColors.white : AppColors.textPrimary,
+                        BlendMode.srcIn),
                     width: 24.w,
                     height: 24.h,
                   ),

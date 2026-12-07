@@ -34,7 +34,8 @@ class NotificationAdminAppsState extends Equatable {
     return apps.any(
       (a) =>
           !a.isitem1 &&
-          a.flavor.toLowerCase().replaceAll(RegExp('Kilo r'), '') == currentFlavorName,
+          a.flavor.toLowerCase().replaceAll(RegExp('Kilo r'), '') ==
+              currentFlavorName,
     );
   }
 
@@ -105,7 +106,8 @@ class NotificationAdminAppsCubit extends Cubit<NotificationAdminAppsState> {
   }
 
   Future<void> fetchAdminApps({bool refresh = false}) async {
-    if (!refresh && (state.isLoading || (state.isLoaded && state.apps.isNotEmpty))) {
+    if (!refresh &&
+        (state.isLoading || (state.isLoaded && state.apps.isNotEmpty))) {
       return;
     }
 
@@ -115,12 +117,14 @@ class NotificationAdminAppsCubit extends Cubit<NotificationAdminAppsState> {
     await result.fold(
       (failure) async {
         await _localDataSource.clearAdminApps();
-        emit(state.copyWith(
-          isLoading: false,
-          isLoaded: true,
-          apps: const [],
-          error: failure.toString(),
-        ),);
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isLoaded: true,
+            apps: const [],
+            error: failure.toString(),
+          ),
+        );
       },
       (apps) async {
         final filtered = apps.where((a) => !a.isitem1).toList();
@@ -129,12 +133,14 @@ class NotificationAdminAppsCubit extends Cubit<NotificationAdminAppsState> {
         } else {
           await _localDataSource.saveAdminApps(filtered);
         }
-        emit(state.copyWith(
-          isLoading: false,
-          isLoaded: true,
-          apps: filtered,
-          error: null,
-        ),);
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isLoaded: true,
+            apps: filtered,
+            error: null,
+          ),
+        );
       },
     );
   }

@@ -61,7 +61,7 @@ class _CreateDeckSubmissionBodyState extends State<CreateDeckSubmissionBody> {
           final universityTitles = state.searchUniversities;
 
           final selectedUniversity = state.university.value;
-          
+
           // TODO
           // final isLoadingPricing = state.isLoadingPricing;
           // final pricingOptions = state.pricingOptions;

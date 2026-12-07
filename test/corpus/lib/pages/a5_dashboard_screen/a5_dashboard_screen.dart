@@ -30,40 +30,40 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppScaffold(
-    useSafeArea: false,
-    resizeToAvoidBottomInset: false,
-    body: DashboardBlocProvider(
-      startWithWidgetsSidebarClosed: startWithWidgetsSidebarClosed,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: BlocSelector<CanvasBloc, CanvasState, double>(
-              selector: (state) => state.scale,
-              builder: (context, scale) =>
-                  DashboardDottedBackground(scale: scale),
-            ),
-          ),
-          Row(
+        useSafeArea: false,
+        resizeToAvoidBottomInset: false,
+        body: DashboardBlocProvider(
+          startWithWidgetsSidebarClosed: startWithWidgetsSidebarClosed,
+          child: Stack(
             children: [
-              const NavigationWidget(screen: AppRoutes.dashboard),
-              Expanded(
-                child: AnimatedPadding(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.viewInsetsOf(context).bottom,
-                  ),
-                  child: const DashboardBody(),
+              Positioned.fill(
+                child: BlocSelector<CanvasBloc, CanvasState, double>(
+                  selector: (state) => state.scale,
+                  builder: (context, scale) =>
+                      DashboardDottedBackground(scale: scale),
                 ),
               ),
+              Row(
+                children: [
+                  const NavigationWidget(screen: AppRoutes.dashboard),
+                  Expanded(
+                    child: AnimatedPadding(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.viewInsetsOf(context).bottom,
+                      ),
+                      child: const DashboardBody(),
+                    ),
+                  ),
+                ],
+              ),
+              _SheetOverlay(sheetCardKeySeed: sheetCardKeySeed),
+              const WidgetSelectionOverlay(),
             ],
           ),
-          _SheetOverlay(sheetCardKeySeed: sheetCardKeySeed),
-          const WidgetSelectionOverlay(),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class _SheetOverlay extends StatefulWidget {
@@ -86,8 +86,8 @@ class _SheetOverlayState extends State<_SheetOverlay> {
 
   void _resetExpansionForActiveSheet(String? activeSheetFolderId) {
     context.read<SheetFoldersBloc>().add(
-      SheetFoldersEvent.resetExpansionForActiveSheet(activeSheetFolderId),
-    );
+          SheetFoldersEvent.resetExpansionForActiveSheet(activeSheetFolderId),
+        );
   }
 
   void _handleOverlayVisibilityChanged(SheetSelectorState state) {
@@ -130,11 +130,8 @@ class _SheetOverlayState extends State<_SheetOverlay> {
           final screenHeight = MediaQuery.sizeOf(context).height;
           final hiddenTop = -screenHeight;
 
-          return BlocSelector<
-            SheetFoldersBloc,
-            SheetFoldersState,
-            List<SheetFolder>
-          >(
+          return BlocSelector<SheetFoldersBloc, SheetFoldersState,
+              List<SheetFolder>>(
             selector: (state) => state.folders,
             builder: (context, folders) => IgnorePointer(
               ignoring: !sheetState.isOverlayVisible,
@@ -145,8 +142,8 @@ class _SheetOverlayState extends State<_SheetOverlay> {
                     opacity: sheetState.isOverlayVisible ? 1.0 : 0.0,
                     child: GestureDetector(
                       onTap: () => context.read<SheetSelectorBloc>().add(
-                        const SheetSelectorEvent.toggleOverlay(),
-                      ),
+                            const SheetSelectorEvent.toggleOverlay(),
+                          ),
                       child: Container(
                         width: double.infinity,
                         height: double.infinity,
@@ -176,21 +173,22 @@ class _SheetOverlayState extends State<_SheetOverlay> {
                           .add(SheetSelectorEvent.selectSheet(sheet)),
                       onCreateSheet: (folderId) =>
                           DashboardBody.handleCreateSheet(
-                            context,
-                            sheetState.sheets,
-                            folderId: folderId,
-                          ),
+                        context,
+                        sheetState.sheets,
+                        folderId: folderId,
+                      ),
                       onCreateFolder: () =>
                           DashboardBody.handleCreateFolder(context),
-                      onToggleFolderExpanded: (folder) =>
-                          context.read<SheetFoldersBloc>().add(
+                      onToggleFolderExpanded: (folder) => context
+                          .read<SheetFoldersBloc>()
+                          .add(
                             SheetFoldersEvent.toggleFolderExpanded(folder.id),
                           ),
                       onFolderMenuTap: (folder) =>
                           DashboardBody.handleFolderMenuTap(context, folder),
                       onClose: () => context.read<SheetSelectorBloc>().add(
-                        const SheetSelectorEvent.toggleOverlay(),
-                      ),
+                            const SheetSelectorEvent.toggleOverlay(),
+                          ),
                     ),
                   ),
                 ],

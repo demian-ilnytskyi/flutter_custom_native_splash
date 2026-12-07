@@ -15,10 +15,10 @@ class ReceivedEventsBloc
     required IEventRepository eventsRepository,
     required IChatsRepository chatsRepository,
     required UserRepository userRepository,
-  }) : _eventsRepository = eventsRepository,
-       _chatsRepository = chatsRepository,
-       _userRepository = userRepository,
-       super(const ReceivedEventsState()) {
+  })  : _eventsRepository = eventsRepository,
+        _chatsRepository = chatsRepository,
+        _userRepository = userRepository,
+        super(const ReceivedEventsState()) {
     on<_LoadReceived>(_onLoadReceived);
     on<_UpdateEvent>(_onUpdateEvent);
     on<_DeleteEvent>(_onDeleteEvent);
@@ -84,9 +84,8 @@ class ReceivedEventsBloc
           state.copyWith(
             status: LoadingStatus.loaded,
             fromCache: false,
-            receivedEvents: offset <= 0
-                ? events
-                : [...state.receivedEvents, ...events],
+            receivedEvents:
+                offset <= 0 ? events : [...state.receivedEvents, ...events],
             hasMoreReceived:
                 events.length > 5 && events.length >= (initItemsLength ?? 1),
           ),
@@ -114,9 +113,8 @@ class ReceivedEventsBloc
   ) async {
     emit(
       state.copyWith(
-        receivedEvents: state.receivedEvents
-            .where((e) => e.id != event.eventId)
-            .toList(),
+        receivedEvents:
+            state.receivedEvents.where((e) => e.id != event.eventId).toList(),
       ),
     );
   }

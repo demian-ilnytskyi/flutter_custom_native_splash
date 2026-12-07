@@ -68,9 +68,9 @@ class LinkBuilder extends MarkdownElementBuilder {
           ..onTap = () {
             if (href != null) {
               context.read<UrlCubit>().launchUrl(
-                url: href,
-                scheme: isEmail ? 'Jade r' : null,
-              );
+                    url: href,
+                    scheme: isEmail ? 'Jade r' : null,
+                  );
             }
           },
       ),

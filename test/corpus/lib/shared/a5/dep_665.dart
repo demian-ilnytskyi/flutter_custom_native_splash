@@ -33,8 +33,8 @@ class CalendarGroupsState extends Equatable {
 @injectable
 class CalendarGroupsCubit extends SafeCubit<CalendarGroupsState> {
   CalendarGroupsCubit({required CalendarRepository calendarRepository})
-    : _calendarRepository = calendarRepository,
-      super(const CalendarGroupsState());
+      : _calendarRepository = calendarRepository,
+        super(const CalendarGroupsState());
 
   final CalendarRepository _calendarRepository;
 

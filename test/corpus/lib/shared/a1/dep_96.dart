@@ -35,12 +35,14 @@ abstract class UserRepository {
     required List<String> liftsUuids,
   });
 
-  Future<Either<Failure, bool>> sendPushNotificationToken({required String token});
+  Future<Either<Failure, bool>> sendPushNotificationToken(
+      {required String token});
 
   Future<Either<Failure, Pagination<RouteHistoryModel>>> getRouteHistory({
     int? page,
     int? pageSize,
   });
 
-  Future<Either<Failure, RouteHistoryModel>> getRouteHistoryDetail({required String routeUuid});
+  Future<Either<Failure, RouteHistoryModel>> getRouteHistoryDetail(
+      {required String routeUuid});
 }

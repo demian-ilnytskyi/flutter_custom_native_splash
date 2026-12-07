@@ -14,9 +14,8 @@ class HeroPanel extends StatelessWidget {
     return BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
       selector: (state) => state.appVersionEnum,
       builder: (context, appVersion) {
-        final padding = appVersion.isDesk
-            ? 64.0
-            : (appVersion.isTablet ? 32.0 : 16.0);
+        final padding =
+            appVersion.isDesk ? 64.0 : (appVersion.isTablet ? 32.0 : 16.0);
         return Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(

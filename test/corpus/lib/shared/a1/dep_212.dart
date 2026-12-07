@@ -5,7 +5,12 @@ import 'dep_9.dart';
 import 'dep_8.dart';
 
 class SettingsButton extends StatelessWidget {
-  const SettingsButton({super.key, required this.text, required this.onPressed, required this.iconName, this.color});
+  const SettingsButton(
+      {super.key,
+      required this.text,
+      required this.onPressed,
+      required this.iconName,
+      this.color});
 
   final String text;
   final void Function() onPressed;
@@ -26,7 +31,8 @@ class SettingsButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(12.r),
             ),
           ),
-          backgroundColor: WidgetStatePropertyAll(color ?? AppColors.surfaceGeneralWhite),
+          backgroundColor:
+              WidgetStatePropertyAll(color ?? AppColors.surfaceGeneralWhite),
         ),
         onPressed: onPressed,
         child: Row(
@@ -36,11 +42,13 @@ class SettingsButton extends StatelessWidget {
               'assets/svg/$iconName.svg',
               width: 24.w,
               height: 24.h,
-              colorFilter: const ColorFilter.mode(AppColors.stateDestructiveAccent, BlendMode.srcIn),
+              colorFilter: const ColorFilter.mode(
+                  AppColors.stateDestructiveAccent, BlendMode.srcIn),
             ),
             Text(
               text,
-              style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.stateDestructiveAccent),
+              style: AppTextStyles.bodyMMedium
+                  .copyWith(color: AppColors.stateDestructiveAccent),
             ),
           ],
         ),

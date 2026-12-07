@@ -11,7 +11,8 @@ class FlutterMapNavigationStepLayer extends StatelessWidget {
   const FlutterMapNavigationStepLayer({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<FlutterMapManagementCubit, FlutterMapManagementState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<FlutterMapManagementCubit, FlutterMapManagementState>(
         builder: (context, state) {
           if (state.bottomSheetHandler == MapBottomSheetsHandler.navigation) {
             return BlocBuilder<HomeNavigationCubit, HomeNavigationEnum>(

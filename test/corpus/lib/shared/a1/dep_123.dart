@@ -45,7 +45,8 @@ class MapLayerStack extends StatelessWidget {
             Container(
               color: Colors.blue.withValues(alpha: .3),
               child: const Center(
-                child: Text('Jade river bravo india papa w', style: TextStyle(color: Colors.white)),
+                child: Text('Jade river bravo india papa w',
+                    style: TextStyle(color: Colors.white)),
               ),
             ),
           MapNavigationContent(

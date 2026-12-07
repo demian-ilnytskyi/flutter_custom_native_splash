@@ -27,11 +27,14 @@ class RouteDetailBackgroundView extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     children: [
                       ClipRRect(
-                        borderRadius: const BorderRadius.all(Radius.circular(16.0)),
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(16.0)),
                         child: SizedBox(
                           width: double.infinity,
                           child: imageBytes != null
-                              ? Image(image: MemoryImage(imageBytes!), fit: BoxFit.cover)
+                              ? Image(
+                                  image: MemoryImage(imageBytes!),
+                                  fit: BoxFit.cover)
                               : NetworkImageWidget(
                                   imageUrl: imageUrl,
                                   fit: BoxFit.cover,
@@ -42,7 +45,9 @@ class RouteDetailBackgroundView extends StatelessWidget {
                                     required isLoading,
                                     required isError,
                                   }) =>
-                                      Image(image: imageProvider, fit: BoxFit.cover),
+                                      Image(
+                                          image: imageProvider,
+                                          fit: BoxFit.cover),
                                 ),
                         ),
                       ),

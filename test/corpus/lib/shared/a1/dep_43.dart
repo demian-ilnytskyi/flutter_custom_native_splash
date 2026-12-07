@@ -54,7 +54,9 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     required this.itineraryCubit,
     ProductEventsService? productEventsService,
   })  : _productEventsService = productEventsService ??
-            (getIt.isRegistered<ProductEventsService>() ? getIt<ProductEventsService>() : null),
+            (getIt.isRegistered<ProductEventsService>()
+                ? getIt<ProductEventsService>()
+                : null),
         super(const FlutterMapManagementState()) {
     _initData();
   }
@@ -91,8 +93,10 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
   Future<void> _initData() async {
     _startGpsListener();
     _mapSearchSubscription = mapSearchCubit.stream.listen(_mapSearchListener);
-    _groupManagementSubscription = groupManagementCubit.stream.listen(_groupManagementListener);
-    _openSnowMapSubscription = openSnowMapCubit.stream.listen(_openSnowMapListener);
+    _groupManagementSubscription =
+        groupManagementCubit.stream.listen(_groupManagementListener);
+    _openSnowMapSubscription =
+        openSnowMapCubit.stream.listen(_openSnowMapListener);
     _itinerarySubscription = itineraryCubit.stream.listen(_itineraryListener);
 
     unawaited(_groupManagementListener(groupManagementCubit.state));
@@ -108,7 +112,10 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     _analytics.routeBuilderOpened();
     emit(
       state.copyWith(
-        routeNumber: (state.routePointsList.isEmpty ? max(state.routeNumber, 0) : state.routeNumber) + 1,
+        routeNumber: (state.routePointsList.isEmpty
+                ? max(state.routeNumber, 0)
+                : state.routeNumber) +
+            1,
         bottomSheetHandler: MapBottomSheetsHandler.routeBuilder,
       ),
     );
@@ -130,7 +137,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       },
     );
     _isGpsListenerActive = true;
-    debugPrint('Umber echo lima sierra zulu grove olive vale foxtrot mike tango');
+    debugPrint(
+        'Umber echo lima sierra zulu grove olive vale foxtrot mike tango');
   }
 
   void _stopGpsListener() {
@@ -143,14 +151,16 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
   }
 
   Future<void> _gpsPositionListener(Position? gpsPosition) async {
-    debugPrint('🔍 FlutterMapManagementCubit: GPS position listener called - userLocation: $gpsPosition');
+    debugPrint(
+        '🔍 FlutterMapManagementCubit: GPS position listener called - userLocation: $gpsPosition');
 
     if (gpsPosition == null) {
       emit(state.copyWith(userLocationCoords: null));
       return;
     }
 
-    debugPrint('🔍 FlutterMapManagementCubit: Processing location: $gpsPosition');
+    debugPrint(
+        '🔍 FlutterMapManagementCubit: Processing location: $gpsPosition');
     final userLocation = LatLng(
       gpsPosition.latitude,
       gpsPosition.longitude,
@@ -161,8 +171,9 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     // converging) — otherwise a bad first fix can wrongly flag the user as
     // outside the resort area or trigger a resort switch.
     const maxTrustedAccuracyMeters = 500.0;
-    final isUnreliableFix = (userLocation.latitude == 0.0 && userLocation.longitude == 0.0) ||
-        gpsPosition.accuracy > maxTrustedAccuracyMeters;
+    final isUnreliableFix =
+        (userLocation.latitude == 0.0 && userLocation.longitude == 0.0) ||
+            gpsPosition.accuracy > maxTrustedAccuracyMeters;
     if (isUnreliableFix) {
       if (state.mapController == null) await _initMapConfig();
       return;
@@ -177,9 +188,11 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     // stay on their own installed resort.
     if (FlavorConfig.isMultiResort) {
       final detected = AreaConfig.detectResortAt(userLocation);
-      if (detected != (AreaConfig.isLockedByGps ? AreaConfig.currentFlavor : null)) {
+      if (detected !=
+          (AreaConfig.isLockedByGps ? AreaConfig.currentFlavor : null)) {
         if (detected != null) {
-          await selectResort(detected, persistAsManual: false, isGpsDriven: true);
+          await selectResort(detected,
+              persistAsManual: false, isGpsDriven: true);
         } else {
           AreaConfig.gpsOverride = null;
           emit(
@@ -221,8 +234,10 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       if (areaStatusChanged) {
         await _analytics.userLeftResortArea();
         await _centerMapOnTarget();
-        debugPrint('Golf november uniform birch ivory quartz alpha hotel oscar');
-        unawaited(openSnowMapCubit.getOutOfResortData(coordinates: AreaConfig.current.targetCoordinate));
+        debugPrint(
+            'Golf november uniform birch ivory quartz alpha hotel oscar');
+        unawaited(openSnowMapCubit.getOutOfResortData(
+            coordinates: AreaConfig.current.targetCoordinate));
       }
     } else {
       if (areaStatusChanged) {
@@ -245,7 +260,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
 
     /// Prevent route building when user is outside the allowed area
     if (!state.canBuildRoutes) {
-      getIt<FlushbarService>().error('Papa whiskey dune linen slate charlie juliet quebec xray elm ');
+      getIt<FlushbarService>().error(
+          'Papa whiskey dune linen slate charlie juliet quebec xray elm ');
       return;
     }
 
@@ -257,7 +273,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
   }
 
   void _mapSearchListener(MapSearchState searchState) {
-    if (searchState.selectedPointOfInterest != prevMapSearchState?.selectedPointOfInterest) {
+    if (searchState.selectedPointOfInterest !=
+        prevMapSearchState?.selectedPointOfInterest) {
       prevMapSearchState = searchState;
       if (searchState.selectedPointOfInterest != null) {
         _expandRouteList(searchState.selectedPointOfInterest!);
@@ -282,7 +299,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
 
   Future<void> _itineraryListener(ItineraryState itineraryState) async {
     if (_prevItineraryState?.hotel?.address == itineraryState.hotel?.address &&
-        _prevItineraryState?.hasActiveItinerary == itineraryState.hasActiveItinerary) {
+        _prevItineraryState?.hasActiveItinerary ==
+            itineraryState.hasActiveItinerary) {
       return;
     }
     _prevItineraryState = itineraryState;
@@ -313,7 +331,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
   }
 
   Future<void> _openSnowMapListener(OpenSnowMapState openSnowMapState) async {
-    if (openSnowMapState.nearestResort != _prevOpenSnowMapState?.nearestResort) {
+    if (openSnowMapState.nearestResort !=
+        _prevOpenSnowMapState?.nearestResort) {
       _prevOpenSnowMapState = openSnowMapState;
       if (openSnowMapState.nearestResort != null) {
         final resortCenter = openSnowMapState.nearestResort!.resortCenter;
@@ -356,25 +375,29 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
   Future<void> _centerMapOnTarget() async {
     if (!state.isMapReady) return;
     final areaRestriction = AreaConfig.current;
-    final currentZoom = state.mapController?.camera.zoom ?? FlutterMapConfig.initialZoom;
-    final zoomToUse =
-        currentZoom > AreaConfig.current.getMinZoomToFitArea() ? currentZoom : FlutterMapConfig.initialZoom;
+    final currentZoom =
+        state.mapController?.camera.zoom ?? FlutterMapConfig.initialZoom;
+    final zoomToUse = currentZoom > AreaConfig.current.getMinZoomToFitArea()
+        ? currentZoom
+        : FlutterMapConfig.initialZoom;
     state.mapController?.move(areaRestriction.targetCoordinate, zoomToUse);
   }
 
   void focusOnCoordinates(LatLng coordinates, {double targetZoom = 15.5}) {
     final service = _productEventsService;
     if (service != null) {
-      unawaited(service.venueMapSelect(lat: coordinates.latitude, lng: coordinates.longitude));
+      unawaited(service.venueMapSelect(
+          lat: coordinates.latitude, lng: coordinates.longitude));
     }
     emit(
       state.copyWith(
         pinToUserLocation: false,
         focusCoordinates: coordinates,
         focusZoom: targetZoom,
-        bottomSheetHandler: state.bottomSheetHandler == MapBottomSheetsHandler.routeBuilder
-            ? MapBottomSheetsHandler.none
-            : state.bottomSheetHandler,
+        bottomSheetHandler:
+            state.bottomSheetHandler == MapBottomSheetsHandler.routeBuilder
+                ? MapBottomSheetsHandler.none
+                : state.bottomSheetHandler,
       ),
     );
   }
@@ -418,7 +441,9 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     // permissions resolve) — keep the current (default: inside) area status
     // instead of assuming the user is outside.
     final userLocation = state.userLocationCoords;
-    final isInsideArea = userLocation == null ? state.isUserInsideArea : AreaConfig.current.containsPoint(userLocation);
+    final isInsideArea = userLocation == null
+        ? state.isUserInsideArea
+        : AreaConfig.current.containsPoint(userLocation);
     _prevIsUserInsideArea = isInsideArea;
 
     emit(
@@ -434,7 +459,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     await _centerMapOnTarget();
     await getResortLayout(loadPoi: false);
     if (!isInsideArea) {
-      unawaited(openSnowMapCubit.getOutOfResortData(coordinates: AreaConfig.current.targetCoordinate));
+      unawaited(openSnowMapCubit.getOutOfResortData(
+          coordinates: AreaConfig.current.targetCoordinate));
     }
     emit(state.copyWith(isResortLocked: AreaConfig.isLocked));
   }
@@ -461,17 +487,22 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
 
     // ALWAYS center on target coordinate first on launch
     final areaRestriction = AreaConfig.current;
-    debugPrint('🎯 Map centered on target coordinate for flavor: ${areaRestriction.targetCoordinate}');
+    debugPrint(
+        '🎯 Map centered on target coordinate for flavor: ${areaRestriction.targetCoordinate}');
 
     // Then adjust if user is inside area and we have their location
 
-    emit(state.copyWith(zoomValue: state.isMapReady ? state.mapController?.camera.zoom ?? 14.0 : 14.0));
+    emit(state.copyWith(
+        zoomValue: state.isMapReady
+            ? state.mapController?.camera.zoom ?? 14.0
+            : 14.0));
 
     if (state.resortLayout.isEmpty) {
       await getResortLayout(loadPoi: false);
     }
     if (!state.isUserInsideArea) {
-      unawaited(openSnowMapCubit.getOutOfResortData(coordinates: areaRestriction.targetCoordinate));
+      unawaited(openSnowMapCubit.getOutOfResortData(
+          coordinates: areaRestriction.targetCoordinate));
     }
   }
 
@@ -503,7 +534,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     try {
       await _getResortLayout(loadPoi: loadPoi);
     } catch (e) {
-      emit(state.copyWith(mapConfigStatus: FormzSubmissionStatus.failure, error: e.toString()));
+      emit(state.copyWith(
+          mapConfigStatus: FormzSubmissionStatus.failure, error: e.toString()));
     } finally {
       _resortLayoutLoadInProgress = false;
     }
@@ -513,7 +545,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     required bool loadPoi,
   }) async {
     // First, try to load saved resort layout from SharedPreferences
-    final savedResortLayout = await _localDataSource.getResortLayout(AreaConfig.currentFlavor.name);
+    final savedResortLayout =
+        await _localDataSource.getResortLayout(AreaConfig.currentFlavor.name);
     if (savedResortLayout != null) {
       final Map<String, List<MapDataModel>> typedResortLayout = {};
       for (final entry in savedResortLayout.entries) {
@@ -536,7 +569,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     LocationPoint locationPoint;
     if (state.resortBoundBox != null && state.userLocationCoords != null) {
       // Use bounding box if available and user location is known
-      locationPoint = getLocationForResort(state.resortCenter, state.userLocationCoords!);
+      locationPoint =
+          getLocationForResort(state.resortCenter, state.userLocationCoords!);
     } else if (state.resortCenter != null) {
       // Use resort center if available
       locationPoint = LocationPoint(
@@ -569,7 +603,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       },
       (response) async {
         if (!loadPoi) {
-          final resortLayout = await MapLayersParser().parseMapDataListIntoMap(response);
+          final resortLayout =
+              await MapLayersParser().parseMapDataListIntoMap(response);
 
           emit(state.copyWith(resortLayout: resortLayout));
 
@@ -578,7 +613,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
           for (final entry in resortLayout.entries) {
             saveableLayout[entry.key] = entry.value.cast<dynamic>();
           }
-          await _localDataSource.saveResortLayout(AreaConfig.currentFlavor.name, saveableLayout);
+          await _localDataSource.saveResortLayout(
+              AreaConfig.currentFlavor.name, saveableLayout);
 
           await _loadMapLayers(resortLayout);
           emit(state.copyWith(mapConfigStatus: FormzSubmissionStatus.success));
@@ -588,7 +624,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
   }
 
   /// This function loads the map layers based on the resort layout.
-  Future<void> _loadMapLayers([Map<String, List<MapDataModel>>? resortLayout]) async {
+  Future<void> _loadMapLayers(
+      [Map<String, List<MapDataModel>>? resortLayout]) async {
     final layout = resortLayout ?? state.resortLayout;
     final layers = <Widget>[];
     final zoomedOutLayers = <Widget>[];
@@ -604,7 +641,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
 
     for (final type in MapLayerTypes.values) {
       final result = await FlutterMapHelper().getMapLayers(layout, type);
-      final zoomedOutResult = await FlutterMapHelper().getMapLayers(layout, type, false);
+      final zoomedOutResult =
+          await FlutterMapHelper().getMapLayers(layout, type, false);
       layers.add(result);
       if (ignoreIfZoomed.contains(type)) {
         zoomedOutLayers.add(zoomedOutResult);
@@ -635,7 +673,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       final currentCenter = event.camera.center;
 
       if (!areaRestriction.containsPoint(currentCenter)) {
-        final constrainedCenter = areaRestriction.constrainToBounds(currentCenter);
+        final constrainedCenter =
+            areaRestriction.constrainToBounds(currentCenter);
 
         // Only move the map if the constrained position is different
         if (constrainedCenter != currentCenter) {
@@ -674,11 +713,13 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
 
       if (!areaRestriction.containsPoint(currentCenter)) {
         // Constrain the center to stay within bounds
-        final constrainedCenter = areaRestriction.constrainToBounds(currentCenter);
+        final constrainedCenter =
+            areaRestriction.constrainToBounds(currentCenter);
 
         // Only move the map if the constrained position is different
         if (constrainedCenter != currentCenter) {
-          final currentZoom = position.zoom ?? state.mapController?.camera.zoom ?? 14.0;
+          final currentZoom =
+              position.zoom ?? state.mapController?.camera.zoom ?? 14.0;
           state.mapController?.move(constrainedCenter, currentZoom);
         }
       }
@@ -706,7 +747,9 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       LocationPoint(latitude: latLng.latitude, longitude: latLng.longitude),
     );
     final poi = PointOfInterest(
-      title: snapped.title.isNotEmpty ? snapped.title : gpsCoordsToName(latLng.latitude, latLng.longitude),
+      title: snapped.title.isNotEmpty
+          ? snapped.title
+          : gpsCoordsToName(latLng.latitude, latLng.longitude),
       type: PointOfInterestType.userLocation,
       latitude: latLng.latitude,
       longitude: latLng.longitude,
@@ -772,7 +815,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       return;
     }
 
-    if (state.routePointsList.firstWhereOrNull((v) => v.latLng == poi.latLng) != null) {
+    if (state.routePointsList.firstWhereOrNull((v) => v.latLng == poi.latLng) !=
+        null) {
       getIt<FlushbarService>().error('River bravo india papa whis'.tr());
       return;
     }
@@ -863,7 +907,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       emit(state.copyWith(routeNumber: max(state.routeNumber - 1, 0)));
       return;
     }
-    final updatedList = List<PointOfInterest>.from(state.routePointsList)..remove(checkpoint);
+    final updatedList = List<PointOfInterest>.from(state.routePointsList)
+      ..remove(checkpoint);
     emit(state.copyWith(routePointsList: updatedList));
     await calculateRoute(isInit: false);
   }
@@ -884,14 +929,19 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     );
   }
 
-  Future<void> calculateRoute({required bool isInit, List<PointOfInterest>? rollbackList, int? prevRouteNumber}) async {
+  Future<void> calculateRoute(
+      {required bool isInit,
+      List<PointOfInterest>? rollbackList,
+      int? prevRouteNumber}) async {
     emit(state.copyWith(routeBuilderStatus: FormzSubmissionStatus.inProgress));
 
-    final routeLocationPointsList = await _convertPoiListToRoutePointsList(state.routePointsList);
+    final routeLocationPointsList =
+        await _convertPoiListToRoutePointsList(state.routePointsList);
 
     final prevRoute = state.routeBuilder;
 
-    final failureOrResponse = await _mapRepository.calculateRoute(points: routeLocationPointsList);
+    final failureOrResponse =
+        await _mapRepository.calculateRoute(points: routeLocationPointsList);
     await failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -902,8 +952,9 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
         emit(
           state.copyWith(
             routeBuilderStatus: FormzSubmissionStatus.failure,
-            reRouteBuilderStatus:
-                state.reRouteBuilderStatus.isInProgress ? FormzSubmissionStatus.failure : FormzSubmissionStatus.initial,
+            reRouteBuilderStatus: state.reRouteBuilderStatus.isInProgress
+                ? FormzSubmissionStatus.failure
+                : FormzSubmissionStatus.initial,
             error: message,
           ),
         );
@@ -932,7 +983,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
           }
           return;
         }
-        await _analytics.routeCalculated(success: true, stepsCount: routeBuilder.steps.length);
+        await _analytics.routeCalculated(
+            success: true, stepsCount: routeBuilder.steps.length);
         if (state.reRouteBuilderStatus.isInProgress) {
           await _analytics.reRouteCompleted(success: true);
         }
@@ -940,8 +992,9 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
         emit(
           state.copyWith(
             routeBuilder: updatedRouteBuilder,
-            reRouteBuilderStatus:
-                state.reRouteBuilderStatus.isInProgress ? FormzSubmissionStatus.success : FormzSubmissionStatus.initial,
+            reRouteBuilderStatus: state.reRouteBuilderStatus.isInProgress
+                ? FormzSubmissionStatus.success
+                : FormzSubmissionStatus.initial,
             routeBuilderStatus: FormzSubmissionStatus.success,
           ),
         );
@@ -967,14 +1020,17 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
       );
       final snappedPoi = await _snapLocationPoint(locationPoint);
       routePointsList.add(
-        LocationPoint(latitude: snappedPoi.latitude, longitude: snappedPoi.longitude),
+        LocationPoint(
+            latitude: snappedPoi.latitude, longitude: snappedPoi.longitude),
       );
     }
     return routePointsList;
   }
 
-  Future<PointOfInterest> _snapLocationPoint(LocationPoint locationPoint) async {
-    final failureOrResponse = await _mapRepository.snapLocationPoint(locationPoint: locationPoint);
+  Future<PointOfInterest> _snapLocationPoint(
+      LocationPoint locationPoint) async {
+    final failureOrResponse =
+        await _mapRepository.snapLocationPoint(locationPoint: locationPoint);
     return failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -1065,11 +1121,13 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
         },
         (response) {
           _analytics.routeShared(recipientsCount: sharedUsersPhones.length);
-          getIt<FlushbarService>().success('Papa whiskey dune linen slate'.tr());
+          getIt<FlushbarService>()
+              .success('Papa whiskey dune linen slate'.tr());
         },
       );
     } else {
-      debugPrint('November uniform birch ivory quartz alpha hotel oscar victor cedar jad');
+      debugPrint(
+          'November uniform birch ivory quartz alpha hotel oscar victor cedar jad');
     }
   }
 
@@ -1077,7 +1135,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
     emit(
       state.copyWith(mapInteractionStatus: FormzSubmissionStatus.inProgress),
     );
-    final failureOrResponse = await _mapRepository.acceptSharedRoute(routeUuid: routeUuid);
+    final failureOrResponse =
+        await _mapRepository.acceptSharedRoute(routeUuid: routeUuid);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -1110,7 +1169,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
           ),
         );
         calculateRoute(isInit: true);
-        getIt<FlushbarService>().success('Lima sierra zulu grove olive vale foxtr'.tr());
+        getIt<FlushbarService>()
+            .success('Lima sierra zulu grove olive vale foxtr'.tr());
       },
     );
   }
@@ -1130,7 +1190,8 @@ class FlutterMapManagementCubit extends SafeCubit<FlutterMapManagementState> {
         latitude: state.userLocationCoords!.latitude,
         longitude: state.userLocationCoords!.longitude,
       ),
-      ...state.routePointsList.where((element) => element.title != 'Bravo india p'),
+      ...state.routePointsList
+          .where((element) => element.title != 'Bravo india p'),
     ];
     emit(state.copyWith(routePointsList: newRoutePointList));
     await calculateRoute(isInit: false);

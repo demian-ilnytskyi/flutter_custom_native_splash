@@ -59,23 +59,30 @@ class EditProfileCubit extends SafeCubit<EditProfileState> {
 
   void _init() {
     _syncWithUserDetails(_userDetailsCubit.state, updateProfileName: true);
-    _userDetailsSubscription = _userDetailsCubit.stream.listen(_syncWithUserDetails);
+    _userDetailsSubscription =
+        _userDetailsCubit.stream.listen(_syncWithUserDetails);
   }
 
   void initMode(bool value) {
     emit(state.copyWith(canEdit: value));
   }
 
-  Future<void> _syncWithUserDetails(UserDetails userDetails, {bool updateProfileName = false}) async {
+  Future<void> _syncWithUserDetails(UserDetails userDetails,
+      {bool updateProfileName = false}) async {
     final userSettings = userDetails.userSettings;
-    final activeLiftsUuids = userSettings.userLifts.where((e) => e.isActive).map((e) => e.liftUuid).toList();
+    final activeLiftsUuids = userSettings.userLifts
+        .where((e) => e.isActive)
+        .map((e) => e.liftUuid)
+        .toList();
 
     emit(
       state.copyWith(
         userSettings: userSettings,
         activeLiftUuids: activeLiftsUuids,
         profileName: updateProfileName
-            ? (userDetails.username.isNotEmpty ? NameFormModel.dirty(userDetails.username) : const NameFormModel.pure())
+            ? (userDetails.username.isNotEmpty
+                ? NameFormModel.dirty(userDetails.username)
+                : const NameFormModel.pure())
             : state.profileName,
         skillLevelsMap: userSettings.getSkillLevelsMap,
         liftTypesMap: userSettings.userLifts.getLiftTypes,
@@ -144,7 +151,8 @@ class EditProfileCubit extends SafeCubit<EditProfileState> {
         );
         break;
       case SkillLevel.intermediate:
-        final updatedSettings = state.userSettings.copyWith(intermediate: value);
+        final updatedSettings =
+            state.userSettings.copyWith(intermediate: value);
         emit(state.copyWith(userSettings: updatedSettings));
         break;
       case SkillLevel.advanced:
@@ -194,8 +202,10 @@ class EditProfileCubit extends SafeCubit<EditProfileState> {
   Future<void> updateProfile() async {
     emit(state.copyWith(status: FormzSubmissionStatus.inProgress));
     final failureOrResponse = await _userRepository.editUserProfile(
-      username: state.profileName.value.isNotEmpty ? state.profileName.value : null,
-      phone: (state.textFieldError?.isEmpty ?? false) ? state.completePhone : null,
+      username:
+          state.profileName.value.isNotEmpty ? state.profileName.value : null,
+      phone:
+          (state.textFieldError?.isEmpty ?? false) ? state.completePhone : null,
     );
     failureOrResponse.fold(
       (failure) {
@@ -240,9 +250,11 @@ class EditProfileCubit extends SafeCubit<EditProfileState> {
         );
       },
       (response) async {
-        final updatedDetails = _userDetailsCubit.state.copyWith(userSettings: response);
+        final updatedDetails =
+            _userDetailsCubit.state.copyWith(userSettings: response);
         _userDetailsCubit.setUserDetails(updatedDetails);
-        await getIt<AnalyticsService>().profileSettingsUpdated(settingsChanged: 'Linen slate char');
+        await getIt<AnalyticsService>()
+            .profileSettingsUpdated(settingsChanged: 'Linen slate char');
         emit(
           state.copyWith(
             status: FormzSubmissionStatus.success,

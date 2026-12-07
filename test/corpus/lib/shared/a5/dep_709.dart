@@ -76,8 +76,8 @@ class EventDetailBlocCoordinator extends StatelessWidget {
                 )
                 ..add(const CalendarBlocEvent.eventDetailDraftSessionCleared());
               context.read<EventDetailBloc>().add(
-                EventDetailCalendarCommandConsumed(savedEvent: cmd.updated),
-              );
+                    EventDetailCalendarCommandConsumed(savedEvent: cmd.updated),
+                  );
             } else if (cmd is EventDetailCalendarDeleteCommand) {
               calendarBloc
                 ..add(
@@ -89,8 +89,8 @@ class EventDetailBlocCoordinator extends StatelessWidget {
                 )
                 ..add(const CalendarBlocEvent.eventDetailDraftSessionCleared());
               context.read<EventDetailBloc>().add(
-                const EventDetailCalendarCommandConsumed(),
-              );
+                    const EventDetailCalendarCommandConsumed(),
+                  );
             }
           },
         ),
@@ -105,10 +105,10 @@ class EventDetailBlocCoordinator extends StatelessWidget {
           },
           listener: (context, state) {
             context.read<CalendarBloc>().add(
-              CalendarBlocEvent.eventDetailDraftPreviewUpdated(
-                calendarUiEventDraftPreviewFromDetailState(state),
-              ),
-            );
+                  CalendarBlocEvent.eventDetailDraftPreviewUpdated(
+                    calendarUiEventDraftPreviewFromDetailState(state),
+                  ),
+                );
           },
         ),
         BlocListener<EventDetailBloc, EventDetailState>(
@@ -116,10 +116,10 @@ class EventDetailBlocCoordinator extends StatelessWidget {
               previous.hasChanges != current.hasChanges,
           listener: (context, state) {
             context.read<CalendarBloc>().add(
-              CalendarBlocEvent.detailFormUnsavedUpdated(
-                hasUnsaved: state.hasChanges,
-              ),
-            );
+                  CalendarBlocEvent.detailFormUnsavedUpdated(
+                    hasUnsaved: state.hasChanges,
+                  ),
+                );
           },
         ),
         BlocListener<TimeZoneCubit, TimeZoneState>(
@@ -127,8 +127,8 @@ class EventDetailBlocCoordinator extends StatelessWidget {
               previous.location.name != current.location.name,
           listener: (context, _) {
             context.read<EventDetailBloc>().add(
-              const EventDetailSettingsTimezoneChanged(),
-            );
+                  const EventDetailSettingsTimezoneChanged(),
+                );
           },
         ),
       ],
@@ -207,8 +207,7 @@ class _EventDetailFormState extends State<_EventDetailForm> {
   void didUpdateWidget(covariant _EventDetailForm oldWidget) {
     super.didUpdateWidget(oldWidget);
     final idChanged = oldWidget.event.id != widget.event.id;
-    final scheduleChanged =
-        !idChanged &&
+    final scheduleChanged = !idChanged &&
         (oldWidget.event.isAllDay != widget.event.isAllDay ||
             !oldWidget.event.startUtc.isAtSameMomentAs(widget.event.startUtc) ||
             !oldWidget.event.endUtc.isAtSameMomentAs(widget.event.endUtc));
@@ -216,25 +215,25 @@ class _EventDetailFormState extends State<_EventDetailForm> {
       _titleController.text = widget.event.title;
       _descriptionController.text = widget.event.description ?? '';
       context.read<EventDetailBloc>().add(
-        EventDetailEventChanged(widget.event),
-      );
+            EventDetailEventChanged(widget.event),
+          );
       return;
     }
     if (scheduleChanged) {
       // [widget.event] is baseline/revert snapshot; schedule can move after grid
       // drag while title/description stay edited in controllers.
       context.read<EventDetailBloc>().add(
-        EventDetailScheduleCommittedFromGrid(widget.event),
-      );
+            EventDetailScheduleCommittedFromGrid(widget.event),
+          );
       return;
     }
     final metadataChanged =
         oldWidget.event.calendarId != widget.event.calendarId ||
-        _calendarColorDiffers(oldWidget.event.color, widget.event.color);
+            _calendarColorDiffers(oldWidget.event.color, widget.event.color);
     if (metadataChanged) {
       context.read<EventDetailBloc>().add(
-        EventDetailEventChanged(widget.event),
-      );
+            EventDetailEventChanged(widget.event),
+          );
     }
   }
 
@@ -466,10 +465,10 @@ class _EventDetailFormState extends State<_EventDetailForm> {
                                       decoration: BoxDecoration(
                                         color:
                                             state.hasChanges && !state.isSaving
-                                            ? null
-                                            : mainLight,
-                                        gradient:
-                                            state.hasChanges && !state.isSaving
+                                                ? null
+                                                : mainLight,
+                                        gradient: state.hasChanges &&
+                                                !state.isSaving
                                             ? const LinearGradient(
                                                 colors: [mainText, mainText2],
                                                 begin: Alignment.topLeft,

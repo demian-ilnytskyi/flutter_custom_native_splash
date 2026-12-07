@@ -7,13 +7,13 @@ part 'empty_stub.dart';
 class LocationPermissionsCubit extends SafeCubit<LocationPermissionsState> {
   LocationPermissionsCubit({
     required IPermissionRepository permissionRepository,
-  }) : _permissionRepository = permissionRepository,
-       super(
-         const LocationPermissionsState(
-           status: LocationPermissions.unknown,
-           isLoading: false,
-         ),
-       );
+  })  : _permissionRepository = permissionRepository,
+        super(
+          const LocationPermissionsState(
+            status: LocationPermissions.unknown,
+            isLoading: false,
+          ),
+        );
   final IPermissionRepository _permissionRepository;
 
   Future<void> requestLocationPermission() async {
@@ -21,8 +21,7 @@ class LocationPermissionsCubit extends SafeCubit<LocationPermissionsState> {
       LocationPermissionsState(
         status: LocationPermissions.unknown,
         isLoading: true,
-        initialStatus:
-            state.initialStatus ??
+        initialStatus: state.initialStatus ??
             _permissionRepository.currectLocationPermission,
       ),
     );

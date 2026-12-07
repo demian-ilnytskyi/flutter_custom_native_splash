@@ -17,7 +17,8 @@ class PointOfInterest extends LocationPoint {
     required super.longitude,
   });
 
-  factory PointOfInterest.fromJson(Map<String, dynamic> json) => _$PointOfInterestFromJson(json);
+  factory PointOfInterest.fromJson(Map<String, dynamic> json) =>
+      _$PointOfInterestFromJson(json);
 
   final String title;
   final String description;
@@ -32,5 +33,6 @@ class PointOfInterest extends LocationPoint {
   Map<String, dynamic> toJson() => _$PointOfInterestToJson(this);
 
   @override
-  String toString() => 'PointOfInterest{title: $title, type: $type, latitude: $latitude, longitude: $longitude}';
+  String toString() =>
+      'PointOfInterest{title: $title, type: $type, latitude: $latitude, longitude: $longitude}';
 }

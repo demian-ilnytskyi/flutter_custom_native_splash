@@ -19,16 +19,22 @@ class MapPillTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.topCenter,
-        child: BlocBuilder<NotificationAdminAppsCubit, NotificationAdminAppsState>(
-          buildWhen: (previous, current) => previous.hasAdminAccess != current.hasAdminAccess,
-          builder: (context, adminState) => BlocBuilder<IndustryPageCubit, IndustryPageState>(
+        child:
+            BlocBuilder<NotificationAdminAppsCubit, NotificationAdminAppsState>(
+          buildWhen: (previous, current) =>
+              previous.hasAdminAccess != current.hasAdminAccess,
+          builder: (context, adminState) =>
+              BlocBuilder<IndustryPageCubit, IndustryPageState>(
             builder: (context, industryState) => PillTabBar(
               controller: controller,
               onTap: (index) {
                 if (index < visibleTabs.length) {
                   final tab = visibleTabs[index];
-                  if (tab == HomeNavigationEnum.industry || tab == HomeNavigationEnum.resort) {
-                    context.read<IndustryPageCubit>().fetchAll(isBackground: true);
+                  if (tab == HomeNavigationEnum.industry ||
+                      tab == HomeNavigationEnum.resort) {
+                    context
+                        .read<IndustryPageCubit>()
+                        .fetchAll(isBackground: true);
                   }
                 }
               },

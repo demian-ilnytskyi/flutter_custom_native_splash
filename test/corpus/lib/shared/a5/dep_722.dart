@@ -69,22 +69,21 @@ class WeekAllDayRow extends StatelessWidget {
           );
           final weekEnd = weekStart.add(const Duration(days: 7));
 
-          final multiDayAllDayEvents = events
-              .where((e) {
-                if (!e.isMultiDayAllDaySpanInZone(location)) {
-                  return false;
-                }
-                return allDayMultiDayBarCalendarOverlapsWeek(
-                  e,
-                  weekStart,
-                  weekEnd,
-                  location,
-                );
-              })
-              .toList(growable: false);
+          final multiDayAllDayEvents = events.where((e) {
+            if (!e.isMultiDayAllDaySpanInZone(location)) {
+              return false;
+            }
+            return allDayMultiDayBarCalendarOverlapsWeek(
+              e,
+              weekStart,
+              weekEnd,
+              location,
+            );
+          }).toList(growable: false);
 
           final singleDayAllDayEvents = events
-              .where((e) => e.isAllDay && !e.isMultiDayAllDaySpanInZone(location))
+              .where(
+                  (e) => e.isAllDay && !e.isMultiDayAllDaySpanInZone(location))
               .toList(growable: false);
 
           final laidOutBars = layoutMultiDayBarsForWeek(
@@ -120,9 +119,8 @@ class WeekAllDayRow extends StatelessWidget {
             final ad = allDayEventsForDay(d, singleDayAllDayEvents, location);
             final total = ad.length + barsByDay[i];
             final stickerCap = hasStickers0(d) ? 1 : 2;
-            final dayCap = ((tc > 0 || hasPencil) && total >= 3)
-                ? 1
-                : stickerCap;
+            final dayCap =
+                ((tc > 0 || hasPencil) && total >= 3) ? 1 : stickerCap;
             weekBarLaneExclusiveMax = math.min(weekBarLaneExclusiveMax, dayCap);
           }
 
@@ -196,8 +194,7 @@ class WeekAllDayRow extends StatelessWidget {
               final visibleEventList =
                   allDayEvents.take(maxEventChips).toList(growable: false);
               final hiddenChips = allDayEvents.length - visibleEventList.length;
-              final extraCount =
-                  hiddenBars + math.max(0, hiddenChips);
+              final extraCount = hiddenBars + math.max(0, hiddenChips);
 
               final totalAllDayItemsBeforePreview =
                   allDayEvents.length + barsByDay[colIdx];
@@ -205,8 +202,7 @@ class WeekAllDayRow extends StatelessWidget {
               final blockedByTaskLayout =
                   hasTaskOrPencil && totalAllDayItemsBeforePreview >= 2;
               final canCreateFromCell =
-                  !blockedByTaskLayout &&
-                  totalAllDayItemsBeforePreview < 3;
+                  !blockedByTaskLayout && totalAllDayItemsBeforePreview < 3;
 
               final showCreatePreview = dayInInclusiveLocalDateRange(
                 day,
@@ -214,9 +210,8 @@ class WeekAllDayRow extends StatelessWidget {
                 createPreviewRangeEnd,
               );
 
-              var rows = topLanes +
-                  visibleEventList.length +
-                  (extraCount > 0 ? 1 : 0);
+              var rows =
+                  topLanes + visibleEventList.length + (extraCount > 0 ? 1 : 0);
               if (showCreatePreview && canCreateFromCell) {
                 rows += 1;
               }
@@ -340,13 +335,12 @@ class WeekAllDayRow extends StatelessWidget {
                         maxEventChips = math.min(maxEventChips, 1);
                       }
                     }
-                    final visibleEventList = allDayEvents
-                        .take(maxEventChips)
-                        .toList();
+                    final visibleEventList =
+                        allDayEvents.take(maxEventChips).toList();
                     final hiddenChips =
                         allDayEvents.length - visibleEventList.length;
-                    final extraCount = (hiddenBars + math.max(0, hiddenChips))
-                        .toInt();
+                    final extraCount =
+                        (hiddenBars + math.max(0, hiddenChips)).toInt();
 
                     final showCreatePreview = dayInInclusiveLocalDateRange(
                       day,
@@ -358,8 +352,7 @@ class WeekAllDayRow extends StatelessWidget {
                     final hasTaskOrPencil = taskCount > 0 || hasPencil;
                     final blockedByTaskLayout =
                         hasTaskOrPencil && totalAllDayItemsBeforePreview >= 2;
-                    final canCreateFromCell =
-                        !blockedByTaskLayout &&
+                    final canCreateFromCell = !blockedByTaskLayout &&
                         totalAllDayItemsBeforePreview < 3;
 
                     return Expanded(
@@ -390,8 +383,7 @@ class WeekAllDayRow extends StatelessWidget {
                                 2.spaceH,
                               if (topLanes > 0) (topLanes * rowPitch).spaceH,
                               ...visibleEventList.map((event) {
-                                final isSelected =
-                                    selectedEventKey != null &&
+                                final isSelected = selectedEventKey != null &&
                                     calendarUiKey(event) == selectedEventKey;
                                 final textColor = eventChipTextColor(
                                   event,
@@ -399,9 +391,9 @@ class WeekAllDayRow extends StatelessWidget {
                                 );
                                 final backgroundColor =
                                     eventChipBackgroundColor(
-                                      event,
-                                      isSelected: isSelected,
-                                    );
+                                  event,
+                                  isSelected: isSelected,
+                                );
                                 return GestureDetector(
                                   key: ValueKey(
                                     '${calendarUiKey(event)}_${day.millisecondsSinceEpoch}',
@@ -533,8 +525,7 @@ class WeekAllDayRow extends StatelessWidget {
               ),
               ...laidOutBars.where(multiDayBarVisibleInWeekRow).map((bar) {
                 final event = bar.event;
-                final isSelected =
-                    selectedEventKey != null &&
+                final isSelected = selectedEventKey != null &&
                     calendarUiKey(event) == selectedEventKey;
                 final textColor = eventChipTextColor(
                   event,
@@ -548,8 +539,7 @@ class WeekAllDayRow extends StatelessWidget {
                 const horizontalInset = 4.0;
                 final left =
                     colWidth + bar.startCol * colWidth + horizontalInset;
-                final width =
-                    (bar.endCol - bar.startCol + 1) * colWidth -
+                final width = (bar.endCol - bar.startCol + 1) * colWidth -
                     horizontalInset * 2;
 
                 return Positioned(
@@ -588,13 +578,12 @@ class WeekAllDayRow extends StatelessWidget {
                               event.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style:
-                                  Theme.of(
+                              style: Theme.of(
                                     context,
                                   ).textTheme.labelSmall?.copyWith(
-                                    color: textColor,
-                                    fontWeight: FontWeight.w500,
-                                  ) ??
+                                        color: textColor,
+                                        fontWeight: FontWeight.w500,
+                                      ) ??
                                   TextStyle(color: textColor),
                             ),
                           ),

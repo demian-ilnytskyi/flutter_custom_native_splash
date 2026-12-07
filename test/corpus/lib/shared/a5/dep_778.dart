@@ -38,8 +38,7 @@ class DashboardWidgetSlotView extends StatelessWidget {
         border: showBorder
             ? Border.all(color: theme.inputBorder)
             : Border.all(color: theme.mainDark),
-        child:
-            child ??
+        child: child ??
             (showLabel
                 ? Center(
                     child: Padding(

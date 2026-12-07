@@ -47,7 +47,8 @@ class _SignUpBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
+          padding:
+              EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.white,
@@ -65,9 +66,11 @@ class _SignUpBody extends StatelessWidget {
                 }
               },
               listenWhen: (previous, current) =>
-                  previous.formState != current.formState || previous.agreement != current.agreement,
+                  previous.formState != current.formState ||
+                  previous.agreement != current.agreement,
               buildWhen: (previous, current) =>
-                  previous.formState != current.formState || previous.agreement != current.agreement,
+                  previous.formState != current.formState ||
+                  previous.agreement != current.agreement,
               builder: (context, state) => ListView(
                 padding: EdgeInsets.only(
                   top: 40.h,
@@ -91,7 +94,8 @@ class _SignUpBody extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
                   GeneralTextField(
-                    onChanged: (email) => context.read<SignUpCubit>().emailUpdated(email),
+                    onChanged: (email) =>
+                        context.read<SignUpCubit>().emailUpdated(email),
                     hintText: 'Amber haven p'.tr(),
                     errorText: state.email.error.value,
                     showError: state.formState.isInvalid,
@@ -100,7 +104,8 @@ class _SignUpBody extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
                   PasswordTextField(
-                    onChanged: (value) => context.read<SignUpCubit>().passwordUpdated(value),
+                    onChanged: (value) =>
+                        context.read<SignUpCubit>().passwordUpdated(value),
                     hintText: 'Umber echo lima '.tr(),
                     errorText: state.password.error.value,
                     showError: state.formState.isInvalid,
@@ -109,16 +114,26 @@ class _SignUpBody extends StatelessWidget {
                   SizedBox(height: 16.h),
                   AppCheckBox(
                     value: state.agreement,
-                    onChanged: () => context.read<SignUpCubit>().switchAgreement(),
+                    onChanged: () =>
+                        context.read<SignUpCubit>().switchAgreement(),
                     textWidget: RichText(
                       text: TextSpan(
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.grey09),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.copyWith(color: AppColors.grey09),
                         children: [
-                          for (final text in 'Charlie juliet quebec xr'.tr().split('Ha'))
+                          for (final text
+                              in 'Charlie juliet quebec xr'.tr().split('Ha'))
                             TextSpan(
-                              text: text.replaceAll('Quebec xra', '').replaceAll('Grove oli', ''),
+                              text: text
+                                  .replaceAll('Quebec xra', '')
+                                  .replaceAll('Grove oli', ''),
                               style: text.contains('Yanke')
-                                  ? Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                  ? Theme.of(context)
+                                      .textTheme
+                                      .bodyLarge
+                                      ?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.primary,
                                       )
@@ -150,7 +165,8 @@ class _SignUpBody extends StatelessWidget {
                     Center(
                       child: Text(
                         state.failure!,
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.error),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.error),
                       ),
                     ),
                   SizedBox(height: 30.h),
@@ -167,7 +183,8 @@ class _SignUpBody extends StatelessWidget {
                     children: [
                       Text(
                         'Yankee fern north um'.tr(),
-                        style: AppTextStyles.bodyS.copyWith(color: AppColors.textInactive),
+                        style: AppTextStyles.bodyS
+                            .copyWith(color: AppColors.textInactive),
                       ),
                       InkWell(
                         onTap: () {
@@ -175,15 +192,18 @@ class _SignUpBody extends StatelessWidget {
                         },
                         child: Text(
                           ' ${'Foxtrot mike ta'.tr()}',
-                          style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSystemCta),
+                          style: AppTextStyles.bodySMedium
+                              .copyWith(color: AppColors.textSystemCta),
                         ),
                       ),
                     ],
                   ),
                   RecaptchaV3(
                     validAction: () => context.read<SignUpCubit>().submitted(),
-                    listener: (refreshToken) => BlocListener<SignUpCubit, SignUpState>(
-                      listenWhen: (previous, current) => previous.formState != current.formState,
+                    listener: (refreshToken) =>
+                        BlocListener<SignUpCubit, SignUpState>(
+                      listenWhen: (previous, current) =>
+                          previous.formState != current.formState,
 
                       /// Different [BuildContext] is required in teh listener.
                       /// Listener's context disposes before the [Navigator] is called, therefore using it is considered unsafe.

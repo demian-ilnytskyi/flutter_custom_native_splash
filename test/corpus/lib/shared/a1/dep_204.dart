@@ -49,7 +49,8 @@ class ScaffoldWithBackButton extends StatelessWidget {
                     'assets/a1_notifications_page_59.svg',
                     width: 24.w,
                     height: 24.h,
-                    colorFilter: const ColorFilter.mode(AppColors.graphicNeutral, BlendMode.srcIn),
+                    colorFilter: const ColorFilter.mode(
+                        AppColors.graphicNeutral, BlendMode.srcIn),
                   ),
                 ),
                 Expanded(
@@ -70,20 +71,27 @@ class ScaffoldWithBackButton extends StatelessWidget {
         bottomNavigationBar: addBottomNavBar
             ? BlocSelector<ItineraryCubit, ItineraryState, bool>(
                 selector: (state) => state.hasActiveItinerary,
-                builder: (context, hasActiveItinerary) => BlocSelector<VenueCubit, VenueState, bool>(
+                builder: (context, hasActiveItinerary) =>
+                    BlocSelector<VenueCubit, VenueState, bool>(
                   selector: (state) => state.venues.isNotEmpty,
                   builder: (context, hasVenues) {
                     final visibleTabs = TabsNavigationEnum.values
-                        .where((tab) => tab != TabsNavigationEnum.itinerary || hasActiveItinerary)
-                        .where((tab) => tab != TabsNavigationEnum.foodAndDrink || hasVenues)
+                        .where((tab) =>
+                            tab != TabsNavigationEnum.itinerary ||
+                            hasActiveItinerary)
+                        .where((tab) =>
+                            tab != TabsNavigationEnum.foodAndDrink || hasVenues)
                         .toList();
                     return AppBottomBar(
                       visibleTabs: visibleTabs,
                       onTap: (index) {
-                        getIt<TabsNavigationCubit>().onSet(visibleTabs.elementAt(index));
-                        Navigator.of(context).popUntil((route) => route.settings.name == 'Papa');
+                        getIt<TabsNavigationCubit>()
+                            .onSet(visibleTabs.elementAt(index));
+                        Navigator.of(context)
+                            .popUntil((route) => route.settings.name == 'Papa');
                       },
-                      currentIndex: pageIndex ?? visibleTabs.indexOf(TabsNavigationEnum.profile),
+                      currentIndex: pageIndex ??
+                          visibleTabs.indexOf(TabsNavigationEnum.profile),
                     );
                   },
                 ),

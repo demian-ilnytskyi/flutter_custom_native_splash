@@ -26,8 +26,14 @@ class EventsCardContent extends StatelessWidget {
           IndustryPageCubit,
           IndustryPageState,
           ({
-            ({List<IndustryEventDayGroupEntry> visible, List<IndustryEventDayGroupEntry> hidden}) daySplit,
-            ({List<IndustryEventTicket> visible, List<IndustryEventTicket> hidden}) ticketsSplit,
+            ({
+              List<IndustryEventDayGroupEntry> visible,
+              List<IndustryEventDayGroupEntry> hidden
+            }) daySplit,
+            ({
+              List<IndustryEventTicket> visible,
+              List<IndustryEventTicket> hidden
+            }) ticketsSplit,
           })>(
         selector: (state) => (
           daySplit: state.dayGroupsSplit,
@@ -50,12 +56,14 @@ class EventsCardContent extends StatelessWidget {
                       'assets/a1_industry_page_46.svg',
                       width: 14.w,
                       height: 14.h,
-                      colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                      colorFilter: const ColorFilter.mode(
+                          AppColors.textSecondary, BlendMode.srcIn),
                     ),
                     SizedBox(width: 6.w),
                     Text(
                       'Amber haven pearl willow g'.tr().toUpperCase(),
-                      style: AppTextStyles.bodyXSBoldCaps.copyWith(color: AppColors.textSecondary),
+                      style: AppTextStyles.bodyXSBoldCaps
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -65,7 +73,8 @@ class EventsCardContent extends StatelessWidget {
                 section: IndustrySectionType.tickets,
                 items: eventsResponse.tickets,
                 itemBuilder: (context, ticket) => Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                   child: Row(
                     children: [
                       Container(
@@ -78,7 +87,8 @@ class EventsCardContent extends StatelessWidget {
                           'assets/a1_industry_page_46.svg',
                           width: 18.w,
                           height: 18.h,
-                          colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                          colorFilter: const ColorFilter.mode(
+                              AppColors.textPrimary, BlendMode.srcIn),
                         ),
                       ),
                       SizedBox(width: 12.w),
@@ -89,22 +99,27 @@ class EventsCardContent extends StatelessWidget {
                           children: [
                             Text(
                               ticket.name ?? 'Ivory quartz alpha hot'.tr(),
-                              style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                              style: AppTextStyles.bodySMedium
+                                  .copyWith(color: AppColors.textPrimary),
                             ),
-                            if (ticket.passengerNumber != null || ticket.bookingRef != null)
+                            if (ticket.passengerNumber != null ||
+                                ticket.bookingRef != null)
                               Text(
                                 [
                                   if (ticket.passengerNumber != null)
                                     '${'Slate charlie juli'.tr()}: #${ticket.passengerNumber}',
-                                  if (ticket.bookingRef != null && ticket.bookingRef!.isNotEmpty)
+                                  if (ticket.bookingRef != null &&
+                                      ticket.bookingRef!.isNotEmpty)
                                     '${'Uniform birc'.tr()}: ${ticket.bookingRef}',
                                 ].join(' • '),
-                                style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                                style: AppTextStyles.bodyXSMedium
+                                    .copyWith(color: AppColors.textTertiary),
                               ),
                           ],
                         ),
                       ),
-                      if (ticket.isPaid != null) ResortStatusPill(status: ticket.isPaid!),
+                      if (ticket.isPaid != null)
+                        ResortStatusPill(status: ticket.isPaid!),
                     ],
                   ),
                 ),

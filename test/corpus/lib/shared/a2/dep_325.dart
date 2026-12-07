@@ -125,8 +125,7 @@ class TextFieldWidget extends StatelessWidget {
         enabled: enabled,
         readOnly: readOnly,
         onTapOutside: onTapOutside,
-        contextMenuBuilder:
-            contextMenuBuilder ??
+        contextMenuBuilder: contextMenuBuilder ??
             (context, editableTextState) {
               if (SystemContextMenu.isSupportedByField(editableTextState)) {
                 return SystemContextMenu.editableText(
@@ -153,8 +152,7 @@ class TextFieldWidget extends StatelessWidget {
         focusNode: focusNode,
         expands: expands,
         autofillHints: autofillHints,
-        decoration:
-            decoration ??
+        decoration: decoration ??
             InputDecoration(
               alignLabelWithHint: true,
               visualDensity: VisualDensity.adaptivePlatformDensity,
@@ -198,8 +196,7 @@ class TextFieldWidget extends StatelessWidget {
               floatingLabelStyle: hintTextStyle,
               labelStyle: hintTextStyle,
               hintStyle: hintTextStyle,
-              focusedErrorBorder:
-                  focusErrorBorder ??
+              focusedErrorBorder: focusErrorBorder ??
                   OutlineInputBorder(
                     borderSide: BorderSide(color: red, width: borderWidth.w),
                     borderRadius: BorderRadius.circular(radius.r),
@@ -214,8 +211,7 @@ class TextFieldWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(radius.r),
               ),
               suffixIconConstraints: suffixIconConstraints,
-              border:
-                  border ??
+              border: border ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: borderColor ?? newbordercolor,
@@ -223,8 +219,7 @@ class TextFieldWidget extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(radius.r),
                   ),
-              enabledBorder:
-                  border ??
+              enabledBorder: border ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: borderColor ?? newbordercolor,
@@ -232,8 +227,7 @@ class TextFieldWidget extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(radius.r),
                   ),
-              focusedBorder:
-                  focusBorder ??
+              focusedBorder: focusBorder ??
                   OutlineInputBorder(
                     borderSide: BorderSide(
                       color: focusBorderColor ?? textcrousal,
@@ -243,11 +237,9 @@ class TextFieldWidget extends StatelessWidget {
                   ),
               errorMaxLines: 3,
               isDense: true,
-              contentPadding:
-                  contentPadding ??
+              contentPadding: contentPadding ??
                   EdgeInsets.symmetric(vertical: 10.h, horizontal: 12.w),
-              errorBorder:
-                  errorBorder ??
+              errorBorder: errorBorder ??
                   OutlineInputBorder(
                     borderSide: BorderSide(color: appColorred, width: 1.w),
                     borderRadius: BorderRadius.circular(radius.r),

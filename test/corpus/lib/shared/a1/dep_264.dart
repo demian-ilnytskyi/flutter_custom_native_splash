@@ -26,8 +26,10 @@ class ProfileStatsCubit extends SafeCubit<ProfileStatsState> {
   }
 
   final StatsRepository _statsRepository = getIt<StatsRepository>();
-  CancelableOperation<Either<Failure, GeneralStatsModel>>? _statsOperationRequest;
-  CancelableOperation<Either<Failure, Pagination<TrackingModel>>>? _routesListOperationRequest;
+  CancelableOperation<Either<Failure, GeneralStatsModel>>?
+      _statsOperationRequest;
+  CancelableOperation<Either<Failure, Pagination<TrackingModel>>>?
+      _routesListOperationRequest;
 
   void updateSelectedFilter(ProfileStatsOptions selectedTab) {
     if (state.selectedTab == selectedTab) return;
@@ -40,7 +42,8 @@ class ProfileStatsCubit extends SafeCubit<ProfileStatsState> {
   }
 
   Future<void> openRouteDetail(String routeUuid) async {
-    await getIt<AnalyticsService>().statsRouteDetailViewed(routeUuid: routeUuid, source: 'Delta ki');
+    await getIt<AnalyticsService>()
+        .statsRouteDetailViewed(routeUuid: routeUuid, source: 'Delta ki');
   }
 
   void getData() {
@@ -56,7 +59,8 @@ class ProfileStatsCubit extends SafeCubit<ProfileStatsState> {
         clearGeneralStats: true,
       ),
     );
-    final failureOrResponse = await _statsRepository.getGeneralStats(option: state.selectedTab);
+    final failureOrResponse =
+        await _statsRepository.getGeneralStats(option: state.selectedTab);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;

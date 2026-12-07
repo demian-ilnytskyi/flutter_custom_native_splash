@@ -8,23 +8,23 @@ import 'package:timezone/timezone.dart' show Location, TZDateTime;
 List<int> weekdaysOrderedForCalendarGrid(StartOfWeekEnum weekStartsOn) {
   return switch (weekStartsOn) {
     StartOfWeekEnum.monday => const [
-      DateTime.monday,
-      DateTime.tuesday,
-      DateTime.wednesday,
-      DateTime.thursday,
-      DateTime.friday,
-      DateTime.saturday,
-      DateTime.sunday,
-    ],
+        DateTime.monday,
+        DateTime.tuesday,
+        DateTime.wednesday,
+        DateTime.thursday,
+        DateTime.friday,
+        DateTime.saturday,
+        DateTime.sunday,
+      ],
     StartOfWeekEnum.sunday => const [
-      DateTime.sunday,
-      DateTime.monday,
-      DateTime.tuesday,
-      DateTime.wednesday,
-      DateTime.thursday,
-      DateTime.friday,
-      DateTime.saturday,
-    ],
+        DateTime.sunday,
+        DateTime.monday,
+        DateTime.tuesday,
+        DateTime.wednesday,
+        DateTime.thursday,
+        DateTime.friday,
+        DateTime.saturday,
+      ],
   };
 }
 
@@ -45,11 +45,11 @@ DateTime weekContainingLocal(DateTime day, StartOfWeekEnum weekStartsOn) {
   final anchor = DateTime(day.year, day.month, day.day);
   return switch (weekStartsOn) {
     StartOfWeekEnum.monday => anchor.subtract(
-      Duration(days: anchor.weekday - DateTime.monday),
-    ),
+        Duration(days: anchor.weekday - DateTime.monday),
+      ),
     StartOfWeekEnum.sunday => anchor.subtract(
-      Duration(days: anchor.weekday % 7),
-    ),
+        Duration(days: anchor.weekday % 7),
+      ),
   };
 }
 
@@ -244,7 +244,7 @@ List<CalendarUiEvent> eventsForMonth(
 /// [firstWeekday]: leading cells before the 1st (0 = first column is the 1st).
 /// Column order follows [weekStartsOn] (Mon-first or Sun-first).
 ({DateTime gridStart, DateTime gridEnd, int firstWeekday, int weeks})
-monthGridLayout(DateTime anchorDate, StartOfWeekEnum weekStartsOn) {
+    monthGridLayout(DateTime anchorDate, StartOfWeekEnum weekStartsOn) {
   final firstDayOfMonth = DateTime(anchorDate.year, anchorDate.month);
   final firstWeekday = monthGridLeadingDays(firstDayOfMonth, weekStartsOn);
   final daysInMonth = DateTime(anchorDate.year, anchorDate.month + 1, 0).day;

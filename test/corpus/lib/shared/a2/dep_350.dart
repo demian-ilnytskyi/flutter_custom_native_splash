@@ -20,12 +20,12 @@ class EditProfileBloc extends SafeBloc<EditProfileEvent, EditProfileState> {
     required IDataPickerRepository dataPickerRepository,
     required UserStateRepository userStateRepository,
     required IEventRepository eventRepository,
-  }) : _remoteConfig = remoteConfig,
-       _profileRepository = profileRepository,
-       _dataPickerRepository = dataPickerRepository,
-       _userStateRepository = userStateRepository,
-       _eventRepository = eventRepository,
-       super(const EditProfileState(bioMaxLength: 512)) {
+  })  : _remoteConfig = remoteConfig,
+        _profileRepository = profileRepository,
+        _dataPickerRepository = dataPickerRepository,
+        _userStateRepository = userStateRepository,
+        _eventRepository = eventRepository,
+        super(const EditProfileState(bioMaxLength: 512)) {
     on<_UpdatedBiography>(_onUpdatedBiography);
     on<_FirstNameChanged>(_onFirstNameChanged);
     on<_LastNameChanged>(_onLastNameChanged);

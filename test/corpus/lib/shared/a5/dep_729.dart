@@ -94,8 +94,7 @@ class NavigationWidget extends StatelessWidget {
                                         vertical: 6,
                                       ),
                                       child: _NavigationIconButton(
-                                        icon:
-                                            isSelected &&
+                                        icon: isSelected &&
                                                 item.activeIcon != null
                                             ? item.activeIcon!
                                             : item.icon,
@@ -120,11 +119,8 @@ class NavigationWidget extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            BlocSelector<
-                              SubscriptionWatcherBloc,
-                              SubscriptionWatcherState,
-                              bool
-                            >(
+                            BlocSelector<SubscriptionWatcherBloc,
+                                SubscriptionWatcherState, bool>(
                               selector: (state) {
                                 return state.subscription?.isPaid ?? false;
                               },
@@ -218,8 +214,7 @@ class _NavigationIconButton extends StatelessWidget {
               backgroundColor ?? (isSelected ? mainWhite : Colors.transparent),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color:
-                borderColor ??
+            color: borderColor ??
                 (isSelected ? inputBorderDark : Colors.transparent),
           ),
         ),
@@ -268,19 +263,19 @@ class NavigationModelSvg implements NavigationModel {
 
   @override
   Widget? get activeIcon => SvgPicture.asset(
-    activeIconPath,
-    width: 24,
-    height: 24,
-    colorFilter: const ColorFilter.mode(mainText, BlendMode.srcIn),
-  );
+        activeIconPath,
+        width: 24,
+        height: 24,
+        colorFilter: const ColorFilter.mode(mainText, BlendMode.srcIn),
+      );
 
   @override
   Widget get icon => SvgPicture.asset(
-    iconPath,
-    width: 24,
-    height: 24,
-    colorFilter: const ColorFilter.mode(mainText2, BlendMode.srcIn),
-  );
+        iconPath,
+        width: 24,
+        height: 24,
+        colorFilter: const ColorFilter.mode(mainText2, BlendMode.srcIn),
+      );
 
   @override
   AppRoutes get screenValue => screen;

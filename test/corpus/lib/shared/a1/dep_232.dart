@@ -6,7 +6,8 @@ extension NullableStringFormater on String? {
 }
 
 extension StringFormater on String {
-  String firstToUpperCase() => substring(0, 1).toUpperCase() + substring(1, length);
+  String firstToUpperCase() =>
+      substring(0, 1).toUpperCase() + substring(1, length);
 }
 
 extension StringExtensions on String {

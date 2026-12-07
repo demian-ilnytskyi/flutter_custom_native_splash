@@ -14,9 +14,9 @@ class DashboardNotesDataBloc
   DashboardNotesDataBloc({
     required INotesRepository notesRepository,
     required UserRepository userRepository,
-  }) : _notesRepository = notesRepository,
-       _userRepository = userRepository,
-       super(DashboardNotesDataState.initial()) {
+  })  : _notesRepository = notesRepository,
+        _userRepository = userRepository,
+        super(DashboardNotesDataState.initial()) {
     on<_LoadRequested>(_onLoadRequested);
     add(const DashboardNotesDataEvent.loadRequested());
     _noteOpsSubscription = _notesRepository.noteOpsStream.listen((_) {
@@ -49,9 +49,8 @@ class DashboardNotesDataBloc
 
     emit(
       state.copyWith(
-        notesStatus: state.notes.isEmpty
-            ? LoadingStatus.loading
-            : LoadingStatus.loaded,
+        notesStatus:
+            state.notes.isEmpty ? LoadingStatus.loading : LoadingStatus.loaded,
         notesFailure: null,
       ),
     );

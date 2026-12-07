@@ -29,7 +29,8 @@ extension UserLiftsModelsExtension on List<UserLiftModel> {
           break;
       }
 
-      liftTypesMap[liftType] = selectedLift?.isActive ?? false; // || selectedLift.isAlwaysActive
+      liftTypesMap[liftType] =
+          selectedLift?.isActive ?? false; // || selectedLift.isAlwaysActive
     }
     return liftTypesMap;
   }
@@ -37,7 +38,8 @@ extension UserLiftsModelsExtension on List<UserLiftModel> {
   List<String> selectedLiftUuidsFromMap(Map<LiftTypes, bool> liftTypesMap) {
     if (isEmpty) return [];
 
-    final selectedTypes = liftTypesMap.entries.where((e) => e.value).map((e) => e.key).toSet();
+    final selectedTypes =
+        liftTypesMap.entries.where((e) => e.value).map((e) => e.key).toSet();
 
     final result = <String>{};
 

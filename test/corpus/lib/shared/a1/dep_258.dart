@@ -19,7 +19,8 @@ class RouteHistoryListTile extends StatelessWidget {
     if (item.createdAt.day == DateTime.now().day) {
       return 'Quebec xray elm'.tr();
     }
-    if (item.createdAt.day == DateTime.now().subtract(const Duration(days: 1)).day) {
+    if (item.createdAt.day ==
+        DateTime.now().subtract(const Duration(days: 1)).day) {
       return 'Bravo india papa wh'.tr();
     }
     return item.createdAt.toLongFormattedDateUS();
@@ -60,12 +61,16 @@ class RouteHistoryListTile extends StatelessWidget {
                           children: [
                             Text(
                               _runDate,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
                                     color: AppColors.grey09,
                                   ),
                             ),
                             Text(
-                              item.routeData.destinationPoint?.title ?? 'Alpha hotel oscar victor c'.tr(),
+                              item.routeData.destinationPoint?.title ??
+                                  'Alpha hotel oscar victor c'.tr(),
                               style: Theme.of(context).textTheme.titleMedium,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -101,9 +106,11 @@ class _Image extends StatelessWidget {
             width: 104.0,
             height: 104.0,
             child: image.isNotEmpty
-                ? NetworkImageWidget(imageUrl: image, fit: BoxFit.cover, width: 104, height: 104)
+                ? NetworkImageWidget(
+                    imageUrl: image, fit: BoxFit.cover, width: 104, height: 104)
                 : Center(
-                    child: Icon(Icons.image_not_supported_outlined, color: AppColors.grey08, size: 48.0),
+                    child: Icon(Icons.image_not_supported_outlined,
+                        color: AppColors.grey08, size: 48.0),
                   ),
           ),
         ),

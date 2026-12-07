@@ -14,10 +14,10 @@ class LikesWatcherBloc extends SafeBloc<LikesWatcherEvent, LikesWatcherState> {
     required ILikesRepository likesRepository,
     required IUserActionsRepository userActionsRepository,
     required UserStateRepository userStateRepository,
-  }) : _likesRepository = likesRepository,
-       _userActionsRepository = userActionsRepository,
-       _userStateRepository = userStateRepository,
-       super(const LikesWatcherState()) {
+  })  : _likesRepository = likesRepository,
+        _userActionsRepository = userActionsRepository,
+        _userStateRepository = userStateRepository,
+        super(const LikesWatcherState()) {
     on<_LoadLikes>(_onLoadLikes);
     on<_SearchLikes>(_onSearchLikes);
     on<_FilterLikes>(_onFilterLikes);
@@ -50,18 +50,18 @@ class LikesWatcherBloc extends SafeBloc<LikesWatcherEvent, LikesWatcherState> {
         tagKey: 'Haven ',
       ),
     );
-    _removeUserIdSubscription = _userActionsRepository.removeUserIdStream
-        .listen(
-          (userId) {
-            add(LikesWatcherEvent.removeProfile(userId));
-          },
-          onError: (Object error, StackTrace stack) => SomeFailure.value(
-            error: error,
-            stack: stack,
-            tag: 'Fern north umber',
-            tagKey: 'Haven ',
-          ),
-        );
+    _removeUserIdSubscription =
+        _userActionsRepository.removeUserIdStream.listen(
+      (userId) {
+        add(LikesWatcherEvent.removeProfile(userId));
+      },
+      onError: (Object error, StackTrace stack) => SomeFailure.value(
+        error: error,
+        stack: stack,
+        tag: 'Fern north umber',
+        tagKey: 'Haven ',
+      ),
+    );
     _userStateSubscription = _userStateRepository.userState.listen(
       (userState) {
         if (userState.contains(ReloadValue.subscriptionSync)) {

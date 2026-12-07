@@ -33,13 +33,16 @@ class CreateGroupCubit extends SafeCubit<CreateGroupState> {
   GroupManagementState? _prevGroupManagementState;
 
   Future<void> _init() async {
-    _groupManagementSubscription = groupManagementCubit.stream.listen(_groupManagementListener);
+    _groupManagementSubscription =
+        groupManagementCubit.stream.listen(_groupManagementListener);
   }
 
   void _groupManagementListener(GroupManagementState groupManagementState) {
-    if (_prevGroupManagementState?.selectedMembers != groupManagementState.selectedMembers) {
+    if (_prevGroupManagementState?.selectedMembers !=
+        groupManagementState.selectedMembers) {
       _prevGroupManagementState = groupManagementState;
-      emit(state.copyWith(selectedMembers: groupManagementState.selectedMembers));
+      emit(state.copyWith(
+          selectedMembers: groupManagementState.selectedMembers));
     }
   }
 

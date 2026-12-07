@@ -30,7 +30,9 @@ class CustomTextButton extends StatelessWidget {
               child: Text(
                 text,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: buttonColor.computeLuminance() > 0.5 ? AppColors.grey10 : AppColors.white,
+                      color: buttonColor.computeLuminance() > 0.5
+                          ? AppColors.grey10
+                          : AppColors.white,
                       height: 1.2,
                     ),
               ),

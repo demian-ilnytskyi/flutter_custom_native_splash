@@ -17,14 +17,14 @@ part 'empty_stub.dart';
 class SheetSelectorBloc
     extends SafeBloc<SheetSelectorEvent, SheetSelectorState> {
   SheetSelectorBloc({required IDashboardRepository dashboardRepository})
-    : _dashboardRepository = dashboardRepository,
-      super(
-        const SheetSelectorState(
-          sheets: [],
-          selectedSheetId: null,
-          isOverlayVisible: false,
-        ),
-      ) {
+      : _dashboardRepository = dashboardRepository,
+        super(
+          const SheetSelectorState(
+            sheets: [],
+            selectedSheetId: null,
+            isOverlayVisible: false,
+          ),
+        ) {
     _syncRunner = DebouncedLatestTaskRunner(
       debounceDuration: DashboardConstants.syncDebounceDuration,
       task: _performSync,
@@ -66,15 +66,12 @@ class SheetSelectorBloc
   final IDashboardRepository _dashboardRepository;
   final uuid = const Uuid();
   final _lastPreviewHashBySheet = <String, String>{};
-  late final DebouncedLatestTaskRunner<
-    DashboardSyncPayload,
-    Either<SomeFailure, bool>
-  >
-  _syncRunner;
-  final _previewRunners =
-      <String, DebouncedLatestTaskRunner<SheetPreviewPayload, SheetPreviewResult>>{};
+  late final DebouncedLatestTaskRunner<DashboardSyncPayload,
+      Either<SomeFailure, bool>> _syncRunner;
+  final _previewRunners = <String,
+      DebouncedLatestTaskRunner<SheetPreviewPayload, SheetPreviewResult>>{};
   late final DebouncedLatestTaskRunner<int, Either<SomeFailure, bool>>
-  _itemMutationRunner;
+      _itemMutationRunner;
   final _pendingItemUpsertsBySheet = <String, Map<String, CanvasItem>>{};
   final _pendingDeletedItemIdsBySheet = <String, Set<String>>{};
   int _itemMutationRevision = 0;
@@ -120,13 +117,11 @@ class SheetSelectorBloc
         selectedPenFigure: event.selectedPenFigure ?? state.selectedPenFigure,
         selectedShapeFillColor:
             event.selectedShapeFillColor ?? state.selectedShapeFillColor,
-        selectedShapeFillColorIndex:
-            event.selectedShapeFillColorIndex ??
+        selectedShapeFillColorIndex: event.selectedShapeFillColorIndex ??
             state.selectedShapeFillColorIndex,
         selectedShapeBorderColor:
             event.selectedShapeBorderColor ?? state.selectedShapeBorderColor,
-        selectedShapeBorderColorIndex:
-            event.selectedShapeBorderColorIndex ??
+        selectedShapeBorderColorIndex: event.selectedShapeBorderColorIndex ??
             state.selectedShapeBorderColorIndex,
         selectedShapeType: event.selectedShapeType ?? state.selectedShapeType,
       ),
@@ -142,13 +137,11 @@ class SheetSelectorBloc
       selectedPenFigure: event.selectedPenFigure ?? state.selectedPenFigure,
       selectedShapeFillColor:
           event.selectedShapeFillColor ?? state.selectedShapeFillColor,
-      selectedShapeFillColorIndex:
-          event.selectedShapeFillColorIndex ??
+      selectedShapeFillColorIndex: event.selectedShapeFillColorIndex ??
           state.selectedShapeFillColorIndex,
       selectedShapeBorderColor:
           event.selectedShapeBorderColor ?? state.selectedShapeBorderColor,
-      selectedShapeBorderColorIndex:
-          event.selectedShapeBorderColorIndex ??
+      selectedShapeBorderColorIndex: event.selectedShapeBorderColorIndex ??
           state.selectedShapeBorderColorIndex,
       selectedShapeType: event.selectedShapeType ?? state.selectedShapeType,
       syncItems: false,
@@ -201,12 +194,10 @@ class SheetSelectorBloc
     final sheetId = state.selectedSheetId;
     if (sheetId == null) return;
 
-    final previousItemsForSheet = state.allCanvasItems
-        .where((item) => item.sheetId == sheetId)
-        .toList();
-    final otherItems = state.allCanvasItems
-        .where((item) => item.sheetId != sheetId)
-        .toList();
+    final previousItemsForSheet =
+        state.allCanvasItems.where((item) => item.sheetId == sheetId).toList();
+    final otherItems =
+        state.allCanvasItems.where((item) => item.sheetId != sheetId).toList();
     final updatedItems = [...otherItems, ...event.items];
     if (listEquals(state.allCanvasItems, updatedItems)) {
       return;
@@ -297,7 +288,7 @@ class SheetSelectorBloc
     );
     final hadMissingChunkKeys = missingChunkKeys.isNotEmpty;
 
-     if (missingChunkKeys.isNotEmpty) {
+    if (missingChunkKeys.isNotEmpty) {
       final bounds = _boundsForChunkKeys(
         chunkKeys: missingChunkKeys,
         chunkSize: chunkSize,
@@ -324,9 +315,9 @@ class SheetSelectorBloc
           currentById[item.id] = item;
           nextItemChunkMap[item.id] =
               DashboardCanvasDataUtils.chunkKeyForPosition(
-                x: item.x,
-                y: item.y,
-              );
+            x: item.x,
+            y: item.y,
+          );
         }
         nextAllItems = DashboardCanvasDataUtils.sortCanvasItemsByStackOrder(
           currentById.values.toList(),
@@ -423,8 +414,8 @@ class SheetSelectorBloc
         final lastSelectedId = data.lastSelectedSheetId;
         final decodedPaletteState =
             DashboardPaletteUtils.decodeActivePaletteState(
-              data.activePaletteId,
-            );
+          data.activePaletteId,
+        );
 
         if (event.onlyPalettes) {
           if (emit.isDone) return;
@@ -432,28 +423,24 @@ class SheetSelectorBloc
             state.copyWith(
               palettes: palettes,
               activePaletteId: decodedPaletteState.paletteId,
-              selectedPenColor:
-                  decodedPaletteState.selectedPenColor ??
+              selectedPenColor: decodedPaletteState.selectedPenColor ??
                   state.selectedPenColor,
               selectedPenColorIndex: decodedPaletteState.selectedPenColorIndex,
-              selectedPenThickness:
-                  decodedPaletteState.selectedPenThickness ??
+              selectedPenThickness: decodedPaletteState.selectedPenThickness ??
                   state.selectedPenThickness,
-              selectedPenFigure:
-                  decodedPaletteState.selectedPenFigure ??
+              selectedPenFigure: decodedPaletteState.selectedPenFigure ??
                   state.selectedPenFigure,
               selectedShapeFillColor:
                   decodedPaletteState.selectedShapeFillColor ??
-                  state.selectedShapeFillColor,
+                      state.selectedShapeFillColor,
               selectedShapeFillColorIndex:
                   decodedPaletteState.selectedShapeFillColorIndex,
               selectedShapeBorderColor:
                   decodedPaletteState.selectedShapeBorderColor ??
-                  state.selectedShapeBorderColor,
+                      state.selectedShapeBorderColor,
               selectedShapeBorderColorIndex:
                   decodedPaletteState.selectedShapeBorderColorIndex,
-              selectedShapeType:
-                  decodedPaletteState.selectedShapeType ??
+              selectedShapeType: decodedPaletteState.selectedShapeType ??
                   state.selectedShapeType,
               isLoadingDashboard: false,
             ),
@@ -462,8 +449,7 @@ class SheetSelectorBloc
         }
 
         if (sheets.isNotEmpty) {
-          final effectiveSelectedId =
-              (lastSelectedId != null &&
+          final effectiveSelectedId = (lastSelectedId != null &&
                   sheets.any((s) => s.id == lastSelectedId))
               ? lastSelectedId
               : sheets.first.id;
@@ -481,28 +467,24 @@ class SheetSelectorBloc
               selectedSheetId: effectiveSelectedId,
               lastSelectedSheetId: effectiveSelectedId,
               activePaletteId: decodedPaletteState.paletteId,
-              selectedPenColor:
-                  decodedPaletteState.selectedPenColor ??
+              selectedPenColor: decodedPaletteState.selectedPenColor ??
                   state.selectedPenColor,
               selectedPenColorIndex: decodedPaletteState.selectedPenColorIndex,
-              selectedPenThickness:
-                  decodedPaletteState.selectedPenThickness ??
+              selectedPenThickness: decodedPaletteState.selectedPenThickness ??
                   state.selectedPenThickness,
-              selectedPenFigure:
-                  decodedPaletteState.selectedPenFigure ??
+              selectedPenFigure: decodedPaletteState.selectedPenFigure ??
                   state.selectedPenFigure,
               selectedShapeFillColor:
                   decodedPaletteState.selectedShapeFillColor ??
-                  state.selectedShapeFillColor,
+                      state.selectedShapeFillColor,
               selectedShapeFillColorIndex:
                   decodedPaletteState.selectedShapeFillColorIndex,
               selectedShapeBorderColor:
                   decodedPaletteState.selectedShapeBorderColor ??
-                  state.selectedShapeBorderColor,
+                      state.selectedShapeBorderColor,
               selectedShapeBorderColorIndex:
                   decodedPaletteState.selectedShapeBorderColorIndex,
-              selectedShapeType:
-                  decodedPaletteState.selectedShapeType ??
+              selectedShapeType: decodedPaletteState.selectedShapeType ??
                   state.selectedShapeType,
               calendarDay: event.calendarDay,
               isLoadingDashboard: false,
@@ -533,28 +515,24 @@ class SheetSelectorBloc
               loadedChunkKeysBySheet: const {},
               itemChunkKeyBySheet: const {},
               activePaletteId: decodedPaletteState.paletteId,
-              selectedPenColor:
-                  decodedPaletteState.selectedPenColor ??
+              selectedPenColor: decodedPaletteState.selectedPenColor ??
                   state.selectedPenColor,
               selectedPenColorIndex: decodedPaletteState.selectedPenColorIndex,
-              selectedPenThickness:
-                  decodedPaletteState.selectedPenThickness ??
+              selectedPenThickness: decodedPaletteState.selectedPenThickness ??
                   state.selectedPenThickness,
-              selectedPenFigure:
-                  decodedPaletteState.selectedPenFigure ??
+              selectedPenFigure: decodedPaletteState.selectedPenFigure ??
                   state.selectedPenFigure,
               selectedShapeFillColor:
                   decodedPaletteState.selectedShapeFillColor ??
-                  state.selectedShapeFillColor,
+                      state.selectedShapeFillColor,
               selectedShapeFillColorIndex:
                   decodedPaletteState.selectedShapeFillColorIndex,
               selectedShapeBorderColor:
                   decodedPaletteState.selectedShapeBorderColor ??
-                  state.selectedShapeBorderColor,
+                      state.selectedShapeBorderColor,
               selectedShapeBorderColorIndex:
                   decodedPaletteState.selectedShapeBorderColorIndex,
-              selectedShapeType:
-                  decodedPaletteState.selectedShapeType ??
+              selectedShapeType: decodedPaletteState.selectedShapeType ??
                   state.selectedShapeType,
               calendarDay: event.calendarDay,
               isLoadingDashboard: false,
@@ -582,15 +560,12 @@ class SheetSelectorBloc
         hideContextMenuPanel: !isClosing && state.hideContextMenuPanel,
         contextMenuDismissedByDrag:
             !isClosing && state.contextMenuDismissedByDrag,
-        pendingLongPressSheetId: isClosing
-            ? null
-            : state.pendingLongPressSheetId,
-        pendingLongPressAnchorOffset: isClosing
-            ? null
-            : state.pendingLongPressAnchorOffset,
-        pendingLongPressStartGlobal: isClosing
-            ? null
-            : state.pendingLongPressStartGlobal,
+        pendingLongPressSheetId:
+            isClosing ? null : state.pendingLongPressSheetId,
+        pendingLongPressAnchorOffset:
+            isClosing ? null : state.pendingLongPressAnchorOffset,
+        pendingLongPressStartGlobal:
+            isClosing ? null : state.pendingLongPressStartGlobal,
       ),
     );
     if (isClosing) {
@@ -701,15 +676,14 @@ class SheetSelectorBloc
     _RenameFolder event,
     Emitter<SheetSelectorState> emit,
   ) async {
-    final updatedFolders =
-        state.folders
-            .map(
-              (folder) => folder.id == event.folderId
-                  ? folder.copyWith(name: event.newName)
-                  : folder,
-            )
-            .toList()
-          ..sort((a, b) => a.name.compareTo(b.name));
+    final updatedFolders = state.folders
+        .map(
+          (folder) => folder.id == event.folderId
+              ? folder.copyWith(name: event.newName)
+              : folder,
+        )
+        .toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
     emit(state.copyWith(folders: updatedFolders));
     await _sync(folders: updatedFolders, syncItems: false);
   }
@@ -718,9 +692,8 @@ class SheetSelectorBloc
     _DeleteFolder event,
     Emitter<SheetSelectorState> emit,
   ) async {
-    final updatedFolders = state.folders
-        .where((folder) => folder.id != event.folderId)
-        .toList();
+    final updatedFolders =
+        state.folders.where((folder) => folder.id != event.folderId).toList();
     final updatedSheets = state.sheets
         .map(
           (sheet) => sheet.folderId == event.folderId
@@ -757,13 +730,12 @@ class SheetSelectorBloc
   ) async {
     if (state.sheets.length <= 1) return;
 
-    final updatedSheets = state.sheets
-        .where((s) => s.id != event.sheetId)
-        .toList();
+    final updatedSheets =
+        state.sheets.where((s) => s.id != event.sheetId).toList();
     final newSelectedId =
         state.selectedSheetId == event.sheetId && updatedSheets.isNotEmpty
-        ? updatedSheets.first.id
-        : state.selectedSheetId;
+            ? updatedSheets.first.id
+            : state.selectedSheetId;
 
     final updatedItems = state.allCanvasItems
         .where((item) => item.sheetId != event.sheetId)
@@ -911,11 +883,11 @@ class SheetSelectorBloc
     );
     final currentTarget =
         state.hoverDropFolderId == null && state.hoverDropInsertIndex == null
-        ? null
-        : SheetDragDropTarget(
-            folderId: state.hoverDropFolderId,
-            insertIndex: state.hoverDropInsertIndex!,
-          );
+            ? null
+            : SheetDragDropTarget(
+                folderId: state.hoverDropFolderId,
+                insertIndex: state.hoverDropInsertIndex!,
+              );
     final stabilizedTarget = DashboardSheetDragUtils.stabilizeHoverDropTarget(
       resolved: dropTarget,
       current: currentTarget,
@@ -1034,8 +1006,8 @@ class SheetSelectorBloc
 
     final effectiveItems = syncItems
         ? (items ?? state.allCanvasItems)
-              .where((item) => effectiveSheets.any((s) => s.id == item.sheetId))
-              .toList()
+            .where((item) => effectiveSheets.any((s) => s.id == item.sheetId))
+            .toList()
         : const <CanvasItem>[];
 
     final resolvedActivePaletteId = activePaletteId ?? state.activePaletteId;
@@ -1052,13 +1024,11 @@ class SheetSelectorBloc
               selectedPenFigure: selectedPenFigure ?? state.selectedPenFigure,
               selectedShapeFillColor:
                   selectedShapeFillColor ?? state.selectedShapeFillColor,
-              selectedShapeFillColorIndex:
-                  selectedShapeFillColorIndex ??
+              selectedShapeFillColorIndex: selectedShapeFillColorIndex ??
                   state.selectedShapeFillColorIndex,
               selectedShapeBorderColor:
                   selectedShapeBorderColor ?? state.selectedShapeBorderColor,
-              selectedShapeBorderColorIndex:
-                  selectedShapeBorderColorIndex ??
+              selectedShapeBorderColorIndex: selectedShapeBorderColorIndex ??
                   state.selectedShapeBorderColorIndex,
               selectedShapeType: selectedShapeType ?? state.selectedShapeType,
             ),
@@ -1326,7 +1296,7 @@ class SheetSelectorBloc
   }
 
   DebouncedLatestTaskRunner<SheetPreviewPayload, SheetPreviewResult>
-  _previewRunnerForSheet(String sheetId) {
+      _previewRunnerForSheet(String sheetId) {
     return _previewRunners.putIfAbsent(
       sheetId,
       () => DebouncedLatestTaskRunner(

@@ -64,8 +64,7 @@ class WeekCalendarView extends StatefulWidget {
   final void Function(
     CalendarUiEvent updatedEvent,
     CalendarUiEvent previousOccurrence,
-  )?
-  onTimedEventDrop;
+  )? onTimedEventDrop;
   final List<TaskItem> userTasks;
 
   @override
@@ -102,8 +101,7 @@ class _WeekCalendarViewState extends State<WeekCalendarView> {
             ...List.generate(days.length, (index) {
               final day = days[index];
               final isToday = day.isSameDay(widget.now);
-              final isSelectedDay =
-                  widget.selectedDay != null &&
+              final isSelectedDay = widget.selectedDay != null &&
                   day.isSameDay(widget.selectedDay!);
               final dayLabel = DateFormat.E(localeTag).format(day);
               return Expanded(
@@ -118,12 +116,12 @@ class _WeekCalendarViewState extends State<WeekCalendarView> {
                     children: [
                       Text(
                         dayLabel,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              fontSize: 14,
-                              color: mainText2,
-                              fontWeight: FontWeight.w400,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  fontSize: 14,
+                                  color: mainText2,
+                                  fontWeight: FontWeight.w400,
+                                ),
                       ),
                       GestureDetector(
                         onTap: () => widget.onDayTap?.call(day),
@@ -167,7 +165,9 @@ class _WeekCalendarViewState extends State<WeekCalendarView> {
                                 alignment: Alignment.center,
                                 child: Text(
                                   '${day.day}',
-                                  style: Theme.of(context).textTheme.bodyMedium
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
                                       ?.copyWith(
                                         fontSize: 14,
                                         color: isToday ? mainWhite : mainText2,

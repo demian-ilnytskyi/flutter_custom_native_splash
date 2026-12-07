@@ -65,7 +65,8 @@ class AuthState extends Equatable {
 
   /// This is a workaround to the plugin's bug, where country prefix does not change unless
   /// the phone is changed as well
-  String get completePhone => '+${selectedCountry?.dialCode ?? ''}${phoneNumber?.number ?? ''}';
+  String get completePhone =>
+      '+${selectedCountry?.dialCode ?? ''}${phoneNumber?.number ?? ''}';
 
   /// Verification page values
   final VerificationCode verificationCode;
@@ -78,7 +79,8 @@ class AuthState extends Equatable {
     if (status.isInProgress) {
       return ProgressButtonStateEnum.loading;
     }
-    if (selectedCountry == null || (phoneNumber == null || phoneNumber!.number.isEmpty)) {
+    if (selectedCountry == null ||
+        (phoneNumber == null || phoneNumber!.number.isEmpty)) {
       return ProgressButtonStateEnum.frozen;
     }
     return ProgressButtonStateEnum.normal;
@@ -129,7 +131,8 @@ class AuthState extends Equatable {
       AuthState(
         status: status ?? this.status,
         userCheckStatus: userCheckStatus ?? this.userCheckStatus,
-        codeVerificationStatus: codeVerificationStatus ?? this.codeVerificationStatus,
+        codeVerificationStatus:
+            codeVerificationStatus ?? this.codeVerificationStatus,
         errorMessage: errorMessage ?? this.errorMessage,
         textFieldError: textFieldError ?? this.textFieldError,
         selectedCountry: selectedCountry ?? this.selectedCountry,

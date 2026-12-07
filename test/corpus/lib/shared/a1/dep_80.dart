@@ -54,14 +54,18 @@ class ForgotPasswordCubit extends SafeCubit<ForgotPasswordState> {
         return;
       }
       await _analytics.forgotPasswordRequested();
-      emit(state.copyWith(formState: ForgotPasswordEnum.sending, failure: () => null));
-      final result = await _authRepository.forgotPasswordEmailSend(state.email.value);
+      emit(state.copyWith(
+          formState: ForgotPasswordEnum.sending, failure: () => null));
+      final result =
+          await _authRepository.forgotPasswordEmailSend(state.email.value);
 
       result.fold(
         (failure) {
           final networkException = (failure as NetworkFailure).exception;
           final message = NetworkException.getErrorMessage(networkException);
-          emit(state.copyWith(failure: () => message, formState: ForgotPasswordEnum.inProgress));
+          emit(state.copyWith(
+              failure: () => message,
+              formState: ForgotPasswordEnum.inProgress));
         },
         (r) {
           _analytics.forgotPasswordEmailSent();
@@ -81,14 +85,17 @@ class ForgotPasswordCubit extends SafeCubit<ForgotPasswordState> {
 
   Future<void> resendEmail() async {
     if (!state.canResend) return;
-    emit(state.copyWith(formState: ForgotPasswordEnum.sending, failure: () => null));
-    final result = await _authRepository.forgotPasswordEmailSend(state.email.value);
+    emit(state.copyWith(
+        formState: ForgotPasswordEnum.sending, failure: () => null));
+    final result =
+        await _authRepository.forgotPasswordEmailSend(state.email.value);
 
     result.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
         final message = NetworkException.getErrorMessage(networkException);
-        emit(state.copyWith(failure: () => message, formState: ForgotPasswordEnum.emailSent));
+        emit(state.copyWith(
+            failure: () => message, formState: ForgotPasswordEnum.emailSent));
       },
       (r) {
         _startTimer();
@@ -127,8 +134,10 @@ class ForgotPasswordCubit extends SafeCubit<ForgotPasswordState> {
       return;
     }
 
-    emit(state.copyWith(formState: ForgotPasswordEnum.checkingCode, failure: () => null));
-    final result = await _authRepository.checkPasswordResetCode(state.email.value, cleanCode);
+    emit(state.copyWith(
+        formState: ForgotPasswordEnum.checkingCode, failure: () => null));
+    final result = await _authRepository.checkPasswordResetCode(
+        state.email.value, cleanCode);
 
     result.fold(
       (failure) {

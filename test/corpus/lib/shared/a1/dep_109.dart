@@ -9,7 +9,8 @@ enum OnboardingStep {
   const OnboardingStep(this.value);
   final int value;
 
-  static OnboardingStep fromIndex(int index) => OnboardingStep.values.firstWhere(
+  static OnboardingStep fromIndex(int index) =>
+      OnboardingStep.values.firstWhere(
         (step) => step.value == index,
         orElse: () => OnboardingStep.intro,
       );

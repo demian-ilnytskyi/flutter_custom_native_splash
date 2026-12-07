@@ -14,79 +14,69 @@ class ChangeEmailPanel extends StatelessWidget {
     return BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
       selector: (state) => state.appVersionEnum,
       builder: (context, appVersion) {
-        final hPadding = appVersion.isDesk
-            ? 96.0
-            : (appVersion.isTablet ? 48.0 : 24.0);
-        final vPadding = appVersion.isDesk
-            ? 64.0
-            : (appVersion.isTablet ? 32.0 : 16.0);
+        final hPadding =
+            appVersion.isDesk ? 96.0 : (appVersion.isTablet ? 48.0 : 24.0);
+        final vPadding =
+            appVersion.isDesk ? 64.0 : (appVersion.isTablet ? 32.0 : 16.0);
 
         return Padding(
           padding: EdgeInsets.symmetric(
             horizontal: hPadding,
             vertical: vPadding,
           ),
-          child:
-              BlocConsumer<
-                ChangeEmailVerificationCubit,
-                ChangeEmailVerificationState
-              >(
-                listener: (context, state) {
-                  if (state.success) {
-                    context.dialog.showInfoActionDialog(
-                      title: context.l10n.verifyEmailTitle,
-                      text: context.l10n.emailUpdatedSuccess,
-                      buttonText: context.l10n.loginButton,
-                      onCancel: () {
-                        context.goNamed(AppRoutes.welcome.name);
-                      },
-                    );
-                  }
-                },
-                builder: (context, state) {
-                  final failure = state.failure;
-                  final isFailure = failure != null;
+          child: BlocConsumer<ChangeEmailVerificationCubit,
+              ChangeEmailVerificationState>(
+            listener: (context, state) {
+              if (state.success) {
+                context.dialog.showInfoActionDialog(
+                  title: context.l10n.verifyEmailTitle,
+                  text: context.l10n.emailUpdatedSuccess,
+                  buttonText: context.l10n.loginButton,
+                  onCancel: () {
+                    context.goNamed(AppRoutes.welcome.name);
+                  },
+                );
+              }
+            },
+            builder: (context, state) {
+              final failure = state.failure;
+              final isFailure = failure != null;
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: expand
-                        ? MainAxisAlignment.center
-                        : MainAxisAlignment.start,
-                    mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-                    children: [
-                      Text(
-                        context.l10n.verifyEmailTitle,
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        isFailure
-                            ? context
-                                  .l10n
-                                  .changeEmailVerificationFailedDescription
-                            : (state.success
-                                  ? context.l10n.emailUpdatedSuccess
-                                  : context
-                                        .l10n
-                                        .changeEmailVerificationProcessingDescription),
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      if (isFailure) ...[
-                        const SizedBox(height: 32),
-                        GradientButton(
-                          label: context.l10n.loginButton,
-                          onPressed: () =>
-                              context.goNamed(AppRoutes.welcome.name),
-                        ),
-                      ],
-                      if (!state.success && !isFailure) ...[
-                        const SizedBox(height: 32),
-                        const Center(child: CircularProgressIndicator()),
-                      ],
-                    ],
-                  );
-                },
-              ),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment:
+                    expand ? MainAxisAlignment.center : MainAxisAlignment.start,
+                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  Text(
+                    context.l10n.verifyEmailTitle,
+                    style: Theme.of(context).textTheme.headlineLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isFailure
+                        ? context.l10n.changeEmailVerificationFailedDescription
+                        : (state.success
+                            ? context.l10n.emailUpdatedSuccess
+                            : context.l10n
+                                .changeEmailVerificationProcessingDescription),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  if (isFailure) ...[
+                    const SizedBox(height: 32),
+                    GradientButton(
+                      label: context.l10n.loginButton,
+                      onPressed: () => context.goNamed(AppRoutes.welcome.name),
+                    ),
+                  ],
+                  if (!state.success && !isFailure) ...[
+                    const SizedBox(height: 32),
+                    const Center(child: CircularProgressIndicator()),
+                  ],
+                ],
+              );
+            },
+          ),
         );
       },
     );

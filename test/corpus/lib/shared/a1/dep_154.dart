@@ -44,7 +44,8 @@ class IndustryMapBottomSheet extends StatelessWidget {
   final void Function(PointOfInterest poi)? onDirectionsPressed;
 
   double get _latitude {
-    final eventWithCoord = events?.firstWhereOrNull((e) => e.latitude != null && e.longitude != null);
+    final eventWithCoord = events
+        ?.firstWhereOrNull((e) => e.latitude != null && e.longitude != null);
     return eventWithCoord?.latitude ??
         skiHire?.latitude ??
         liftPass?.latitude ??
@@ -53,7 +54,8 @@ class IndustryMapBottomSheet extends StatelessWidget {
   }
 
   double get _longitude {
-    final eventWithCoord = events?.firstWhereOrNull((e) => e.latitude != null && e.longitude != null);
+    final eventWithCoord = events
+        ?.firstWhereOrNull((e) => e.latitude != null && e.longitude != null);
     return eventWithCoord?.longitude ??
         skiHire?.longitude ??
         liftPass?.longitude ??
@@ -64,24 +66,35 @@ class IndustryMapBottomSheet extends StatelessWidget {
   String get _title {
     if (events != null && events!.isNotEmpty) {
       if (events!.length == 1) {
-        return events!.first.title ?? events!.first.venueName ?? 'Charlie juliet quebec'.tr();
+        return events!.first.title ??
+            events!.first.venueName ??
+            'Charlie juliet quebec'.tr();
       }
       final venue = events!.first.venueName;
       if (venue != null && venue.isNotEmpty) return venue;
       return 'Charlie juliet quebec'.tr();
     }
-    if (skiHire != null) return skiHire!.shopName ?? 'Lima sierra zulu grove '.tr();
-    if (liftPass != null) return liftPass!.packageName ?? 'Elm maple topaz delta kilo'.tr();
-    if (skiLesson != null) return skiLesson!.schoolName ?? 'India papa whiskey dune li'.tr();
+    if (skiHire != null)
+      return skiHire!.shopName ?? 'Lima sierra zulu grove '.tr();
+    if (liftPass != null)
+      return liftPass!.packageName ?? 'Elm maple topaz delta kilo'.tr();
+    if (skiLesson != null)
+      return skiLesson!.schoolName ?? 'India papa whiskey dune li'.tr();
     return '';
   }
 
   String? get _distanceText {
     final userLat = userLatitude;
     final userLng = userLongitude;
-    if (userLat == null || userLng == null || _latitude == 0.0 || _longitude == 0.0) return null;
-    final distanceMeters = Geolocator.distanceBetween(userLat, userLng, _latitude, _longitude);
-    return distanceMeters < 1000 ? '${distanceMeters.round()} m' : '${(distanceMeters / 1000).toStringAsFixed(1)} km';
+    if (userLat == null ||
+        userLng == null ||
+        _latitude == 0.0 ||
+        _longitude == 0.0) return null;
+    final distanceMeters =
+        Geolocator.distanceBetween(userLat, userLng, _latitude, _longitude);
+    return distanceMeters < 1000
+        ? '${distanceMeters.round()} m'
+        : '${(distanceMeters / 1000).toStringAsFixed(1)} km';
   }
 
   @override
@@ -182,7 +195,8 @@ class IndustryMapBottomSheet extends StatelessWidget {
           skiLesson: skiLesson,
           userLatitude: userLatitude,
           userLongitude: userLongitude,
-          onDirectionsPressed: onDirectionsPressed ?? (poi) => cubit?.onSearch(poi),
+          onDirectionsPressed:
+              onDirectionsPressed ?? (poi) => cubit?.onSearch(poi),
         );
         if (industryCubit != null) {
           return BlocProvider.value(
@@ -195,5 +209,3 @@ class IndustryMapBottomSheet extends StatelessWidget {
     );
   }
 }
-
-

@@ -11,17 +11,17 @@ part 'dep_425.dart';
 @injectable
 class PhoneNumberBloc extends SafeBloc<PhoneNumberEvent, PhoneNumberState> {
   PhoneNumberBloc({required AuthenticationRepository authenticationRepository})
-    : _authenticationRepository = authenticationRepository,
-      super(
-        const PhoneNumberState(
-          phoneNumber: PhoneNumberFieldModel.pure(),
-          verificationCode: VerificationCodeFieldModel.pure(),
-          verificationId: null,
-          failure: null,
-          formState: PhoneNumberEnum.initial,
-          countryCode: CountryCodeFieldModel.pure(),
-        ),
-      ) {
+      : _authenticationRepository = authenticationRepository,
+        super(
+          const PhoneNumberState(
+            phoneNumber: PhoneNumberFieldModel.pure(),
+            verificationCode: VerificationCodeFieldModel.pure(),
+            verificationId: null,
+            failure: null,
+            formState: PhoneNumberEnum.initial,
+            countryCode: CountryCodeFieldModel.pure(),
+          ),
+        ) {
     on<_PhoneNumberUpdated>(_onPhoneNumberUpdated);
     on<_VerificationCodeUpdated>(_onVerificationCodeUpdated);
     on<_PhoneNumberSubmitted>(_onPhoneNumberSubmitted);
@@ -117,17 +117,16 @@ class PhoneNumberBloc extends SafeBloc<PhoneNumberEvent, PhoneNumberState> {
           formState: state.formState.isCodeStep
               ? PhoneNumberEnum.resending
               : PhoneNumberEnum.sending,
-          remainingSeconds: state.formState.isCodeStep
-              ? 60
-              : state.remainingSeconds,
+          remainingSeconds:
+              state.formState.isCodeStep ? 60 : state.remainingSeconds,
         ),
       );
 
-      final result = await _authenticationRepository
-          .sendPhoneNumberVerification(
-            phoneNumber: phoneNumber.value,
-            resendToken: state.resendToken,
-          );
+      final result =
+          await _authenticationRepository.sendPhoneNumberVerification(
+        phoneNumber: phoneNumber.value,
+        resendToken: state.resendToken,
+      );
 
       emit(
         result.fold(

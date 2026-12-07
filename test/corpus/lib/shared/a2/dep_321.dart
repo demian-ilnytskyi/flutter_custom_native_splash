@@ -17,10 +17,10 @@ class NavigationWidget extends StatelessWidget {
         iconData: Symbols.favorite,
         iconParent: (icon) =>
             BlocSelector<LikesViewerCubit, LikesViewerState, int>(
-              selector: (state) => state.unreadCount,
-              builder: (context, unreadCount) =>
-                  _NavigationBadge(icon: icon, unreadCount: unreadCount),
-            ),
+          selector: (state) => state.unreadCount,
+          builder: (context, unreadCount) =>
+              _NavigationBadge(icon: icon, unreadCount: unreadCount),
+        ),
       ),
       _NavigationModelIcon(
         screen: AppRoutes.chats,
@@ -131,15 +131,15 @@ class NavigationModelSvg implements NavigationModel {
 
   @override
   Widget? get activeIcon => Padding(
-    padding: EdgeInsets.symmetric(horizontal: 5.w),
-    child: SvgImageWidget(activeIconPath, size: 24.sp, color: null),
-  );
+        padding: EdgeInsets.symmetric(horizontal: 5.w),
+        child: SvgImageWidget(activeIconPath, size: 24.sp, color: null),
+      );
 
   @override
   Widget get icon => Padding(
-    padding: EdgeInsets.symmetric(horizontal: 5.w),
-    child: SvgImageWidget(iconPath, size: 24.sp, color: null),
-  );
+        padding: EdgeInsets.symmetric(horizontal: 5.w),
+        child: SvgImageWidget(iconPath, size: 24.sp, color: null),
+      );
 
   @override
   AppRoutes get screenValue => screen;

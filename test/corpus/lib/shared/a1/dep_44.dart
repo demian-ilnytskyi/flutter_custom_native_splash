@@ -17,20 +17,25 @@ import 'empty_stub.dart';
 part 'empty_stub.dart';
 
 class GpsPositionCubit extends SafeCubit<GpsPositionState> {
-  GpsPositionCubit() : super(GpsPositionState(userLocation: getIt<ILocationRepository>().currentLocation)) {
+  GpsPositionCubit()
+      : super(GpsPositionState(
+            userLocation: getIt<ILocationRepository>().currentLocation)) {
     // AreaConfig.gpsOverride must not leak across accounts — GpsPositionCubit
     // is a long-lived singleton, so it's the natural place to react to the
     // single userSession signal instead of LogoutCubit resetting it by hand.
-    _userSessionSubscription = _authRepository.userSession.listen(_onUserSessionChanged);
+    _userSessionSubscription =
+        _authRepository.userSession.listen(_onUserSessionChanged);
     // Seed-then-subscribe against the repository's own current value, not a
     // sibling cubit's `.state` — LocationRepository is the single owner of
     // "last known position" now (see Phase 4 of the repository refactor spec).
     _locationSubscription = _locationRepository.location.listen(
-      (position) => emit(state.copyWith(userLocation: position, clearUserLocation: position == null)),
+      (position) => emit(state.copyWith(
+          userLocation: position, clearUserLocation: position == null)),
     );
   }
 
-  final IPermissionRepository _permissionRepository = getIt<IPermissionRepository>();
+  final IPermissionRepository _permissionRepository =
+      getIt<IPermissionRepository>();
   final AuthRepository _authRepository = getIt<AuthRepository>();
   final ILocationRepository _locationRepository = getIt<ILocationRepository>();
   late final StreamSubscription<UserDetails?> _userSessionSubscription;
@@ -55,9 +60,11 @@ class GpsPositionCubit extends SafeCubit<GpsPositionState> {
         if (_permissionRepository.currentLocationDialogShow) {
           await _permissionRepository.waitForLocationDialogClose();
         }
-        if (_permissionRepository.currentLocationAccessStatus.isPermanentlyDenied) return;
+        if (_permissionRepository
+            .currentLocationAccessStatus.isPermanentlyDenied) return;
 
-        if (_permissionRepository.currentLocationAccessStatus.isAllowBackground) {
+        if (_permissionRepository
+            .currentLocationAccessStatus.isAllowBackground) {
           await location.Location.instance.enableBackgroundMode();
         }
 

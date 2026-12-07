@@ -39,7 +39,9 @@ class IndustryPage extends StatelessWidget {
           if (state.isEmpty) {
             final currentTab = context.read<HomeNavigationCubit?>()?.state;
             if (currentTab == HomeNavigationEnum.industry) {
-              context.read<HomeNavigationCubit?>()?.onSet(HomeNavigationEnum.resort);
+              context
+                  .read<HomeNavigationCubit?>()
+                  ?.onSet(HomeNavigationEnum.resort);
             }
           }
         },
@@ -60,11 +62,13 @@ class IndustryPage extends StatelessWidget {
           return RefreshIndicator(
             onRefresh: () => context.read<IndustryPageCubit>().fetchAll(),
             child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
+              physics: const AlwaysScrollableScrollPhysics(
+                  parent: ClampingScrollPhysics()),
               slivers: [
                 SliverToBoxAdapter(
                   child: LogoSection(
-                    backgroundPath: 'assets/images/background/resort-bg-${AreaConfig.currentFlavor.name}.png',
+                    backgroundPath:
+                        'assets/images/background/resort-bg-${AreaConfig.currentFlavor.name}.png',
                   ),
                 ),
                 SliverPadding(
@@ -76,9 +80,10 @@ class IndustryPage extends StatelessWidget {
                           resortName: resortData.info.name,
                           country: resortData.info.country,
                           flagAssetPath: resortData.info.flagPath,
-                          logoAssetPath: AreaConfig.currentFlavor == Flavor.item8
-                              ? 'assets/a1_default_21.png'
-                              : null,
+                          logoAssetPath:
+                              AreaConfig.currentFlavor == Flavor.item8
+                                  ? 'assets/a1_default_21.png'
+                                  : null,
                         ),
                       ),
                       SliverToBoxAdapter(child: SizedBox(height: 8.h)),
@@ -121,7 +126,8 @@ class IndustryPage extends StatelessWidget {
                           child: ResortCommonCard(
                             title: 'Jade river bravo india p'.tr(),
                             counter: state.transfersCount,
-                            child: TransfersCardContent(transfers: state.transfers),
+                            child: TransfersCardContent(
+                                transfers: state.transfers),
                           ),
                         )
                       else if (hasSkiHire)
@@ -137,7 +143,8 @@ class IndustryPage extends StatelessWidget {
                           child: ResortCommonCard(
                             title: 'Elm maple topaz delta kilo'.tr(),
                             counter: state.liftPassesCount,
-                            child: LiftPassesCardContent(liftPasses: state.liftPasses),
+                            child: LiftPassesCardContent(
+                                liftPasses: state.liftPasses),
                           ),
                         )
                       else if (hasSkiLessons)
@@ -145,10 +152,12 @@ class IndustryPage extends StatelessWidget {
                           child: ResortCommonCard(
                             title: 'India papa whiskey dune li'.tr(),
                             counter: state.skiLessonsCount,
-                            child: SkiLessonsCardContent(skiLessons: state.skiLessons),
+                            child: SkiLessonsCardContent(
+                                skiLessons: state.skiLessons),
                           ),
                         )
-                      else if (state.isEmpty && state.status == FormzSubmissionStatus.success)
+                      else if (state.isEmpty &&
+                          state.status == FormzSubmissionStatus.success)
                         SliverToBoxAdapter(
                           child: ItineraryEmptyState(
                             iconAsset: 'assets/a1_industry_page_46.svg',
@@ -158,7 +167,8 @@ class IndustryPage extends StatelessWidget {
                         ),
                       SliverToBoxAdapter(
                         child: SizedBox(
-                          height: 86.h + MediaQuery.paddingOf(context).bottom + 8.h,
+                          height:
+                              86.h + MediaQuery.paddingOf(context).bottom + 8.h,
                         ),
                       ),
                     ],

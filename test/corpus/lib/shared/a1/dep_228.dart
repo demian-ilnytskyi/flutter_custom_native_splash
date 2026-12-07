@@ -13,7 +13,8 @@ class GeneralStatsModel extends Equatable {
     this.averageSpeed = 0.0,
   });
 
-  factory GeneralStatsModel.fromJson(Map<String, dynamic> json) => _$GeneralStatsModelFromJson(json);
+  factory GeneralStatsModel.fromJson(Map<String, dynamic> json) =>
+      _$GeneralStatsModelFromJson(json);
 
   final double totalDistance;
   final int totalTime;

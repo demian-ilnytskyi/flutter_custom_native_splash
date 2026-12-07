@@ -45,7 +45,8 @@ class IndustryEventCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   event.title ?? '',
-                  style: AppTextStyles.bodyLSemibold.copyWith(color: AppColors.textPrimary),
+                  style: AppTextStyles.bodyLSemibold
+                      .copyWith(color: AppColors.textPrimary),
                 ),
               ),
               if (showDistance && distanceText != null) ...[
@@ -65,13 +66,17 @@ class IndustryEventCard extends StatelessWidget {
                   'assets/a1_flutter_map_page_37.svg',
                   width: 16.w,
                   height: 16.h,
-                  colorFilter: const ColorFilter.mode(AppColors.brandModalIcon, BlendMode.srcIn),
+                  colorFilter: const ColorFilter.mode(
+                      AppColors.brandModalIcon, BlendMode.srcIn),
                 ),
                 SizedBox(width: 6.w),
                 Expanded(
                   child: Text(
-                    [event.venueName, event.venueAddress].where((s) => s != null && s.isNotEmpty).join(' • '),
-                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                    [event.venueName, event.venueAddress]
+                        .where((s) => s != null && s.isNotEmpty)
+                        .join(' • '),
+                    style: AppTextStyles.bodySMedium
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                 ),
               ],
@@ -87,7 +92,8 @@ class IndustryEventCard extends StatelessWidget {
                 children: [
                   if (timeBadgeText.isNotEmpty)
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceGeneralLight50,
                         borderRadius: BorderRadius.circular(8.r),
@@ -96,15 +102,19 @@ class IndustryEventCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SvgPicture.asset(
-                            showDate ? 'assets/a1_industry_page_48.svg' : 'assets/a1_industry_page_47.svg',
+                            showDate
+                                ? 'assets/a1_industry_page_48.svg'
+                                : 'assets/a1_industry_page_47.svg',
                             width: 14.w,
                             height: 14.h,
-                            colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.textSecondary, BlendMode.srcIn),
                           ),
                           SizedBox(width: 6.w),
                           Text(
                             timeBadgeText,
-                            style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textPrimary),
+                            style: AppTextStyles.bodyXSMedium
+                                .copyWith(color: AppColors.textPrimary),
                           ),
                         ],
                       ),
@@ -112,7 +122,8 @@ class IndustryEventCard extends StatelessWidget {
                   if (hasRef)
                     Text(
                       '${'Uniform birc'.tr()}: ${event.bookingRef}',
-                      style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                      style: AppTextStyles.bodyXSMedium
+                          .copyWith(color: AppColors.textTertiary),
                       overflow: TextOverflow.ellipsis,
                     ),
                 ],

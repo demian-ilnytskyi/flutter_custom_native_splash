@@ -45,7 +45,9 @@ class ItineraryPage extends StatelessWidget {
                     delegate: _TabBarHeaderDelegate(
                       topSafeArea: topSafeArea,
                       child: PillTabBar(
-                        tabLabels: _ItineraryTab.values.map((v) => 'itinerary.tabs.${v.name}'.tr()).toList(),
+                        tabLabels: _ItineraryTab.values
+                            .map((v) => 'itinerary.tabs.${v.name}'.tr())
+                            .toList(),
                       ),
                     ),
                   ),
@@ -98,7 +100,8 @@ class _FlightList extends StatelessWidget {
                     Center(
                       child: Text(
                         flights[index].date,
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                     SizedBox(height: 16.h),
@@ -144,7 +147,8 @@ class _TransferList extends StatelessWidget {
                     Center(
                       child: Text(
                         transfers[index].date,
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                     SizedBox(height: 16.h),
@@ -192,7 +196,8 @@ class _HotelList extends StatelessWidget {
                   Center(
                     child: Text(
                       hotels[index].date,
-                      style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                      style: AppTextStyles.bodySMedium
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                   ),
                   SizedBox(height: 16.h),
@@ -222,7 +227,9 @@ class _TabBarHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => _height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => child;
+  Widget build(
+          BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      child;
 
   @override
   bool shouldRebuild(covariant _TabBarHeaderDelegate oldDelegate) =>

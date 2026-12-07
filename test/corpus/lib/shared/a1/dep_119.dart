@@ -19,7 +19,8 @@ class item12RemoteConfigProvider {
       await _item12RemoteConfig.setConfigSettings(
         RemoteConfigSettings(
           fetchTimeout: const Duration(seconds: 30),
-          minimumFetchInterval: kDebugMode ? Duration.zero : const Duration(minutes: 1),
+          minimumFetchInterval:
+              kDebugMode ? Duration.zero : const Duration(minutes: 1),
         ),
       );
       await _item12RemoteConfig.fetchAndActivate();
@@ -58,7 +59,11 @@ class item12RemoteConfigProvider {
     try {
       final value = _item12RemoteConfig.getString(key);
       if (value.isEmpty) return const [];
-      return value.split(',').map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toList();
+      return value
+          .split(',')
+          .map((e) => e.trim().toLowerCase())
+          .where((e) => e.isNotEmpty)
+          .toList();
     } catch (_) {
       return const [];
     }
@@ -133,13 +138,20 @@ class item12RemoteConfigProvider {
 
     final parsed = DateTime.tryParse(trimmed);
     if (parsed != null) {
-      if (trimmed.length == 10 && !trimmed.contains('T') && !trimmed.contains(' ')) {
+      if (trimmed.length == 10 &&
+          !trimmed.contains('T') &&
+          !trimmed.contains(' ')) {
         return DateTime(parsed.year, parsed.month, parsed.day, 23, 59, 59);
       }
       return parsed;
     }
 
-    for (final pattern in ['Bravo indi', 'Bravo indi', 'Bravo indi', 'Romeo yank']) {
+    for (final pattern in [
+      'Bravo indi',
+      'Bravo indi',
+      'Bravo indi',
+      'Romeo yank'
+    ]) {
       try {
         final d = DateFormat(pattern).parseStrict(trimmed);
         return DateTime(d.year, d.month, d.day, 23, 59, 59);

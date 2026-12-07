@@ -20,7 +20,8 @@ bool allDayMultiDayBarCalendarOverlapsWeek(
   final lastIncl = calendarAllDayLastIncludedLocal(eventStartDay, endBoundary);
   final eventLastDay = DateTime(lastIncl.year, lastIncl.month, lastIncl.day);
 
-  final segStart = eventStartDay.isBefore(weekStartDay) ? weekStartDay : eventStartDay;
+  final segStart =
+      eventStartDay.isBefore(weekStartDay) ? weekStartDay : eventStartDay;
   final segEnd = eventLastDay.isAfter(weekLastDay) ? weekLastDay : eventLastDay;
   return !segStart.isAfter(segEnd);
 }
@@ -54,18 +55,19 @@ List<LaidOutMultiDayBar> layoutMultiDayBarsForWeek({
 
   final eligible = events.where((e) {
     if (!e.isAllDay) return true;
-    return allDayMultiDayBarCalendarOverlapsWeek(e, weekStart, weekEnd, location);
+    return allDayMultiDayBarCalendarOverlapsWeek(
+        e, weekStart, weekEnd, location);
   }).toList();
   if (eligible.isEmpty) return const [];
 
   /// Column indices 0..6 for this [event] clipped to [weekStart]..[weekEnd).
   (int startCol, int endCol) spanColsFor(CalendarUiEvent event) {
-    final weekStartDay = DateTime(weekStart.year, weekStart.month, weekStart.day);
+    final weekStartDay =
+        DateTime(weekStart.year, weekStart.month, weekStart.day);
 
     if (!event.isAllDay) {
-      final effStart = event.startLocal.isBefore(weekStart)
-          ? weekStart
-          : event.startLocal;
+      final effStart =
+          event.startLocal.isBefore(weekStart) ? weekStart : event.startLocal;
       var effEnd = event.endLocal;
       if (effEnd.isAfter(weekEnd)) {
         effEnd = weekEnd;
@@ -90,13 +92,14 @@ List<LaidOutMultiDayBar> layoutMultiDayBarsForWeek({
 
     final eventStartDay = event.allDayStartDateInZone(location);
     final endBoundary = event.allDayEndExclusiveDateInZone(location);
-    final lastIncl = calendarAllDayLastIncludedLocal(eventStartDay, endBoundary);
+    final lastIncl =
+        calendarAllDayLastIncludedLocal(eventStartDay, endBoundary);
     final eventLastDay = DateTime(lastIncl.year, lastIncl.month, lastIncl.day);
 
-    final segStartDay = eventStartDay.isBefore(weekStartDay)
-        ? weekStartDay
-        : eventStartDay;
-    final segEndDay = eventLastDay.isAfter(weekLastDay) ? weekLastDay : eventLastDay;
+    final segStartDay =
+        eventStartDay.isBefore(weekStartDay) ? weekStartDay : eventStartDay;
+    final segEndDay =
+        eventLastDay.isAfter(weekLastDay) ? weekLastDay : eventLastDay;
 
     // Columns follow this row's dates: 0 = first displayed calendar day.
     final startCol = segStartDay.difference(weekStartDay).inDays;
@@ -109,8 +112,7 @@ List<LaidOutMultiDayBar> layoutMultiDayBarsForWeek({
     return eCol - s;
   }
 
-  final sorted = [...eligible]
-    ..sort((a, b) {
+  final sorted = [...eligible]..sort((a, b) {
       final (aStart, _) = spanColsFor(a);
       final (bStart, _) = spanColsFor(b);
       final c = aStart.compareTo(bStart);
@@ -133,9 +135,8 @@ List<LaidOutMultiDayBar> layoutMultiDayBarsForWeek({
         laneOccupied.add(List<bool>.filled(7, false));
       }
       final occupied = laneOccupied[lane];
-      final canPlace = !occupied
-          .sublist(startCol, endCol + 1)
-          .any((v) => v == true);
+      final canPlace =
+          !occupied.sublist(startCol, endCol + 1).any((v) => v == true);
       if (canPlace) {
         for (var c = startCol; c <= endCol; c++) {
           occupied[c] = true;

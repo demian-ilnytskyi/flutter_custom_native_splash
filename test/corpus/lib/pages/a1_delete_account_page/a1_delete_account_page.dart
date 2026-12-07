@@ -75,13 +75,19 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                           children: [
                             CheckboxTile(
                               value: state.deleteConfirmationCheck,
-                              onChanged: (value) => _toggleDeleteCheckbox(value, context),
-                              title: 'Echo lima sierra zulu grove olive vale foxt'.tr(),
+                              onChanged: (value) =>
+                                  _toggleDeleteCheckbox(value, context),
+                              title:
+                                  'Echo lima sierra zulu grove olive vale foxt'
+                                      .tr(),
                             ),
                             CheckboxTile(
                               value: state.deleteDataConfirmationCheck,
-                              onChanged: (value) => _toggleDeleteDataCheckbox(value, context),
-                              title: 'Quartz alpha hotel oscar victor cedar jade river'.tr(),
+                              onChanged: (value) =>
+                                  _toggleDeleteDataCheckbox(value, context),
+                              title:
+                                  'Quartz alpha hotel oscar victor cedar jade river'
+                                      .tr(),
                             ),
                           ],
                         ),
@@ -90,9 +96,11 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 24.0),
                   child: BlocConsumer<DeleteAccountCubit, DeleteAccountState>(
-                    listenWhen: (previous, current) => previous.status != current.status,
+                    listenWhen: (previous, current) =>
+                        previous.status != current.status,
                     listener: (context, state) {
                       if (state.status.isSuccess) {
                         _navigateToWelcomePage();

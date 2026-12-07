@@ -41,4 +41,3 @@ class AdminItineraryModel extends Equatable {
         travelersCount,
       ];
 }
-

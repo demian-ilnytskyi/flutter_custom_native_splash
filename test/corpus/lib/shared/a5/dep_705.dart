@@ -61,7 +61,9 @@ class DayDetailHourlyGridSection extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           hourLabelFmt.format(DateTime(2020, 1, 1, hour)),
-                          style: Theme.of(context).textTheme.bodySmall
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
                               ?.copyWith(color: mainText2, fontSize: 12),
                         ),
                       ),
@@ -134,12 +136,12 @@ class DayDetailHourlyGridSection extends StatelessWidget {
                               );
                               final topInset =
                                   calendarTimedStartOnGridHour(item.start)
-                                  ? kCalendarTimedGridSlotInsetPx
-                                  : 0.0;
+                                      ? kCalendarTimedGridSlotInsetPx
+                                      : 0.0;
                               final bottomInset =
                                   calendarTimedEndOnGridHour(item.end)
-                                  ? kCalendarTimedGridSlotInsetPx
-                                  : 0.0;
+                                      ? kCalendarTimedGridSlotInsetPx
+                                      : 0.0;
                               final height = math.max(
                                 _kDayDetailTimedEventMinHeight,
                                 rawHeight - topInset - bottomInset,
@@ -157,13 +159,13 @@ class DayDetailHourlyGridSection extends StatelessWidget {
                               final accent = ev.color ?? amber;
                               final timeRange =
                                   formatTimedSliceTimeRangeForGrid(
-                                    localeTag: localeTag,
-                                    timeFormat: timeFormat,
-                                    event: ev,
-                                    location: location,
-                                    sliceStart: item.start,
-                                    sliceEnd: item.end,
-                                  );
+                                localeTag: localeTag,
+                                timeFormat: timeFormat,
+                                event: ev,
+                                location: location,
+                                sliceStart: item.start,
+                                sliceEnd: item.end,
+                              );
 
                               final eventBlock = Container(
                                 padding: const EdgeInsets.only(left: 4, top: 3),
@@ -286,8 +288,8 @@ class DayDetailHourlyGridSection extends StatelessWidget {
   }
 
   final width = (availableWidth + (columns - 1) * overlapPx) / columns;
-  final left =
-      horizontalInset +
-      columnIndex * ((availableWidth + (columns - 1) * overlapPx) / columns - overlapPx);
+  final left = horizontalInset +
+      columnIndex *
+          ((availableWidth + (columns - 1) * overlapPx) / columns - overlapPx);
   return (left: left, width: width);
 }

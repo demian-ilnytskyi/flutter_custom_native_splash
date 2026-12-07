@@ -15,8 +15,8 @@ class LocationAutocompleteBloc
     extends SafeBloc<LocationAutocompleteEvent, LocationAutocompleteState> {
   LocationAutocompleteBloc({
     required ILocationAutoCompleteRepository locationAutoCompleteRepository,
-  }) : _locationAutoCompleteRepository = locationAutoCompleteRepository,
-       super(const LocationAutocompleteState()) {
+  })  : _locationAutoCompleteRepository = locationAutoCompleteRepository,
+        super(const LocationAutocompleteState()) {
     on<_Search>(_onSearch);
     on<_Select>(_onSelect);
     on<_SearchAutoComplete>(_onSearchAutoComplete);
@@ -34,9 +34,8 @@ class LocationAutocompleteBloc
     emit(
       state.copyWith(
         status: LoadingStatus.loading,
-        place: event.isInitial
-            ? state.place
-            : PlaceFieldModel.dirty(event.query),
+        place:
+            event.isInitial ? state.place : PlaceFieldModel.dirty(event.query),
         isAddress: event.isAddress,
         selectionStatus: LocationAutocompleteEnum.initial,
         selectedFailure: null,
@@ -68,22 +67,22 @@ class LocationAutocompleteBloc
                 event.query,
               ))
         .fold(
-          (failure) => emit(
-            state.copyWith(failure: failure, status: LoadingStatus.error),
+      (failure) => emit(
+        state.copyWith(failure: failure, status: LoadingStatus.error),
+      ),
+      (predictions) {
+        emit(
+          state.copyWith(
+            items: predictions,
+            status: LoadingStatus.loaded,
+            failure: null,
+            selectedItem: event.onSelect
+                ? state.selectedItem
+                : checkPrediction(predictions: predictions),
           ),
-          (predictions) {
-            emit(
-              state.copyWith(
-                items: predictions,
-                status: LoadingStatus.loaded,
-                failure: null,
-                selectedItem: event.onSelect
-                    ? state.selectedItem
-                    : checkPrediction(predictions: predictions),
-              ),
-            );
-          },
         );
+      },
+    );
   }
 
   Prediction? checkPrediction({String? place, List<Prediction>? predictions}) {

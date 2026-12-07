@@ -42,8 +42,7 @@ class AppText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       titleText,
-      style:
-          style?.copyWith(color: textColor ?? appColorBlack) ??
+      style: style?.copyWith(color: textColor ?? appColorBlack) ??
           TextStyle(color: textColor ?? appColorBlack),
       maxLines: maxLines,
       overflow: overflow,

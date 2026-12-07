@@ -32,8 +32,11 @@ class _FlutterMapLoadingLayerState extends State<FlutterMapLoadingLayer> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, bool>(
-        selector: (state) => state.mapConfigStatus.isInProgress || state.routeBuilderStatus.isInProgress,
+  Widget build(BuildContext context) =>
+      BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, bool>(
+        selector: (state) =>
+            state.mapConfigStatus.isInProgress ||
+            state.routeBuilderStatus.isInProgress,
         builder: (context, showLoading) {
           if (show || showLoading) {
             final loadingWidget = MapLoadingLayer(

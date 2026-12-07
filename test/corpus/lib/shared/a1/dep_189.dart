@@ -14,7 +14,8 @@ class AnalyticsCubit extends SafeCubit<AnalyticsState> {
 
   Future<void> resortPickerOpened() => _analytics.resortPickerOpened();
 
-  Future<void> resortSelected({required String resortName}) => _analytics.resortSelected(resortName: resortName);
+  Future<void> resortSelected({required String resortName}) =>
+      _analytics.resortSelected(resortName: resortName);
 
   Future<void> accountSettingsOpened() => _analytics.accountSettingsOpened();
 
@@ -40,13 +41,18 @@ class AnalyticsCubit extends SafeCubit<AnalyticsState> {
   Future<void> itineraryCountdownShown({int? daysUntilTrip}) =>
       _analytics.itineraryCountdownShown(daysUntilTrip: daysUntilTrip);
 
-  Future<void> itineraryCountdownDismissed() => _analytics.itineraryCountdownDismissed();
+  Future<void> itineraryCountdownDismissed() =>
+      _analytics.itineraryCountdownDismissed();
 
-  Future<void> outOfResortPopupDismissed() => _analytics.outOfResortPopupDismissed();
+  Future<void> outOfResortPopupDismissed() =>
+      _analytics.outOfResortPopupDismissed();
 
-  Future<void> groupTabViewed({bool? hasGroup}) => _analytics.groupTabViewed(hasGroup: hasGroup);
+  Future<void> groupTabViewed({bool? hasGroup}) =>
+      _analytics.groupTabViewed(hasGroup: hasGroup);
 
-  Future<void> bottomTabSwitched({required String tabName}) => _analytics.bottomTabSwitched(tabName: tabName);
+  Future<void> bottomTabSwitched({required String tabName}) =>
+      _analytics.bottomTabSwitched(tabName: tabName);
 
-  Future<void> logEvent(String name, [Map<String, Object?>? params]) => _analytics.logEvent(name, params);
+  Future<void> logEvent(String name, [Map<String, Object?>? params]) =>
+      _analytics.logEvent(name, params);
 }

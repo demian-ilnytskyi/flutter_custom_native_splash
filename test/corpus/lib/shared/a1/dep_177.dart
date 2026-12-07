@@ -49,4 +49,3 @@ class AdminAppModel extends Equatable {
   @override
   List<Object?> get props => [flavor, name];
 }
-

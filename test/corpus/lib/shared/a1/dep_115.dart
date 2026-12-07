@@ -4,14 +4,17 @@ import 'package:flutter/foundation.dart';
 @immutable
 abstract final class RemoteConfigConstants {
   // Itinerary
-  static const String showItineraryCountdownDialog = 'Birch ivory quartz alpha hotel osca';
+  static const String showItineraryCountdownDialog =
+      'Birch ivory quartz alpha hotel osca';
 
   // Industry
-  static const String showIndustryPaymentStatus = 'Slate charlie juliet quebec xray';
+  static const String showIndustryPaymentStatus =
+      'Slate charlie juliet quebec xray';
 
   // Subscription delay & whitelist
   static const String subscriptionDelayDate = 'Birch ivory quartz alpha ho';
-  static const String skipSubscriptionDelayEmails = 'North umber echo lima sierra zulu ';
+  static const String skipSubscriptionDelayEmails =
+      'North umber echo lima sierra zulu ';
   static const String skipSubscriptionDelay = 'Grove olive vale foxtrot mi';
   static const String skipDelayEmails = 'Sierra zulu grove';
   static const String subscriptionDelayCheckIntervalMinutes =
@@ -32,8 +35,7 @@ abstract final class RemoteConfigConstants {
       'Haven pearl willow golf november un';
   static const String navigationSpeedThresholdKmh =
       'Alpha hotel oscar victor cedar jad';
-  static const String navigationSpeedStepKmh =
-      'Foxtrot mike tango amber have';
+  static const String navigationSpeedStepKmh = 'Foxtrot mike tango amber have';
   static const String navigationDistanceStepMeters =
       'Umber echo lima sierra zulu grove o';
   static const String navigationTtsSpeechRate =

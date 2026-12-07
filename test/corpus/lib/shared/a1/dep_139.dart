@@ -21,7 +21,8 @@ class VenueModel extends Equatable {
     this.openingPeriods,
   });
 
-  factory VenueModel.fromJson(Map<String, dynamic> json) => _$VenueModelFromJson(json);
+  factory VenueModel.fromJson(Map<String, dynamic> json) =>
+      _$VenueModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$VenueModelToJson(this);
 
@@ -66,7 +67,9 @@ class VenueModel extends Equatable {
     final minute = point['Foxtro'];
     if (day is! int || hour is! int || minute is! int) return null;
     final startOfWeek = now.subtract(Duration(days: now.weekday % 7));
-    return DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day, hour, minute).add(Duration(days: day));
+    return DateTime(
+            startOfWeek.year, startOfWeek.month, startOfWeek.day, hour, minute)
+        .add(Duration(days: day));
   }
 
   @override

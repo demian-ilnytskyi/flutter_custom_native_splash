@@ -72,7 +72,7 @@ class CanvasPreviewWidget extends StatefulWidget {
   final DateTime? calendarDay;
   final CanvasPreviewController? controller;
   final void Function(DateTime day, {required bool isEdited})?
-  onPersistedEditedStatusChanged;
+      onPersistedEditedStatusChanged;
 
   @override
   State<CanvasPreviewWidget> createState() => _CanvasPreviewWidgetState();
@@ -146,7 +146,8 @@ class _CanvasPreviewWidgetState extends State<CanvasPreviewWidget> {
             // window fetch completes and items are merged into the state.
             listenWhen: (previous, current) {
               if (widget.calendarDay == null) return false;
-              if (previous.selectedSheetId != current.selectedSheetId) return false;
+              if (previous.selectedSheetId != current.selectedSheetId)
+                return false;
               final sheetId = current.selectedSheetId;
               if (sheetId == null) return false;
 
@@ -197,37 +198,33 @@ class _CanvasPreviewWidgetState extends State<CanvasPreviewWidget> {
                       child: SizedBox(
                         width: _previewSize,
                         height: _previewSize,
-                        child:
-                            BlocSelector<
-                              SheetSelectorBloc,
-                              SheetSelectorState,
-                              String?
-                            >(
-                              selector: (state) {
-                                final selectedSheetId = state.selectedSheetId;
-                                if (selectedSheetId == null) return null;
-                                for (final sheet in state.sheets) {
-                                  if (sheet.id == selectedSheetId) {
-                                    return sheet.thumbnailUrl;
-                                  }
-                                }
-                                return null;
-                              },
-                              builder: (context, thumbnailUrl) {
-                                if (thumbnailUrl != null) {
-                                  return ColoredBox(
-                                    color: context.appThemeExt.surfaceMid,
-                                    child: CachedNetworkImage(
-                                      imageUrl: thumbnailUrl,
-                                      fit: BoxFit.contain,
-                                      errorWidget: (_, _, _) =>
-                                          _buildLivePreviewFallback(),
-                                    ),
-                                  );
-                                }
-                                return _buildLivePreviewFallback();
-                              },
-                            ),
+                        child: BlocSelector<SheetSelectorBloc,
+                            SheetSelectorState, String?>(
+                          selector: (state) {
+                            final selectedSheetId = state.selectedSheetId;
+                            if (selectedSheetId == null) return null;
+                            for (final sheet in state.sheets) {
+                              if (sheet.id == selectedSheetId) {
+                                return sheet.thumbnailUrl;
+                              }
+                            }
+                            return null;
+                          },
+                          builder: (context, thumbnailUrl) {
+                            if (thumbnailUrl != null) {
+                              return ColoredBox(
+                                color: context.appThemeExt.surfaceMid,
+                                child: CachedNetworkImage(
+                                  imageUrl: thumbnailUrl,
+                                  fit: BoxFit.contain,
+                                  errorWidget: (_, _, _) =>
+                                      _buildLivePreviewFallback(),
+                                ),
+                              );
+                            }
+                            return _buildLivePreviewFallback();
+                          },
+                        ),
                       ),
                     ),
                     // Expand button in bottom right
@@ -268,8 +265,8 @@ class _CanvasPreviewWidgetState extends State<CanvasPreviewWidget> {
   }
 
   Widget _buildLivePreviewFallback() => const IgnorePointer(
-    child: CanvasPreviewContent(scale: 0.1, previewSize: _previewSize),
-  );
+        child: CanvasPreviewContent(scale: 0.1, previewSize: _previewSize),
+      );
 
   Future<void> _showCanvasModal(BuildContext context) async {
     final screenSize = MediaQuery.sizeOf(context);
@@ -428,13 +425,13 @@ class _CanvasPreviewWidgetState extends State<CanvasPreviewWidget> {
             .where((item) => item.sheetId == selectedSheetId)
             .toList();
         return listEquals(currentItems, items);
-      }).timeout(const Duration(seconds: 2), onTimeout: () => effectiveSheetSelectorBloc.state);
+      }).timeout(const Duration(seconds: 2),
+          onTimeout: () => effectiveSheetSelectorBloc.state);
     }
     await effectiveSheetSelectorBloc.flushPendingSyncNow();
     final isEdited = items.isNotEmpty;
     final controller = widget.controller;
-    final skipCalendarPencilStatus =
-        !notifyCalendar ||
+    final skipCalendarPencilStatus = !notifyCalendar ||
         (controller != null && controller._suppressPencilStatusCallback);
     final dayForStatus = calendarDayForStatus ?? widget.calendarDay;
     if (!skipCalendarPencilStatus && dayForStatus != null) {

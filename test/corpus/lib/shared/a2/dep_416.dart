@@ -13,16 +13,14 @@ class AuthenticationServiceHelperWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<
-      AuthenticationServicesCubit,
-      AuthenticationServicesState
-    >(
+    return BlocConsumer<AuthenticationServicesCubit,
+        AuthenticationServicesState>(
       listener: (context, state) =>
           context.dialog.showAuthenticationServiceDialog(
-            state.status,
-            failure: state.failure,
-            waitText: waitText,
-          ),
+        state.status,
+        failure: state.failure,
+        waitText: waitText,
+      ),
       builder: (context, state) => builder(loading: state.status.isLoading),
     );
   }

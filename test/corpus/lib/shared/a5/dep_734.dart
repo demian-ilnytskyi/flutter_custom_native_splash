@@ -8,8 +8,8 @@ class ChangeEmailVerificationCubit
     extends SafeCubit<ChangeEmailVerificationState> {
   ChangeEmailVerificationCubit({
     required IAppAuthenticationRepository appAuthenticationRepository,
-  }) : _appAuthenticationRepository = appAuthenticationRepository,
-       super(const ChangeEmailVerificationState());
+  })  : _appAuthenticationRepository = appAuthenticationRepository,
+        super(const ChangeEmailVerificationState());
   final IAppAuthenticationRepository _appAuthenticationRepository;
 
   Future<void> verifyEmail(String code) async {

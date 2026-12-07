@@ -9,8 +9,7 @@ void main() {
   test('loadCorpus parses ids, themes, and flavor', () {
     final tmp = Directory.systemTemp.createTempSync('corpus_test_');
     addTearDown(() => tmp.deleteSync(recursive: true));
-    final file = File(p.join(tmp.path, 'corpus.yaml'))
-      ..writeAsStringSync('''
+    final file = File(p.join(tmp.path, 'corpus.yaml'))..writeAsStringSync('''
 entries:
   - id: app_one_home
     project_root: /tmp/app_one
@@ -34,8 +33,7 @@ entries:
   test('loadCorpus throws FormatException on duplicate id', () {
     final tmp = Directory.systemTemp.createTempSync('corpus_dup_');
     addTearDown(() => tmp.deleteSync(recursive: true));
-    final file = File(p.join(tmp.path, 'corpus.yaml'))
-      ..writeAsStringSync('''
+    final file = File(p.join(tmp.path, 'corpus.yaml'))..writeAsStringSync('''
 entries:
   - id: dup_id
     project_root: /tmp/a

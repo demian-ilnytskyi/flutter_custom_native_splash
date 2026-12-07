@@ -23,8 +23,7 @@ void _pushCreateLivePreview(BuildContext context, CreateEventState state) {
     selectedCalendarId: state.selectedCalendarId,
     selectedColor: state.selectedColor,
   );
-  final color =
-      resolvedOption?.color ??
+  final color = resolvedOption?.color ??
       defaultCreateEventFallbackColor(
         groups: groups,
         taskDefaultCalendarId: calState.taskColorDefaultCalendarId,
@@ -162,8 +161,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
             selectedCalendarId: state.selectedCalendarId,
             selectedColor: state.selectedColor,
           );
-          final accentColor =
-              resolvedOption?.color ??
+          final accentColor = resolvedOption?.color ??
               defaultCreateEventFallbackColor(
                 groups: groups,
                 taskDefaultCalendarId: calendarState.taskColorDefaultCalendarId,
@@ -174,8 +172,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
           // default calendar ID so the color section matches by ID (not by color).
           // Without this, two calendars with the same color would both match and
           // the first one in the list could show the wrong label.
-          final resolvedCalendarId =
-              resolvedOption?.id ??
+          final resolvedCalendarId = resolvedOption?.id ??
               state.selectedCalendarId ??
               defaultGroup?.id;
           final bloc = context.read<CreateEventBloc>();
@@ -257,8 +254,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                                 onEndDateChanged: (v) =>
                                     bloc.add(CreateEventEndDateChanged(v)),
                                 color: accentColor,
-                                selectedColor:
-                                    resolvedOption?.color ??
+                                selectedColor: resolvedOption?.color ??
                                     state.selectedColor,
                                 selectedCalendarId: resolvedCalendarId,
                                 onColorChanged: (v) => bloc.add(

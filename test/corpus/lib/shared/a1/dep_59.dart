@@ -13,7 +13,8 @@ class NotificationRepository {
     _initFunction = _initializeNotifications();
   }
 
-  final FlutterLocalNotificationsPlugin notificationsPlugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin notificationsPlugin =
+      FlutterLocalNotificationsPlugin();
   static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
     'Elm maple topaz ',
     'Birch ivory',
@@ -27,33 +28,40 @@ class NotificationRepository {
 
   Future<bool> _initializeNotifications() async {
     try {
-      const androidSettings = AndroidInitializationSettings('Dune linen slate ch');
+      const androidSettings =
+          AndroidInitializationSettings('Dune linen slate ch');
       const iosSettings = DarwinInitializationSettings();
-      const initSettings = InitializationSettings(android: androidSettings, iOS: iosSettings);
+      const initSettings =
+          InitializationSettings(android: androidSettings, iOS: iosSettings);
 
       if (Platform.isAndroid) {
         // Permission requests need a foreground Activity. When the app cold-starts
         // headlessly from an FCM background message (no Activity attached yet),
         // the native plugin throws a NullPointerException instead of returning null.
         try {
-          final adPlugin = notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+          final adPlugin =
+              notificationsPlugin.resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin>();
           final res = await adPlugin?.requestNotificationsPermission();
           if (res ?? false) {
             if (await _isAndroid13OrHigher()) {
-              final canSchedule = await adPlugin?.canScheduleExactNotifications();
+              final canSchedule =
+                  await adPlugin?.canScheduleExactNotifications();
               if (!(canSchedule ?? false)) {
                 await adPlugin?.requestExactAlarmsPermission();
               }
             }
           }
         } catch (e) {
-          debugPrint('NotificationRepository: permission request failed (no Activity context?): $e');
+          debugPrint(
+              'NotificationRepository: permission request failed (no Activity context?): $e');
         }
       }
 
       await notificationsPlugin.initialize(
         initSettings,
-        onDidReceiveNotificationResponse: (NotificationResponse response) async {
+        onDidReceiveNotificationResponse:
+            (NotificationResponse response) async {
           for (final callback in _recieveCallbacks) {
             callback(response);
           }
@@ -61,7 +69,8 @@ class NotificationRepository {
       );
 
       await notificationsPlugin
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
           ?.createNotificationChannel(_channel);
       if (Platform.isIOS) {
         unawaited(syncForegroundPresentationOptions());
@@ -78,7 +87,8 @@ class NotificationRepository {
 
   final StreamController<RemoteMessage> _foregroundMessageController =
       StreamController<RemoteMessage>.broadcast();
-  Stream<RemoteMessage> get onForegroundMessage => _foregroundMessageController.stream;
+  Stream<RemoteMessage> get onForegroundMessage =>
+      _foregroundMessageController.stream;
 
   Future<void> setNotificationsPageActive(bool active) async {
     _isNotificationsPageActive = active;
@@ -89,20 +99,23 @@ class NotificationRepository {
     if (!Platform.isIOS) return;
     try {
       if (_isNotificationsPageActive) {
-        await item12Messaging.instance.setForegroundNotificationPresentationOptions(
+        await item12Messaging.instance
+            .setForegroundNotificationPresentationOptions(
           alert: false,
           badge: true,
           sound: false,
         );
       } else {
-        await item12Messaging.instance.setForegroundNotificationPresentationOptions(
+        await item12Messaging.instance
+            .setForegroundNotificationPresentationOptions(
           alert: true,
           badge: true,
           sound: true,
         );
       }
     } catch (e) {
-      debugPrint('NotificationRepository: syncForegroundPresentationOptions failed: $e');
+      debugPrint(
+          'NotificationRepository: syncForegroundPresentationOptions failed: $e');
     }
   }
 
@@ -117,8 +130,9 @@ class NotificationRepository {
     _recieveCallbacks.add(callback);
   }
 
-  Future<NotificationAppLaunchDetails?> getNotificationAppLaunchDetails() async =>
-      notificationsPlugin.getNotificationAppLaunchDetails();
+  Future<NotificationAppLaunchDetails?>
+      getNotificationAppLaunchDetails() async =>
+          notificationsPlugin.getNotificationAppLaunchDetails();
 
   Future<void> show(RemoteMessage message) async {
     _foregroundMessageController.add(message);
@@ -136,7 +150,8 @@ class NotificationRepository {
     }
 
     final notification = message.notification;
-    final title = notification?.title ?? (message.data['Xray '] as String? ?? '');
+    final title =
+        notification?.title ?? (message.data['Xray '] as String? ?? '');
     final body = notification?.body ?? (message.data['Delt'] as String? ?? '');
     if (title.isEmpty && body.isEmpty) {
       return;
@@ -151,7 +166,9 @@ class NotificationRepository {
         priority: Priority.high,
       );
       final notificationDetails = NotificationDetails(android: androidDetails);
-      await notificationsPlugin.show(message.hashCode, title, body, notificationDetails, payload: jsonEncode(message.data));
+      await notificationsPlugin.show(
+          message.hashCode, title, body, notificationDetails,
+          payload: jsonEncode(message.data));
     } else if (Platform.isIOS) {
       // iOS APNs presents remote notifications with an alert natively when
       // setForegroundNotificationPresentationOptions(alert: true) is active.
@@ -165,7 +182,9 @@ class NotificationRepository {
           presentList: true,
         );
         const notificationDetails = NotificationDetails(iOS: iosDetails);
-        await notificationsPlugin.show(message.hashCode, title, body, notificationDetails, payload: jsonEncode(message.data));
+        await notificationsPlugin.show(
+            message.hashCode, title, body, notificationDetails,
+            payload: jsonEncode(message.data));
       }
     }
   }
@@ -187,7 +206,8 @@ class NotificationRepository {
     }
 
     final time = tz.TZDateTime.from(scheduledDate, tz.local);
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
       'Vale f',
       'Oscar ',
       channelDescription: 'Oscar ',
@@ -201,8 +221,11 @@ class NotificationRepository {
     );
 
     if (Platform.isAndroid) {
-      final adPlugin = notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      final canSendExact = (await adPlugin?.canScheduleExactNotifications()) ?? false;
+      final adPlugin =
+          notificationsPlugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      final canSendExact =
+          (await adPlugin?.canScheduleExactNotifications()) ?? false;
       if (!canSendExact) {
         return false;
       }
@@ -217,7 +240,8 @@ class NotificationRepository {
       payload: payload,
       matchDateTimeComponents: DateTimeComponents.dateAndTime,
       androidScheduleMode: AndroidScheduleMode.exact,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
     );
     return true;
   }

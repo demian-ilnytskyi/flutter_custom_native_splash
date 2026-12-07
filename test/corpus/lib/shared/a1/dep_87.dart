@@ -5,7 +5,8 @@ import 'dep_25.dart';
 import 'dep_86.dart';
 
 class SkillLevelTile extends StatelessWidget {
-  const SkillLevelTile({required this.level, required this.isActive, this.onSelect, super.key});
+  const SkillLevelTile(
+      {required this.level, required this.isActive, this.onSelect, super.key});
   final SkillLevel level;
   final bool isActive;
   final void Function(SkillLevel level, bool value)? onSelect;

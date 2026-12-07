@@ -15,9 +15,8 @@ class ForgotPasswordBlocProvider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          GetIt.I.get<ForgetPasswordBloc>()
-            ..add(ForgetPasswordEvent.started(email)),
+      create: (context) => GetIt.I.get<ForgetPasswordBloc>()
+        ..add(ForgetPasswordEvent.started(email)),
       child: child,
     );
   }

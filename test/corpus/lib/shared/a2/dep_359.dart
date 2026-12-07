@@ -84,8 +84,7 @@ class ProfilePreviewWidget extends StatelessWidget {
   final ProfileStatus? profileStatus;
   final Widget Function({
     required Widget Function({required bool? isLiked}) icon,
-  })?
-  likeParentWidget;
+  })? likeParentWidget;
   final bool isDobVisible;
   final Orientation orientation;
   final PreferedBigUnit? preferedBigUnit;
@@ -167,7 +166,6 @@ class ProfilePreviewWidget extends StatelessWidget {
                                 SizedBox(height: 4.h),
                                 const NewUserBanner(),
                               ],
-
                               if (vouchedCount > 0)
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -192,16 +190,15 @@ class ProfilePreviewWidget extends StatelessWidget {
                                         '${gender?.possessivePronoun(context) ?? ''}',
                                         style: TextStyles.font14w600Height13
                                             .copyWith(
-                                              shadows: _figmaShadow,
-                                              height: 1.3,
-                                              color: appColorWhite,
-                                            ),
+                                          shadows: _figmaShadow,
+                                          height: 1.3,
+                                          color: appColorWhite,
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ],
                                 ),
-
                               if (location != null || distance != null)
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -297,86 +294,86 @@ class ProfilePreviewWidget extends StatelessWidget {
   }
 
   List<Widget> _buttons(BuildContext context) => [
-    Padding(
-      padding: EdgeInsets.only(
-        left: orientation == Orientation.right ? 16.w : 0,
-        right: orientation == Orientation.left ? 16.w : 0,
-        bottom: 16.h,
-      ),
-      child: ScoreCircle(
-        score: match,
-        size: 72.sp,
-        progressColor: newappcolor,
-        backgroundColor: Colors.transparent,
-        textShadow: _figmaShadow,
-      ),
-    ),
-    Expanded(
-      child: Padding(
-        padding: EdgeInsets.only(
-          right: orientation == Orientation.right ? 16.w : 0,
-          left: orientation == Orientation.left ? 16.w : 0,
-          bottom: 16.h,
+        Padding(
+          padding: EdgeInsets.only(
+            left: orientation == Orientation.right ? 16.w : 0,
+            right: orientation == Orientation.left ? 16.w : 0,
+            bottom: 16.h,
+          ),
+          child: ScoreCircle(
+            score: match,
+            size: 72.sp,
+            progressColor: newappcolor,
+            backgroundColor: Colors.transparent,
+            textShadow: _figmaShadow,
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: orientation == Orientation.right
-              ? CrossAxisAlignment.end
-              : CrossAxisAlignment.start,
-          spacing: 16.h,
-          children: [
-            IconButton(
-              style: const ButtonStyle(
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
-              ),
-              icon:
-                  likeParentWidget?.call(icon: likeIcon) ??
-                  likeIcon(isLiked: true),
-              onPressed: likeOnPressed,
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              right: orientation == Orientation.right ? 16.w : 0,
+              left: orientation == Orientation.left ? 16.w : 0,
+              bottom: 16.h,
             ),
-            IconButton(
-              style: const ButtonStyle(
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
-              ),
-              icon: Image.asset(
-                'assets/a2_edit_profile_view_84.png',
-                width: 48.sp,
-                height: 48.sp,
-              ),
-              onPressed: dislikeOnPressed,
-            ),
-            IconButton(
-              style: const ButtonStyle(
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
-              ),
-              icon: Image.asset('assets/a2_edit_profile_view_85.png', width: 48.h, height: 48.h),
-              onPressed: userId != null
-                  ? () => context.read<UrlCubit>().shareProfile(userId!)
-                  : null,
-            ),
-            if (moreOnPressed != null)
-              IconButton(
-                style: const ButtonStyle(
-                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+            child: Column(
+              crossAxisAlignment: orientation == Orientation.right
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              spacing: 16.h,
+              children: [
+                IconButton(
+                  style: const ButtonStyle(
+                    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  ),
+                  icon: likeParentWidget?.call(icon: likeIcon) ??
+                      likeIcon(isLiked: true),
+                  onPressed: likeOnPressed,
                 ),
-                icon: Image.asset(
-                  'assets/a2_edit_profile_view_86.png',
-                  width: 48.h,
-                  height: 48.h,
+                IconButton(
+                  style: const ButtonStyle(
+                    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  ),
+                  icon: Image.asset(
+                    'assets/a2_edit_profile_view_84.png',
+                    width: 48.sp,
+                    height: 48.sp,
+                  ),
+                  onPressed: dislikeOnPressed,
                 ),
-                onPressed: moreOnPressed,
-              ),
-          ],
+                IconButton(
+                  style: const ButtonStyle(
+                    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  ),
+                  icon: Image.asset('assets/a2_edit_profile_view_85.png',
+                      width: 48.h, height: 48.h),
+                  onPressed: userId != null
+                      ? () => context.read<UrlCubit>().shareProfile(userId!)
+                      : null,
+                ),
+                if (moreOnPressed != null)
+                  IconButton(
+                    style: const ButtonStyle(
+                      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                    ),
+                    icon: Image.asset(
+                      'assets/a2_edit_profile_view_86.png',
+                      width: 48.h,
+                      height: 48.h,
+                    ),
+                    onPressed: moreOnPressed,
+                  ),
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
-  ];
+      ];
 
   Widget likeIcon({required bool? isLiked}) => Image.asset(
-    'assets/$likeIconName.png',
-    width: 48.sp,
-    height: 48.sp,
-    color: (isLiked ?? false) ? likeActiveColor : null,
-  );
+        'assets/$likeIconName.png',
+        width: 48.sp,
+        height: 48.sp,
+        color: (isLiked ?? false) ? likeActiveColor : null,
+      );
 }
 
 class _DistanceWidget extends StatelessWidget {
@@ -419,12 +416,10 @@ class _DistanceWidget extends StatelessWidget {
           );
         } else {
           if (distanceMeters < 1000) {
-            distanceText =
-                '${distanceMeters.toInt()}'
+            distanceText = '${distanceMeters.toInt()}'
                 ' ${context.l10n.meters}';
           } else {
-            distanceText =
-                '${(distanceMeters / 1000).toInt()}'
+            distanceText = '${(distanceMeters / 1000).toInt()}'
                 ' ${context.l10n.kilometers}';
           }
         }
@@ -438,13 +433,14 @@ class _DistanceWidget extends StatelessWidget {
     required String text,
     required BuildContext context,
     List<Shadow>? shadow,
-  }) => Text(
-    text,
-    style: TextStyles.font14w600Height13.copyWith(
-      shadows: shadow,
-      color: appColorWhite,
-      height: 1.3,
-    ),
-    overflow: TextOverflow.ellipsis,
-  );
+  }) =>
+      Text(
+        text,
+        style: TextStyles.font14w600Height13.copyWith(
+          shadows: shadow,
+          color: appColorWhite,
+          height: 1.3,
+        ),
+        overflow: TextOverflow.ellipsis,
+      );
 }

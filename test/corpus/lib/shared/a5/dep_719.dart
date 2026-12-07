@@ -47,7 +47,8 @@ bool taskItemPlannedOnLocalDay(TaskItem task, DateTime dayLocal) {
 
   final plannedOnDay = valueErrorHelper<bool?>(
     () {
-      final rule = RecurrenceRule.fromString(normalizeRruleForParsing(rruleStr));
+      final rule =
+          RecurrenceRule.fromString(normalizeRruleForParsing(rruleStr));
       final anchorIso = task.faelligkeitDateIso;
       final DateTime anchorLocal;
       if (anchorIso != null && anchorIso.isNotEmpty) {

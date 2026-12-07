@@ -15,8 +15,7 @@ class FilterWidget extends StatelessWidget {
   });
   final Widget Function({
     required Widget Function({required FiltersModel filters}) builder,
-  })
-  bloc;
+  }) bloc;
   final void Function(FilterEnum item)? onFilter;
   final void Function()? onSort;
   final bool isLoading;
@@ -35,8 +34,7 @@ class FilterWidget extends StatelessWidget {
               if (index == 0 && hasSort) {
                 return FilterButton(
                   isActive: true,
-                  title:
-                      '${context.l10n.sort}: '
+                  title: '${context.l10n.sort}: '
                       '${filters.sort.value(context)}',
                   onPressed: onSort,
                   buttonChild: (title) {
@@ -72,8 +70,7 @@ class FilterWidget extends StatelessWidget {
             separatorBuilder: (context, index) {
               return SizedBox(width: 5.sp);
             },
-            itemCount:
-                FilterEnum.values.length +
+            itemCount: FilterEnum.values.length +
                 (filters.sort != SortEnum.none ? 1 : 0),
           );
         },

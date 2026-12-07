@@ -29,7 +29,8 @@ class SkiHireCardContent extends StatelessWidget {
     context.read<FlutterMapManagementCubit>().focusOnCoordinates(
           LatLng(item.latitude!, item.longitude!),
         );
-    final userCoords = context.read<FlutterMapManagementCubit?>()?.state.userLocationCoords;
+    final userCoords =
+        context.read<FlutterMapManagementCubit?>()?.state.userLocationCoords;
     IndustryMapBottomSheet.show(
       context: context,
       skiHire: item,
@@ -94,11 +95,13 @@ class _SkiHireCardItem extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (item.shopAddress != null && item.shopAddress!.isNotEmpty) ...[
+                    if (item.shopAddress != null &&
+                        item.shopAddress!.isNotEmpty) ...[
                       SizedBox(height: 2.h),
                       Text(
                         item.shopAddress!,
-                        style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.bodySMedium
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ],
@@ -136,7 +139,8 @@ class _SkiHireCardItem extends StatelessWidget {
                     item.confirmationNumber != item.bookingRef)
                   '${'Uniform birch ivory q'.tr()}: ${item.confirmationNumber}',
               ].join(' • '),
-              style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+              style: AppTextStyles.bodyXSMedium
+                  .copyWith(color: AppColors.textTertiary),
             ),
         ],
       ),
@@ -163,7 +167,8 @@ class _SkiHireChips extends StatelessWidget {
       if (item.openingHours != null && item.openingHours!.isNotEmpty)
         IndustryChipBadge(
           icon: 'assets/a1_industry_page_47.svg',
-          label: DateFormatter.formatHoursUS(item.openingHours!) ?? item.openingHours!,
+          label: DateFormatter.formatHoursUS(item.openingHours!) ??
+              item.openingHours!,
         ),
       if (item.collectionDate != null || item.dropoffDate != null)
         IndustryChipBadge(
@@ -211,17 +216,20 @@ class _SkiHireDetailsBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasItems = item.items.isNotEmpty;
     final sizingParts = [
-      if (item.skierLevel != null && item.skierLevel!.isNotEmpty) item.skierLevel!,
+      if (item.skierLevel != null && item.skierLevel!.isNotEmpty)
+        item.skierLevel!,
       if (item.heightCm != null) '${item.heightCm!.toStringAsFixed(0)} cm',
       if (item.weightKg != null) '${item.weightKg!.toStringAsFixed(0)} kg',
-      if (item.shoeSize != null && item.shoeSize!.isNotEmpty) 'EU ${item.shoeSize}',
+      if (item.shoeSize != null && item.shoeSize!.isNotEmpty)
+        'EU ${item.shoeSize}',
     ];
     final hasSizing = sizingParts.isNotEmpty;
 
     if (!hasItems && !hasSizing) return const SizedBox.shrink();
 
     final formattedItems = item.items
-        .map((it) => it.isNotEmpty ? '${it[0].toUpperCase()}${it.substring(1)}' : it)
+        .map((it) =>
+            it.isNotEmpty ? '${it[0].toUpperCase()}${it.substring(1)}' : it)
         .join(', ');
 
     return Container(
@@ -244,7 +252,8 @@ class _SkiHireDetailsBox extends StatelessWidget {
                     'assets/a1_default_33.svg',
                     width: 14.w,
                     height: 14.h,
-                    colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                    colorFilter: const ColorFilter.mode(
+                        AppColors.textSecondary, BlendMode.srcIn),
                   ),
                 ),
                 SizedBox(width: 8.w),
@@ -254,7 +263,8 @@ class _SkiHireDetailsBox extends StatelessWidget {
                     children: [
                       Text(
                         'Romeo yankee fern north umb'.tr(),
-                        style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                        style: AppTextStyles.bodyXSMedium
+                            .copyWith(color: AppColors.textTertiary),
                       ),
                       SizedBox(height: 2.h),
                       Text(
@@ -284,7 +294,8 @@ class _SkiHireDetailsBox extends StatelessWidget {
                     'assets/a1_industry_page_49.svg',
                     width: 14.w,
                     height: 14.h,
-                    colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                    colorFilter: const ColorFilter.mode(
+                        AppColors.textSecondary, BlendMode.srcIn),
                   ),
                 ),
                 SizedBox(width: 8.w),
@@ -294,7 +305,8 @@ class _SkiHireDetailsBox extends StatelessWidget {
                     children: [
                       Text(
                         'Sierra zulu grove olive v'.tr(),
-                        style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                        style: AppTextStyles.bodyXSMedium
+                            .copyWith(color: AppColors.textTertiary),
                       ),
                       SizedBox(height: 2.h),
                       Text(

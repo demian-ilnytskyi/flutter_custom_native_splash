@@ -29,7 +29,8 @@ class LiftPassesCardContent extends StatelessWidget {
     context.read<FlutterMapManagementCubit>().focusOnCoordinates(
           LatLng(pass.latitude!, pass.longitude!),
         );
-    final userCoords = context.read<FlutterMapManagementCubit?>()?.state.userLocationCoords;
+    final userCoords =
+        context.read<FlutterMapManagementCubit?>()?.state.userLocationCoords;
     IndustryMapBottomSheet.show(
       context: context,
       liftPass: pass,
@@ -117,7 +118,8 @@ class _LiftPassCardItem extends StatelessWidget {
           if (pass.bookingRef != null && pass.bookingRef!.isNotEmpty)
             Text(
               '${'Uniform birc'.tr()}: ${pass.bookingRef}',
-              style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+              style: AppTextStyles.bodyXSMedium
+                  .copyWith(color: AppColors.textTertiary),
             ),
         ],
       ),
@@ -189,7 +191,8 @@ class _LiftPassDetailsBox extends StatelessWidget {
                   'assets/a1_industry_page_47.svg',
                   width: 14.w,
                   height: 14.h,
-                  colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                  colorFilter: const ColorFilter.mode(
+                      AppColors.textSecondary, BlendMode.srcIn),
                 ),
                 SizedBox(width: 8.w),
                 Expanded(
@@ -198,7 +201,8 @@ class _LiftPassDetailsBox extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: '${'Mike tango amber ha'.tr()}: ',
-                          style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                          style: AppTextStyles.bodyXSMedium
+                              .copyWith(color: AppColors.textTertiary),
                         ),
                         TextSpan(
                           text: pass.activationAt!.toDateTimeUS(),
@@ -225,7 +229,8 @@ class _LiftPassDetailsBox extends StatelessWidget {
                   'assets/a1_industry_page_47.svg',
                   width: 14.w,
                   height: 14.h,
-                  colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                  colorFilter: const ColorFilter.mode(
+                      AppColors.textSecondary, BlendMode.srcIn),
                 ),
                 SizedBox(width: 8.w),
                 Expanded(
@@ -234,7 +239,8 @@ class _LiftPassDetailsBox extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: '${'November uniform '.tr()}: ',
-                          style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                          style: AppTextStyles.bodyXSMedium
+                              .copyWith(color: AppColors.textTertiary),
                         ),
                         TextSpan(
                           text: pass.expiryAt!.toDateTimeUS(),

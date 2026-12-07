@@ -124,9 +124,9 @@ class EventDetailContent extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: context.l10n.eventDescription,
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: mainText2,
-                  fontSize: 16,
-                ),
+                      color: mainText2,
+                      fontSize: 16,
+                    ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,

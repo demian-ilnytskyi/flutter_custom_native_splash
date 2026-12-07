@@ -61,8 +61,8 @@ class FormExampleBody extends StatelessWidget {
                         const SizedBox(height: 8),
                         AppButton(
                           onPressed: () => context.read<FormExampleBloc>().add(
-                            const FormExampleEvent.submitted(),
-                          ),
+                                const FormExampleEvent.submitted(),
+                              ),
                           text: context.l10n.save,
                           isLoading: state.formState.processing,
                         ),

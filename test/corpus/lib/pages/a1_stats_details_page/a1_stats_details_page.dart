@@ -33,7 +33,8 @@ class _StatsDetailsPageState extends State<StatsDetailsPage> {
 
   @override
   Widget build(BuildContext context) => BlocProvider<ProfileStatsDetailCubit>(
-        create: (context) => ProfileStatsDetailCubit()..getRouteDetail(routeUuid: widget.routeUuid),
+        create: (context) => ProfileStatsDetailCubit()
+          ..getRouteDetail(routeUuid: widget.routeUuid),
         child: Scaffold(
           extendBodyBehindAppBar: true,
           backgroundColor: AppColors.grey05,
@@ -73,12 +74,15 @@ class _PageMainView extends StatelessWidget {
     if (destinationPoint != null) {
       Navigator.of(context).pop(destinationPoint);
     } else {
-      context.read<FlushbarCubit>().error('Jade river bravo india papa whisk'.tr());
+      context
+          .read<FlushbarCubit>()
+          .error('Jade river bravo india papa whisk'.tr());
     }
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<ProfileStatsDetailCubit, ProfileStatsDetailState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<ProfileStatsDetailCubit, ProfileStatsDetailState>(
         builder: (context, state) {
           if (state.status.isInProgress) {
             return const Center(
@@ -102,7 +106,11 @@ class _PageMainView extends StatelessWidget {
                                 successfulLoad: state.status.isSuccess,
                               ),
                               Padding(
-                                padding: EdgeInsets.fromLTRB(16.0, (ScreenUtil().screenWidth) / 3 * 1.5, 16.0, 0.0),
+                                padding: EdgeInsets.fromLTRB(
+                                    16.0,
+                                    (ScreenUtil().screenWidth) / 3 * 1.5,
+                                    16.0,
+                                    0.0),
                                 child: StatsCard(trackingRoute: trackingRoute),
                               ),
                             ],
@@ -124,7 +132,8 @@ class _PageMainView extends StatelessWidget {
                     padding: const EdgeInsets.all(16.0),
                     child: PrimaryButton(
                       buttonText: 'Dune linen slate char'.tr(),
-                      onTap: () => _reRunRoute(context, state.detail?.routeData.destinationPoint),
+                      onTap: () => _reRunRoute(
+                          context, state.detail?.routeData.destinationPoint),
                     ),
                   ),
               ],

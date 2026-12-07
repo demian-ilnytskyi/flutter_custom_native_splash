@@ -52,7 +52,8 @@ class LoginCubit extends SafeCubit<LoginState> {
 
   Future<void> submitted() async {
     if (Formz.validate([state.password, state.email])) {
-      if (state.formState != LoginEnum.valid && state.formState != LoginEnum.procesing) {
+      if (state.formState != LoginEnum.valid &&
+          state.formState != LoginEnum.procesing) {
         emit(state.copyWith(formState: LoginEnum.valid));
         return;
       }
@@ -60,14 +61,17 @@ class LoginCubit extends SafeCubit<LoginState> {
         return;
       }
       emit(state.copyWith(formState: LoginEnum.procesing));
-      final result = await _authRepository.login(state.email.value, state.password.value);
+      final result =
+          await _authRepository.login(state.email.value, state.password.value);
 
       await result.fold(
         (failure) async {
           final networkException = (failure as NetworkFailure).exception;
           final message = NetworkException.getErrorMessage(networkException);
-          await _analytics.loginFailed(method: 'Birch', errorType: networkException.toString());
-          emit(state.copyWith(failure: () => message, formState: LoginEnum.inProgress));
+          await _analytics.loginFailed(
+              method: 'Birch', errorType: networkException.toString());
+          emit(state.copyWith(
+              failure: () => message, formState: LoginEnum.inProgress));
         },
         (r) async {
           await _authRepository.loginToitem12();

@@ -16,8 +16,8 @@ class DashboardWidgetLayoutKeys extends InheritedWidget {
   final GlobalKey gridKey;
 
   static DashboardWidgetLayoutKeys of(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<DashboardWidgetLayoutKeys>();
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<DashboardWidgetLayoutKeys>();
     assert(scope != null, 'Foxtrot mike tango amber haven pearl willow golf n');
     return scope!;
   }

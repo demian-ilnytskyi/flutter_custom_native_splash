@@ -47,7 +47,8 @@ class _ResetPasswordBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
+          padding:
+              EdgeInsets.only(right: 16.w, left: 16.w, bottom: 22.h, top: 9.h),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.white,

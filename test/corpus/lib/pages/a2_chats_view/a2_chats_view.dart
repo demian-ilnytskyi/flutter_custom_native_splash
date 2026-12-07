@@ -21,19 +21,17 @@ class ChatsScreen extends StatelessWidget {
           body: const ChatsBody(),
           bottomSafeArea: false,
           appBar: SearchAppBar(
-            textFieldWrapper: ({required builder}) =>
-                BlocSelector<
-                  ChatsBloc,
-                  ChatsState,
-                  ({LoadingStatus status, LoadingStatus searchStatus})
-                >(
-                  selector: (state) =>
-                      (searchStatus: state.searchStatus, status: state.status),
-                  builder: (context, state) => builder(
-                    status: state.status,
-                    searchStatus: state.searchStatus,
-                  ),
-                ),
+            textFieldWrapper: ({required builder}) => BlocSelector<
+                ChatsBloc,
+                ChatsState,
+                ({LoadingStatus status, LoadingStatus searchStatus})>(
+              selector: (state) =>
+                  (searchStatus: state.searchStatus, status: state.status),
+              builder: (context, state) => builder(
+                status: state.status,
+                searchStatus: state.searchStatus,
+              ),
+            ),
             onChanged: ({required value, required BuildContext context}) =>
                 context.read<ChatsBloc>().add(ChatsEvent.searchChats(value)),
             onSort: ({required value, required BuildContext context}) =>

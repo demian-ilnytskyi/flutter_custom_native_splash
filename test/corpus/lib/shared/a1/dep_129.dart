@@ -23,22 +23,26 @@ class MapOutOfAreaPopup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: BlocBuilder<FlutterMapManagementCubit, FlutterMapManagementState>(
+        child:
+            BlocBuilder<FlutterMapManagementCubit, FlutterMapManagementState>(
           builder: (context, stMap) => !stMap.isUserInsideArea && !hidePopup
               ? BlocBuilder<HomeNavigationCubit, HomeNavigationEnum>(
                   builder: (context, state) {
-                    if (state != HomeNavigationEnum.industry && state != HomeNavigationEnum.resort) {
+                    if (state != HomeNavigationEnum.industry &&
+                        state != HomeNavigationEnum.resort) {
                       return Align(
                         alignment: Alignment.bottomCenter,
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w).copyWith(bottom: 98.h),
+                          padding: EdgeInsets.symmetric(horizontal: 16.w)
+                              .copyWith(bottom: 98.h),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16.r),
                               color: AppColors.surfaceGeneralWhite,
                             ),
                             child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 12.w),
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 24.h, horizontal: 12.w),
                               child: Column(
                                 spacing: 32.w,
                                 mainAxisSize: MainAxisSize.min,
@@ -50,11 +54,14 @@ class MapOutOfAreaPopup extends StatelessWidget {
                                   ),
                                   PrimaryButton(
                                     onTap: () {
-                                      context.read<AnalyticsCubit>().outOfResortPopupDismissed();
+                                      context
+                                          .read<AnalyticsCubit>()
+                                          .outOfResortPopupDismissed();
                                       onDismiss();
                                     },
                                     buttonText: 'Slate charlie juliet'.tr(),
-                                    padding: EdgeInsets.symmetric(horizontal: 29.w, vertical: 12.h),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 29.w, vertical: 12.h),
                                   ),
                                 ],
                               ),

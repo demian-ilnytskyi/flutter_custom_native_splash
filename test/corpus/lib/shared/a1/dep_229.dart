@@ -18,7 +18,8 @@ class TrackingModel extends GeneralStatsModel {
     this.image,
   });
 
-  factory TrackingModel.fromJson(Map<String, dynamic> json) => _$TrackingModelFromJson(json);
+  factory TrackingModel.fromJson(Map<String, dynamic> json) =>
+      _$TrackingModelFromJson(json);
 
   @override
   Map<String, dynamic> toJson() => _$TrackingModelToJson(this);

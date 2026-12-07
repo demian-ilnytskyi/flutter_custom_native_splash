@@ -40,7 +40,9 @@ class FlutterMapLayer extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState,
+  Widget build(BuildContext context) => BlocSelector<
+          FlutterMapManagementCubit,
+          FlutterMapManagementState,
           ({bool isFailure, bool isInprogress, String error})>(
         selector: (state) => (
           isFailure: state.mapConfigStatus.isFailure,
@@ -59,9 +61,13 @@ class FlutterMapLayer extends StatelessWidget {
               child: FlutterMap(
                 mapController: animatedMapController.mapController,
                 options: MapOptions(
-                  initialCenter: context.read<FlutterMapManagementCubit>().state.userLocationCoords ??
+                  initialCenter: context
+                          .read<FlutterMapManagementCubit>()
+                          .state
+                          .userLocationCoords ??
                       AreaConfig.current.targetCoordinate,
-                  onMapReady: context.read<FlutterMapManagementCubit>().onMapReady,
+                  onMapReady:
+                      context.read<FlutterMapManagementCubit>().onMapReady,
                   initialZoom: FlutterMapConfig.initialZoom,
                   minZoom: FlutterMapConfig.minZoom,
                   maxZoom: FlutterMapConfig.maxZoom,
@@ -70,9 +76,13 @@ class FlutterMapLayer extends StatelessWidget {
                     minZoom: FlutterMapConfig.minZoom,
                     maxZoom: FlutterMapConfig.maxZoom,
                   ),
-                  onMapEvent: context.read<FlutterMapManagementCubit>().onMapEvent,
-                  onLongPress: context.read<FlutterMapManagementCubit>().onMapLongPress,
-                  onPositionChanged: context.read<FlutterMapManagementCubit>().onMapPositionChanged,
+                  onMapEvent:
+                      context.read<FlutterMapManagementCubit>().onMapEvent,
+                  onLongPress:
+                      context.read<FlutterMapManagementCubit>().onMapLongPress,
+                  onPositionChanged: context
+                      .read<FlutterMapManagementCubit>()
+                      .onMapPositionChanged,
                   backgroundColor: const Color(0xFFE8F4F8),
                 ),
                 children: [
@@ -86,7 +96,8 @@ class FlutterMapLayer extends StatelessWidget {
                   ),
 
 // Uncomment to show
-                  BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, RouteBuilder?>(
+                  BlocSelector<FlutterMapManagementCubit,
+                      FlutterMapManagementState, RouteBuilder?>(
                     selector: (state) => state.routeBuilder,
                     builder: (context, routeBuilder) {
                       if (routeBuilder == null) {
@@ -101,10 +112,13 @@ class FlutterMapLayer extends StatelessWidget {
                   BlocSelector<VenueCubit, VenueState, List<VenueModel>>(
                     selector: (state) => state.venues,
                     builder: (context, venues) {
-                      final validVenues = venues.where((v) => v.lat != null && v.lng != null).toList();
+                      final validVenues = venues
+                          .where((v) => v.lat != null && v.lng != null)
+                          .toList();
                       if (validVenues.isEmpty) return const SizedBox.shrink();
 
-                      return BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, LatLng?>(
+                      return BlocSelector<FlutterMapManagementCubit,
+                          FlutterMapManagementState, LatLng?>(
                         selector: (state) => state.userLocationCoords,
                         builder: (context, userLocation) => MarkerLayer(
                           markers: [
@@ -130,22 +144,37 @@ class FlutterMapLayer extends StatelessWidget {
                   const IndustryMapLayer(),
 
                   /// Group members layer
-                  BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState,
-                      ({List<GroupMember> members, Map<String, FirestoreGroupMember> memberLocations})>(
-                    selector: (state) => (members: state.members, memberLocations: state.memberLocations),
+                  BlocSelector<
+                      FlutterMapManagementCubit,
+                      FlutterMapManagementState,
+                      ({
+                        List<GroupMember> members,
+                        Map<String, FirestoreGroupMember> memberLocations
+                      })>(
+                    selector: (state) => (
+                      members: state.members,
+                      memberLocations: state.memberLocations
+                    ),
                     builder: (context, state) => MarkerLayer(
                       markers: [
                         // ...state.groupMemberMarkers,
                         if (state.members.isNotEmpty)
                           for (final member in state.members)
-                            if (member.uid != getIt<UserDetailsCubit>().state.userUuid &&
+                            if (member.uid !=
+                                    getIt<UserDetailsCubit>().state.userUuid &&
                                 state.memberLocations.containsKey(member.uid) &&
-                                state.memberLocations[member.uid]?.currentLocation != null)
+                                state.memberLocations[member.uid]
+                                        ?.currentLocation !=
+                                    null)
                               Marker(
                                 key: ValueKey(member.uid),
                                 point: LatLng(
-                                  state.memberLocations[member.uid]!.currentLocation!.latitude.toDouble(),
-                                  state.memberLocations[member.uid]!.currentLocation!.longitude.toDouble(),
+                                  state.memberLocations[member.uid]!
+                                      .currentLocation!.latitude
+                                      .toDouble(),
+                                  state.memberLocations[member.uid]!
+                                      .currentLocation!.longitude
+                                      .toDouble(),
                                 ),
                                 child: UserOffsetGroupMemberMarker(
                                   name: member.username.trim(),
@@ -156,7 +185,8 @@ class FlutterMapLayer extends StatelessWidget {
                   ),
 
                   /// Route points layer
-                  BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, List<PointOfInterest>>(
+                  BlocSelector<FlutterMapManagementCubit,
+                      FlutterMapManagementState, List<PointOfInterest>>(
                     selector: (state) => state.routePointsList,
                     builder: (context, routePointsList) => MarkerLayer(
                       markers: [
@@ -176,7 +206,8 @@ class FlutterMapLayer extends StatelessWidget {
                   ),
 
                   /// Tapped point marker layer
-                  BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, LatLng?>(
+                  BlocSelector<FlutterMapManagementCubit,
+                      FlutterMapManagementState, LatLng?>(
                     selector: (state) => state.tappedPoint,
                     builder: (context, tappedPoint) {
                       if (tappedPoint == null) return const SizedBox.shrink();
@@ -193,7 +224,8 @@ class FlutterMapLayer extends StatelessWidget {
 
                   /// User location layer - only show if user is inside the allowed area
 
-                  BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, bool>(
+                  BlocSelector<FlutterMapManagementCubit,
+                      FlutterMapManagementState, bool>(
                     selector: (state) =>
                         state.isMapReady &&
                         !state.mapConfigStatus.isInProgress &&
@@ -202,8 +234,10 @@ class FlutterMapLayer extends StatelessWidget {
                         state.isUserInsideArea,
                     builder: (context, shouldShowUserLocation) {
                       if (shouldShowUserLocation) {
-                        return BlocSelector<PermissionHandlerCubit, PermissionHandlerState, bool>(
-                          selector: (state) => state.locationAccessStatus.isAllow,
+                        return BlocSelector<PermissionHandlerCubit,
+                            PermissionHandlerState, bool>(
+                          selector: (state) =>
+                              state.locationAccessStatus.isAllow,
                           builder: (context, isAllow) {
                             if (isAllow) {
                               return UserLocationLayer();

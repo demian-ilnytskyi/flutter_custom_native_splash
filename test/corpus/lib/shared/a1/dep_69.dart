@@ -20,17 +20,17 @@ class SubscriptionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopScope(
-      canPop: !isGated,
-      child: BackgroundImage(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: SafeArea(
-            child: SubscriptionBlocProvider(
-              preselectPremiumPlusLongest: preselectPremiumPlusLongest,
-              child: SubscriptionBody(isGated: isGated),
+        canPop: !isGated,
+        child: BackgroundImage(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(
+              child: SubscriptionBlocProvider(
+                preselectPremiumPlusLongest: preselectPremiumPlusLongest,
+                child: SubscriptionBody(isGated: isGated),
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 }

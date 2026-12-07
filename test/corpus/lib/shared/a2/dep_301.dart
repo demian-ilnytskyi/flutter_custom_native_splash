@@ -17,12 +17,12 @@ class ChatsBloc extends SafeBloc<ChatsEvent, ChatsState> {
     required IUserActionsRepository userActionsRepository,
     required UserRepository userRepository,
     required UserStateRepository userStateRepository,
-  }) : _chatsRepository = chatsRepository,
-       _chatMatchesRepository = chatMatchesRepository,
-       _userActionsRepository = userActionsRepository,
-       _userRepository = userRepository,
-       _userStateRepository = userStateRepository,
-       super(const ChatsState()) {
+  })  : _chatsRepository = chatsRepository,
+        _chatMatchesRepository = chatMatchesRepository,
+        _userActionsRepository = userActionsRepository,
+        _userRepository = userRepository,
+        _userStateRepository = userStateRepository,
+        super(const ChatsState()) {
     on<_Load>(_onLoad);
     on<_SearchChats>(_onSearchChats);
     on<_SortChats>(_onSortChats);
@@ -57,30 +57,30 @@ class ChatsBloc extends SafeBloc<ChatsEvent, ChatsState> {
   final _chatsState = <int, _ChatStateModel>{};
 
   void _init() {
-    _removeUserIdSubscription = _userActionsRepository.removeUserIdStream
-        .listen(
-          (userId) {
-            add(ChatsEvent.removeMatch(profileId: userId));
-          },
-          onError: (Object error, StackTrace stack) => SomeFailure.value(
-            error: error,
-            stack: stack,
-            tag: 'Pearl wil',
-            tagKey: 'Haven ',
-          ),
-        );
-    _removeChatIdSubscription = _userActionsRepository.removeChatIdStream
-        .listen(
-          (chatId) {
-            add(ChatsEvent.removeChat(chatId: chatId));
-          },
-          onError: (Object error, StackTrace stack) => SomeFailure.value(
-            error: error,
-            stack: stack,
-            tag: 'Pearl wil',
-            tagKey: 'Pearl willow golf ',
-          ),
-        );
+    _removeUserIdSubscription =
+        _userActionsRepository.removeUserIdStream.listen(
+      (userId) {
+        add(ChatsEvent.removeMatch(profileId: userId));
+      },
+      onError: (Object error, StackTrace stack) => SomeFailure.value(
+        error: error,
+        stack: stack,
+        tag: 'Pearl wil',
+        tagKey: 'Haven ',
+      ),
+    );
+    _removeChatIdSubscription =
+        _userActionsRepository.removeChatIdStream.listen(
+      (chatId) {
+        add(ChatsEvent.removeChat(chatId: chatId));
+      },
+      onError: (Object error, StackTrace stack) => SomeFailure.value(
+        error: error,
+        stack: stack,
+        tag: 'Pearl wil',
+        tagKey: 'Pearl willow golf ',
+      ),
+    );
     _userStateSubscription = _userStateRepository.userState.listen(
       (userState) {
         if (userState.contains(ReloadValue.subscriptionSync)) {
@@ -211,7 +211,6 @@ class ChatsBloc extends SafeBloc<ChatsEvent, ChatsState> {
     );
 
     await _onLoadChatsLastMessage(emit);
-
   }
 
   Future<void> _getCacheChats(
@@ -290,8 +289,7 @@ class ChatsBloc extends SafeBloc<ChatsEvent, ChatsState> {
             matchesStatus: LoadingStatus.loaded,
             matches: newMatches,
             fromCache: false,
-            hasMoreMatches:
-                matches.length > 5 &&
+            hasMoreMatches: matches.length > 5 &&
                 matches.length >= (_firstLoadCountMatches ?? 10),
             searchStatus: LoadingStatus.loaded,
           ),
@@ -524,8 +522,7 @@ class ChatsBloc extends SafeBloc<ChatsEvent, ChatsState> {
         _chatsState.update(
           chatId,
           (value) => value.copyWith(
-            lastMessage:
-                message?.getOldestMessage(value.lastMessage) ??
+            lastMessage: message?.getOldestMessage(value.lastMessage) ??
                 value.lastMessage,
             hasUnreadMessage:
                 value.hasUnreadMessage || _isMessageUserUnread(message),
@@ -544,9 +541,8 @@ class ChatsBloc extends SafeBloc<ChatsEvent, ChatsState> {
           final message = event.chatsState[chat.id];
           return chat.copyWith(
             lastMessage: message,
-            messageStatus: message == null
-                ? LoadingStatus.error
-                : LoadingStatus.loaded,
+            messageStatus:
+                message == null ? LoadingStatus.error : LoadingStatus.loaded,
             hasUnreadMessage: _isMessageUserUnread(message),
           );
         } else {

@@ -52,7 +52,8 @@ class CustomDialogContainer extends StatelessWidget {
           color: AppColors.surfaceGeneralWhite,
         ),
         child: ListView(
-          padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w, vertical: 24.h),
+          padding:
+              EdgeInsetsGeometry.symmetric(horizontal: 16.w, vertical: 24.h),
           shrinkWrap: true,
           primary: primary ?? true,
           physics: physics ?? const ScrollPhysics(),
@@ -61,7 +62,9 @@ class CustomDialogContainer extends StatelessWidget {
               'assets/svg/$iconName.svg',
               width: 44.w,
               height: 44.h,
-              colorFilter: ColorFilter.mode(textPrimaryColor ?? AppColors.stateDestructiveAccent, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                  textPrimaryColor ?? AppColors.stateDestructiveAccent,
+                  BlendMode.srcIn),
             ),
             SizedBox(
               height: 8.h,
@@ -102,7 +105,8 @@ class CustomDialogContainer extends StatelessWidget {
                               : ProgressButtonStateEnum.normal,
                       buttonText: cancelButtonText,
                       backgroundColor: Colors.transparent,
-                      border: BorderSide(color: AppColors.brandSecondaryButton, width: 2.w),
+                      border: BorderSide(
+                          color: AppColors.brandSecondaryButton, width: 2.w),
                       textColor: AppColors.brandSecondaryButton,
                     ),
                   ),
@@ -116,7 +120,8 @@ class CustomDialogContainer extends StatelessWidget {
                             : isCancelLoading
                                 ? ProgressButtonStateEnum.frozen
                                 : ProgressButtonStateEnum.normal,
-                        backgroundColor: buttonPrimaryColor ?? AppColors.stateDestructiveAccent,
+                        backgroundColor: buttonPrimaryColor ??
+                            AppColors.stateDestructiveAccent,
                       ),
                 ),
               ],

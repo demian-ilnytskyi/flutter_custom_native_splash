@@ -36,12 +36,14 @@ class HotelTile extends StatelessWidget {
                     children: [
                       Text(
                         'Juliet quebec xray e'.tr(),
-                        style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                        style: AppTextStyles.bodyXSMedium
+                            .copyWith(color: AppColors.gray300),
                       ),
                       SizedBox(height: 4.h),
                       Text(
                         hotel.roomType,
-                        style: AppTextStyles.bodyLMedium.copyWith(color: AppColors.textPrimary),
+                        style: AppTextStyles.bodyLMedium
+                            .copyWith(color: AppColors.textPrimary),
                       ),
                       SizedBox(height: 4.h),
                       Row(
@@ -49,21 +51,26 @@ class HotelTile extends StatelessWidget {
                           if (hotel.view != null)
                             Text(
                               hotel.view!,
-                              style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                              style: AppTextStyles.bodySMedium
+                                  .copyWith(color: AppColors.textTertiary),
                             ),
                           if (hotel.view != null && hotel.sleeps != null)
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 6.w),
-                              child: CircleAvatar(radius: 1.5.r, backgroundColor: AppColors.textTertiary),
+                              child: CircleAvatar(
+                                  radius: 1.5.r,
+                                  backgroundColor: AppColors.textTertiary),
                             ),
                           if (hotel.sleeps != null)
                             Text(
                               hotel.sleeps!,
-                              style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                              style: AppTextStyles.bodySMedium
+                                  .copyWith(color: AppColors.textTertiary),
                             ),
                         ],
                       ),
-                      if (hotel.checkInDate != null || hotel.checkOutDate != null) ...[
+                      if (hotel.checkInDate != null ||
+                          hotel.checkOutDate != null) ...[
                         SizedBox(height: 20.h),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,17 +80,22 @@ class HotelTile extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'River bravo india papa w'.tr().toUpperCase(),
-                                    style: AppTextStyles.bodyXSSemibold.copyWith(color: AppColors.gray300),
+                                    'River bravo india papa w'
+                                        .tr()
+                                        .toUpperCase(),
+                                    style: AppTextStyles.bodyXSSemibold
+                                        .copyWith(color: AppColors.gray300),
                                   ),
                                   SizedBox(height: 4.h),
                                   Text(
                                     hotel.checkInDate ?? '',
-                                    style: AppTextStyles.bodyLMedium.copyWith(color: AppColors.textPrimary),
+                                    style: AppTextStyles.bodyLMedium
+                                        .copyWith(color: AppColors.textPrimary),
                                   ),
                                   Text(
                                     hotel.checkInDetail ?? '',
-                                    style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                                    style: AppTextStyles.bodyXSMedium.copyWith(
+                                        color: AppColors.textTertiary),
                                   ),
                                 ],
                               ),
@@ -103,9 +115,14 @@ class HotelTile extends StatelessWidget {
                                   ),
                                   Container(
                                     padding: EdgeInsets.all(6.r),
-                                    decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                                    decoration: BoxDecoration(
+                                        color: AppColors.black,
+                                        shape: BoxShape.circle),
                                     alignment: Alignment.center,
-                                    child: SvgPicture.asset('assets/a1_itinerary_page_55.svg', width: 20.w, height: 20.h),
+                                    child: SvgPicture.asset(
+                                        'assets/a1_itinerary_page_55.svg',
+                                        width: 20.w,
+                                        height: 20.h),
                                   ),
                                   SafeDottedLine(
                                     lineThickness: 1.h,
@@ -124,18 +141,23 @@ class HotelTile extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text(
-                                    'Juliet quebec xray elm ma'.tr().toUpperCase(),
-                                    style: AppTextStyles.bodyXSSemibold.copyWith(color: AppColors.gray300),
+                                    'Juliet quebec xray elm ma'
+                                        .tr()
+                                        .toUpperCase(),
+                                    style: AppTextStyles.bodyXSSemibold
+                                        .copyWith(color: AppColors.gray300),
                                   ),
                                   SizedBox(height: 4.h),
                                   Text(
                                     hotel.checkOutDate ?? '',
-                                    style: AppTextStyles.bodyLMedium.copyWith(color: AppColors.textPrimary),
+                                    style: AppTextStyles.bodyLMedium
+                                        .copyWith(color: AppColors.textPrimary),
                                     textAlign: TextAlign.end,
                                   ),
                                   Text(
                                     hotel.checkOutDetail ?? '',
-                                    style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textTertiary),
+                                    style: AppTextStyles.bodyXSMedium.copyWith(
+                                        color: AppColors.textTertiary),
                                     textAlign: TextAlign.end,
                                   ),
                                 ],
@@ -148,24 +170,29 @@ class HotelTile extends StatelessWidget {
                         SizedBox(height: 20.h),
                         Text(
                           'Dune linen slate charlie juliet '.tr(),
-                          style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                          style: AppTextStyles.bodyXSMedium
+                              .copyWith(color: AppColors.gray300),
                         ),
                         Text(
                           hotel.frontDeskHours!,
-                          style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSecondary),
+                          style: AppTextStyles.bodySMedium
+                              .copyWith(color: AppColors.textSecondary),
                         ),
                       ],
                       if (hotel.phoneNumber != null) ...[
                         SizedBox(height: 16.h),
                         InkWell(
-                          onTap: () => context.read<UrlCubit>().openPhone(hotel.phoneNumber!),
+                          onTap: () => context
+                              .read<UrlCubit>()
+                              .openPhone(hotel.phoneNumber!),
                           borderRadius: BorderRadius.circular(6.r),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'India papa whiskey dune line'.tr(),
-                                style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                                style: AppTextStyles.bodyXSMedium
+                                    .copyWith(color: AppColors.gray300),
                               ),
                               Text(
                                 hotel.phoneNumber!,
@@ -186,11 +213,17 @@ class HotelTile extends StatelessWidget {
                           runSpacing: 6.h,
                           children: [
                             if (hotel.duration != null)
-                              TicketChip(icon: 'assets/a1_industry_page_47.svg', label: hotel.duration!),
+                              TicketChip(
+                                  icon: 'assets/a1_industry_page_47.svg',
+                                  label: hotel.duration!),
                             if (hotel.boardType != null)
-                              TicketChip(icon: 'assets/a1_itinerary_page_56.svg', label: hotel.boardType!),
+                              TicketChip(
+                                  icon: 'assets/a1_itinerary_page_56.svg',
+                                  label: hotel.boardType!),
                             if (hotel.bookingRef != null)
-                              TicketChip(icon: 'assets/a1_industry_page_46.svg', label: hotel.bookingRef!),
+                              TicketChip(
+                                  icon: 'assets/a1_industry_page_46.svg',
+                                  label: hotel.bookingRef!),
                           ],
                         ),
                       ),
@@ -204,20 +237,24 @@ class HotelTile extends StatelessWidget {
           ExpansionTile(
             tilePadding: EdgeInsets.symmetric(horizontal: 16.w),
             childrenPadding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-            collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16.r)),
+            collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16.r)),
             backgroundColor: AppColors.white,
             collapsedBackgroundColor: AppColors.white,
             collapsedIconColor: AppColors.surfaceGeneralBlack,
             iconColor: AppColors.surfaceGeneralBlack,
             title: Text(
               'Xray elm maple topaz delta kilo '.tr(),
-              style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+              style: AppTextStyles.bodySMedium
+                  .copyWith(color: AppColors.textPrimary),
             ),
             children: [
               Text(
                 'Zulu grove olive vale foxtrot mik'.tr(),
-                style: AppTextStyles.bodyS.copyWith(color: AppColors.textPrimary),
+                style:
+                    AppTextStyles.bodyS.copyWith(color: AppColors.textPrimary),
               ),
             ],
           ),
@@ -249,7 +286,8 @@ class _HotelHeader extends StatelessWidget {
                   'assets/a1_itinerary_page_55.svg',
                   width: 24.w,
                   height: 24.h,
-                  colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                  colorFilter: const ColorFilter.mode(
+                      AppColors.textPrimary, BlendMode.srcIn),
                 ),
               )
             else
@@ -267,13 +305,15 @@ class _HotelHeader extends StatelessWidget {
                     CircleAvatar(
                   backgroundImage: isError ? null : imageProvider,
                   radius: 26.r,
-                  backgroundColor: isError ? AppColors.gray50 : Colors.transparent,
+                  backgroundColor:
+                      isError ? AppColors.gray50 : Colors.transparent,
                   child: isError
                       ? SvgPicture.asset(
                           'assets/a1_itinerary_page_55.svg',
                           width: 24.w,
                           height: 24.h,
-                          colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                          colorFilter: const ColorFilter.mode(
+                              AppColors.textPrimary, BlendMode.srcIn),
                         )
                       : null,
                 ),
@@ -285,16 +325,19 @@ class _HotelHeader extends StatelessWidget {
                 children: [
                   Text(
                     'Golf november uniform'.tr(),
-                    style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.gray300),
+                    style: AppTextStyles.bodyXSMedium
+                        .copyWith(color: AppColors.gray300),
                   ),
                   Text(
                     hotel.name,
-                    style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                    style: AppTextStyles.bodySMedium
+                        .copyWith(color: AppColors.textPrimary),
                   ),
                   if (hotel.address != null)
                     Text(
                       hotel.address!,
-                      style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textSecondary),
+                      style: AppTextStyles.bodyXSMedium
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                 ],
               ),
@@ -305,7 +348,9 @@ class _HotelHeader extends StatelessWidget {
     );
 
     if (hotel.image == null) {
-      return Padding(padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h), child: card);
+      return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          child: card);
     }
 
     return ClipRRect(
@@ -313,10 +358,17 @@ class _HotelHeader extends StatelessWidget {
       child: NetworkImageWidget(
         imageUrl: hotel.image,
         borderRadius: 12.r,
-        imageBuilder: ({required context, required imageProvider, required isLoading, required isError}) => Container(
+        imageBuilder: (
+                {required context,
+                required imageProvider,
+                required isLoading,
+                required isError}) =>
+            Container(
           decoration: BoxDecoration(
             image: DecorationImage(
-              image: isError ? const AssetImage('assets/a1_itinerary_page_57.png') : imageProvider,
+              image: isError
+                  ? const AssetImage('assets/a1_itinerary_page_57.png')
+                  : imageProvider,
               fit: BoxFit.cover,
             ),
           ),

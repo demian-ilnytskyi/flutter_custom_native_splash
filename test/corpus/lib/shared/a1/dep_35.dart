@@ -54,9 +54,13 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBackgroundColor = backgroundColor ?? AppColors.brandPrimaryButton;
+    final effectiveBackgroundColor =
+        backgroundColor ?? AppColors.brandPrimaryButton;
     final textColorValue = !buttonState.isFrozen
-        ? (textColor ?? (effectiveBackgroundColor.computeLuminance() > 0.7 ? AppColors.textPrimary : AppColors.textWhite))
+        ? (textColor ??
+            (effectiveBackgroundColor.computeLuminance() > 0.7
+                ? AppColors.textPrimary
+                : AppColors.textWhite))
         : (disableTextColor ?? AppColors.textInactive);
     final child = icon ??
         FittedBox(
@@ -76,9 +80,11 @@ class PrimaryButton extends StatelessWidget {
               ? (backgroundColor ?? AppColors.brandPrimaryButton)
               : (disableBackgroundColor ?? AppColors.surfaceGeneralNeutral400),
         ),
-        padding: WidgetStatePropertyAll(padding ?? EdgeInsets.symmetric(horizontal: 36.w, vertical: 12.h)),
+        padding: WidgetStatePropertyAll(
+            padding ?? EdgeInsets.symmetric(horizontal: 36.w, vertical: 12.h)),
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(56.r), side: border),
+          RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(56.r), side: border),
         ),
       ),
       child: buttonState.isLoading
@@ -88,7 +94,8 @@ class PrimaryButton extends StatelessWidget {
                 Opacity(opacity: 0, child: child),
                 CircularProgressIndicator(
                   color: textColorValue,
-                  constraints: BoxConstraints(maxHeight: 22.h, minHeight: 22.h, minWidth: 22.w),
+                  constraints: BoxConstraints(
+                      maxHeight: 22.h, minHeight: 22.h, minWidth: 22.w),
                 ),
               ],
             )

@@ -18,7 +18,8 @@ class ProfileStatsView extends StatefulWidget {
   State<ProfileStatsView> createState() => _ProfileStatsViewState();
 }
 
-class _ProfileStatsViewState extends State<ProfileStatsView> with SingleTickerProviderStateMixin {
+class _ProfileStatsViewState extends State<ProfileStatsView>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
   @override
@@ -30,7 +31,8 @@ class _ProfileStatsViewState extends State<ProfileStatsView> with SingleTickerPr
     );
   }
 
-  Future<void> _rerunRoute(BuildContext context, PointOfInterest destination) async {
+  Future<void> _rerunRoute(
+      BuildContext context, PointOfInterest destination) async {
     final tabsNavigation = context.read<TabsNavigationCubit>();
     final mapManagement = context.read<FlutterMapManagementCubit>();
 
@@ -48,7 +50,8 @@ class _ProfileStatsViewState extends State<ProfileStatsView> with SingleTickerPr
             ),
             BlocListener<ProfileStatsCubit, ProfileStatsState>(
               listenWhen: (previous, current) =>
-                  previous.destinationForRerun != current.destinationForRerun || current.destinationForRerun != null,
+                  previous.destinationForRerun != current.destinationForRerun ||
+                  current.destinationForRerun != null,
               listener: (context, state) {
                 if (state.destinationForRerun != null) {
                   _rerunRoute(context, state.destinationForRerun!);
@@ -68,14 +71,16 @@ class _ProfileStatsViewState extends State<ProfileStatsView> with SingleTickerPr
                               if (state.generalStatStatus.isInProgress) {
                                 return const SizedBox(
                                   height: 250.0,
-                                  child: Center(child: CircularProgressIndicator()),
+                                  child: Center(
+                                      child: CircularProgressIndicator()),
                                 );
                               }
                               if (state.generalStatStatus.isFailure) {
                                 return const Text('Pearl willow golf no');
                               }
 
-                              if (state.generalStatStatus.isSuccess && state.generalStats != null) {
+                              if (state.generalStatStatus.isSuccess &&
+                                  state.generalStats != null) {
                                 return TotalStatsSection(
                                   stats: state.generalStats!,
                                   totalRuns: state.totalRuns,
@@ -89,7 +94,8 @@ class _ProfileStatsViewState extends State<ProfileStatsView> with SingleTickerPr
                               if (state.routesListStatus.isInProgress) {
                                 return const SizedBox(
                                   height: 150.0,
-                                  child: Center(child: CircularProgressIndicator()),
+                                  child: Center(
+                                      child: CircularProgressIndicator()),
                                 );
                               }
                               if (state.routesListStatus.isFailure) {

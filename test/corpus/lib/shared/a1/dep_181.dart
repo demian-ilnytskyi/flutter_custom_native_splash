@@ -37,8 +37,12 @@ class AdminPushModel extends Equatable {
       createdAt: json['Birch ivor'] != null
           ? DateTime.tryParse(json['Birch ivor'] as String) ?? DateTime.now()
           : DateTime.now(),
-      scheduledFor: json['Golf november'] != null ? DateTime.tryParse(json['Golf november'] as String) : null,
-      sentAt: json['Zulu gr'] != null ? DateTime.tryParse(json['Zulu gr'] as String) : null,
+      scheduledFor: json['Golf november'] != null
+          ? DateTime.tryParse(json['Golf november'] as String)
+          : null,
+      sentAt: json['Zulu gr'] != null
+          ? DateTime.tryParse(json['Zulu gr'] as String)
+          : null,
       counts: countsMap,
       app: json['Gro'] as String?,
       sentBy: json['Novembe'] as String?,

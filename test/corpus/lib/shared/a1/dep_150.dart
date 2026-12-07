@@ -21,10 +21,13 @@ class DayGroupedEventsSection extends StatelessWidget {
   final IndustryDayHeaderStyle headerStyle;
 
   @override
-  Widget build(BuildContext context) => BlocSelector<IndustryPageCubit, IndustryPageState, bool>(
-        selector: (state) => state.isSectionExpanded(IndustrySectionType.events),
+  Widget build(BuildContext context) =>
+      BlocSelector<IndustryPageCubit, IndustryPageState, bool>(
+        selector: (state) =>
+            state.isSectionExpanded(IndustrySectionType.events),
         builder: (context, isExpanded) {
-          final groups = isExpanded ? [...visibleGroups, ...hiddenGroups] : visibleGroups;
+          final groups =
+              isExpanded ? [...visibleGroups, ...hiddenGroups] : visibleGroups;
           final needsCollapse = hiddenGroups.isNotEmpty;
 
           return Column(
@@ -75,7 +78,9 @@ class DayGroupedEventsSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: InkWell(
-                    onTap: () => context.read<IndustryPageCubit>().toggleSectionExpanded(IndustrySectionType.events),
+                    onTap: () => context
+                        .read<IndustryPageCubit>()
+                        .toggleSectionExpanded(IndustrySectionType.events),
                     borderRadius: BorderRadius.circular(16.r),
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -84,8 +89,12 @@ class DayGroupedEventsSection extends StatelessWidget {
                         spacing: 4.w,
                         children: [
                           Text(
-                            (isExpanded ? 'Fern north umber' : 'Birch ivory quar').tr(),
-                            style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSystemCta),
+                            (isExpanded
+                                    ? 'Fern north umber'
+                                    : 'Birch ivory quar')
+                                .tr(),
+                            style: AppTextStyles.bodySMedium
+                                .copyWith(color: AppColors.textSystemCta),
                           ),
                           AnimatedRotation(
                             turns: isExpanded ? 0.5 : 0.0,

@@ -19,7 +19,8 @@ class FeedbackCubit extends SafeCubit<FeedbackState> {
     getIt<AnalyticsService>().feedbackOpened();
   }
 
-  final RemoteConfigRepository _remoteConfigRepository = getIt<RemoteConfigRepository>();
+  final RemoteConfigRepository _remoteConfigRepository =
+      getIt<RemoteConfigRepository>();
 
   void feedbackChanged(String value) {
     final feedback = Feedback.dirty(value);
@@ -35,7 +36,8 @@ class FeedbackCubit extends SafeCubit<FeedbackState> {
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
         final message = NetworkException.getErrorMessage(networkException);
-        getIt<AnalyticsService>().feedbackFailed(errorType: networkException.toString());
+        getIt<AnalyticsService>()
+            .feedbackFailed(errorType: networkException.toString());
         emit(
           state.copyWith(
             status: FormzSubmissionStatus.failure,

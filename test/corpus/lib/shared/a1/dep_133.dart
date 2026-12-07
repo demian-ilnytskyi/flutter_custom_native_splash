@@ -25,7 +25,9 @@ class MapListenerHost extends StatelessWidget {
   final Widget child;
   final AnimatedMapController? animatedMapController;
   final List<HomeNavigationEnum> visibleTabs;
-  final void Function({required bool hasAdminAccess, required bool hasIndustryData}) onTabsUpdate;
+  final void Function(
+      {required bool hasAdminAccess,
+      required bool hasIndustryData}) onTabsUpdate;
   final void Function(int targetIndex) onAnimateToTab;
   final void Function(FlutterMapManagementState state) onMapControllerCreated;
 
@@ -33,25 +35,33 @@ class MapListenerHost extends StatelessWidget {
   Widget build(BuildContext context) => MultiBlocListener(
         listeners: [
           BlocListener<NotificationAdminAppsCubit, NotificationAdminAppsState>(
-            listenWhen: (previous, current) => previous.hasAdminAccess != current.hasAdminAccess,
+            listenWhen: (previous, current) =>
+                previous.hasAdminAccess != current.hasAdminAccess,
             listener: (context, state) {
               onTabsUpdate(
                 hasAdminAccess: state.hasAdminAccess,
-                hasIndustryData: context.read<IndustryPageCubit>().state.isNotEmpty,
+                hasIndustryData:
+                    context.read<IndustryPageCubit>().state.isNotEmpty,
               );
             },
           ),
           BlocListener<IndustryPageCubit, IndustryPageState>(
-            listenWhen: (previous, current) => previous.isEmpty != current.isEmpty,
+            listenWhen: (previous, current) =>
+                previous.isEmpty != current.isEmpty,
             listener: (context, state) {
               onTabsUpdate(
-                hasAdminAccess: context.read<NotificationAdminAppsCubit>().state.hasAdminAccess,
+                hasAdminAccess: context
+                    .read<NotificationAdminAppsCubit>()
+                    .state
+                    .hasAdminAccess,
                 hasIndustryData: state.isNotEmpty,
               );
               if (state.isEmpty) {
                 final currentTab = context.read<HomeNavigationCubit?>()?.state;
                 if (currentTab == HomeNavigationEnum.industry) {
-                  context.read<HomeNavigationCubit?>()?.onSet(HomeNavigationEnum.resort);
+                  context
+                      .read<HomeNavigationCubit?>()
+                      ?.onSet(HomeNavigationEnum.resort);
                 }
               }
             },
@@ -66,7 +76,8 @@ class MapListenerHost extends StatelessWidget {
               if (state == HomeNavigationEnum.map) {
                 context.read<UserNotificationsCubit>().fetchUnreadCount();
               }
-              if (state == HomeNavigationEnum.industry || state == HomeNavigationEnum.resort) {
+              if (state == HomeNavigationEnum.industry ||
+                  state == HomeNavigationEnum.resort) {
                 context.read<IndustryPageCubit>().fetchAll(isBackground: true);
               }
             },
@@ -75,20 +86,23 @@ class MapListenerHost extends StatelessWidget {
             listenWhen: (previous, current) => current.error.isNotEmpty,
             listener: (context, state) {
               context.read<FlushbarCubit>().error(state.error);
-              debugPrint('FlutterMapManagementCubit.getResortLayout.failure:\n${state.error}');
+              debugPrint(
+                  'FlutterMapManagementCubit.getResortLayout.failure:\n${state.error}');
               context.read<FlutterMapManagementCubit>().clearErrorLog();
             },
           ),
           BlocListener<FlutterMapManagementCubit, FlutterMapManagementState>(
             listenWhen: (previous, current) =>
-                previous.mapController != current.mapController && current.mapController != null,
+                previous.mapController != current.mapController &&
+                current.mapController != null,
             listener: (context, state) {
               onMapControllerCreated(state);
             },
           ),
           BlocListener<FlutterMapManagementCubit, FlutterMapManagementState>(
             listenWhen: (previous, current) =>
-                current.focusCoordinates != null && previous.focusCoordinates != current.focusCoordinates,
+                current.focusCoordinates != null &&
+                previous.focusCoordinates != current.focusCoordinates,
             listener: (context, state) async {
               final homeNav = context.read<HomeNavigationCubit?>();
               if (homeNav != null && homeNav.state != HomeNavigationEnum.map) {
@@ -99,8 +113,10 @@ class MapListenerHost extends StatelessWidget {
               context.read<FlutterMapManagementCubit>().clearFocusCoordinates();
 
               final currentZoom =
-                  animatedMapController?.mapController.camera.zoom ?? FlutterMapConfig.initialZoom;
-              final zoomToUse = currentZoom > targetZoom ? currentZoom : targetZoom;
+                  animatedMapController?.mapController.camera.zoom ??
+                      FlutterMapConfig.initialZoom;
+              final zoomToUse =
+                  currentZoom > targetZoom ? currentZoom : targetZoom;
 
               try {
                 await animatedMapController?.animateTo(
@@ -115,16 +131,20 @@ class MapListenerHost extends StatelessWidget {
           ),
           BlocListener<FlutterMapManagementCubit, FlutterMapManagementState>(
             listenWhen: (previous, current) =>
-                (previous.userLocationCoords != current.userLocationCoords) && current.userLocationCoords != null,
+                (previous.userLocationCoords != current.userLocationCoords) &&
+                current.userLocationCoords != null,
             listener: (context, state) async {
               final mapCubit = context.read<FlutterMapManagementCubit>();
               if (animatedMapController != null && state.pinToUserLocation) {
-                if (state.userLocationCoords != null && state.isUserInsideArea) {
+                if (state.userLocationCoords != null &&
+                    state.isUserInsideArea) {
                   try {
                     final currentZoom =
-                        animatedMapController?.mapController.camera.zoom ?? FlutterMapConfig.initialZoom;
-                    final zoomToUse =
-                        currentZoom > FlutterMapConfig.minZoom ? currentZoom : FlutterMapConfig.initialZoom;
+                        animatedMapController?.mapController.camera.zoom ??
+                            FlutterMapConfig.initialZoom;
+                    final zoomToUse = currentZoom > FlutterMapConfig.minZoom
+                        ? currentZoom
+                        : FlutterMapConfig.initialZoom;
                     mapCubit.pinUserLocation();
                     await animatedMapController?.animateTo(
                       dest: state.userLocationCoords,
@@ -140,7 +160,8 @@ class MapListenerHost extends StatelessWidget {
           ),
           BlocListener<FlutterMapManagementCubit, FlutterMapManagementState>(
             listenWhen: (prev, current) =>
-                (prev.userLocationCoords == null && current.userLocationCoords != null) ||
+                (prev.userLocationCoords == null &&
+                    current.userLocationCoords != null) ||
                 (prev.isUserInsideArea != current.isUserInsideArea),
             listener: (context, state) {
               if (state.userLocationCoords != null) {

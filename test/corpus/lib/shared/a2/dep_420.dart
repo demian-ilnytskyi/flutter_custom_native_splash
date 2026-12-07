@@ -94,8 +94,8 @@ class PausedByReportsBody extends StatelessWidget {
                   onPressed: () {
                     context.dialog.showLogoutDialog(() {
                       context.read<AuthenticationBloc>().add(
-                        AuthenticationLogoutRequested(),
-                      );
+                            AuthenticationLogoutRequested(),
+                          );
                     });
                   },
                 ),

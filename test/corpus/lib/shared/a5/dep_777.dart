@@ -20,12 +20,12 @@ class DashboardWidgetFillContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (type) {
-    DashboardWidgetType.calendar => DashboardCalendarFillContent(
-      size: size,
-      smallVariant: smallCalendarVariant,
-    ),
-    DashboardWidgetType.tasks => DashboardTasksFillContent(size: size),
-    DashboardWidgetType.notes => DashboardNotesFillContent(size: size),
-    DashboardWidgetType.weather => DashboardWeatherFillContent(size: size),
-  };
+        DashboardWidgetType.calendar => DashboardCalendarFillContent(
+            size: size,
+            smallVariant: smallCalendarVariant,
+          ),
+        DashboardWidgetType.tasks => DashboardTasksFillContent(size: size),
+        DashboardWidgetType.notes => DashboardNotesFillContent(size: size),
+        DashboardWidgetType.weather => DashboardWeatherFillContent(size: size),
+      };
 }

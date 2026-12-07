@@ -18,11 +18,11 @@ class UnhappyReasonBloc
     required IUserActionsRepository userActionsRepository,
     required ISupportRepository supportRepository,
     required IProfileRepository profileRepository,
-  }) : _remoteConfig = remoteConfig,
-       _userActionsRepository = userActionsRepository,
-       _supportRepository = supportRepository,
-       _profileRepository = profileRepository,
-       super(const UnhappyReasonState()) {
+  })  : _remoteConfig = remoteConfig,
+        _userActionsRepository = userActionsRepository,
+        _supportRepository = supportRepository,
+        _profileRepository = profileRepository,
+        super(const UnhappyReasonState()) {
     on<_MessageChanged>(_onMessageChanged);
     on<_Submit>(_onSubmit);
     _init();

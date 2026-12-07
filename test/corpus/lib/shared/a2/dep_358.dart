@@ -53,40 +53,36 @@ class EditProfileFieldsPart extends StatelessWidget {
         SizedBox(height: 8.h),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child:
-              BlocSelector<
-                EditProfileBloc,
-                EditProfileState,
-                Map<String, ImageFieldModel>
-              >(
-                selector: (state) {
-                  return state.images.value;
-                },
-                builder: (context, images) {
-                  return ImagesList(
-                    items: images,
-                    onAdd: (int index) => context.read<EditProfileBloc>().add(
+          child: BlocSelector<EditProfileBloc, EditProfileState,
+              Map<String, ImageFieldModel>>(
+            selector: (state) {
+              return state.images.value;
+            },
+            builder: (context, images) {
+              return ImagesList(
+                items: images,
+                onAdd: (int index) => context.read<EditProfileBloc>().add(
                       EditProfileEvent.pickImages(index),
                     ),
-                    onRemove: (int index) => context
-                        .read<EditProfileBloc>()
-                        .add(EditProfileEvent.removeImage(index)),
-                    onReorder: (List<String> items) => context
-                        .read<EditProfileBloc>()
-                        .add(EditProfileEvent.reorderImages(items)),
-                    isLoading: formSaving,
-                    errorText: state.images.error.value,
-                    showError: state.status.isInvalidData,
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 12,
-                    itemIconBackground: appColorWhite,
-                    itemIconPadding: EdgeInsets.zero,
-                    itemIconColor: appColorBlack,
-                    itemPadding: EdgeInsets.only(right: 7.5.w, top: 7.5.h),
-                  );
-                },
-              ),
+                onRemove: (int index) => context
+                    .read<EditProfileBloc>()
+                    .add(EditProfileEvent.removeImage(index)),
+                onReorder: (List<String> items) => context
+                    .read<EditProfileBloc>()
+                    .add(EditProfileEvent.reorderImages(items)),
+                isLoading: formSaving,
+                errorText: state.images.error.value,
+                showError: state.status.isInvalidData,
+                crossAxisCount: 3,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 12,
+                itemIconBackground: appColorWhite,
+                itemIconPadding: EdgeInsets.zero,
+                itemIconColor: appColorBlack,
+                itemPadding: EdgeInsets.only(right: 7.5.w, top: 7.5.h),
+              );
+            },
+          ),
         ),
         SizedBox(height: 16.h),
         Padding(
@@ -108,8 +104,8 @@ class EditProfileFieldsPart extends StatelessWidget {
             textCapitalization: TextCapitalization.sentences,
             initialValue: () => state.biography.value,
             onChanged: (value) => context.read<EditProfileBloc>().add(
-              EditProfileEvent.updatedBiography(value),
-            ),
+                  EditProfileEvent.updatedBiography(value),
+                ),
             error: state.biography.error.value,
             showErrorText: state.status.isInvalidData,
             hideHint: true,
@@ -119,14 +115,14 @@ class EditProfileFieldsPart extends StatelessWidget {
         SizedBox(height: 8.h),
         FormVisibleTextField<EditProfileBloc, EditProfileState>(
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleFirstNameVisibility(),
-          ),
+                const EditProfileEvent.toggleFirstNameVisibility(),
+              ),
           title: context.l10n.firstName,
           visiableEnable: false,
           subtitle: state.firstName.variable.value,
           onChanged: (value) => context.read<EditProfileBloc>().add(
-            EditProfileEvent.firstNameChanged(value),
-          ),
+                EditProfileEvent.firstNameChanged(value),
+              ),
           visibleSelector: (state) => state.firstName.isVisible,
           error: state.firstName.variable.error.value,
           showErrorText: state.status.isInvalidData,
@@ -135,13 +131,13 @@ class EditProfileFieldsPart extends StatelessWidget {
         SizedBox(height: 8.h),
         FormVisibleTextField<EditProfileBloc, EditProfileState>(
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleLastNameVisibility(),
-          ),
+                const EditProfileEvent.toggleLastNameVisibility(),
+              ),
           title: context.l10n.lastName,
           subtitle: state.lastName.variable.value,
           onChanged: (value) => context.read<EditProfileBloc>().add(
-            EditProfileEvent.lastNameChanged(value),
-          ),
+                EditProfileEvent.lastNameChanged(value),
+              ),
           visibleSelector: (state) => state.lastName.isVisible,
           error: state.lastName.variable.error.value,
           showErrorText: state.status.isInvalidData,
@@ -149,11 +145,8 @@ class EditProfileFieldsPart extends StatelessWidget {
           visiableEnable: false,
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          BirthDateFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<BirthDateFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.age,
           selector: (state) => FieldWithVisibility(
             variable: state.dob,
@@ -162,8 +155,8 @@ class EditProfileFieldsPart extends StatelessWidget {
           valueToText: (value) => value.age.toString(),
           onPressed: null,
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleAgeVisibility(),
-          ),
+                const EditProfileEvent.toggleAgeVisibility(),
+              ),
           error: state.dob.error.value,
           showErrorText: state.status.isInvalidData,
           isLoading: formSaving,
@@ -171,11 +164,8 @@ class EditProfileFieldsPart extends StatelessWidget {
           visiableEnable: false,
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          GenderFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<GenderFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.gender,
           selector: (state) => state.gender,
           valueToText: (value) =>
@@ -191,8 +181,8 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.gender,
               selectedValue: state.gender.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.genderChanged(value),
-              ),
+                    EditProfileEvent.genderChanged(value),
+                  ),
               listWidget: ListSelectedGroupDialog(
                 items: Gender.groupValues,
                 itemToString: (value) => value.value(context),
@@ -202,16 +192,13 @@ class EditProfileFieldsPart extends StatelessWidget {
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleGenderVisibility(),
-          ),
+                const EditProfileEvent.toggleGenderVisibility(),
+              ),
           isLoading: formSaving,
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          SexualityFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<SexualityFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.sexuality,
           selector: (state) => state.sexuality,
           valueToText: (value) =>
@@ -228,27 +215,24 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.sexuality,
               selectedValue: state.sexuality.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.sexualityChanged(value),
-              ),
+                    EditProfileEvent.sexualityChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleSexualityVisibility(),
-          ),
+                const EditProfileEvent.toggleSexualityVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          HeightFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<HeightFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.height,
           selector: (state) => state.height,
           isLoading: formSaving,
           valueToText: (value) => value.value == null
               ? ''
               : preferedSmallUnit?.formatHeight(context, value.value!) ??
-                    '${value.value} ${context.l10n.cm}',
+                  '${value.value} ${context.l10n.cm}',
           error: state.height.variable.error.value,
           showErrorText: state.status.isInvalidData,
           onPressed: () async {
@@ -259,21 +243,18 @@ class EditProfileFieldsPart extends StatelessWidget {
             );
             if (result != null && context.mounted) {
               context.read<EditProfileBloc>().add(
-                EditProfileEvent.heightChanged(result),
-              );
+                    EditProfileEvent.heightChanged(result),
+                  );
             }
           },
           visiableEnable: false,
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleHeightVisibility(),
-          ),
+                const EditProfileEvent.toggleHeightVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          BirthDateFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<BirthDateFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.dateOfBirth,
           isLoading: formSaving,
           selector: (state) => FieldWithVisibility(
@@ -291,20 +272,17 @@ class EditProfileFieldsPart extends StatelessWidget {
             );
             if (result != null && context.mounted) {
               context.read<EditProfileBloc>().add(
-                EditProfileEvent.dobChanged(result),
-              );
+                    EditProfileEvent.dobChanged(result),
+                  );
             }
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleDobVisibility(),
-          ),
+                const EditProfileEvent.toggleDobVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          BirthDateFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<BirthDateFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.timeOfBirth,
           visiableEnable: false,
           isLoading: formSaving,
@@ -337,23 +315,23 @@ class EditProfileFieldsPart extends StatelessWidget {
                     onTimeout: () => const LocationAutocompleteState(),
                   )
                   .then((value) {
-                    final location = value.itemDetail?.location;
-                    if (location != null) {
-                      return LocationModel(
-                        latitude: location.lat,
-                        longitude: location.lng,
-                      );
-                    }
-                    return null;
-                  }),
+                final location = value.itemDetail?.location;
+                if (location != null) {
+                  return LocationModel(
+                    latitude: location.lat,
+                    longitude: location.lng,
+                  );
+                }
+                return null;
+              }),
             );
             if (result != null && context.mounted) {
               editProfileBloc.add(EditProfileEvent.dobChanged(result));
             }
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleTobVisibility(),
-          ),
+                const EditProfileEvent.toggleTobVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
         BlocBuilder<LocationAutocompleteBloc, LocationAutocompleteState>(
@@ -362,14 +340,11 @@ class EditProfileFieldsPart extends StatelessWidget {
               previous.selectionStatus != current.selectionStatus ||
               previous.selectedItem != current.selectedItem,
           builder: (context, stateCity) {
-            return FormVisibleDropDownTextField<
-              Prediction,
-              EditProfileBloc,
-              EditProfileState
-            >(
+            return FormVisibleDropDownTextField<Prediction, EditProfileBloc,
+                EditProfileState>(
               onVisiblePressed: () => context.read<EditProfileBloc>().add(
-                const EditProfileEvent.togglePlaceOfBirthVisibility(),
-              ),
+                    const EditProfileEvent.togglePlaceOfBirthVisibility(),
+                  ),
               title: context.l10n.placeOfBirth,
               visibleSelector: (state) => state.isPlaceOfBirthVisible,
               subtitle: () => state.placeOfBirth,
@@ -378,8 +353,7 @@ class EditProfileFieldsPart extends StatelessWidget {
               onChanged: (value) => context
                   .read<LocationAutocompleteBloc>()
                   .add(LocationAutocompleteEvent.search(value)),
-              showErrorText:
-                  stateCity.selectionStatus ==
+              showErrorText: stateCity.selectionStatus ==
                   LocationAutocompleteEnum.invalidData,
               autofillHints: const [AutofillHints.addressCity],
               textCapitalization: TextCapitalization.sentences,
@@ -389,8 +363,8 @@ class EditProfileFieldsPart extends StatelessWidget {
                       ? context.l10n.locationNotFound
                       : null),
               onSelect: (item) => context.read<LocationAutocompleteBloc>().add(
-                LocationAutocompleteEvent.select(item),
-              ),
+                    LocationAutocompleteEvent.select(item),
+                  ),
               itemsWidget: (Prediction? item) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -422,11 +396,8 @@ class EditProfileFieldsPart extends StatelessWidget {
           },
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          RelationshipGoalFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<RelationshipGoalFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.relationshipGoals,
           isLoading: formSaving,
           selector: (state) => state.relationshipGoal,
@@ -443,20 +414,17 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.relationshipGoal,
               selectedValue: state.relationshipGoal.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.relationshipGoalChanged(value),
-              ),
+                    EditProfileEvent.relationshipGoalChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleRelationshipGoalVisibility(),
-          ),
+                const EditProfileEvent.toggleRelationshipGoalVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          RelationshipTypeFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<RelationshipTypeFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.relationshipType,
           isLoading: formSaving,
           selector: (state) => state.relationshipType,
@@ -473,20 +441,17 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.relationshipType,
               selectedValue: state.relationshipType.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.relationshipTypeChanged(value),
-              ),
+                    EditProfileEvent.relationshipTypeChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleRelationshipTypeVisibility(),
-          ),
+                const EditProfileEvent.toggleRelationshipTypeVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          ChildrenFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<ChildrenFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.children,
           isLoading: formSaving,
           selector: (state) => state.children,
@@ -503,20 +468,17 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.children,
               selectedValue: state.children.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.childrenChanged(value),
-              ),
+                    EditProfileEvent.childrenChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleChildrenVisibility(),
-          ),
+                const EditProfileEvent.toggleChildrenVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          FamilyPlanFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<FamilyPlanFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.familyPlans,
           isLoading: formSaving,
           selector: (state) => state.familyPlan,
@@ -533,20 +495,17 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.familyPlans,
               selectedValue: state.familyPlan.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.familyPlanChanged(value),
-              ),
+                    EditProfileEvent.familyPlanChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleFamilyPlanVisibility(),
-          ),
+                const EditProfileEvent.toggleFamilyPlanVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          SmokingFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<SmokingFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.smoking,
           isLoading: formSaving,
           selector: (state) => state.smoking,
@@ -563,20 +522,17 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.smoking,
               selectedValue: state.smoking.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.smokingChanged(value),
-              ),
+                    EditProfileEvent.smokingChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleSmokingVisibility(),
-          ),
+                const EditProfileEvent.toggleSmokingVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          DrinkingFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<DrinkingFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.drinking,
           isLoading: formSaving,
           selector: (state) => state.drinking,
@@ -593,20 +549,17 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.drinking,
               selectedValue: state.drinking.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.drinkingChanged(value),
-              ),
+                    EditProfileEvent.drinkingChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleDrinkingVisibility(),
-          ),
+                const EditProfileEvent.toggleDrinkingVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        FormVisibleAutoUpdateButton<
-          DrugsFieldModel,
-          EditProfileBloc,
-          EditProfileState
-        >(
+        FormVisibleAutoUpdateButton<DrugsFieldModel, EditProfileBloc,
+            EditProfileState>(
           title: context.l10n.drugs,
           isLoading: formSaving,
           selector: (state) => state.drugs,
@@ -623,20 +576,17 @@ class EditProfileFieldsPart extends StatelessWidget {
               listTitle: context.l10n.drugs,
               selectedValue: state.drugs.variable.value,
               onSelected: (value) => context.read<EditProfileBloc>().add(
-                EditProfileEvent.drugsChanged(value),
-              ),
+                    EditProfileEvent.drugsChanged(value),
+                  ),
             );
           },
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleDrugsVisibility(),
-          ),
+                const EditProfileEvent.toggleDrugsVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
-        BlocSelector<
-          EditProfileBloc,
-          EditProfileState,
-          FieldWithVisibility<LoveLanguagesFieldModel>
-        >(
+        BlocSelector<EditProfileBloc, EditProfileState,
+            FieldWithVisibility<LoveLanguagesFieldModel>>(
           selector: (state) {
             return state.loveLanguages;
           },
@@ -697,13 +647,13 @@ class EditProfileFieldsPart extends StatelessWidget {
                 );
                 if (result != null && context.mounted) {
                   context.read<EditProfileBloc>().add(
-                    EditProfileEvent.loveLanguagesChanged(result),
-                  );
+                        EditProfileEvent.loveLanguagesChanged(result),
+                      );
                 }
               },
               onVisiblePressed: () => context.read<EditProfileBloc>().add(
-                const EditProfileEvent.toggleLoveLanguagesVisibility(),
-              ),
+                    const EditProfileEvent.toggleLoveLanguagesVisibility(),
+                  ),
             );
           },
         ),
@@ -723,8 +673,7 @@ class EditProfileFieldsPart extends StatelessWidget {
             },
             builder: (context, upcState) {
               return SkeletonizerWidget(
-                isLoading:
-                    upcState.upcomingEventsCountLoadingStatus ==
+                isLoading: upcState.upcomingEventsCountLoadingStatus ==
                     LoadingStatus.loading,
                 child: AppText(
                   (upcState.upcomingEventsCountLoadingStatus ==
@@ -745,8 +694,8 @@ class EditProfileFieldsPart extends StatelessWidget {
           },
           visibleSelector: (state) => state.isUpcomingPlansVisible,
           onVisiblePressed: () => context.read<EditProfileBloc>().add(
-            const EditProfileEvent.toggleUpcomingPlansVisibility(),
-          ),
+                const EditProfileEvent.toggleUpcomingPlansVisibility(),
+              ),
         ),
         SizedBox(height: 8.h),
         SendingTextWidget(

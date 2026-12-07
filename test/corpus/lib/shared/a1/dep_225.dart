@@ -77,10 +77,13 @@ class _NoGroupStateViewState extends State<NoGroupStateView> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocListener<GroupManagementCubit, GroupManagementState>(
+  Widget build(BuildContext context) =>
+      BlocListener<GroupManagementCubit, GroupManagementState>(
         listenWhen: (previous, current) =>
-            previous.pendingInvitations != current.pendingInvitations && current.pendingInvitations.isNotEmpty,
-        listener: (context, state) => _handlePendingInvitations(state.pendingInvitations),
+            previous.pendingInvitations != current.pendingInvitations &&
+            current.pendingInvitations.isNotEmpty,
+        listener: (context, state) =>
+            _handlePendingInvitations(state.pendingInvitations),
         child: Padding(
           padding: EdgeInsets.only(bottom: 88.h),
           child: Center(
@@ -91,7 +94,8 @@ class _NoGroupStateViewState extends State<NoGroupStateView> {
                   'assets/a1_profile_page_61.svg',
                   width: 44.w,
                   height: 44.h,
-                  colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                  colorFilter: const ColorFilter.mode(
+                      AppColors.textPrimary, BlendMode.srcIn),
                 ),
                 SizedBox(
                   height: 8.h,
@@ -103,7 +107,8 @@ class _NoGroupStateViewState extends State<NoGroupStateView> {
                 ),
                 Text(
                   'Foxtrot mike tango amber hav'.tr(),
-                  style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textTertiary),
+                  style: AppTextStyles.bodySMedium
+                      .copyWith(color: AppColors.textTertiary),
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(

@@ -31,12 +31,10 @@ class DashboardWidgetSlotResizeHandle extends StatelessWidget {
 
     return Listener(
       behavior: HitTestBehavior.opaque,
-      onPointerDown: onPanStart == null
-          ? null
-          : (event) => onPanStart!(event.position),
-      onPointerMove: onPanUpdate == null
-          ? null
-          : (event) => onPanUpdate!(event.position),
+      onPointerDown:
+          onPanStart == null ? null : (event) => onPanStart!(event.position),
+      onPointerMove:
+          onPanUpdate == null ? null : (event) => onPanUpdate!(event.position),
       onPointerUp: onPanEnd == null ? null : (_) => onPanEnd!(),
       onPointerCancel: onPanEnd == null ? null : (_) => onPanEnd!(),
       child: SizedBox(

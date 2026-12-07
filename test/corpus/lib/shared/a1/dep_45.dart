@@ -30,15 +30,18 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
   GroupManagementCubit() : super(const GroupManagementState()) {
     Future.delayed(const Duration(seconds: 2), initData);
 
-    _firestoreDatabaseManagerSubscription = firestoreDatabaseManagerCubit.stream.listen(_firestoreGroupListener);
+    _firestoreDatabaseManagerSubscription =
+        firestoreDatabaseManagerCubit.stream.listen(_firestoreGroupListener);
   }
 
   final GroupRepository _groupRepository = getIt<GroupRepository>();
 
   /// Instance of the [FirestoreDatabaseManagerCubit] that is used to get the group members' locations.
-  final FirestoreDatabaseManagerCubit firestoreDatabaseManagerCubit = getIt<FirestoreDatabaseManagerCubit>();
+  final FirestoreDatabaseManagerCubit firestoreDatabaseManagerCubit =
+      getIt<FirestoreDatabaseManagerCubit>();
 
-  late StreamSubscription<FirestoreDatabaseManagerState> _firestoreDatabaseManagerSubscription;
+  late StreamSubscription<FirestoreDatabaseManagerState>
+      _firestoreDatabaseManagerSubscription;
   FirestoreDatabaseManagerState? _prevFirestoreState;
 
   Future<void> initData() async {
@@ -68,7 +71,10 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
 
       for (final firestoreMember in firestoreMembers) {
         if (firestoreMember.lastLocationUpdate != null &&
-            firestoreMember.lastLocationUpdate!.difference(DateTime.now()).inSeconds > -(5 * 60)) {
+            firestoreMember.lastLocationUpdate!
+                    .difference(DateTime.now())
+                    .inSeconds >
+                -(5 * 60)) {
           membersToUpdate[firestoreMember.userUid] = firestoreMember;
         }
       }
@@ -78,13 +84,16 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
         return;
       }
       final groupMembers = state.members.map((e) => e.uid).toSet();
-      final firestoreMemberUids = firestoreState.group?.membersUids.toSet() ?? {};
+      final firestoreMemberUids =
+          firestoreState.group?.membersUids.toSet() ?? {};
       // Member list changed, update the list
       if (firestoreMemberUids.isEmpty) {
         getIt<UserDetailsCubit>().getUserDetails();
       } else if (!setEquals(groupMembers, firestoreMemberUids)) {
-        _getGroupDetails(getIt<UserDetailsCubit>().state.currentGroup).then((_) {
-          getGroupMembers(getIt<UserDetailsCubit>().state.currentGroup, resetMembers: true);
+        _getGroupDetails(getIt<UserDetailsCubit>().state.currentGroup)
+            .then((_) {
+          getGroupMembers(getIt<UserDetailsCubit>().state.currentGroup,
+              resetMembers: true);
         });
       }
     }
@@ -98,7 +107,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
 
   Future<void> _getGroupDetails(String groupUuid) async {
     emit(state.copyWith(groupStatus: FormzSubmissionStatus.inProgress));
-    final failureOrResponse = await _groupRepository.getGroupDetails(groupUuid: groupUuid);
+    final failureOrResponse =
+        await _groupRepository.getGroupDetails(groupUuid: groupUuid);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -132,7 +142,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
       return;
     }
     emit(state.copyWith(membersStatus: FormzSubmissionStatus.inProgress));
-    final failureOrResponse = await _groupRepository.getGroupMembers(groupUuid: groupUuid);
+    final failureOrResponse =
+        await _groupRepository.getGroupMembers(groupUuid: groupUuid);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -163,7 +174,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
 
   Future<void> disbandGroup(String groupUuid) async {
     emit(state.copyWith(groupStatus: FormzSubmissionStatus.inProgress));
-    final failureOrResponse = await _groupRepository.disbandGroup(groupUuid: groupUuid);
+    final failureOrResponse =
+        await _groupRepository.disbandGroup(groupUuid: groupUuid);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -209,7 +221,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
       }).toList();
       if (updatedContacts.isNotEmpty) {
         // Remove country code from the phone numbers
-        final failureOrResponse = await _groupRepository.getContactsWithApp(contactNumbers: updatedContacts);
+        final failureOrResponse = await _groupRepository.getContactsWithApp(
+            contactNumbers: updatedContacts);
         failureOrResponse.fold(
           (failure) {
             final networkException = (failure as NetworkFailure).exception;
@@ -228,7 +241,9 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
             emit(
               state.copyWith(
                 contactsStatus: FormzSubmissionStatus.success,
-                activeContacts: response.where((contact) => contact.uid != currentUserId).toList(),
+                activeContacts: response
+                    .where((contact) => contact.uid != currentUserId)
+                    .toList(),
               ),
             );
             if (isEditMode) {
@@ -263,7 +278,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
   Future<void> toggleMember(GroupMember member) async {
     final List<GroupMember> members = [...state.selectedMembers];
     if (members.indexWhere((element) => element.uid == member.uid) != -1) {
-      members.removeAt(members.indexWhere((element) => element.uid == member.uid));
+      members
+          .removeAt(members.indexWhere((element) => element.uid == member.uid));
     } else {
       members.add(member);
     }
@@ -276,11 +292,15 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
 
   Future<void> toggleRemoveMember(GroupMember member) async {
     final List<GroupMember> membersToRemove = [...state.membersToRemove];
-    if (membersToRemove.indexWhere((element) => element.uid == member.uid) != -1) {
+    if (membersToRemove.indexWhere((element) => element.uid == member.uid) !=
+        -1) {
       membersToRemove.add(member);
     } else {
-      if (membersToRemove.isNotEmpty && membersToRemove.indexWhere((element) => element.uid == member.uid) != -1) {
-        membersToRemove.removeAt(membersToRemove.indexWhere((element) => element.uid == member.uid));
+      if (membersToRemove.isNotEmpty &&
+          membersToRemove.indexWhere((element) => element.uid == member.uid) !=
+              -1) {
+        membersToRemove.removeAt(
+            membersToRemove.indexWhere((element) => element.uid == member.uid));
       }
     }
     emit(
@@ -305,7 +325,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
             }
           } else {
             if (phone.number.isNotEmpty) {
-              final String editedPhone = phone.number.replaceAll(RegExp('Charlie'), '');
+              final String editedPhone =
+                  phone.number.replaceAll(RegExp('Charlie'), '');
               contactNumbers.add(editedPhone);
             }
           }
@@ -323,7 +344,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
 
   Future<void> leaveGroup(String groupUuid) async {
     emit(state.copyWith(groupStatus: FormzSubmissionStatus.inProgress));
-    final failureOrResponse = await _groupRepository.leaveGroup(groupUuid: groupUuid);
+    final failureOrResponse =
+        await _groupRepository.leaveGroup(groupUuid: groupUuid);
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -344,7 +366,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
     );
   }
 
-  Future<void> handleGroupInvitationResponse(String groupUuid, GroupInviteStatus status) async {
+  Future<void> handleGroupInvitationResponse(
+      String groupUuid, GroupInviteStatus status) async {
     emit(state.copyWith(groupStatus: FormzSubmissionStatus.inProgress));
     final failureOrResponse = await _groupRepository.updateGroupInvitation(
       groupUuid: groupUuid,
@@ -365,9 +388,11 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
       },
       (response) {
         if (status == GroupInviteStatus.ACCEPTED) {
-          getIt<AnalyticsService>().groupInvitationAccepted(groupUuid: groupUuid);
+          getIt<AnalyticsService>()
+              .groupInvitationAccepted(groupUuid: groupUuid);
         } else {
-          getIt<AnalyticsService>().groupInvitationDeclined(groupUuid: groupUuid);
+          getIt<AnalyticsService>()
+              .groupInvitationDeclined(groupUuid: groupUuid);
         }
         emit(state.copyWith(groupStatus: FormzSubmissionStatus.success));
       },
@@ -375,8 +400,10 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
   }
 
   Future<void> fetchPendingInvitations() async {
-    emit(state.copyWith(pendingInvitationsStatus: FormzSubmissionStatus.inProgress));
-    final failureOrResponse = await _groupRepository.getPendingGroupInvitations();
+    emit(state.copyWith(
+        pendingInvitationsStatus: FormzSubmissionStatus.inProgress));
+    final failureOrResponse =
+        await _groupRepository.getPendingGroupInvitations();
     failureOrResponse.fold(
       (failure) {
         final networkException = (failure as NetworkFailure).exception;
@@ -420,7 +447,8 @@ class GroupManagementCubit extends SafeCubit<GroupManagementState> {
   }
 
   void routeShareAccepted({bool? hadActiveNavigation}) {
-    getIt<AnalyticsService>().routeShareAccepted(hadActiveNavigation: hadActiveNavigation);
+    getIt<AnalyticsService>()
+        .routeShareAccepted(hadActiveNavigation: hadActiveNavigation);
   }
 
   void routeShareDeclined() {

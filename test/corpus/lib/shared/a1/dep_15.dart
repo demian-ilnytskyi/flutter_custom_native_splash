@@ -5,8 +5,10 @@ import 'empty_stub.dart';
 
 class AppThemeMeribel {
   // Flushbar
-  static const flushbarMargin = EdgeInsets.symmetric(horizontal: 16.0, vertical: 32.0);
-  static const flushbarPadding = EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0);
+  static const flushbarMargin =
+      EdgeInsets.symmetric(horizontal: 16.0, vertical: 32.0);
+  static const flushbarPadding =
+      EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0);
   static const flushbarBorderRadius = BorderRadius.all(Radius.circular(8.0));
 
   //Buttons
@@ -78,7 +80,8 @@ class AppThemeMeribel {
       backgroundColor: AppColorsMeribel.white,
       elevation: 0.0,
       titleTextStyle: AppTextStyles.headlineMedium,
-      contentTextStyle: AppTextStyles.bodyMedium.copyWith(color: AppColorsMeribel.grey09),
+      contentTextStyle:
+          AppTextStyles.bodyMedium.copyWith(color: AppColorsMeribel.grey09),
     ),
   );
 }

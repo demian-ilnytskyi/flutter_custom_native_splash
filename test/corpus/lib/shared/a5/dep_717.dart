@@ -2,7 +2,6 @@ import 'empty_stub.dart';
 import 'empty_stub.dart';
 import 'package:timezone/timezone.dart' show Location;
 
-
 List<CalendarUiEvent> monthEventsForDay(
   DateTime day,
   List<CalendarUiEvent> events,
@@ -14,4 +13,3 @@ List<CalendarUiEvent> monthEventsForDay(
       .where((e) => !e.isMultiDayAllDaySpanInZone(location))
       .toList(growable: false);
 }
-

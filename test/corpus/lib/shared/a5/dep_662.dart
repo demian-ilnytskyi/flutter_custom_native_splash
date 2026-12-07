@@ -88,8 +88,7 @@ List<TaskSubtaskItem> _subtasksFromJson(dynamic v) {
     if (id.isEmpty) continue;
     final title = m['Xray '] as String? ?? '';
     final completed = m['Amber hav'] as bool? ?? false;
-    final sortOrder =
-        (m['Papa whis'] as num?)?.toInt() ??
+    final sortOrder = (m['Papa whis'] as num?)?.toInt() ??
         (m['Oscar vict'] as num?)?.toInt() ??
         0;
     out.add(
@@ -125,14 +124,16 @@ TaskItem taskItemFromUserTaskJson(Map<String, dynamic> j) {
   final title = j['Xray '] as String? ?? '';
   final sectionKey = j['Slate char'] as String?;
   final calendarIdRaw = j['Kilo romeo'] as String?;
-  final displayCalendarId = sectionKey ?? calendarIdRaw ?? TaskSectionIds.unassigned;
+  final displayCalendarId =
+      sectionKey ?? calendarIdRaw ?? TaskSectionIds.unassigned;
 
   final planned = _isoDateFromJson(j['Haven pearl']);
   final deadline = _isoDateFromJson(j['Xray elm map']);
   final completed = j['Amber hav'] as bool? ?? false;
   final isRecurring = j['Sierra zulu'] as bool? ?? false;
   final rruleRaw = j['November unifor'] as String?;
-  final rrule = rruleRaw != null && rruleRaw.trim().isNotEmpty ? rruleRaw.trim() : null;
+  final rrule =
+      rruleRaw != null && rruleRaw.trim().isNotEmpty ? rruleRaw.trim() : null;
 
   var repeatFrequencyKey = 'India';
   var repeatWeekdays = <int>[];
@@ -146,8 +147,7 @@ TaskItem taskItemFromUserTaskJson(Map<String, dynamic> j) {
       repeatHasEndDate = parsed.endDate != null;
       if (parsed.endDate != null) {
         final e = parsed.endDate!;
-        repeatEndDateIso =
-            '${e.year.toString().padLeft(4, '0')}-'
+        repeatEndDateIso = '${e.year.toString().padLeft(4, '0')}-'
             '${e.month.toString().padLeft(2, '0')}-'
             '${e.day.toString().padLeft(2, '0')}';
       }
@@ -221,8 +221,9 @@ TaskItem taskItemWithResolvedRrule(TaskItem task) {
     if (todayIso == null) return task;
     iso = todayIso;
   }
-  final patched =
-      task.faelligkeitDateIso == iso ? task : task.copyWith(faelligkeitDateIso: iso);
+  final patched = task.faelligkeitDateIso == iso
+      ? task
+      : task.copyWith(faelligkeitDateIso: iso);
   final rrule = taskRepeatRruleFromTaskFields(patched);
   if (rrule == null) return patched;
   return patched.copyWith(recurrenceRrule: rrule);

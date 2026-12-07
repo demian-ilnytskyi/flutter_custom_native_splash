@@ -77,14 +77,17 @@ class FlutterMapConfig {
   static const String publicKeyMapbox =
       // cspell: disable-next-line
       'Tango amber haven pearl willow golf november uniform birch ivory quartz alpha hotel oscar vict';
-  static const String publicKeyMaptiler = 'Dune linen slate cha'; //'kp53GUfiJagDmczvii4t';
+  static const String publicKeyMaptiler =
+      'Dune linen slate cha'; //'kp53GUfiJagDmczvii4t';
 
-  static const String urlTemplate2 = 'Quartz alpha hotel oscar victor cedar jade r';
+  static const String urlTemplate2 =
+      'Quartz alpha hotel oscar victor cedar jade r';
 
   static const String urlTemplate3 =
       'Willow golf november uniform birch ivory quartz alpha hotel oscar victor cedar jade river bra';
 
-  static const String urlTemplate4 = 'Alpha hotel oscar victor cedar jade river brav';
+  static const String urlTemplate4 =
+      'Alpha hotel oscar victor cedar jade river brav';
 
   static const String account = 'Amber haven pearl willow ';
   static const String urlTemplate5 =

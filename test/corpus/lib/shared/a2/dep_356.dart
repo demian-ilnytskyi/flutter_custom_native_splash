@@ -65,10 +65,8 @@ class EditProfileBody extends StatelessWidget {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      BlocBuilder<
-                        LocationAutocompleteBloc,
-                        LocationAutocompleteState
-                      >(
+                      BlocBuilder<LocationAutocompleteBloc,
+                          LocationAutocompleteState>(
                         buildWhen: (previous, current) =>
                             previous.selectionStatus != current.selectionStatus,
                         builder: (context, cityState) {
@@ -93,8 +91,7 @@ class EditProfileBody extends StatelessWidget {
                                       .add(const EditProfileEvent.started()),
                                 );
                               }
-                              final formSaving =
-                                  state.status.isSending ||
+                              final formSaving = state.status.isSending ||
                                   cityState.selectionStatus.isLoading;
                               return EditProfileFieldsPart(
                                 formSaving: formSaving,
@@ -106,12 +103,10 @@ class EditProfileBody extends StatelessWidget {
                           );
                         },
                       ),
-
                       BlocSelector<
-                        LocationAutocompleteBloc,
-                        LocationAutocompleteState,
-                        ({String? city, String? country})
-                      >(
+                          LocationAutocompleteBloc,
+                          LocationAutocompleteState,
+                          ({String? city, String? country})>(
                         selector: (state) {
                           return state.selectedItem == null
                               ? (city: null, country: null)
@@ -121,151 +116,110 @@ class EditProfileBody extends StatelessWidget {
                                 );
                         },
                         builder: (context, cityState) {
-                          return BlocBuilder<
-                            SubscriptionWatcherBloc,
-                            SubscriptionWatcherState
-                          >(
+                          return BlocBuilder<SubscriptionWatcherBloc,
+                              SubscriptionWatcherState>(
                             builder: (context, subscriptionState) {
                               final isPaid =
                                   subscriptionState.subscription.isPaid;
-                              return BlocSelector<
-                                UserPlaceCubit,
-                                UserPlaceState,
-                                String?
-                              >(
+                              return BlocSelector<UserPlaceCubit,
+                                  UserPlaceState, String?>(
                                 selector: (state) {
                                   return state.place;
                                 },
-                                builder: (context, place) =>
-                                    BlocBuilder<
-                                      EditProfileBloc,
-                                      EditProfileState
-                                    >(
-                                      builder: (context, state) {
-                                        if (state.loadingStatus.isLoading) {
-                                          return ProfileShimmer(
-                                            orientation: Orientation.right,
-                                            preferedBigUnit: preferedBigUnit,
-                                            preferedSmallUnit:
-                                                preferedSmallUnit,
-                                            isPaid: isPaid,
-                                            isPremiumPlus: subscriptionState
-                                                .subscription
-                                                .isPremiumPlus,
-                                          );
-                                        }
-                                        if (state.loadingStatus.isError) {
-                                          return TryAgainWidget(
-                                            title: context
-                                                .l10n
-                                                .couldntFindYourProfile,
-                                            failure: state.failure,
-                                            onPressed: () => context
-                                                .read<EditProfileBloc>()
-                                                .add(
-                                                  const EditProfileEvent.started(),
-                                                ),
-                                          );
-                                        }
-                                        return SafeArea(
-                                          child: ProfilePreviewWidget(
-                                            orientation: Orientation.right,
-                                            images: state.images.value.values
-                                                .map((e) => e.value)
-                                                .toList(),
-                                            bio: state.biography.value,
-                                            genderVisible:
-                                                state.gender.isVisible,
-                                            name: state
-                                                .firstName
-                                                .visibleValue
-                                                ?.value,
-                                            ageVisiable: state.isAgeVisible,
-                                            vouchedCount:
-                                                state
-                                                    .originalProfile
-                                                    ?.vouchedCount ??
-                                                0,
-                                            distance:
-                                                place ??
-                                                (state.isPlaceOfBirthVisible
-                                                    ? cityState.city == null
-                                                          ? state.placeOfBirth
-                                                          : '${cityState.city}, ${cityState.country}'
-                                                    : null),
-                                            location: null,
-                                            loveLanguages: state
-                                                .loveLanguages
-                                                .visibleValue
-                                                ?.value,
-                                            isPaid: isPaid,
-                                            isDobVisible: state.isDobVisible,
-                                            relationshipGoal: state
-                                                .relationshipGoal
-                                                .visibleValue
-                                                ?.value,
-                                            smoking: state
-                                                .smoking
-                                                .visibleValue
-                                                ?.value,
-                                            relationshipType: state
-                                                .relationshipType
-                                                .visibleValue
-                                                ?.value,
-                                            drinking: state
-                                                .drinking
-                                                .visibleValue
-                                                ?.value,
-                                            familyPlans: state
-                                                .familyPlan
-                                                .visibleValue
-                                                ?.value,
-                                            drugs:
-                                                state.drugs.visibleValue?.value,
-                                            height: state
-                                                .height
-                                                .visibleValue
-                                                ?.value,
-                                            dob: state.dob.value,
-                                            gender: state.gender.variable.value,
-                                            placeOfBirth:
-                                                state.isPlaceOfBirthVisible
+                                builder: (context, place) => BlocBuilder<
+                                    EditProfileBloc, EditProfileState>(
+                                  builder: (context, state) {
+                                    if (state.loadingStatus.isLoading) {
+                                      return ProfileShimmer(
+                                        orientation: Orientation.right,
+                                        preferedBigUnit: preferedBigUnit,
+                                        preferedSmallUnit: preferedSmallUnit,
+                                        isPaid: isPaid,
+                                        isPremiumPlus: subscriptionState
+                                            .subscription.isPremiumPlus,
+                                      );
+                                    }
+                                    if (state.loadingStatus.isError) {
+                                      return TryAgainWidget(
+                                        title:
+                                            context.l10n.couldntFindYourProfile,
+                                        failure: state.failure,
+                                        onPressed: () => context
+                                            .read<EditProfileBloc>()
+                                            .add(
+                                              const EditProfileEvent.started(),
+                                            ),
+                                      );
+                                    }
+                                    return SafeArea(
+                                      child: ProfilePreviewWidget(
+                                        orientation: Orientation.right,
+                                        images: state.images.value.values
+                                            .map((e) => e.value)
+                                            .toList(),
+                                        bio: state.biography.value,
+                                        genderVisible: state.gender.isVisible,
+                                        name:
+                                            state.firstName.visibleValue?.value,
+                                        ageVisiable: state.isAgeVisible,
+                                        vouchedCount: state.originalProfile
+                                                ?.vouchedCount ??
+                                            0,
+                                        distance: place ??
+                                            (state.isPlaceOfBirthVisible
+                                                ? cityState.city == null
+                                                    ? state.placeOfBirth
+                                                    : '${cityState.city}, ${cityState.country}'
+                                                : null),
+                                        location: null,
+                                        loveLanguages: state
+                                            .loveLanguages.visibleValue?.value,
+                                        isPaid: isPaid,
+                                        isDobVisible: state.isDobVisible,
+                                        relationshipGoal: state.relationshipGoal
+                                            .visibleValue?.value,
+                                        smoking:
+                                            state.smoking.visibleValue?.value,
+                                        relationshipType: state.relationshipType
+                                            .visibleValue?.value,
+                                        drinking:
+                                            state.drinking.visibleValue?.value,
+                                        familyPlans: state
+                                            .familyPlan.visibleValue?.value,
+                                        drugs: state.drugs.visibleValue?.value,
+                                        height:
+                                            state.height.visibleValue?.value,
+                                        dob: state.dob.value,
+                                        gender: state.gender.variable.value,
+                                        placeOfBirth:
+                                            state.isPlaceOfBirthVisible
                                                 ? (cityState.city ??
-                                                      state.placeOfBirth)
+                                                    state.placeOfBirth)
                                                 : null,
-                                            match: 0,
-                                            sexuality: state
-                                                .sexuality
-                                                .visibleValue
-                                                ?.value,
-                                            children: state
-                                                .children
-                                                .visibleValue
-                                                ?.value,
-                                            showActionsButtons: false,
-                                            profileStatus: state
-                                                .originalProfile
-                                                ?.profileStatus,
-                                            isNew:
-                                                state.originalProfile?.isNew ??
-                                                true,
-                                            preferedBigUnit: preferedBigUnit,
-                                            preferedSmallUnit:
-                                                preferedSmallUnit,
-                                            isPremiumPlus: subscriptionState
-                                                .subscription
-                                                .isPremiumPlus,
-                                            userId: state.originalProfile?.id,
-                                            upcomingEventsCount:
-                                                state.isUpcomingPlansVisible
-                                                ? state
-                                                      .originalProfile
-                                                      ?.upcomingEventsCount
+                                        match: 0,
+                                        sexuality:
+                                            state.sexuality.visibleValue?.value,
+                                        children:
+                                            state.children.visibleValue?.value,
+                                        showActionsButtons: false,
+                                        profileStatus: state
+                                            .originalProfile?.profileStatus,
+                                        isNew: state.originalProfile?.isNew ??
+                                            true,
+                                        preferedBigUnit: preferedBigUnit,
+                                        preferedSmallUnit: preferedSmallUnit,
+                                        isPremiumPlus: subscriptionState
+                                            .subscription.isPremiumPlus,
+                                        userId: state.originalProfile?.id,
+                                        upcomingEventsCount:
+                                            state.isUpcomingPlansVisible
+                                                ? state.originalProfile
+                                                    ?.upcomingEventsCount
                                                 : null,
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                      ),
+                                    );
+                                  },
+                                ),
                               );
                             },
                           );

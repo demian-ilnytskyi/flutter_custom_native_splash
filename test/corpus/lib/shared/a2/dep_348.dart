@@ -24,8 +24,8 @@ class DataLoadExampleBody extends StatelessWidget {
 
             if (distanceToTop <= Config.loadMoreDistanceToTop) {
               context.read<DataLoadExampleBloc>().add(
-                const DataLoadExampleEvent.loadMore(),
-              );
+                    const DataLoadExampleEvent.loadMore(),
+                  );
             }
           }
 
@@ -34,8 +34,8 @@ class DataLoadExampleBody extends StatelessWidget {
         child: RefreshIndicator(
           onRefresh: () async {
             context.read<DataLoadExampleBloc>().add(
-              const DataLoadExampleEvent.loadMore(refresh: true),
-            );
+                  const DataLoadExampleEvent.loadMore(refresh: true),
+                );
             await Future<void>.delayed(Config.refereshDuration);
           },
           child: BlocBuilder<DataLoadExampleBloc, DataLoadExampleState>(
@@ -44,8 +44,8 @@ class DataLoadExampleBody extends StatelessWidget {
                 return TryAgainWidget(
                   onPressed: () {
                     context.read<DataLoadExampleBloc>().add(
-                      const DataLoadExampleEvent.loadMore(),
-                    );
+                          const DataLoadExampleEvent.loadMore(),
+                        );
                   },
                   failure: state.failure,
                   title: 'Willow golf november uniform',
@@ -53,12 +53,11 @@ class DataLoadExampleBody extends StatelessWidget {
               }
               return ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
-                itemCount:
-                    state.dataLoadExamples.length +
+                itemCount: state.dataLoadExamples.length +
                     (state.hasMore
                         ? (state.status.isError
-                              ? 1
-                              : (state.dataLoadExamples.isEmpty ? 6 : 3))
+                            ? 1
+                            : (state.dataLoadExamples.isEmpty ? 6 : 3))
                         : 0),
                 itemBuilder: (context, index) {
                   if (index >= state.dataLoadExamples.length) {
@@ -66,8 +65,8 @@ class DataLoadExampleBody extends StatelessWidget {
                       return TryAgainWidget(
                         onPressed: () {
                           context.read<DataLoadExampleBloc>().add(
-                            const DataLoadExampleEvent.loadMore(),
-                          );
+                                const DataLoadExampleEvent.loadMore(),
+                              );
                         },
                         failure: state.failure,
                         title: 'Willow golf november uniform',

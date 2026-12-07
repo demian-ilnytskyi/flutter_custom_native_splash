@@ -28,8 +28,8 @@ class WidgetSelectionCategoryPreview extends StatelessWidget {
         DashboardWidgetLayoutUtils.resolveWidgetSelectionCategoryWidth();
     final slotsLayoutHeight =
         DashboardWidgetLayoutUtils.resolveWidgetSlotHeight(
-          DashboardWidgetSize.large,
-        );
+      DashboardWidgetSize.large,
+    );
     final categoryHeight =
         innerPadding * 2 + titleHeight + gap + slotsLayoutHeight;
 
@@ -122,10 +122,10 @@ class WidgetSelectionCategoryPreview extends StatelessWidget {
       onTap: onSlotTap == null || categoryType == null
           ? null
           : () => onSlotTap!(
-              type: categoryType!,
-              previewSize: size,
-              previewCalendarVariant: smallCalendarVariant,
-            ),
+                type: categoryType!,
+                previewSize: size,
+                previewCalendarVariant: smallCalendarVariant,
+              ),
     );
   }
 }

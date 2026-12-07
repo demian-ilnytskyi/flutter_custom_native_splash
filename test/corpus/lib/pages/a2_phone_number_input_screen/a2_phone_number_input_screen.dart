@@ -25,8 +25,8 @@ class PhoneNumberInputScreen extends StatelessWidget {
                   : (isSignUp ? AppRoutes.signUp : AppRoutes.login),
               onBack: isCodeStep
                   ? () => context.read<PhoneNumberBloc>().add(
-                      const PhoneNumberEvent.backToPhoneInput(),
-                    )
+                        const PhoneNumberEvent.backToPhoneInput(),
+                      )
                   : null,
             ),
             bottomSafeArea: false,

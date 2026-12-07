@@ -45,13 +45,15 @@ class ItineraryEmptyState extends StatelessWidget {
                     ),
                     Container(
                       padding: EdgeInsets.all(6.r),
-                      decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                          color: AppColors.black, shape: BoxShape.circle),
                       alignment: Alignment.center,
                       child: SvgPicture.asset(
                         iconAsset,
                         width: 20.w,
                         height: 20.h,
-                        colorFilter: ColorFilter.mode(AppColors.white, BlendMode.srcATop),
+                        colorFilter: ColorFilter.mode(
+                            AppColors.white, BlendMode.srcATop),
                       ),
                     ),
                     Expanded(
@@ -71,13 +73,15 @@ class ItineraryEmptyState extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.bodyLMedium.copyWith(color: AppColors.graphicContrast),
+                style: AppTextStyles.bodyLMedium
+                    .copyWith(color: AppColors.graphicContrast),
               ),
               SizedBox(height: 8.h),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMMedium.copyWith(color: AppColors.graphicNeutral),
+                style: AppTextStyles.bodyMMedium
+                    .copyWith(color: AppColors.graphicNeutral),
               ),
             ],
           ),

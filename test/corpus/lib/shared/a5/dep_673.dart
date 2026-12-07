@@ -98,7 +98,8 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
   void _onSetDrawingStrokes(
     _SetDrawingStrokes event,
     Emitter<CanvasState> emit,
-  ) => _emitWithHistory(emit, state.copyWith(drawingStrokes: event.strokes));
+  ) =>
+      _emitWithHistory(emit, state.copyWith(drawingStrokes: event.strokes));
 
   void _onSetTextItems(_SetTextItems event, Emitter<CanvasState> emit) =>
       _emitWithHistory(emit, state.copyWith(textItems: event.textItems));
@@ -106,20 +107,23 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
   void _onSetDrawingShapes(
     _SetDrawingShapes event,
     Emitter<CanvasState> emit,
-  ) => _emitWithHistory(emit, state.copyWith(drawingShapes: event.shapes));
+  ) =>
+      _emitWithHistory(emit, state.copyWith(drawingShapes: event.shapes));
 
   void _onSetCanvasStickers(
     _SetCanvasStickers event,
     Emitter<CanvasState> emit,
-  ) => _emitWithHistory(emit, state.copyWith(drawingStickers: event.stickers));
+  ) =>
+      _emitWithHistory(emit, state.copyWith(drawingStickers: event.stickers));
 
   void _onSetItemPositions(
     _SetItemPositions event,
     Emitter<CanvasState> emit,
-  ) => _emitWithHistory(
-    emit,
-    state.copyWith(itemPositions: event.itemPositions),
-  );
+  ) =>
+      _emitWithHistory(
+        emit,
+        state.copyWith(itemPositions: event.itemPositions),
+      );
 
   void _onSetItemRotations(_SetItemRotations event, Emitter<CanvasState> emit) {
     final normalizedRotations = <String, int>{};
@@ -133,7 +137,8 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
   void _onSetSelectedItemIds(
     _SetSelectedItemIds event,
     Emitter<CanvasState> emit,
-  ) => emit(state.copyWith(selectedItemIds: event.selectedItemIds));
+  ) =>
+      emit(state.copyWith(selectedItemIds: event.selectedItemIds));
 
   void _onStartEditingTextItem(
     _StartEditingTextItem event,
@@ -243,10 +248,10 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
         )) {
       final constrainedRect =
           DashboardCanvasEditUtils.constrainedShapeRectForDrawing(
-            start: state.initialStartPoint!,
-            end: activeShape.endPoint,
-            shape: activeShape.shape,
-          );
+        start: state.initialStartPoint!,
+        end: activeShape.endPoint,
+        shape: activeShape.shape,
+      );
       activeShape = activeShape.copyWith(
         width: constrainedRect.width,
         height: constrainedRect.height,
@@ -338,9 +343,9 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
     } else if (state.initialStartPoint != null) {
       final constrainedRect =
           DashboardCanvasEditUtils.constrainedStickerRectForFinalize(
-            start: state.initialStartPoint!,
-            end: sticker.endPoint,
-          );
+        start: state.initialStartPoint!,
+        end: sticker.endPoint,
+      );
       sticker = sticker.copyWith(
         width: constrainedRect.width,
         height: constrainedRect.height,
@@ -429,8 +434,8 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
       positions[item.id] = Offset(item.x, item.y);
       rotations[item.id] =
           DashboardCanvasRotationUtils.normalizeStoredRotationDegrees(
-            item.rotationQuarterTurns,
-          );
+        item.rotationQuarterTurns,
+      );
       if (item.isText) {
         rawTextItems.add(item);
       } else if (item.isStroke && item.strokeData != null) {
@@ -452,8 +457,7 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
       state.itemRotations,
     );
 
-    final isSameState =
-        mapEquals(state.itemPositions, positions) &&
+    final isSameState = mapEquals(state.itemPositions, positions) &&
         mapEquals(state.itemRotations, rotations) &&
         listEquals(normalizedCurrentTextItems, textItems) &&
         listEquals(state.drawingStrokes, strokes) &&
@@ -542,9 +546,8 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
       state.copyWith(
         activeTouchPointers: next,
         lassoStartPosition: shouldClearLasso ? null : state.lassoStartPosition,
-        lassoCurrentPosition: shouldClearLasso
-            ? null
-            : state.lassoCurrentPosition,
+        lassoCurrentPosition:
+            shouldClearLasso ? null : state.lassoCurrentPosition,
       ),
     );
   }
@@ -558,9 +561,8 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
       state.copyWith(
         isTrackpadPanZoomActive: event.isActive,
         lassoStartPosition: event.isActive ? null : state.lassoStartPosition,
-        lassoCurrentPosition: event.isActive
-            ? null
-            : state.lassoCurrentPosition,
+        lassoCurrentPosition:
+            event.isActive ? null : state.lassoCurrentPosition,
       ),
     );
   }
@@ -593,9 +595,9 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
     if (lassoRect == null) return;
     final isMeaningfulDrag =
         DashboardCanvasDataUtils.isRectMeaningfulForSelection(
-          rect: lassoRect,
-          minDragDistance: DashboardConstants.lassoSelectionMinDragDistance,
-        );
+      rect: lassoRect,
+      minDragDistance: DashboardConstants.lassoSelectionMinDragDistance,
+    );
 
     if (!isMeaningfulDrag) {
       emit(
@@ -606,14 +608,14 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
 
     final selectedIds =
         DashboardCanvasDataUtils.resolveSelectedItemIdsByContentInRect(
-          selectionRect: lassoRect,
-          itemPositions: state.itemPositions,
-          textItems: state.textItems,
-          drawingStrokes: state.drawingStrokes,
-          drawingShapes: state.drawingShapes,
-          drawingStickers: state.drawingStickers,
-          itemRotations: state.itemRotations,
-        );
+      selectionRect: lassoRect,
+      itemPositions: state.itemPositions,
+      textItems: state.textItems,
+      drawingStrokes: state.drawingStrokes,
+      drawingShapes: state.drawingShapes,
+      drawingStickers: state.drawingStickers,
+      itemRotations: state.itemRotations,
+    );
 
     emit(
       state.copyWith(
@@ -776,9 +778,8 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
       final updatedShapes = List<DrawingShape>.from(state.drawingShapes);
       if (shape.shape == Shapes.arrow || shape.shape == Shapes.line) {
         final scaleX = shape.width == 0 ? 1.0 : boundedSize.width / shape.width;
-        final scaleY = shape.height == 0
-            ? 1.0
-            : boundedSize.height / shape.height;
+        final scaleY =
+            shape.height == 0 ? 1.0 : boundedSize.height / shape.height;
         updatedShapes[shapeIndex] = shape.copyWith(
           width: boundedSize.width,
           height: boundedSize.height,
@@ -899,11 +900,13 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
     // convert once here; width/height (used by computeRawGroupScaleFactor)
     // are identical in either space since the conversion is a pure
     // translation.
-    final centerRelativeBounds = DashboardPositionUtils.canvasRectToCenterRelative(
+    final centerRelativeBounds =
+        DashboardPositionUtils.canvasRectToCenterRelative(
       bounds,
     );
 
-    final rawScaleFactor = DashboardCanvasGroupResizeUtils.computeRawGroupScaleFactor(
+    final rawScaleFactor =
+        DashboardCanvasGroupResizeUtils.computeRawGroupScaleFactor(
       bounds: centerRelativeBounds,
       alignment: event.alignment,
       delta: event.delta,
@@ -948,8 +951,7 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
     _RotateItemCounterClockwise event,
     Emitter<CanvasState> emit,
   ) {
-    final itemExists =
-        state.textItems.any((item) => item.id == event.itemId) ||
+    final itemExists = state.textItems.any((item) => item.id == event.itemId) ||
         state.drawingStrokes.any((item) => item.id == event.itemId) ||
         state.drawingShapes.any((item) => item.id == event.itemId) ||
         state.drawingStickers.any((item) => item.id == event.itemId);
@@ -1141,16 +1143,14 @@ class CanvasBloc extends SafeBloc<CanvasEvent, CanvasState> {
     Map<String, Offset> itemPositions,
     Map<String, int> itemRotations,
   ) {
-    return textItems
-        .map((item) {
-          final pos = itemPositions[item.id] ?? item.position;
-          return item.copyWith(
-            x: pos.dx,
-            y: pos.dy,
-            rotationQuarterTurns: itemRotations[item.id] ?? 0,
-          );
-        })
-        .toList(growable: false);
+    return textItems.map((item) {
+      final pos = itemPositions[item.id] ?? item.position;
+      return item.copyWith(
+        x: pos.dx,
+        y: pos.dy,
+        rotationQuarterTurns: itemRotations[item.id] ?? 0,
+      );
+    }).toList(growable: false);
   }
 
   CanvasState _restoreSnapshot(

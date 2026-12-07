@@ -13,8 +13,8 @@ part 'empty_stub.dart';
 class DashboardWidgetsBloc
     extends SafeBloc<DashboardWidgetsEvent, DashboardWidgetsState> {
   DashboardWidgetsBloc({required IDashboardRepository dashboardRepository})
-    : _dashboardRepository = dashboardRepository,
-      super(DashboardWidgetsState.initial()) {
+      : _dashboardRepository = dashboardRepository,
+        super(DashboardWidgetsState.initial()) {
     on<_LoadRequested>(_onLoadRequested);
     on<_SlotTappedForSelection>(_onSlotTappedForSelection);
     on<_SelectWidget>(_onSelectWidget);
@@ -396,9 +396,8 @@ class DashboardWidgetsBloc
     emit(
       state.copyWith(
         slots: updatedSlots,
-        targetSlotIndex: state.targetSlotIndex == slotIndex
-            ? null
-            : state.targetSlotIndex,
+        targetSlotIndex:
+            state.targetSlotIndex == slotIndex ? null : state.targetSlotIndex,
         status: LoadingStatus.loaded,
         failure: null,
       ),

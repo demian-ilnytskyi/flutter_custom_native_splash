@@ -13,12 +13,12 @@ class AuthenticationBloc
     extends SafeBloc<_AuthenticationEvent, AuthenticationState> {
   AuthenticationBloc({
     required AuthenticationRepository authenticationRepository,
-  }) : _authenticationRepository = authenticationRepository,
-       super(
-         AuthenticationState._(
-           status: authenticationRepository.currectAuthenticationStatus,
-         ),
-       ) {
+  })  : _authenticationRepository = authenticationRepository,
+        super(
+          AuthenticationState._(
+            status: authenticationRepository.currectAuthenticationStatus,
+          ),
+        ) {
     on<_AuthenticationStatusChanged>(_onAuthenticationStatusChanged);
     on<AuthenticationLogoutRequested>(_onAuthenticationLogoutRequested);
     on<AuthenticationDeleteRequested>(_onAuthenticationDeleteRequested);
@@ -31,7 +31,7 @@ class AuthenticationBloc
 
   final AuthenticationRepository _authenticationRepository;
   late StreamSubscription<AuthenticationStatus>
-  _authenticationStatusSubscription;
+      _authenticationStatusSubscription;
 
   @override
   Future<void> close() async {
@@ -108,9 +108,9 @@ class AuthenticationBloc
   }
 
   void _onAuthenticationInitialized(
-    // AuthenticationInitialized event,
-    // Emitter<AuthenticationState> emit,
-  ) {
+      // AuthenticationInitialized event,
+      // Emitter<AuthenticationState> emit,
+      ) {
     _authenticationStatusSubscription = _authenticationRepository.status.listen(
       (status) => add(_AuthenticationStatusChanged(status)),
       onError: (Object error, StackTrace stack) =>

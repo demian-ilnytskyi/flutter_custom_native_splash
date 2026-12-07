@@ -14,8 +14,8 @@ class LikesBlocListener extends StatelessWidget {
       listener: (context, state) {
         if (state.unreadCount > 0) {
           context.read<LikesWatcherBloc>().add(
-            const LikesWatcherEvent.loadNewLikes(),
-          );
+                const LikesWatcherEvent.loadNewLikes(),
+              );
         }
       },
       child: child,

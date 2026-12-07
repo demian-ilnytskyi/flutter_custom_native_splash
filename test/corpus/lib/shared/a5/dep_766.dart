@@ -39,7 +39,7 @@ class SheetFolderSectionsSliver extends StatelessWidget {
   final ValueChanged<DrawingSheet> onSheetSelected;
   final ValueChanged<String?> onCreateSheet;
   final void Function(DrawingSheet sheet, LongPressStartDetails details)
-  onSheetLongPressStart;
+      onSheetLongPressStart;
   final void Function(DrawingSheet sheet) onSheetLongPressCancel;
   final SheetGesturePointerMoveCallback? onSheetGesturePointerMove;
   final SheetGesturePointerUpCallback? onSheetGesturePointerUp;

@@ -26,8 +26,8 @@ class EventsBodyReceivedSection extends StatelessWidget {
               filter: filter,
               onChanged: (SharedEventTimeFilter value) {
                 context.read<ReceivedEventsBloc>().add(
-                  ReceivedEventsEvent.changeFilter(value),
-                );
+                      ReceivedEventsEvent.changeFilter(value),
+                    );
               },
               upcomingCount: (EventCountsModel counts) =>
                   counts.receivedUpcoming,
@@ -37,11 +37,11 @@ class EventsBodyReceivedSection extends StatelessWidget {
               child: RefreshIndicator(
                 onRefresh: () async {
                   context.read<ReceivedEventsBloc>().add(
-                    const ReceivedEventsEvent.loadReceived(refresh: true),
-                  );
+                        const ReceivedEventsEvent.loadReceived(refresh: true),
+                      );
                   context.read<EventCountsBloc>().add(
-                    const EventCountsEvent.loadCounts(),
-                  );
+                        const EventCountsEvent.loadCounts(),
+                      );
                   await Future<void>.delayed(Config.refereshDuration);
                 },
                 child: NotificationListener<ScrollNotification>(
@@ -54,8 +54,8 @@ class EventsBodyReceivedSection extends StatelessWidget {
 
                       if (distanceToTop <= Config.loadMoreDistanceToTop) {
                         context.read<ReceivedEventsBloc>().add(
-                          const ReceivedEventsEvent.loadReceived(),
-                        );
+                              const ReceivedEventsEvent.loadReceived(),
+                            );
                       }
                     }
                     return false;
@@ -92,20 +92,20 @@ class EventsBodyReceivedSection extends StatelessWidget {
                       return ListView.builder(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         physics: const AlwaysScrollableScrollPhysics(),
-                        itemCount:
-                            events.length +
+                        itemCount: events.length +
                             (state.failure != null
                                 ? 1
                                 : (state.hasMoreReceived
-                                      ? (events.isEmpty ? 6 : 3)
-                                      : 0)),
+                                    ? (events.isEmpty ? 6 : 3)
+                                    : 0)),
                         itemBuilder: (context, index) {
                           if (index >= events.length) {
                             if (state.status.isError || state.failure != null) {
                               return TryAgainWidget(
                                 failure: state.failure,
-                                onPressed: () =>
-                                    context.read<ReceivedEventsBloc>().add(
+                                onPressed: () => context
+                                    .read<ReceivedEventsBloc>()
+                                    .add(
                                       const ReceivedEventsEvent.loadReceived(),
                                     ),
                                 title: context.l10n.weCouldntLoadYourEvents,
@@ -127,7 +127,7 @@ class EventsBodyReceivedSection extends StatelessWidget {
                           );
                           final hasActions =
                               filter == SharedEventTimeFilter.upcoming &&
-                              status == EventStatus.pending;
+                                  status == EventStatus.pending;
                           return EventCard(
                             type: EventCardType.received,
                             event: event,
@@ -139,19 +139,19 @@ class EventsBodyReceivedSection extends StatelessWidget {
                             showActions: hasActions,
                             onAccept: () {
                               context.read<ReceivedEventsBloc>().add(
-                                ReceivedEventsEvent.replyToReceivedEvent(
-                                  eventId: event.id,
-                                  status: ShareEventStatus.accepted,
-                                ),
-                              );
+                                    ReceivedEventsEvent.replyToReceivedEvent(
+                                      eventId: event.id,
+                                      status: ShareEventStatus.accepted,
+                                    ),
+                                  );
                             },
                             onDecline: () {
                               context.read<ReceivedEventsBloc>().add(
-                                ReceivedEventsEvent.replyToReceivedEvent(
-                                  eventId: event.id,
-                                  status: ShareEventStatus.declined,
-                                ),
-                              );
+                                    ReceivedEventsEvent.replyToReceivedEvent(
+                                      eventId: event.id,
+                                      status: ShareEventStatus.declined,
+                                    ),
+                                  );
                             },
                           );
                         },

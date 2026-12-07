@@ -48,18 +48,15 @@ class GradientButton extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient:
-              gradient ??
+          gradient: gradient ??
               LinearGradient(
                 colors: [theme.panelGradientBottom, theme.panelGradientTop],
               ),
           borderRadius: radius,
-          border: showBorder
-              ? Border.all(color: theme.panelGradientBottom)
-              : null,
+          border:
+              showBorder ? Border.all(color: theme.panelGradientBottom) : null,
         ),
-        child:
-            child ??
+        child: child ??
             Stack(
               alignment: Alignment.center,
               children: [
@@ -95,14 +92,13 @@ class GradientButton extends StatelessWidget {
                               ],
                               Text(
                                 label,
-                                style:
-                                    (labelStyle ??
-                                            Theme.of(
-                                              context,
-                                            ).textTheme.titleMedium)
-                                        ?.copyWith(
-                                          color: textColor ?? theme.panelText,
-                                        ),
+                                style: (labelStyle ??
+                                        Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium)
+                                    ?.copyWith(
+                                  color: textColor ?? theme.panelText,
+                                ),
                               ),
                             ],
                           ),

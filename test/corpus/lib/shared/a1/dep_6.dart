@@ -108,7 +108,8 @@ Future<void> init() async {
 
     /// BloCs & Cubits
     ..registerLazySingleton<DioClient>(DioClient.new)
-    ..registerLazySingleton<RecaptchaCubit>(() => RecaptchaCubit(sharedPreferences: sharedPreferences))
+    ..registerLazySingleton<RecaptchaCubit>(
+        () => RecaptchaCubit(sharedPreferences: sharedPreferences))
     ..registerLazySingleton<LogoutCubit>(LogoutCubit.new)
     ..registerLazySingleton<SharedPreferences>(() => sharedPreferences)
     ..registerLazySingleton<GpsPositionCubit>(GpsPositionCubit.new)
@@ -126,7 +127,8 @@ Future<void> init() async {
     ..registerFactory(VenueCubit.new)
     ..registerFactory(IndustryPageCubit.new)
     ..registerLazySingleton<UserNotificationsCubit>(UserNotificationsCubit.new)
-    ..registerLazySingleton<NotificationAdminAppsCubit>(NotificationAdminAppsCubit.new)
+    ..registerLazySingleton<NotificationAdminAppsCubit>(
+        NotificationAdminAppsCubit.new)
     ..registerFactory<NotificationAdminCubit>(NotificationAdminCubit.new)
     ..registerFactory<RouteHistoryCubit>(RouteHistoryCubit.new)
     ..registerLazySingleton(AuthCubit.new)
@@ -155,10 +157,13 @@ Future<void> init() async {
       RemoteConfigDataSourceImpl.new,
     )
     ..registerLazySingleton<ResortDataSource>(ResortDataSourceImpl.new)
-    ..registerLazySingleton<RoutingSearchDataSource>(RoutingSearchDataSourceImpl.new)
+    ..registerLazySingleton<RoutingSearchDataSource>(
+        RoutingSearchDataSourceImpl.new)
     ..registerLazySingleton<VenueDataSource>(VenueDataSourceImpl.new)
-    ..registerLazySingleton<UserNotificationsDataSource>(UserNotificationsDataSourceImpl.new)
-    ..registerLazySingleton<NotificationAdminDataSource>(NotificationAdminDataSourceImpl.new)
+    ..registerLazySingleton<UserNotificationsDataSource>(
+        UserNotificationsDataSourceImpl.new)
+    ..registerLazySingleton<NotificationAdminDataSource>(
+        NotificationAdminDataSourceImpl.new)
 
     /// Repositories
     ..registerLazySingleton<AuthRepository>(AuthRepositoryImpl.new)
@@ -172,16 +177,22 @@ Future<void> init() async {
       RemoteConfigRepositoryImpl.new,
     )
     ..registerSingleton<NotificationRepository>(NotificationRepository())
-    ..registerLazySingleton<ScheduleNotificationsRepository>(ScheduleNotificationsRepositoryImpl.new)
+    ..registerLazySingleton<ScheduleNotificationsRepository>(
+        ScheduleNotificationsRepositoryImpl.new)
     ..registerLazySingleton<ResortRepository>(ResortRepositoryImpl.new)
-    ..registerSingleton<IPermissionRepository>(PermissionRepository(sharedPreferences: sharedPreferences))
+    ..registerSingleton<IPermissionRepository>(
+        PermissionRepository(sharedPreferences: sharedPreferences))
     ..registerSingleton<MessagingRepository>(MessagingRepositoryImpl())
-    ..registerSingleton<NotificationsPathRepository>(NotificationsPathRepository())
+    ..registerSingleton<NotificationsPathRepository>(
+        NotificationsPathRepository())
     ..registerLazySingleton<ILocationRepository>(LocationRepository.new)
-    ..registerLazySingleton<RoutingSearchRepository>(RoutingSearchRepositoryImpl.new)
+    ..registerLazySingleton<RoutingSearchRepository>(
+        RoutingSearchRepositoryImpl.new)
     ..registerLazySingleton<VenueRepository>(VenueRepositoryImpl.new)
-    ..registerLazySingleton<UserNotificationsRepository>(UserNotificationsRepositoryImpl.new)
-    ..registerLazySingleton<NotificationAdminRepository>(NotificationAdminRepositoryImpl.new)
+    ..registerLazySingleton<UserNotificationsRepository>(
+        UserNotificationsRepositoryImpl.new)
+    ..registerLazySingleton<NotificationAdminRepository>(
+        NotificationAdminRepositoryImpl.new)
     ..registerLazySingleton<IUrlRepository>(UrlRepository.new)
 
     /// Subscription Providers & Repositories
@@ -189,7 +200,8 @@ Future<void> init() async {
     ..registerLazySingleton<AppStateProvider>(
       () => AppStateProvider(cache: getIt<CacheClient>()),
     )
-    ..registerLazySingleton<StoreKitRenewalProvider>(StoreKitRenewalProvider.new)
+    ..registerLazySingleton<StoreKitRenewalProvider>(
+        StoreKitRenewalProvider.new)
     ..registerLazySingleton<RevenueCatDataProvider>(
       () => RevenueCatDataProvider(cache: getIt<CacheClient>()),
     )

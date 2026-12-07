@@ -14,12 +14,12 @@ class UserPlaceCubit extends SafeCubit<UserPlaceState> {
     required ILocationGeocodingRepository geocodingRepository,
     required IProfileRepository profileRepository,
     @factoryParam this.userId,
-  }) : _locationRepository = locationRepository,
-       _geocodingRepository = geocodingRepository,
-       _profileRepository = profileRepository,
-       super(
-         const UserPlaceState(status: LoadingStatus.initial, failure: null),
-       ) {
+  })  : _locationRepository = locationRepository,
+        _geocodingRepository = geocodingRepository,
+        _profileRepository = profileRepository,
+        super(
+          const UserPlaceState(status: LoadingStatus.initial, failure: null),
+        ) {
     _init();
   }
 

@@ -18,7 +18,8 @@ class TopRunsSection extends StatelessWidget {
   final List<TrackingModel> topRoutes;
 
   Future<void> _openDetail(BuildContext context, String uid) async {
-    final profileStatsCubit = context.read<ProfileStatsCubit>()..clearDestinationForRerun();
+    final profileStatsCubit = context.read<ProfileStatsCubit>()
+      ..clearDestinationForRerun();
     final navigator = Navigator.of(context);
     await profileStatsCubit.openRouteDetail(uid);
     final PointOfInterest? result = await navigator.push(
@@ -77,7 +78,8 @@ class TopRunsSection extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: topRoutes.length,
-              separatorBuilder: (context, index) => Divider(height: 1.0, color: AppColors.grey06),
+              separatorBuilder: (context, index) =>
+                  Divider(height: 1.0, color: AppColors.grey06),
               itemBuilder: (context, index) {
                 final route = topRoutes[index];
 

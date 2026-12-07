@@ -49,9 +49,11 @@ class EditUsernamePage extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 24.0),
                   child: BlocConsumer<EditProfileCubit, EditProfileState>(
-                    listenWhen: (previous, current) => previous.status != current.status,
+                    listenWhen: (previous, current) =>
+                        previous.status != current.status,
                     listener: (context, state) {
                       if (state.status.isSuccess) {
                         _goBack(context);

@@ -13,8 +13,8 @@ class ChatsBlocListener extends StatelessWidget {
       listeners: [
         BlocListener<ChatViewerCubit, ChatViewerState>(
           listener: (context, state) => context.read<ChatsBloc>().add(
-            ChatsEvent.onUnreadMessageUpdated(newMessage: state.newMessage),
-          ),
+                ChatsEvent.onUnreadMessageUpdated(newMessage: state.newMessage),
+              ),
           listenWhen: (previous, current) =>
               previous.newMessage != current.newMessage,
         ),
@@ -29,8 +29,8 @@ class ChatsBlocListener extends StatelessWidget {
           listener: (context, state) {
             if (state.unreadCount > 0) {
               context.read<ChatsBloc>().add(
-                const ChatsEvent.onLoadNewChatsMatches(),
-              );
+                    const ChatsEvent.onLoadNewChatsMatches(),
+                  );
             }
           },
           listenWhen: (previous, current) =>

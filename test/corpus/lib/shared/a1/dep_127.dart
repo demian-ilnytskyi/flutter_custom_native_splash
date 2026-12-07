@@ -39,7 +39,8 @@ class MapBottomSheetHost extends StatelessWidget {
   }
 
   Future<void> _onNavigationRouteFinish(BuildContext context) async {
-    final FlutterMapManagementCubit mapManagementCubit = context.read<FlutterMapManagementCubit>();
+    final FlutterMapManagementCubit mapManagementCubit =
+        context.read<FlutterMapManagementCubit>();
     final NavigationCubit navigationCubit = context.read<NavigationCubit>();
 
     await mapManagementCubit.onNavigationFinished();
@@ -81,14 +82,20 @@ class MapBottomSheetHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
         child: BlocBuilder<HomeNavigationCubit, HomeNavigationEnum>(
-          builder: (context, navState) => BlocConsumer<FlutterMapManagementCubit, FlutterMapManagementState>(
+          builder: (context, navState) => BlocConsumer<
+              FlutterMapManagementCubit, FlutterMapManagementState>(
             listener: (context, state) {
-              if (state.bottomSheetHandler == MapBottomSheetsHandler.navigation) {
-                context.read<NavigationCubit>().captureMapScreenshot(mapPaintKey);
+              if (state.bottomSheetHandler ==
+                  MapBottomSheetsHandler.navigation) {
+                context
+                    .read<NavigationCubit>()
+                    .captureMapScreenshot(mapPaintKey);
               }
             },
-            listenWhen: (previous, current) => previous.bottomSheetHandler != current.bottomSheetHandler,
-            buildWhen: (previous, current) => previous.bottomSheetHandler != current.bottomSheetHandler,
+            listenWhen: (previous, current) =>
+                previous.bottomSheetHandler != current.bottomSheetHandler,
+            buildWhen: (previous, current) =>
+                previous.bottomSheetHandler != current.bottomSheetHandler,
             builder: (context, state) {
               switch (state.bottomSheetHandler) {
                 case MapBottomSheetsHandler.none:
@@ -97,16 +104,19 @@ class MapBottomSheetHost extends StatelessWidget {
                   if (navState == HomeNavigationEnum.map) {
                     return RouteBuilderWidget(
                       animatedMapController: animatedMapController,
-                      onStartRoute: () => _closeRouteBuilderAndOpenNavigation(context),
+                      onStartRoute: () =>
+                          _closeRouteBuilderAndOpenNavigation(context),
                     );
                   } else {
                     return const SizedBox.shrink();
                   }
                 case MapBottomSheetsHandler.navigation:
-                  if (navState != HomeNavigationEnum.industry && navState != HomeNavigationEnum.resort) {
+                  if (navState != HomeNavigationEnum.industry &&
+                      navState != HomeNavigationEnum.resort) {
                     return NavigationBottomPanel(
                       onFinish: () => _onNavigationRouteFinish(context),
-                      showFullDirections: navState == HomeNavigationEnum.directions,
+                      showFullDirections:
+                          navState == HomeNavigationEnum.directions,
                     );
                   } else {
                     return const SizedBox.shrink();

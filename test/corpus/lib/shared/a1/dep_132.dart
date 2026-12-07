@@ -27,13 +27,16 @@ class MapTopHeader extends StatelessWidget {
   const MapTopHeader({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocSelector<HomeNavigationCubit, HomeNavigationEnum, bool>(
+  Widget build(BuildContext context) =>
+      BlocSelector<HomeNavigationCubit, HomeNavigationEnum, bool>(
         selector: (state) => state == HomeNavigationEnum.map,
         builder: (context, show) {
           if (!show) return const SizedBox.shrink();
-          return BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, double>(
+          return BlocSelector<FlutterMapManagementCubit,
+              FlutterMapManagementState, double>(
             selector: (state) {
-              if (state.bottomSheetHandler == MapBottomSheetsHandler.navigation) {
+              if (state.bottomSheetHandler ==
+                  MapBottomSheetsHandler.navigation) {
                 return 145;
               } else {
                 return 72;
@@ -54,7 +57,9 @@ class MapTopHeader extends StatelessWidget {
                     children: [
                       AppIconButton(
                         onPressed: () {
-                          final mapCubit = context.read<FlutterMapManagementCubit>()..searchOpened();
+                          final mapCubit = context
+                              .read<FlutterMapManagementCubit>()
+                            ..searchOpened();
                           showSearchDialog(
                             context: context,
                             hintText: 'Zulu grove olive vale '.tr(),
@@ -64,7 +69,8 @@ class MapTopHeader extends StatelessWidget {
                         iconName: 'Zulu g',
                       ),
                       if (FlavorConfig.isMultiResort)
-                        BlocSelector<FlutterMapManagementCubit, FlutterMapManagementState, (bool, bool, Flavor)>(
+                        BlocSelector<FlutterMapManagementCubit,
+                            FlutterMapManagementState, (bool, bool, Flavor)>(
                           selector: (state) => (
                             state.isResortLocked,
                             state.mapConfigStatus.isInProgress,
@@ -72,19 +78,26 @@ class MapTopHeader extends StatelessWidget {
                           ),
                           builder: (context, data) {
                             final (isLocked, isLoading, currentFlavor) = data;
-                            final contentColor = isLocked ? AppColors.textTertiary : AppColors.graphicContrast;
+                            final contentColor = isLocked
+                                ? AppColors.textTertiary
+                                : AppColors.graphicContrast;
                             return TextButton(
                               style: ButtonStyle(
-                                backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceGeneralWhite),
+                                backgroundColor: const WidgetStatePropertyAll(
+                                    AppColors.surfaceGeneralWhite),
                                 padding: WidgetStatePropertyAll(
-                                  EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                                  EdgeInsets.symmetric(
+                                      horizontal: 12.w, vertical: 12.h),
                                 ),
                                 shape: WidgetStatePropertyAll(
-                                  RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(12.r)),
+                                  RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadiusGeometry.circular(12.r)),
                                 ),
                               ),
-                              onPressed:
-                                  (isLocked || isLoading) ? null : () => showResortPickerBottomSheet(context),
+                              onPressed: (isLocked || isLoading)
+                                  ? null
+                                  : () => showResortPickerBottomSheet(context),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 spacing: 8.w,
@@ -95,7 +108,9 @@ class MapTopHeader extends StatelessWidget {
                                       height: 24.h,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(contentColor),
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                                contentColor),
                                       ),
                                     )
                                   else
@@ -103,26 +118,34 @@ class MapTopHeader extends StatelessWidget {
                                       'assets/a1_flutter_map_page_37.svg',
                                       width: 24.w,
                                       height: 24.h,
-                                      colorFilter: ColorFilter.mode(contentColor, BlendMode.srcIn),
+                                      colorFilter: ColorFilter.mode(
+                                          contentColor, BlendMode.srcIn),
                                     ),
                                   Text(
                                     AreaConfig.displayNameFor(currentFlavor),
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.bodyMMedium.copyWith(color: contentColor),
+                                    style: AppTextStyles.bodyMMedium
+                                        .copyWith(color: contentColor),
                                   ),
                                 ],
                               ),
                             );
                           },
                         ),
-                      BlocBuilder<UserNotificationsCubit, UserNotificationsState>(
-                        buildWhen: (previous, current) => previous.unreadCount != current.unreadCount,
+                      BlocBuilder<UserNotificationsCubit,
+                          UserNotificationsState>(
+                        buildWhen: (previous, current) =>
+                            previous.unreadCount != current.unreadCount,
                         builder: (context, notificationsState) => AppIconButton(
                           onPressed: () async {
-                            unawaited(getIt<AnalyticsService>().notificationsOpened());
-                            await Navigator.of(context).push(NotificationsPage.route());
+                            unawaited(getIt<AnalyticsService>()
+                                .notificationsOpened());
+                            await Navigator.of(context)
+                                .push(NotificationsPage.route());
                             if (context.mounted) {
-                              unawaited(context.read<UserNotificationsCubit>().fetchUnreadCount());
+                              unawaited(context
+                                  .read<UserNotificationsCubit>()
+                                  .fetchUnreadCount());
                             }
                           },
                           iconName: 'Cedar jade r',

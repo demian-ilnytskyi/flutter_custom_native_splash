@@ -5,7 +5,8 @@ import 'dep_85.dart';
 import 'dep_24.dart';
 
 class LiftSelectorListView extends StatelessWidget {
-  const LiftSelectorListView({required this.liftTypes, this.onSelect, super.key});
+  const LiftSelectorListView(
+      {required this.liftTypes, this.onSelect, super.key});
   final Map<LiftTypes, bool> liftTypes;
   final void Function(LiftTypes level, bool value)? onSelect;
 

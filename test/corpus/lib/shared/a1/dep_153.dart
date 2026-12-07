@@ -24,10 +24,12 @@ class DayGroupedSection<T> extends StatelessWidget {
   final IndustryDayHeaderStyle headerStyle;
 
   @override
-  Widget build(BuildContext context) => BlocSelector<IndustryPageCubit, IndustryPageState, bool>(
+  Widget build(BuildContext context) =>
+      BlocSelector<IndustryPageCubit, IndustryPageState, bool>(
         selector: (state) => state.isSectionExpanded(section),
         builder: (context, isExpanded) {
-          final groups = isExpanded ? [...visibleGroups, ...hiddenGroups] : visibleGroups;
+          final groups =
+              isExpanded ? [...visibleGroups, ...hiddenGroups] : visibleGroups;
           final needsCollapse = hiddenGroups.isNotEmpty;
 
           return Column(
@@ -61,7 +63,8 @@ class DayGroupedSection<T> extends StatelessWidget {
                           color: AppColors.borderLight25,
                           height: 1.h,
                         ),
-                        itemBuilder: (context, index) => itemBuilder(context, groups[gIndex].items[index]),
+                        itemBuilder: (context, index) =>
+                            itemBuilder(context, groups[gIndex].items[index]),
                       ),
                     ],
                   ),
@@ -75,7 +78,9 @@ class DayGroupedSection<T> extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: InkWell(
-                    onTap: () => context.read<IndustryPageCubit>().toggleSectionExpanded(section),
+                    onTap: () => context
+                        .read<IndustryPageCubit>()
+                        .toggleSectionExpanded(section),
                     borderRadius: BorderRadius.circular(16.r),
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -84,8 +89,12 @@ class DayGroupedSection<T> extends StatelessWidget {
                         spacing: 4.w,
                         children: [
                           Text(
-                            (isExpanded ? 'Fern north umber' : 'Birch ivory quar').tr(),
-                            style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textSystemCta),
+                            (isExpanded
+                                    ? 'Fern north umber'
+                                    : 'Birch ivory quar')
+                                .tr(),
+                            style: AppTextStyles.bodySMedium
+                                .copyWith(color: AppColors.textSystemCta),
                           ),
                           AnimatedRotation(
                             turns: isExpanded ? 0.5 : 0.0,

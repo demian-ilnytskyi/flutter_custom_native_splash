@@ -28,8 +28,13 @@ class AppCheckBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final checkBoxWidget = DecoratedBox(
       decoration: BoxDecoration(
-        color: value ? AppColors.brandCheckbox : background ?? Colors.transparent,
-        border: value ? null : Border.all(color: inactiveBorderColor ?? AppColors.borderLight100, width: 1.25.sp),
+        color:
+            value ? AppColors.brandCheckbox : background ?? Colors.transparent,
+        border: value
+            ? null
+            : Border.all(
+                color: inactiveBorderColor ?? AppColors.borderLight100,
+                width: 1.25.sp),
         borderRadius: BorderRadius.circular(5.r),
       ),
       child: Padding(
@@ -62,7 +67,8 @@ class AppCheckBox extends StatelessWidget {
                 child: textWidget ??
                     Text(
                       text!,
-                      style: AppTextStyles.bodyM.copyWith(color: textColor ?? AppColors.textTertiary),
+                      style: AppTextStyles.bodyM
+                          .copyWith(color: textColor ?? AppColors.textTertiary),
                     ),
               ),
             ],

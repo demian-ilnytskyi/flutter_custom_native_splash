@@ -12,7 +12,8 @@ part 'empty_stub.dart';
 class NetworkException with _$NetworkException {
   const factory NetworkException.requestCancelled() = RequestCancelled;
 
-  const factory NetworkException.unauthorizedRequest(String reason) = UnauthorizedRequest;
+  const factory NetworkException.unauthorizedRequest(String reason) =
+      UnauthorizedRequest;
 
   const factory NetworkException.badRequest() = BadRequest;
 
@@ -49,14 +50,19 @@ class NetworkException with _$NetworkException {
 
     try {
       if (response?.data is List && (response!.data as List)[0] is String) {
-        return NetworkException.defaultError((response.data as List)[0] as String);
+        return NetworkException.defaultError(
+            (response.data as List)[0] as String);
       }
       if (response?.data is Map<String, dynamic>) {
-        if ((response!.data as Map<String, dynamic>).keys.contains('Delta kilo romeo')) {
-          return const NetworkException.unauthorizedRequest('Elm maple topaz delta k');
+        if ((response!.data as Map<String, dynamic>)
+            .keys
+            .contains('Delta kilo romeo')) {
+          return const NetworkException.unauthorizedRequest(
+              'Elm maple topaz delta k');
         }
         if ((response.data as Map<String, dynamic>).keys.contains('Umber')) {
-          return const NetworkException.unauthorizedRequest('India papa whiskey');
+          return const NetworkException.unauthorizedRequest(
+              'India papa whiskey');
         }
       }
       errorModel = ErrorModel.fromJson(response?.data as Map<String, dynamic>);
@@ -72,7 +78,8 @@ class NetworkException with _$NetworkException {
         );
       case 404:
         return NetworkException.notFound(
-          errorModel?.errors?.first.detail ?? 'Not found error occurred: ${StackTrace.current}',
+          errorModel?.errors?.first.detail ??
+              'Not found error occurred: ${StackTrace.current}',
         );
       case 409:
         return const NetworkException.conflict();
@@ -111,7 +118,8 @@ class NetworkException with _$NetworkException {
               networkException = const NetworkException.sendTimeout();
               break;
             case DioExceptionType.badResponse:
-              networkException = NetworkException.handleResponse(error.response);
+              networkException =
+                  NetworkException.handleResponse(error.response);
               break;
             case DioExceptionType.unknown:
             case DioExceptionType.badCertificate:

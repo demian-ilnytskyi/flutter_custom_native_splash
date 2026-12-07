@@ -55,28 +55,29 @@ class MessagesList extends StatelessWidget {
 
         return switch (item) {
           MessageItem(:final message) => ChatMessageWidget(
-            key: ValueKey(message.id),
-            message: message,
-            isCurrentUser: message.isMe(userId),
-            maxWidth: maxWidth,
-            currentUserId: userId,
-            onRetry: () {
-              context.read<ChatMessagesBloc>().add(
-                ChatMessagesEvent.sentMessage(message),
-              );
-            },
-            eventIsLoading: !eventsMap.containsKey(message.eventId),
-            event: eventsMap[message.eventId],
-          ),
+              key: ValueKey(message.id),
+              message: message,
+              isCurrentUser: message.isMe(userId),
+              maxWidth: maxWidth,
+              currentUserId: userId,
+              onRetry: () {
+                context.read<ChatMessagesBloc>().add(
+                      ChatMessagesEvent.sentMessage(message),
+                    );
+              },
+              eventIsLoading: !eventsMap.containsKey(message.eventId),
+              event: eventsMap[message.eventId],
+            ),
           DateHeaderItem(:final date) => Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
-            child: Center(
-              child: Text(
-                date,
-                style: TextStyles.font14w300.copyWith(color: newdatecolorchat),
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              child: Center(
+                child: Text(
+                  date,
+                  style:
+                      TextStyles.font14w300.copyWith(color: newdatecolorchat),
+                ),
               ),
             ),
-          ),
         };
       },
     );

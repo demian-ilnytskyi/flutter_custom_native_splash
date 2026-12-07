@@ -10,8 +10,8 @@ part 'empty_stub.dart';
 @injectable
 class SentEventsBloc extends SafeBloc<SentEventsEvent, SentEventsState> {
   SentEventsBloc({required IEventRepository eventsRepository})
-    : _eventsRepository = eventsRepository,
-      super(const SentEventsState()) {
+      : _eventsRepository = eventsRepository,
+        super(const SentEventsState()) {
     on<_LoadSent>(_onLoadSent);
     on<_UpdateEvent>(_onUpdateEvent);
     on<_DeleteEvent>(_onDeleteEvent);
@@ -52,9 +52,8 @@ class SentEventsBloc extends SafeBloc<SentEventsEvent, SentEventsState> {
     if (state.sentEvents.isEmpty) {
       unawaited(_loadCache(emit));
     }
-    final offset = event.refresh || state.sentEvents.isEmpty
-        ? 0
-        : state.sentEvents.length;
+    final offset =
+        event.refresh || state.sentEvents.isEmpty ? 0 : state.sentEvents.length;
     final result = await _eventsRepository.getSharedUserEvents(
       filter: SharedUserEventFilter.sent,
       timeFilter: state.filter,
@@ -102,9 +101,8 @@ class SentEventsBloc extends SafeBloc<SentEventsEvent, SentEventsState> {
   ) async {
     emit(
       state.copyWith(
-        sentEvents: state.sentEvents
-            .where((e) => e.id != event.eventId)
-            .toList(),
+        sentEvents:
+            state.sentEvents.where((e) => e.id != event.eventId).toList(),
       ),
     );
   }

@@ -5,7 +5,8 @@ import 'empty_stub.dart';
 import 'empty_stub.dart';
 
 class NotificationsTryAgain extends StatelessWidget {
-  const NotificationsTryAgain({super.key, required this.message, required this.onPressed});
+  const NotificationsTryAgain(
+      {super.key, required this.message, required this.onPressed});
 
   final String message;
   final VoidCallback onPressed;
@@ -27,7 +28,9 @@ class NotificationsTryAgain extends StatelessWidget {
                 style: AppTextStyles.bodyM,
                 textAlign: TextAlign.center,
               ),
-              TextButton(onPressed: onPressed, child: Text('Foxtrot mike tango ambe'.tr())),
+              TextButton(
+                  onPressed: onPressed,
+                  child: Text('Foxtrot mike tango ambe'.tr())),
             ],
           ),
         ),

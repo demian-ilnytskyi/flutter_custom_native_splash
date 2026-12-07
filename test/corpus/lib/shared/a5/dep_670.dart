@@ -126,7 +126,6 @@ class EventDetailSettingsTimezoneChanged extends EventDetailFormEvent {
   List<Object?> get props => [];
 }
 
-
 class EventDetailScheduleCommittedFromGrid extends EventDetailFormEvent {
   const EventDetailScheduleCommittedFromGrid(this.occurrence);
   final CalendarUiEvent occurrence;

@@ -24,8 +24,7 @@ class UploadStickerPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final previewHeight =
-        height ??
+    final previewHeight = height ??
         DashboardConstants.resolveUploadStickerContentHeight(
           MediaQuery.sizeOf(context).height,
         );

@@ -9,8 +9,8 @@ part 'empty_stub.dart';
 @injectable
 class FaqBloc extends SafeBloc<FaqEvent, FaqState> {
   FaqBloc({required ISupportRepository supportRepository})
-    : _supportRepository = supportRepository,
-      super(const FaqState()) {
+      : _supportRepository = supportRepository,
+        super(const FaqState()) {
     on<FaqEvent>(_onLoadMore);
 
     add(const FaqEvent.loadMore());

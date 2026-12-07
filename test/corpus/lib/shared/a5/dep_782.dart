@@ -11,8 +11,8 @@ class DataLoadExampleBloc
     extends SafeBloc<DataLoadExampleEvent, DataLoadExampleState> {
   DataLoadExampleBloc({
     required IDataLoadExampleRepository dataLoadExampleRepository,
-  }) : _dataLoadExampleRepository = dataLoadExampleRepository,
-       super(const DataLoadExampleState()) {
+  })  : _dataLoadExampleRepository = dataLoadExampleRepository,
+        super(const DataLoadExampleState()) {
     on<DataLoadExampleEvent>(_onLoadMore);
 
     add(const DataLoadExampleEvent.loadMore());
@@ -53,8 +53,7 @@ class DataLoadExampleBloc
           state.copyWith(
             status: LoadingStatus.loaded,
             dataLoadExamples: [...state.dataLoadExamples, ...dataLoadExamples],
-            hasMore:
-                dataLoadExamples.length >= (_firstLoadCount ?? 1) &&
+            hasMore: dataLoadExamples.length >= (_firstLoadCount ?? 1) &&
                 dataLoadExamples.length > 8,
           ),
         );

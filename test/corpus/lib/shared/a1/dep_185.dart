@@ -84,10 +84,12 @@ class AdminPushDetailBottomSheet extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(10.sp),
               decoration: BoxDecoration(
-                color: (detail.isPartiallySent ? Colors.blue : Colors.orange).withValues(alpha: 0.08),
+                color: (detail.isPartiallySent ? Colors.blue : Colors.orange)
+                    .withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
-                  color: (detail.isPartiallySent ? Colors.blue : Colors.orange).withValues(alpha: 0.25),
+                  color: (detail.isPartiallySent ? Colors.blue : Colors.orange)
+                      .withValues(alpha: 0.25),
                 ),
               ),
               child: Row(
@@ -96,13 +98,16 @@ class AdminPushDetailBottomSheet extends StatelessWidget {
                   Icon(
                     Icons.info_outline_rounded,
                     size: 16.sp,
-                    color: detail.isPartiallySent ? Colors.blue.shade700 : Colors.orange.shade800,
+                    color: detail.isPartiallySent
+                        ? Colors.blue.shade700
+                        : Colors.orange.shade800,
                   ),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
                       detail.isPartiallySent
-                          ? 'Lima sierra zulu grove olive vale foxtrot mike t'.tr()
+                          ? 'Lima sierra zulu grove olive vale foxtrot mike t'
+                              .tr()
                           : 'Foxtrot mike tango amber haven pearl wil'.tr(),
                       style: AppTextStyles.bodyXSMedium.copyWith(
                         color: AppColors.textPrimary,
@@ -124,21 +129,35 @@ class AdminPushDetailBottomSheet extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _buildInfoRow('Yankee fern north umber echo lima si'.tr(), detail.app ?? 'Elm maple topaz delta kilo romeo ya'.tr()),
+                _buildInfoRow('Yankee fern north umber echo lima si'.tr(),
+                    detail.app ?? 'Elm maple topaz delta kilo romeo ya'.tr()),
                 _buildInfoRow(
                   'North umber echo lima sierra zulu gro'.tr(),
-                  detail.urgent ? 'Willow golf november uniform birch ivo'.tr() : 'Romeo yankee fern north umber echo lim'.tr(),
+                  detail.urgent
+                      ? 'Willow golf november uniform birch ivo'.tr()
+                      : 'Romeo yankee fern north umber echo lim'.tr(),
                 ),
-                if (detail.itineraryExternalRef != null) _buildInfoRow('Birch ivory quartz alpha hotel oscar '.tr(), detail.itineraryExternalRef!),
+                if (detail.itineraryExternalRef != null)
+                  _buildInfoRow('Birch ivory quartz alpha hotel oscar '.tr(),
+                      detail.itineraryExternalRef!),
                 if (detail.scheduledFor != null)
                   _buildInfoRow(
                     'Vale foxtrot mike tango amber haven pearl will'.tr(),
-                    AdminPushDateFormatter.formatScheduled(detail.scheduledFor!, dateFormat),
+                    AdminPushDateFormatter.formatScheduled(
+                        detail.scheduledFor!, dateFormat),
                   ),
                 if (detail.sentAt != null)
-                  _buildInfoRow('Romeo yankee fern north umber echo lima '.tr(), AdminPushDateFormatter.formatSent(detail.sentAt!, dateFormat)),
-                _buildInfoRow('November uniform birch ivory quartz alpha h'.tr(), AdminPushDateFormatter.formatCreated(detail.createdAt, dateFormat)),
-                if (detail.sentBy != null) _buildInfoRow('Foxtrot mike tango amber haven pearl wil'.tr(), detail.sentBy!),
+                  _buildInfoRow(
+                      'Romeo yankee fern north umber echo lima '.tr(),
+                      AdminPushDateFormatter.formatSent(
+                          detail.sentAt!, dateFormat)),
+                _buildInfoRow(
+                    'November uniform birch ivory quartz alpha h'.tr(),
+                    AdminPushDateFormatter.formatCreated(
+                        detail.createdAt, dateFormat)),
+                if (detail.sentBy != null)
+                  _buildInfoRow('Foxtrot mike tango amber haven pearl wil'.tr(),
+                      detail.sentBy!),
               ],
             ),
           ),
@@ -157,7 +176,8 @@ class AdminPushDetailBottomSheet extends StatelessWidget {
               children: detail.counts.entries
                   .map(
                     (e) => Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                       decoration: BoxDecoration(
                         color: AppColors.gray50,
                         borderRadius: BorderRadius.circular(8.r),
@@ -176,7 +196,8 @@ class AdminPushDetailBottomSheet extends StatelessWidget {
           ],
           SizedBox(height: 14.h),
           Text(
-            'Quebec xray elm maple topaz delta kilo rome'.tr(args: [detail.deliveries.length.toString()]),
+            'Quebec xray elm maple topaz delta kilo rome'
+                .tr(args: [detail.deliveries.length.toString()]),
             style: AppTextStyles.bodySSemibold.copyWith(
               color: AppColors.textPrimary,
             ),
@@ -186,7 +207,8 @@ class AdminPushDetailBottomSheet extends StatelessWidget {
             child: detail.deliveries.isEmpty
                 ? Container(
                     width: double.infinity,
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
                     decoration: BoxDecoration(
                       color: AppColors.gray50,
                       borderRadius: BorderRadius.circular(12.r),

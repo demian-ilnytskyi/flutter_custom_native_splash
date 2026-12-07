@@ -28,26 +28,27 @@ class PaletteSheetPenOptionsShapeSyncListeners extends StatelessWidget {
               !listEquals(previous.palettes, current.palettes),
           listener: (context, state) {
             context.read<PenOptionsBloc>().add(
-              PenOptionsEvent.initializePalettes(
-                palettes: state.palettes,
-                activePaletteId: state.activePaletteId,
-                selectedColor: state.selectedPenColor,
-                selectedColorIndex: state.selectedPenColorIndex,
-                thickness: state.selectedPenThickness,
-                selectedFigure: state.selectedPenFigure,
-              ),
-            );
+                  PenOptionsEvent.initializePalettes(
+                    palettes: state.palettes,
+                    activePaletteId: state.activePaletteId,
+                    selectedColor: state.selectedPenColor,
+                    selectedColorIndex: state.selectedPenColorIndex,
+                    thickness: state.selectedPenThickness,
+                    selectedFigure: state.selectedPenFigure,
+                  ),
+                );
             context.read<ShapeOptionsBloc>().add(
-              ShapeOptionsEvent.initializePalettes(
-                palettes: state.palettes,
-                activePaletteId: state.activePaletteId,
-                selectedColor: state.selectedShapeFillColor,
-                selectedColorIndex: state.selectedShapeFillColorIndex,
-                selectedBorderColor: state.selectedShapeBorderColor,
-                selectedBorderColorIndex: state.selectedShapeBorderColorIndex,
-                selectedShape: state.selectedShapeType,
-              ),
-            );
+                  ShapeOptionsEvent.initializePalettes(
+                    palettes: state.palettes,
+                    activePaletteId: state.activePaletteId,
+                    selectedColor: state.selectedShapeFillColor,
+                    selectedColorIndex: state.selectedShapeFillColorIndex,
+                    selectedBorderColor: state.selectedShapeBorderColor,
+                    selectedBorderColorIndex:
+                        state.selectedShapeBorderColorIndex,
+                    selectedShape: state.selectedShapeType,
+                  ),
+                );
           },
         ),
         BlocListener<PenOptionsBloc, PenOptionsState>(
@@ -60,21 +61,21 @@ class PaletteSheetPenOptionsShapeSyncListeners extends StatelessWidget {
               previous.selectedFigure != current.selectedFigure,
           listener: (context, state) {
             context.read<SheetSelectorBloc>().add(
-              SheetSelectorEvent.updatePalettes(
-                palettes: state.palettes,
-                activePaletteId: state.activePaletteId,
-                selectedPenColor: state.selectedColor,
-                selectedPenColorIndex: state.selectedColorIndex,
-                selectedPenThickness: state.thickness,
-                selectedPenFigure: state.selectedFigure,
-              ),
-            );
+                  SheetSelectorEvent.updatePalettes(
+                    palettes: state.palettes,
+                    activePaletteId: state.activePaletteId,
+                    selectedPenColor: state.selectedColor,
+                    selectedPenColorIndex: state.selectedColorIndex,
+                    selectedPenThickness: state.thickness,
+                    selectedPenFigure: state.selectedFigure,
+                  ),
+                );
             context.read<ShapeOptionsBloc>().add(
-              ShapeOptionsEvent.initializePalettes(
-                palettes: state.palettes,
-                activePaletteId: state.activePaletteId,
-              ),
-            );
+                  ShapeOptionsEvent.initializePalettes(
+                    palettes: state.palettes,
+                    activePaletteId: state.activePaletteId,
+                  ),
+                );
           },
         ),
         BlocListener<ShapeOptionsBloc, ShapeOptionsState>(
@@ -88,20 +89,21 @@ class PaletteSheetPenOptionsShapeSyncListeners extends StatelessWidget {
           listener: (context, state) {
             final penState = context.read<PenOptionsBloc>().state;
             context.read<SheetSelectorBloc>().add(
-              SheetSelectorEvent.updatePalettes(
-                palettes: state.palettes,
-                activePaletteId: state.activePaletteId,
-                selectedPenColor: penState.selectedColor,
-                selectedPenColorIndex: penState.selectedColorIndex,
-                selectedPenThickness: penState.thickness,
-                selectedPenFigure: penState.selectedFigure,
-                selectedShapeFillColor: state.selectedColor,
-                selectedShapeFillColorIndex: state.selectedColorIndex,
-                selectedShapeBorderColor: state.selectedBorderColor,
-                selectedShapeBorderColorIndex: state.selectedBorderColorIndex,
-                selectedShapeType: state.selectedShape,
-              ),
-            );
+                  SheetSelectorEvent.updatePalettes(
+                    palettes: state.palettes,
+                    activePaletteId: state.activePaletteId,
+                    selectedPenColor: penState.selectedColor,
+                    selectedPenColorIndex: penState.selectedColorIndex,
+                    selectedPenThickness: penState.thickness,
+                    selectedPenFigure: penState.selectedFigure,
+                    selectedShapeFillColor: state.selectedColor,
+                    selectedShapeFillColorIndex: state.selectedColorIndex,
+                    selectedShapeBorderColor: state.selectedBorderColor,
+                    selectedShapeBorderColorIndex:
+                        state.selectedBorderColorIndex,
+                    selectedShapeType: state.selectedShape,
+                  ),
+                );
           },
         ),
       ],

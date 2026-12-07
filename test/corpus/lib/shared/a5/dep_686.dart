@@ -42,27 +42,27 @@ class CategoryColorSelectionButton extends StatelessWidget {
       buttonText: null,
       menuItems: null,
       buttonIcon: null,
-      customButton:
-          ({required groupId, required showHideMenuEvent, required showMenu}) {
-            return GestureDetector(
-              onTap: showHideMenuEvent,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  6.spaceW,
-                  Icon(Icons.keyboard_arrow_down, size: 18, color: t.mainText2),
-                ],
+      customButton: (
+          {required groupId, required showHideMenuEvent, required showMenu}) {
+        return GestureDetector(
+          onTap: showHideMenuEvent,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
-            );
-          },
+              6.spaceW,
+              Icon(Icons.keyboard_arrow_down, size: 18, color: t.mainText2),
+            ],
+          ),
+        );
+      },
       menuList: ({required buttonWidth, required hideMenu}) {
         return Transform.translate(
           offset: const Offset(-8, 0),

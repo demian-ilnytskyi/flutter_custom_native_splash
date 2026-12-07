@@ -35,10 +35,16 @@ class VenueTile extends StatelessWidget {
     final userLng = userLongitude;
     final venueLat = venue.lat;
     final venueLng = venue.lng;
-    if (userLat == null || userLng == null || venueLat == null || venueLng == null) return null;
+    if (userLat == null ||
+        userLng == null ||
+        venueLat == null ||
+        venueLng == null) return null;
 
-    final distanceMeters = Geolocator.distanceBetween(userLat, userLng, venueLat, venueLng);
-    return distanceMeters < 1000 ? '${distanceMeters.round()} m' : '${(distanceMeters / 1000).toStringAsFixed(1)} km';
+    final distanceMeters =
+        Geolocator.distanceBetween(userLat, userLng, venueLat, venueLng);
+    return distanceMeters < 1000
+        ? '${distanceMeters.round()} m'
+        : '${(distanceMeters / 1000).toStringAsFixed(1)} km';
   }
 
   List<String> get _categoryIcons {
@@ -68,7 +74,11 @@ class VenueTile extends StatelessWidget {
         ? _shell(context, null)
         : NetworkImageWidget(
             imageUrl: venue.photo!,
-            imageBuilder: ({required context, required imageProvider, required isLoading, required isError}) =>
+            imageBuilder: (
+                    {required context,
+                    required imageProvider,
+                    required isLoading,
+                    required isError}) =>
                 _shell(context, isLoading ? null : imageProvider),
           );
 
@@ -81,10 +91,13 @@ class VenueTile extends StatelessWidget {
     );
   }
 
-  Widget _shell(BuildContext context, ImageProvider<Object>? imageProvider) => DecoratedBox(
+  Widget _shell(BuildContext context, ImageProvider<Object>? imageProvider) =>
+      DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.all(Radius.circular(16.r)),
-          image: imageProvider != null ? DecorationImage(image: imageProvider, fit: BoxFit.cover) : null,
+          image: imageProvider != null
+              ? DecorationImage(image: imageProvider, fit: BoxFit.cover)
+              : null,
           color: imageProvider == null ? AppColors.blue25 : null,
         ),
         child: Column(
@@ -100,16 +113,19 @@ class VenueTile extends StatelessWidget {
                       for (final icon in _categoryIcons)
                         DecoratedBox(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(120.r)),
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(120.r)),
                             color: AppColors.surfaceGeneralLight25,
                           ),
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 12.w),
+                            padding: EdgeInsets.symmetric(
+                                vertical: 4.h, horizontal: 12.w),
                             child: SvgPicture.asset(
                               icon,
                               width: 16.w,
                               height: 16.h,
-                              colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                              colorFilter: const ColorFilter.mode(
+                                  AppColors.textPrimary, BlendMode.srcIn),
                             ),
                           ),
                         ),
@@ -122,7 +138,8 @@ class VenueTile extends StatelessWidget {
                       color: AppColors.surfaceGeneralLight25,
                     ),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 12.w),
+                      padding:
+                          EdgeInsets.symmetric(vertical: 4.h, horizontal: 12.w),
                       child: Text.rich(
                         TextSpan(
                           children: List.generate(
@@ -130,7 +147,9 @@ class VenueTile extends StatelessWidget {
                             (index) => TextSpan(
                               text: '€',
                               style: AppTextStyles.bodyXSSemibold.copyWith(
-                                color: index < (venue.priceLevel ?? 0) ? AppColors.textPrimary : AppColors.textInactive,
+                                color: index < (venue.priceLevel ?? 0)
+                                    ? AppColors.textPrimary
+                                    : AppColors.textInactive,
                               ),
                             ),
                           ),
@@ -145,14 +164,16 @@ class VenueTile extends StatelessWidget {
                         color: AppColors.surfaceGeneralLight25,
                       ),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 8.w),
+                        padding: EdgeInsets.symmetric(
+                            vertical: 4.h, horizontal: 8.w),
                         child: Row(
                           spacing: 4.w,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text(
                               venue.rating!.toStringAsFixed(1),
-                              style: AppTextStyles.bodyXSSemibold.copyWith(color: AppColors.textPrimary),
+                              style: AppTextStyles.bodyXSSemibold
+                                  .copyWith(color: AppColors.textPrimary),
                             ),
                             SvgPicture.asset(
                               'assets/a1_food_and_drink_page_42.svg',
@@ -175,7 +196,8 @@ class VenueTile extends StatelessWidget {
                   color: AppColors.surfaceGeneralGlass75BlurRestoran,
                 ),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 4.h,
@@ -189,7 +211,8 @@ class VenueTile extends StatelessWidget {
                               children: [
                                 Text(
                                   venue.name ?? '',
-                                  style: AppTextStyles.bodySMedium.copyWith(color: AppColors.textPrimary),
+                                  style: AppTextStyles.bodySMedium
+                                      .copyWith(color: AppColors.textPrimary),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -200,15 +223,22 @@ class VenueTile extends StatelessWidget {
                                     Flexible(
                                       child: Text(
                                         venue.address ?? '',
-                                        style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textSecondary),
+                                        style: AppTextStyles.bodyXSMedium
+                                            .copyWith(
+                                                color: AppColors.textSecondary),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                     if (_distanceText != null) ...[
-                                      CircleAvatar(radius: 1.5.r, backgroundColor: AppColors.textTertiary),
+                                      CircleAvatar(
+                                          radius: 1.5.r,
+                                          backgroundColor:
+                                              AppColors.textTertiary),
                                       Text(
                                         _distanceText!,
-                                        style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textSecondary),
+                                        style: AppTextStyles.bodyXSMedium
+                                            .copyWith(
+                                                color: AppColors.textSecondary),
                                       ),
                                     ],
                                   ],
@@ -216,20 +246,24 @@ class VenueTile extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (venue.lat != null && venue.lng != null && onTap != null)
+                          if (venue.lat != null &&
+                              venue.lng != null &&
+                              onTap != null)
                             InkWell(
                               borderRadius: BorderRadius.circular(8.r),
                               onTap: onTap,
                               child: DecoratedBox(
-                                decoration:
-                                    BoxDecoration(borderRadius: BorderRadius.circular(8.r), color: AppColors.white),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8.r),
+                                    color: AppColors.white),
                                 child: Padding(
                                   padding: EdgeInsetsGeometry.all(4.r),
                                   child: SvgPicture.asset(
                                     'assets/a1_food_and_drink_page_43.svg',
                                     width: 20.w,
                                     height: 20.h,
-                                    colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                                    colorFilter: const ColorFilter.mode(
+                                        AppColors.textPrimary, BlendMode.srcIn),
                                   ),
                                 ),
                               ),
@@ -238,21 +272,26 @@ class VenueTile extends StatelessWidget {
                             InkWell(
                               borderRadius: BorderRadius.circular(8.r),
                               onTap: () {
-                                context.read<UrlCubit>().openWebUrl(venue.website!);
+                                context
+                                    .read<UrlCubit>()
+                                    .openWebUrl(venue.website!);
                                 if (venue.uid.isNotEmpty) {
-                                  getIt<ProductEventsService>().venueWebsiteTap(venueUid: venue.uid);
+                                  getIt<ProductEventsService>()
+                                      .venueWebsiteTap(venueUid: venue.uid);
                                 }
                               },
                               child: DecoratedBox(
-                                decoration:
-                                    BoxDecoration(borderRadius: BorderRadius.circular(8.r), color: AppColors.white),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8.r),
+                                    color: AppColors.white),
                                 child: Padding(
                                   padding: EdgeInsetsGeometry.all(4.r),
                                   child: SvgPicture.asset(
                                     'assets/a1_food_and_drink_page_44.svg',
                                     width: 20.w,
                                     height: 20.h,
-                                    colorFilter: const ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+                                    colorFilter: const ColorFilter.mode(
+                                        AppColors.textPrimary, BlendMode.srcIn),
                                   ),
                                 ),
                               ),
@@ -262,7 +301,9 @@ class VenueTile extends StatelessWidget {
                       Row(
                         children: [
                           if (venue.todayCloseTime != null)
-                            Expanded(child: _OpenStatus(closeTime: venue.todayCloseTime!)),
+                            Expanded(
+                                child: _OpenStatus(
+                                    closeTime: venue.todayCloseTime!)),
                           if ((venue.phone ?? '').isNotEmpty)
                             Expanded(
                               child: Align(
@@ -270,20 +311,26 @@ class VenueTile extends StatelessWidget {
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(6.r),
                                   onTap: () {
-                                    context.read<UrlCubit>().openPhone(venue.phone!);
+                                    context
+                                        .read<UrlCubit>()
+                                        .openPhone(venue.phone!);
                                     if (venue.uid.isNotEmpty) {
-                                      getIt<ProductEventsService>().venuePhoneTap(venueUid: venue.uid);
+                                      getIt<ProductEventsService>()
+                                          .venuePhoneTap(venueUid: venue.uid);
                                     }
                                   },
                                   child: Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 4.w),
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 2.h, horizontal: 4.w),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
                                           'Pearl willow golf novembe'.tr(),
-                                          style: AppTextStyles.bodyXSMedium.copyWith(
+                                          style: AppTextStyles.bodyXSMedium
+                                              .copyWith(
                                             color: AppColors.textTertiary,
                                           ),
                                           maxLines: 1,
@@ -291,7 +338,9 @@ class VenueTile extends StatelessWidget {
                                         ),
                                         Text(
                                           venue.phone!,
-                                          style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textPrimary),
+                                          style: AppTextStyles.bodyXSMedium
+                                              .copyWith(
+                                                  color: AppColors.textPrimary),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -342,7 +391,9 @@ class _OpenStatus extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isClosingSoon ? 'Birch ivory quartz alp'.tr(args: [hoursLeft.ceil().toString()]) : 'India papa whiske'.tr(),
+          isClosingSoon
+              ? 'Birch ivory quartz alp'.tr(args: [hoursLeft.ceil().toString()])
+              : 'India papa whiske'.tr(),
           style: AppTextStyles.bodyXSMedium.copyWith(
             color: isClosingSoon ? AppColors.red800 : AppColors.green800,
           ),
@@ -351,8 +402,10 @@ class _OpenStatus extends StatelessWidget {
         ),
         if (!isClosingSoon)
           Text(
-            'Zulu grove olive vale '.tr(args: [TimeOfDay.fromDateTime(closeTime).format(context)]),
-            style: AppTextStyles.bodyXSMedium.copyWith(color: AppColors.textPrimary),
+            'Zulu grove olive vale '
+                .tr(args: [TimeOfDay.fromDateTime(closeTime).format(context)]),
+            style: AppTextStyles.bodyXSMedium
+                .copyWith(color: AppColors.textPrimary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

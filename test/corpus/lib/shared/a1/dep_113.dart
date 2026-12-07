@@ -34,11 +34,13 @@ class IndustryPageCubit extends SafeCubit<IndustryPageState> {
             localDataSource ?? getIt<LocalDataSource>(),
           ),
         ) {
-    final resolvedAuthRepository =
-        authRepository ?? (getIt.isRegistered<AuthRepository>() ? getIt<AuthRepository>() : null);
+    final resolvedAuthRepository = authRepository ??
+        (getIt.isRegistered<AuthRepository>() ? getIt<AuthRepository>() : null);
     _lastUserUuid = resolvedAuthRepository?.currentUser?.userUuid ?? '';
-    _userSessionSubscription = resolvedAuthRepository?.userSession.listen(_onUserSessionChanged);
-    if (autoFetch && (_lastUserUuid.isNotEmpty || resolvedAuthRepository == null)) {
+    _userSessionSubscription =
+        resolvedAuthRepository?.userSession.listen(_onUserSessionChanged);
+    if (autoFetch &&
+        (_lastUserUuid.isNotEmpty || resolvedAuthRepository == null)) {
       fetchAll();
     }
   }
@@ -124,7 +126,8 @@ class IndustryPageCubit extends SafeCubit<IndustryPageState> {
       cachedCategory = null;
     }
     if (hasCached || cachedCategory != null) {
-      emit(state.copyWith(hasCachedEvents: hasCached, cachedCategory: cachedCategory));
+      emit(state.copyWith(
+          hasCachedEvents: hasCached, cachedCategory: cachedCategory));
     }
   }
 
@@ -189,15 +192,20 @@ class IndustryPageCubit extends SafeCubit<IndustryPageState> {
           _localDataSource?.saveHasIndustryEvents(hasEvents);
         },
       );
-      transfersRes.fold((f) => error = extractError(f), (r) => transfers = r as List<IndustryTransferItem>);
-      skiHireRes.fold((f) => error = extractError(f), (r) => skiHire = r as List<IndustrySkiHireItem>);
-      liftPassesRes.fold((f) => error = extractError(f), (r) => liftPasses = r as List<IndustryLiftPassItem>);
-      skiLessonsRes.fold((f) => error = extractError(f), (r) => skiLessons = r as List<IndustrySkiLessonItem>);
+      transfersRes.fold((f) => error = extractError(f),
+          (r) => transfers = r as List<IndustryTransferItem>);
+      skiHireRes.fold((f) => error = extractError(f),
+          (r) => skiHire = r as List<IndustrySkiHireItem>);
+      liftPassesRes.fold((f) => error = extractError(f),
+          (r) => liftPasses = r as List<IndustryLiftPassItem>);
+      skiLessonsRes.fold((f) => error = extractError(f),
+          (r) => skiLessons = r as List<IndustrySkiLessonItem>);
 
       await _remoteConfigProvider?.waitActivated();
 
       if (isBackground && hasData && error.isNotEmpty) {
-        emit(state.copyWith(errorMessage: error, showPaymentStatus: _showPaymentStatus));
+        emit(state.copyWith(
+            errorMessage: error, showPaymentStatus: _showPaymentStatus));
         return;
       }
 

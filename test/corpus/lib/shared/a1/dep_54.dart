@@ -6,7 +6,8 @@ import 'package:equatable/equatable.dart';
 import 'empty_stub.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:formz/formz.dart';
-import 'package:permission_handler/permission_handler.dart' show openAppSettings;
+import 'package:permission_handler/permission_handler.dart'
+    show openAppSettings;
 import 'empty_stub.dart';
 import 'empty_stub.dart';
 import 'empty_stub.dart';
@@ -26,33 +27,47 @@ part 'empty_stub.dart';
 
 class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
   PermissionHandlerCubit({IPermissionRepository? permissionRepository})
-      : _permissionRepository = permissionRepository ?? getIt<IPermissionRepository>(),
+      : _permissionRepository =
+            permissionRepository ?? getIt<IPermissionRepository>(),
         super(
           PermissionHandlerState(
-            contactsStatus: (permissionRepository ?? getIt<IPermissionRepository>()).currentContactsStatus,
-            locationAccessStatus: (permissionRepository ?? getIt<IPermissionRepository>()).currentLocationAccessStatus,
-            notificationsStatus: (permissionRepository ?? getIt<IPermissionRepository>()).currentNotificationsStatus,
-            locationDialogShow: (permissionRepository ?? getIt<IPermissionRepository>()).currentLocationDialogShow,
+            contactsStatus:
+                (permissionRepository ?? getIt<IPermissionRepository>())
+                    .currentContactsStatus,
+            locationAccessStatus:
+                (permissionRepository ?? getIt<IPermissionRepository>())
+                    .currentLocationAccessStatus,
+            notificationsStatus:
+                (permissionRepository ?? getIt<IPermissionRepository>())
+                    .currentNotificationsStatus,
+            locationDialogShow:
+                (permissionRepository ?? getIt<IPermissionRepository>())
+                    .currentLocationDialogShow,
           ),
         ) {
-    _locationDialogShowSubscription = _permissionRepository.locationDialogShow.listen(
+    _locationDialogShowSubscription =
+        _permissionRepository.locationDialogShow.listen(
       (value) => emit(state.copyWith(locationDialogShow: value)),
     );
     _contactsSubscription = _permissionRepository.contactsStatus.listen(
       (status) => emit(state.copyWith(contactsStatus: status)),
     );
-    _locationAccessSubscription = _permissionRepository.locationAccessStatus.listen(
+    _locationAccessSubscription =
+        _permissionRepository.locationAccessStatus.listen(
       (status) => emit(state.copyWith(locationAccessStatus: status)),
     );
-    _notificationsSubscription = _permissionRepository.notificationsStatus.listen(
+    _notificationsSubscription =
+        _permissionRepository.notificationsStatus.listen(
       (status) => emit(state.copyWith(notificationsStatus: status)),
     );
   }
 
   final IPermissionRepository _permissionRepository;
   late final StreamSubscription<ContactPermissionStatus> _contactsSubscription;
-  late final StreamSubscription<LocationAccessStatus> _locationAccessSubscription;
-  late final StreamSubscription<AppNotificationPermission> _notificationsSubscription;
+  late final StreamSubscription<LocationAccessStatus>
+      _locationAccessSubscription;
+  late final StreamSubscription<AppNotificationPermission>
+      _notificationsSubscription;
   late final StreamSubscription<bool> _locationDialogShowSubscription;
 
   void locationCustomDialogChangeState(bool value) {
@@ -68,13 +83,15 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
     if (!_permissionRepository.consumeAppResumeLocationPromptGuard()) return;
 
     await checkLocationPermission();
-    final locationAccessStatus = _permissionRepository.currentLocationAccessStatus;
+    final locationAccessStatus =
+        _permissionRepository.currentLocationAccessStatus;
     if (!locationAccessStatus.isAllow) {
       if (context.mounted) {
         if (locationAccessStatus == LocationAccessStatus.firstAsk) {
           final result = await showRequestLocationDialog(context);
           if (result == DialogResult.confirm && context.mounted) {
-            await requestLocationPermission(context: context, showSnackbar: false);
+            await requestLocationPermission(
+                context: context, showSnackbar: false);
           }
         } else {
           final result = await showLocationSettingsDialog(context);
@@ -89,7 +106,8 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
     locationCustomDialogChangeState(false);
   }
 
-  Future<void> waitForLocationDialogClose() => _permissionRepository.waitForLocationDialogClose();
+  Future<void> waitForLocationDialogClose() =>
+      _permissionRepository.waitForLocationDialogClose();
 
   /// Function to check the current permissions status of contacts, location and notifications.
   Future<void> checkPermissions() async {
@@ -98,16 +116,20 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
 
   Future<void> checkLocationPermission() async {
     await _permissionRepository.checkLocationPermission();
-    emit(state.copyWith(locationAccessStatus: _permissionRepository.currentLocationAccessStatus));
+    emit(state.copyWith(
+        locationAccessStatus:
+            _permissionRepository.currentLocationAccessStatus));
   }
 
   /// Function to request contacts permission via PermissionHandler plugin.
-  Future<ContactPermissionStatus> requestContactsPermission({bool askForMoreIfLimited = false}) async {
+  Future<ContactPermissionStatus> requestContactsPermission(
+      {bool askForMoreIfLimited = false}) async {
     unawaited(getIt<AnalyticsService>().contactsPermissionRequested());
     final status = await _permissionRepository.requestContactsPermission(
       askForMoreIfLimited: askForMoreIfLimited,
     );
-    unawaited(getIt<AnalyticsService>().contactsPermissionResult(result: status.name));
+    unawaited(getIt<AnalyticsService>()
+        .contactsPermissionResult(result: status.name));
 
     if (status == ContactPermissionStatus.granted) {
       return status;
@@ -119,7 +141,8 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
         'Uniform birch ivory quartz alpha h'.tr(),
         buttonText: 'Whiskey dune linen sl'.tr(),
         buttonOnPressed: () => openAppSettings().then((value) async {
-          final newStatus = await _permissionRepository.requestContactsPermission();
+          final newStatus =
+              await _permissionRepository.requestContactsPermission();
           completer.complete(newStatus);
         }),
       );
@@ -129,22 +152,27 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
     return status;
   }
 
-  Future<void> requestLocationPermission({required BuildContext context, required bool showSnackbar}) async {
+  Future<void> requestLocationPermission(
+      {required BuildContext context, required bool showSnackbar}) async {
     try {
       unawaited(getIt<AnalyticsService>().locationPermissionRequested());
       if (state.requestingLocationPermissionStatus.isInProgress) {
         return;
       }
-      emit(state.copyWith(requestingLocationPermissionStatus: FormzSubmissionStatus.inProgress));
+      emit(state.copyWith(
+          requestingLocationPermissionStatus:
+              FormzSubmissionStatus.inProgress));
 
       final initialStatus = _permissionRepository.currentLocationAccessStatus;
       final locationStatus = await LocationDialogGuard.runNativeGuarded(
             _permissionRepository.requestLocationPermission,
           ) ??
           _permissionRepository.currentLocationAccessStatus;
-      unawaited(getIt<AnalyticsService>().locationPermissionResult(result: locationStatus.name));
+      unawaited(getIt<AnalyticsService>()
+          .locationPermissionResult(result: locationStatus.name));
 
-      if (locationStatus == LocationAccessStatus.denied || locationStatus == LocationAccessStatus.permanentlyDenied) {
+      if (locationStatus == LocationAccessStatus.denied ||
+          locationStatus == LocationAccessStatus.permanentlyDenied) {
         if (showSnackbar && initialStatus != LocationAccessStatus.firstAsk) {
           getIt<FlushbarService>().info(
             'Juliet quebec xray elm maple topaz '.tr(),
@@ -152,24 +180,30 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
             buttonOnPressed: openAppSettings,
           );
         }
-        emit(state.copyWith(requestingLocationPermissionStatus: FormzSubmissionStatus.success));
+        emit(state.copyWith(
+            requestingLocationPermissionStatus: FormzSubmissionStatus.success));
         return;
       }
 
       if (locationStatus.isAllow) {
         if (Platform.isAndroid && context.mounted) {
           if (state.locationAccessStatus.isAllowBackground) {
-            emit(state.copyWith(requestingLocationPermissionStatus: FormzSubmissionStatus.success));
+            emit(state.copyWith(
+                requestingLocationPermissionStatus:
+                    FormzSubmissionStatus.success));
             return;
           }
 
           // ignore: use_build_context_synchronously
           final result = await showRequestLocationBackgroundDialog(context);
           if (result == DialogResult.cancel) {
-            emit(state.copyWith(requestingLocationPermissionStatus: FormzSubmissionStatus.success));
+            emit(state.copyWith(
+                requestingLocationPermissionStatus:
+                    FormzSubmissionStatus.success));
             return;
           }
-          final newStatus = await _permissionRepository.requestBackgroundLocationPermission();
+          final newStatus =
+              await _permissionRepository.requestBackgroundLocationPermission();
           if (!newStatus.isAllowBackground) {
             if (showSnackbar) {
               getIt<FlushbarService>().info(
@@ -178,17 +212,21 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
                 buttonOnPressed: openAppSettings,
               );
             }
-            emit(state.copyWith(requestingLocationPermissionStatus: FormzSubmissionStatus.success));
+            emit(state.copyWith(
+                requestingLocationPermissionStatus:
+                    FormzSubmissionStatus.success));
             return;
           }
         } else {
           await _permissionRepository.requestBackgroundLocationPermission();
         }
       }
-      emit(state.copyWith(requestingLocationPermissionStatus: FormzSubmissionStatus.success));
+      emit(state.copyWith(
+          requestingLocationPermissionStatus: FormzSubmissionStatus.success));
     } catch (e, s) {
       debugPrint('Error requesting location permission: $e $s');
-      emit(state.copyWith(requestingLocationPermissionStatus: FormzSubmissionStatus.failure));
+      emit(state.copyWith(
+          requestingLocationPermissionStatus: FormzSubmissionStatus.failure));
     }
   }
 
@@ -196,14 +234,18 @@ class PermissionHandlerCubit extends SafeCubit<PermissionHandlerState> {
     unawaited(getIt<AnalyticsService>().notificationPermissionRequested());
     final currentStatus = _permissionRepository.currentNotificationsStatus;
 
-    final newStatus = await _permissionRepository.requestNotificationsPermission();
-    unawaited(getIt<AnalyticsService>().notificationPermissionResult(result: newStatus.name));
+    final newStatus =
+        await _permissionRepository.requestNotificationsPermission();
+    unawaited(getIt<AnalyticsService>()
+        .notificationPermissionResult(result: newStatus.name));
 
     if (newStatus.isAllow) {
       if (getIt.isRegistered<NotificationRepository>()) {
-        await getIt<NotificationRepository>().syncForegroundPresentationOptions();
+        await getIt<NotificationRepository>()
+            .syncForegroundPresentationOptions();
       } else {
-        await item12Messaging.instance.setForegroundNotificationPresentationOptions(
+        await item12Messaging.instance
+            .setForegroundNotificationPresentationOptions(
           alert: true,
           badge: true,
           sound: true,
