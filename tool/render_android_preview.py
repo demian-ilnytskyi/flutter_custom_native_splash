@@ -4,6 +4,7 @@
 import math
 import os
 import re
+import struct
 import sys
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -34,6 +35,31 @@ def parse_dp(s, default=0.0):
 
 
 ROBOTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Roboto.ttf")
+_HEAD_CACHE = {}
+
+
+def font_head_metrics(path):
+    fp = path or ROBOTO
+    cached = _HEAD_CACHE.get(fp)
+    if cached is not None:
+        return cached
+    try:
+        data = open(fp, "rb").read()
+        num_tables = struct.unpack(">H", data[4:6])[0]
+        for i in range(num_tables):
+            off = 12 + i * 16
+            if data[off : off + 4] == b"head":
+                t_off = struct.unpack(">I", data[off + 8 : off + 12])[0]
+                upm = struct.unpack(">H", data[t_off + 18 : t_off + 20])[0] or 2048
+                ymin, _, ymax = struct.unpack(">hhh", data[t_off + 38 : t_off + 44])
+                res = (upm, ymin / upm, ymax / upm)
+                _HEAD_CACHE[fp] = res
+                return res
+    except OSError:
+        pass
+    res = (2048, -0.27, 1.06)
+    _HEAD_CACHE[fp] = res
+    return res
 
 
 def load_font(size_px, bold=False, weight=None, path=None):
@@ -211,12 +237,20 @@ def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
         text = attr(el, "text", "")
         size = parse_dp(attr(el, "textSize", "14sp"), 14)
         sc = getattr(res, "scale", 3.0) or 3.0
-        font = load_font(size * sc, weight=text_weight(el), path=text_font_path(el, res))
+        fpath = text_font_path(el, res)
+        font = load_font(size * sc, weight=text_weight(el), path=fpath)
         lines = wrap_text(text, font, max(20, avail_w * sc))
-        line_h = parse_dp(attr(el, "lineHeight", ""), 0) or size * (sum(font.getmetrics()) / font.size)
+        explicit_lh = parse_dp(attr(el, "lineHeight", ""), 0)
+        if explicit_lh:
+            line_h = explicit_lh
+            extra_pad = size * 0.16
+        else:
+            _, ymin_r, ymax_r = font_head_metrics(fpath)
+            line_h = size * (ymax_r - ymin_r)
+            extra_pad = 0.0
         max_line_w = max((font.getlength(ln) / sc for ln in lines), default=0)
         w = avail_w if attr(el, "layout_width") == "match_parent" else min(avail_w, max_line_w)
-        return w, max(line_h, len(lines) * line_h) + size * 0.16
+        return w, max(line_h, len(lines) * line_h) + extra_pad
     if tag in ("FrameLayout", "LinearLayout"):
         pl = parse_dp(attr(el, "paddingLeft", "0"))
         pr = parse_dp(attr(el, "paddingRight", "0"))
@@ -420,14 +454,14 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         fill_c = (sh and sh.get("fill")) or (80, 120, 180, 255)
         rad = min((sh and sh.get("radius")) or 100, h / 2) * scale
         draw.rounded_rectangle(
-            [x * scale, y * scale, (x + w) * scale, (y + h) * scale],
+            [x * scale, y * scale, (x + w) * scale - 1, (y + h) * scale - 1],
             radius=rad,
             fill=bg_c,
         )
         fw = w * max(0.0, min(1.0, percent / 100.0))
         if fw > 0.5:
             draw.rounded_rectangle(
-                [x * scale, y * scale, (x + fw) * scale, (y + h) * scale],
+                [x * scale, y * scale, (x + fw) * scale - 1, (y + h) * scale - 1],
                 radius=rad,
                 fill=fill_c,
             )
@@ -440,11 +474,19 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         size = parse_dp(attr(el, "textSize", "14sp"), 14)
         bold = "bold" in (attr(el, "textStyle", "") or "")
         col = parse_hex_color(attr(el, "textColor", "#111827")) or (17, 24, 39, 255)
-        font = load_font(size * scale, weight=text_weight(el), path=text_font_path(el, res))
+        fpath = text_font_path(el, res)
+        font = load_font(size * scale, weight=text_weight(el), path=fpath)
         lines = wrap_text(text, font, max(20, w * scale))
         grav = attr(el, "gravity", "start")
-        cy = y * scale + size * 0.16 * scale
-        line_h = (parse_dp(attr(el, "lineHeight", ""), 0) or size * (sum(font.getmetrics()) / font.size)) * scale
+        explicit_lh = parse_dp(attr(el, "lineHeight", ""), 0)
+        if explicit_lh:
+            cy = y * scale + size * 0.16 * scale
+            line_h = explicit_lh * scale
+        else:
+            _, ymin_r, ymax_r = font_head_metrics(fpath)
+            hhea_asc_r = font.getmetrics()[0] / font.size
+            cy = y * scale + max(0.0, ymax_r - hhea_asc_r) * size * scale
+            line_h = size * (ymax_r - ymin_r) * scale
         for ln in lines:
             lw = font.getlength(ln)
             lx = x * scale + ((w * scale - lw) / 2 if "center" in grav else 0)
@@ -545,18 +587,25 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 cx += cw
 
 
-def draw_demo_status_bar(draw, width_px, height_px, scale, theme):
-    fg = (255, 255, 255, 230) if theme == "dark" else (102, 102, 102, 255)
+def draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=None):
+    fg = (255, 255, 255, 230) if theme == "dark" else (31, 31, 31, 230)
     font = load_font(14 * scale, weight=500)
-    draw.text((28 * scale, 19 * scale), "9:41", font=font, fill=fg)
-    bx = width_px - 36 * scale
-    by = 18 * scale
-    draw.rectangle([bx, by, bx + 12 * scale, by + 18 * scale], fill=fg)
+    draw.text((28.7 * scale, 19 * scale), "9:41", font=font, fill=fg)
+    wx = width_px - 60 * scale
+    wy = 18 * scale
+    draw.pieslice([wx, wy, wx + 20 * scale, wy + 20 * scale], 225, 315, fill=fg)
+    bx = width_px - 35 * scale
+    by = 19 * scale
+    draw.rectangle([bx, by, bx + 11 * scale, by + 16 * scale], fill=fg)
     pw = 108 * scale
     ph = 4 * scale
     px = (width_px - pw) / 2
     py = height_px - 14 * scale
-    pill_fg = (200, 200, 200, 255) if theme == "dark" else (102, 102, 102, 255)
+    is_dark_bot = theme == "dark"
+    if not is_dark_bot and canvas is not None:
+        sr, sg, sb, _ = canvas.getpixel((int(width_px / 2), min(canvas.height - 1, int(py))))
+        is_dark_bot = (0.299 * sr + 0.587 * sg + 0.114 * sb) < 128
+    pill_fg = (240, 240, 245, 255) if is_dark_bot else (102, 102, 102, 255)
     draw.rounded_rectangle([px, py, px + pw, py + ph], radius=ph / 2, fill=pill_fg)
 
 
@@ -579,7 +628,7 @@ def render_android(
     root = ET.parse(layout_path).getroot()
     w = width_px / scale
     h = height_px / scale
-    sys_top = 48.0 if h > 900 else 44.0
+    sys_top = 50.67 if h > 900 else 44.0
     sys_bottom = 24.0 if h > 900 else 34.0
     res.safe_ids = safe_ids
     res.sys_top = sys_top
@@ -591,7 +640,7 @@ def render_android(
         draw = ImageDraw.Draw(img, "RGBA")
         draw_node(root, 0, 0, w, h, img, draw, scale, res, pos_rules, safe_ids, pct, sys_top, sys_bottom)
         if status_bar == "demo":
-            draw_demo_status_bar(draw, width_px, height_px, scale, theme)
+            draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=img)
         out_png = os.path.join(out_dir, f"android_native_{pct}.png")
         img.save(out_png)
     print(f"Rendered Android previews in {out_dir}")
