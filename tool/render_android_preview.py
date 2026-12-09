@@ -612,11 +612,11 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             if cid in pos_rules:
                 parts = pos_rules[cid]
                 if parts[1] == "rel":
-                    cy = iy + ih * float(parts[2]) + float(parts[3])
+                    cy = iy + floor_px(ih * float(parts[2]) + float(parts[3]), scale)
                 elif parts[1] == "top":
-                    cy = iy + sys_top + float(parts[2])
+                    cy = iy + floor_px(sys_top + float(parts[2]), scale)
                 if parts[4] == "1":
-                    cy = iy + ih - sys_bottom - float(parts[5]) - ch
+                    cy = iy + floor_px(ih - sys_bottom - float(parts[5]) - ch, scale)
             elif "bottom" in lg:
                 cy = iy + ih - mb - ch
             elif lg == "center":
