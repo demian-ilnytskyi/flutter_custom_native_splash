@@ -9,6 +9,8 @@ import sys
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+import ttf_advance
+
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 
@@ -62,19 +64,104 @@ def font_head_metrics(path):
     return res
 
 
-def load_font(size_px, bold=False, weight=None, path=None):
-    if path:
-        try:
-            return ImageFont.truetype(path, max(8, int(size_px)))
-        except OSError:
-            pass
+_STATIC_ROBOTO = {400: "Roboto-Regular.ttf", 500: "Roboto-Medium.ttf", 700: "Roboto-Bold.ttf"}
+
+
+def resolve_font_file(weight=None, bold=False, path=None):
+    if path and os.path.exists(path):
+        return path
     w = weight if weight is not None else (700 if bold else 400)
+    name = _STATIC_ROBOTO.get(w)
+    if name:
+        sp = os.path.join(os.path.dirname(ROBOTO), name)
+        if os.path.exists(sp):
+            return sp
+    return ROBOTO
+
+
+def load_font(size_px, bold=False, weight=None, path=None):
+    fp = resolve_font_file(weight, bold, path)
     try:
-        f = ImageFont.truetype(ROBOTO, max(8, int(size_px)))
-        f.set_variation_by_axes([w, 100, 0])
+        f = ImageFont.truetype(fp, max(8, int(size_px)))
+        if fp == ROBOTO:
+            f.set_variation_by_axes([weight if weight is not None else (700 if bold else 400), 100, 0])
         return f
     except (OSError, AttributeError):
         return ImageFont.load_default()
+
+
+_HHEA_CACHE = {}
+
+
+def font_hhea(fp):
+    c = _HHEA_CACHE.get(fp)
+    if c is not None:
+        return c
+    res = (2048, 0.93, -0.24)
+    try:
+        data = open(fp, "rb").read()
+        for i in range(struct.unpack(">H", data[4:6])[0]):
+            off = 12 + i * 16
+            if data[off : off + 4] == b"hhea":
+                t = struct.unpack(">I", data[off + 8 : off + 12])[0]
+                asc, desc = struct.unpack(">hh", data[t + 4 : t + 8])
+                upm = font_head_metrics(fp)[0]
+                res = (upm, asc / upm, desc / upm)
+    except OSError:
+        pass
+    _HHEA_CACHE[fp] = res
+    return res
+
+
+def android_font_metrics(fp, size_px):
+    _, ymin_r, ymax_r = font_head_metrics(fp)
+    _, asc_r, desc_r = font_hhea(fp)
+    top = math.floor(-ymax_r * size_px)
+    ascent = round(-asc_r * size_px)
+    descent = round(-desc_r * size_px)
+    bottom = math.ceil(-ymin_r * size_px)
+    return top, ascent, descent, bottom
+
+
+_PIL_CACHE = {}
+
+
+def _pil_font(fp, size_px, weight):
+    key = (fp, int(size_px), weight if fp == ROBOTO else None)
+    f = _PIL_CACHE.get(key)
+    if f is None:
+        f = ImageFont.truetype(fp, max(1, int(size_px)))
+        if fp == ROBOTO:
+            f.set_variation_by_axes([weight if weight is not None else 400, 100, 0])
+        _PIL_CACHE[key] = f
+    return f
+
+
+def glyph_positions(fp, size_px, text, weight=None):
+    upm, adv, cmap, subs = ttf_advance.load(fp)
+    xs = []
+    x = 0
+    prev = None
+    for ch in text:
+        g = cmap.get(ord(ch), 0)
+        if prev is not None:
+            x += ttf_advance.kern(subs, prev, g) * size_px / upm
+        xs.append(round(x))
+        x += round(adv[min(g, len(adv) - 1)] * size_px / upm)
+        prev = g
+    return xs, x
+
+
+def text_advance(fp, size_px, text, weight=None):
+    return glyph_positions(fp, size_px, text, weight)[1]
+
+
+def android_line_metrics(el, fp, size_px, scale):
+    top, _, _, bottom = android_font_metrics(fp, size_px)
+    natural = bottom - top
+    lh = parse_dp(attr(el, "lineHeight", ""), 0)
+    line_h = max(natural, int(lh * scale + 0.5)) if lh else natural
+    return line_h - natural - top, line_h
 
 
 def text_font_path(el, res):
@@ -218,7 +305,21 @@ def view_id(el):
     return raw
 
 
+def snap_px(v, sc):
+    return math.floor(v * sc + 0.5) / sc
+
+
+def floor_px(v, sc):
+    return math.floor(v * sc + 1e-6) / sc
+
+
 def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
+    sc = getattr(res, "scale", 3.0) or 3.0
+    w, h = _measure_node(el, avail_w, avail_h, res, parent_wrap_h)
+    return snap_px(w, sc), snap_px(h, sc)
+
+
+def _measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
     tag = el.tag
     if tag == "Space":
         w = parse_dp(attr(el, "layout_width", "0"))
@@ -237,20 +338,13 @@ def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
         text = attr(el, "text", "")
         size = parse_dp(attr(el, "textSize", "14sp"), 14)
         sc = getattr(res, "scale", 3.0) or 3.0
-        fpath = text_font_path(el, res)
-        font = load_font(size * sc, weight=text_weight(el), path=fpath)
-        lines = wrap_text(text, font, max(20, avail_w * sc))
-        explicit_lh = parse_dp(attr(el, "lineHeight", ""), 0)
-        if explicit_lh:
-            line_h = explicit_lh
-            extra_pad = size * 0.16
-        else:
-            _, ymin_r, ymax_r = font_head_metrics(fpath)
-            line_h = size * (ymax_r - ymin_r)
-            extra_pad = 0.0
-        max_line_w = max((font.getlength(ln) / sc for ln in lines), default=0)
-        w = avail_w if attr(el, "layout_width") == "match_parent" else min(avail_w, max_line_w)
-        return w, max(line_h, len(lines) * line_h) + extra_pad
+        wt = text_weight(el)
+        fp = resolve_font_file(wt, path=text_font_path(el, res))
+        lines = wrap_text(text, fp, size * sc, max(1, avail_w * sc), wt)
+        _, line_h = android_line_metrics(el, fp, size * sc, sc)
+        max_line_w = max((text_advance(fp, size * sc, ln, wt) for ln in lines), default=0)
+        w = avail_w if attr(el, "layout_width") == "match_parent" else min(avail_w, math.ceil(max_line_w) / sc)
+        return w, len(lines) * line_h / sc
     if tag in ("FrameLayout", "LinearLayout"):
         pl = parse_dp(attr(el, "paddingLeft", "0"))
         pr = parse_dp(attr(el, "paddingRight", "0"))
@@ -301,7 +395,7 @@ def measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
     return 0, 0
 
 
-def wrap_text(text, font, max_w):
+def wrap_text(text, fp, size_px, max_w, weight=None):
     if not text:
         return [""]
     words = text.split(" ")
@@ -309,7 +403,7 @@ def wrap_text(text, font, max_w):
     cur = ""
     for w in words:
         cand = w if not cur else f"{cur} {w}"
-        if font.getlength(cand) <= max_w * 1.06 + 4 or not cur:
+        if text_advance(fp, size_px, cand, weight) <= max_w or not cur:
             cur = cand
         else:
             lines.append(cur)
@@ -366,8 +460,8 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 ratio = min(tw / im.width, th / im.height)
                 rw, rh = max(1, int(im.width * ratio)), max(1, int(im.height * ratio))
                 im = im.resize((rw, rh), Image.Resampling.BILINEAR)
-                ox = int(x * scale + (tw - rw) / 2)
-                oy = int(y * scale + (th - rh) / 2)
+                ox = round(x * scale + (tw - rw) / 2)
+                oy = round(y * scale + (th - rh) / 2)
                 canvas.alpha_composite(im, (ox, oy))
         elif dp and dp.endswith(".xml"):
             tw, th = max(1, int(w * scale)), max(1, int(h * scale))
@@ -474,24 +568,20 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         size = parse_dp(attr(el, "textSize", "14sp"), 14)
         bold = "bold" in (attr(el, "textStyle", "") or "")
         col = parse_hex_color(attr(el, "textColor", "#111827")) or (17, 24, 39, 255)
-        fpath = text_font_path(el, res)
-        font = load_font(size * scale, weight=text_weight(el), path=fpath)
-        lines = wrap_text(text, font, max(20, w * scale))
+        wt = text_weight(el)
+        fp = resolve_font_file(wt, path=text_font_path(el, res))
+        font = load_font(size * scale, weight=wt, path=fp)
+        lines = wrap_text(text, fp, size * scale, max(1, w * scale), wt)
         grav = attr(el, "gravity", "start")
-        explicit_lh = parse_dp(attr(el, "lineHeight", ""), 0)
-        if explicit_lh:
-            cy = y * scale + size * 0.16 * scale
-            line_h = explicit_lh * scale
-        else:
-            _, ymin_r, ymax_r = font_head_metrics(fpath)
-            hhea_asc_r = font.getmetrics()[0] / font.size
-            cy = y * scale + max(0.0, ymax_r - hhea_asc_r) * size * scale
-            line_h = size * (ymax_r - ymin_r) * scale
+        base_off, line_h = android_line_metrics(el, fp, size * scale, scale)
+        base = y * scale + base_off
         for ln in lines:
-            lw = font.getlength(ln)
+            lw = text_advance(fp, size * scale, ln, wt)
             lx = x * scale + ((w * scale - lw) / 2 if "center" in grav else 0)
-            draw.text((lx, cy), ln, font=font, fill=col)
-            cy += line_h
+            xs, _ = glyph_positions(fp, size * scale, ln, wt)
+            for ch, gx in zip(ln, xs):
+                draw.text((round(lx) + gx, round(base)), ch, font=font, fill=col, anchor="ls")
+            base += line_h
         return
 
     pl = parse_dp(attr(el, "paddingLeft", "0"))
@@ -530,8 +620,8 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             elif "bottom" in lg:
                 cy = iy + ih - mb - ch
             elif lg == "center":
-                cx = ix + (iw - cw) / 2
-                cy = iy + (ih - ch) / 2
+                cx = ix + floor_px((iw - cw) / 2, scale)
+                cy = iy + floor_px((ih - ch) / 2, scale)
             draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top, sys_bottom)
         return
 
@@ -553,11 +643,11 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             total_ch = sum((rem_h * wt / total_w) if wt > 0 else mh for _, wt, _, mh in sizes)
             cy = iy
             if total_w == 0 and ("center_vertical" in grav or grav == "center"):
-                cy = iy + max(0, (ih - total_ch) / 2)
+                cy = iy + floor_px(max(0, (ih - total_ch) / 2), scale)
             for c, wt, mw, mh in sizes:
-                ch = (rem_h * wt / total_w) if wt > 0 else mh
+                ch = floor_px(rem_h * wt / total_w, scale) if wt > 0 else mh
                 cw = iw if attr(c, "layout_width") == "match_parent" else min(iw, mw)
-                cx = ix + ((iw - cw) / 2 if (grav == "center" or "center_horizontal" in grav) else 0)
+                cx = ix + (floor_px((iw - cw) / 2, scale) if (grav == "center" or "center_horizontal" in grav) else 0)
                 draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top, sys_bottom)
                 cy += ch
         else:
@@ -582,27 +672,37 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                     ch = mh
                 else:
                     cw, ch = mw, mh
-                cy = iy + ((ih - ch) / 2 if "center_vertical" in grav else 0)
+                cy = iy + (floor_px((ih - ch) / 2, scale) if "center_vertical" in grav else 0)
                 draw_node(c, cx, cy, cw, ch, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top, sys_bottom)
                 cx += cw
 
 
 def draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=None):
-    fg = (255, 255, 255, 230) if theme == "dark" else (31, 31, 31, 230)
-    font = load_font(14 * scale, weight=500)
-    draw.text((28.7 * scale, 19 * scale), "9:41", font=font, fill=fg)
-    wx = width_px - 60 * scale
-    wy = 18 * scale
-    draw.pieslice([wx, wy, wx + 20 * scale, wy + 20 * scale], 225, 315, fill=fg)
-    bx = width_px - 35 * scale
-    by = 19 * scale
-    draw.rectangle([bx, by, bx + 11 * scale, by + 16 * scale], fill=fg)
+    u = scale / 3.0
+    base = (0, 0, 0)
+    fg = base + (153,)
+    font = load_font(14 * scale, weight=400)
+    draw.text((84 * u, 51 * u), "9:41", font=font, fill=fg)
+    if canvas is not None:
+        mask = Image.new("L", canvas.size, 0)
+        m = ImageDraw.Draw(mask)
+        R = lambda r: width_px - r * u
+        cx, cy = R(148), 92 * u
+        rad = 37 * u
+        m.pieslice([cx - rad, cy - rad, cx + rad, cy + rad], 230, 310, fill=255)
+        m.rectangle([R(137), 66 * u, R(122), 95 * u], fill=0)
+        m.rectangle([R(133), 71 * u, R(128.5), 86.5 * u], fill=255)
+        m.rectangle([R(133), 89 * u, R(128.5), 92.5 * u], fill=255)
+        m.rounded_rectangle([R(107), 59.5 * u, R(85), 93.5 * u], radius=3 * u, fill=255)
+        m.rectangle([R(101), 55 * u, R(91), 60 * u], fill=255)
+        mask = mask.point(lambda v: v * 153 // 255)
+        canvas.paste(Image.new("RGBA", canvas.size, base + (255,)), (0, 0), mask)
     pw = 108 * scale
     ph = 4 * scale
     px = (width_px - pw) / 2
     py = height_px - 14 * scale
-    is_dark_bot = theme == "dark"
-    if not is_dark_bot and canvas is not None:
+    is_dark_bot = False
+    if canvas is not None:
         sr, sg, sb, _ = canvas.getpixel((int(width_px / 2), min(canvas.height - 1, int(py))))
         is_dark_bot = (0.299 * sr + 0.587 * sg + 0.114 * sb) < 128
     pill_fg = (240, 240, 245, 255) if is_dark_bot else (102, 102, 102, 255)
@@ -628,7 +728,7 @@ def render_android(
     root = ET.parse(layout_path).getroot()
     w = width_px / scale
     h = height_px / scale
-    sys_top = 50.67 if h > 900 else 44.0
+    sys_top = 151.0 / 3.0 if h > 900 else 44.0
     sys_bottom = 24.0 if h > 900 else 34.0
     res.safe_ids = safe_ids
     res.sys_top = sys_top
