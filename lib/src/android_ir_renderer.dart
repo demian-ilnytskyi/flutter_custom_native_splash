@@ -35,6 +35,7 @@ abstract final class AndroidIrRenderer {
       assets: assets,
       drawableDir: drawableDir,
       written: written,
+      scales: ir.scales,
     );
     final xmlBody = ctx.renderNode(ir.root);
 
@@ -98,6 +99,12 @@ $xmlBody
     }
     final blurItems =
         ctx.blurItems.map((id) => '        <item>$id</item>').join('\n');
+    final screenUtilArray = ir.screenUtil != null && ir.scales.isNotEmpty
+        ? '    <string-array name="splash_screenutil">\n'
+            '        <item>${ir.screenUtil!.designWidth}</item>\n'
+            '        <item>${ir.screenUtil!.designHeight}</item>\n'
+            '    </string-array>\n'
+        : '';
     final metricsFile =
         File(p.join(mainDirPath, 'res/values/splash_metrics.xml'))
           ..parent.createSync(recursive: true)
@@ -113,7 +120,7 @@ $safeItems
     <string-array name="splash_blur_images">
 $blurItems
     </string-array>
-</resources>
+$screenUtilArray</resources>
 ''');
     written.add(metricsFile.path);
 
@@ -124,6 +131,7 @@ $blurItems
         assets: assets,
         drawableDir: nightDrawableDir,
         written: written,
+        scales: darkIr.scales,
       );
       final nightXmlBody = nightCtx.renderNode(darkIr.root);
       final nightLayoutFile =
@@ -160,6 +168,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ProgressBar
@@ -239,6 +248,7 @@ container.setBackgroundColor(Color.WHITE)
         layoutInflater.inflate(R.layout.activity_splash, container, true)
         val content = container.getChildAt(0)
         splashContent = content
+        applyScaleTags(content)
         applyPositionedMetrics()
 
         progressBar = ${xmlBody.contains('splash_progress_bar') ? 'findViewById(R.id.splash_progress_bar)' : 'null'}
@@ -357,6 +367,81 @@ container.setBackgroundColor(Color.WHITE)
         }
     }
 
+    private fun screenScale(kind: String?): Float {
+        if (kind == null || kind == "-") return 1f
+        val id = resources.getIdentifier("splash_screenutil", "array", packageName)
+        if (id == 0) return 1f
+        val spec = resources.getStringArray(id)
+        if (spec.size < 2) return 1f
+        val dm = resources.displayMetrics
+        val sw = (dm.widthPixels / dm.density) / spec[0].toFloat()
+        val sh = (dm.heightPixels / dm.density) / spec[1].toFloat()
+        return when (kind) {
+            "w" -> sw
+            "h" -> sh
+            else -> if (sw < sh) sw else sh
+        }
+    }
+
+    private fun applyScaleTags(view: View) {
+        val tag = view.tag as? String
+        if (tag != null && tag.startsWith("sc|")) {
+            val density = resources.displayMetrics.density
+            val lp = view.layoutParams
+            val margins = lp as? ViewGroup.MarginLayoutParams
+            var pl = view.paddingLeft
+            var pt = view.paddingTop
+            var pr = view.paddingRight
+            var pb = view.paddingBottom
+            var lmTop = 0
+            var lmBottom = 0
+            for (entry in tag.substring(3).split(";")) {
+                val parts = entry.split(":")
+                if (parts.size < 3) continue
+                val base = parts[2].toFloat()
+                val scaled = base * screenScale(parts[1])
+                val px = Math.round(scaled * density)
+                when (parts[0]) {
+                    "fs" -> (view as? TextView)?.let { it.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, scaled); it.paint.isSubpixelText = true; it.paint.isLinearText = true }
+                    "lm" -> (view as? TextView)?.let {
+                        val lh = Math.round(it.textSize * base)
+                        it.setLineHeight(lh)
+                        val fm = it.paint.fontMetricsInt
+                        val e = lh - (fm.descent - fm.ascent)
+                        if (e < 0) {
+                            lmTop = e / 2
+                            lmBottom = e - e / 2
+                        }
+                    }
+                    "ls" -> (view as? TextView)?.let { it.letterSpacing = base * density / it.textSize }
+                    "w" -> if (lp != null) lp.width = px
+                    "h" -> if (lp != null) lp.height = px
+                    "ml" -> margins?.leftMargin = px
+                    "mt" -> margins?.topMargin = px
+                    "mr" -> margins?.rightMargin = px
+                    "mb" -> margins?.bottomMargin = px
+                    "pl" -> pl = px
+                    "pt" -> pt = px
+                    "pr" -> pr = px
+                    "pb" -> pb = px
+                    "cr" -> ((view.background?.mutate()) as? android.graphics.drawable.GradientDrawable)?.cornerRadius = scaled * density
+                }
+            }
+            if (margins != null && (lmTop != 0 || lmBottom != 0)) {
+                margins.topMargin += lmTop
+                margins.bottomMargin += lmBottom
+            }
+            if (lp != null) view.layoutParams = lp
+            view.setPadding(pl, pt, pr, pb)
+        }
+        if (view is TextView) {
+            view.paint.isSubpixelText = true
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) applyScaleTags(view.getChildAt(i))
+        }
+    }
+
     private fun applyPositionedMetrics() {
         val root = findViewById<View>(R.id.splash_root) ?: return
         val density = resources.displayMetrics.density
@@ -386,16 +471,16 @@ container.setBackgroundColor(Color.WHITE)
                         "rel" -> {
                             val rel = parts[2].toFloatOrNull() ?: 0f
                             val off = parts[3].toFloatOrNull() ?: 0f
-                            lp.topMargin = (resources.displayMetrics.heightPixels * rel + (off * density)).toInt()
+                            lp.topMargin = (resources.displayMetrics.heightPixels * rel + (off * density * screenScale(parts.getOrNull(6)))).toInt()
                         }
                         "top" -> {
                             val dp = parts[2].toIntOrNull() ?: 0
-                            lp.topMargin = sysTop + (dp * density).toInt()
+                            lp.topMargin = sysTop + (dp * density * screenScale(parts.getOrNull(6))).toInt()
                         }
                     }
                     if (parts[4] == "1") {
                         val bDp = parts[5].toIntOrNull() ?: 0
-                        lp.bottomMargin = sysBottom + (bDp * density).toInt()
+                        lp.bottomMargin = sysBottom + (bDp * density * screenScale(parts.getOrNull(7))).toInt()
                     }
                     posView.layoutParams = lp
                 }
@@ -571,7 +656,31 @@ class _AndroidXmlContext {
     required this.assets,
     required this.drawableDir,
     required this.written,
+    this.scales = const {},
   });
+
+  final Map<SplashNode, Map<String, String>> scales;
+
+  String _tagAttr(
+    SplashNode node,
+    Map<String, num?> bases,
+    String pad, {
+    List<String> extra = const [],
+  }) {
+    final kinds = scales[node] ?? const <String, String>{};
+    final entries = <String>[];
+    for (final e in kinds.entries) {
+      final base = bases[e.key];
+      if (base == null) continue;
+      entries.add('${e.key}:${e.value}:$base');
+    }
+    if (kinds.containsKey('fs') && bases['lm'] != null) {
+      entries.add('lm:-:${bases['lm']}');
+    }
+    entries.addAll(extra);
+    if (entries.isEmpty) return '';
+    return '\n$pad    android:tag="sc|${entries.join(';')}"';
+  }
 
   final AssetMapping assets;
   final String drawableDir;
@@ -661,8 +770,17 @@ $pad</LinearLayout>''';
         return renderNode(child, indent: indent);
       case PaddingNode(:final padding, :final child):
         if (child == null) return '';
+        final padTag = _tagAttr(
+            node,
+            {
+              'pl': padding.left,
+              'pt': padding.top,
+              'pr': padding.right,
+              'pb': padding.bottom,
+            },
+            pad);
         return '''
-$pad<FrameLayout
+$pad<FrameLayout$padTag
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="wrap_content"
 $pad    android:paddingLeft="${padding.left.round()}dp"
@@ -702,11 +820,26 @@ $pad</FrameLayout>''';
               ? 'rel|$topRelativeToHeight|$topOffset'
               : (usesSafeTop ? 'top|$topDp|0' : 'none|0|0');
           final safeB = usesSafeBottom ? '1|$bottomDp' : '0|0';
-          posRules.add('$idName|$mode|$safeB');
+          final kinds = scales[node] ?? const <String, String>{};
+          final kindA =
+              (topRelativeToHeight != null ? kinds['to'] : kinds['mt']) ?? '-';
+          final kindB = kinds['mb'] ?? '-';
+          posRules.add('$idName|$mode|$safeB|$kindA|$kindB');
         }
+        final hasRule =
+            topRelativeToHeight != null || usesSafeTop || usesSafeBottom;
+        final posTag = _tagAttr(
+            node,
+            {
+              'ml': left,
+              'mr': right,
+              if (!hasRule) 'mt': top,
+              if (!hasRule) 'mb': bottom,
+            },
+            pad);
         return '''
 $pad<FrameLayout
-$pad    android:id="@+id/$idName"
+$pad    android:id="@+id/$idName"$posTag
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="wrap_content"
 $pad    android:layout_gravity="$gravity"
@@ -762,8 +895,9 @@ $pad</LinearLayout>''';
         final h = child is StackNode || child is ExpandedNode
             ? 'match_parent'
             : 'wrap_content';
+        final boxTag = _tagAttr(node, {'cr': borderRadius}, pad);
         return '''
-$pad<FrameLayout
+$pad<FrameLayout$boxTag
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="$h"
 $pad    android:layout_gravity="center"
@@ -772,8 +906,9 @@ $inner
 $pad</FrameLayout>''';
       case SizedBoxNode(:final width, :final height, :final child):
         if (child == null) {
+          final spaceTag = _tagAttr(node, {'w': width, 'h': height}, pad);
           return '''
-$pad<Space
+$pad<Space$spaceTag
 $pad    android:layout_width="${width?.round() ?? 0}dp"
 $pad    android:layout_height="${height?.round() ?? 0}dp"/>''';
         }
@@ -797,16 +932,18 @@ $pad    android:layout_height="${height?.round() ?? 0}dp"/>''';
           idAttr = '\n$pad    android:id="@+id/$idName"';
           src = blur;
         }
+        final imgTag = _tagAttr(node, {'w': width, 'h': height}, pad);
         return '''
-$pad<ImageView$idAttr
+$pad<ImageView$idAttr$imgTag
 $pad    android:layout_width="$w"
 $pad    android:layout_height="$h"
 $pad    android:scaleType="$scale"
 $pad    android:src="$src"/>''';
       case SvgAssetNode(:final assetPath, :final width, :final height):
         final res = assets.androidDrawables[assetPath] ?? '@mipmap/ic_launcher';
+        final svgTag = _tagAttr(node, {'w': width, 'h': height}, pad);
         return '''
-$pad<ImageView
+$pad<ImageView$svgTag
 $pad    android:layout_width="${(width ?? 24).round()}dp"
 $pad    android:layout_height="${(height ?? 24).round()}dp"
 $pad    android:src="$res"/>''';
@@ -832,17 +969,30 @@ $pad    android:src="$res"/>''';
                 : style.fontWeight >= 500
                     ? '\n$pad    android:fontFamily="sans-serif-medium"'
                     : '';
+        final textTag = _tagAttr(
+            node,
+            {
+              'fs': style.fontSize,
+              if (style.height != null && style.height! > 0) 'lm': style.height,
+            },
+            pad,
+            extra: [
+              if (style.letterSpacing != null && style.letterSpacing != 0)
+                'ls:-:${style.letterSpacing}',
+            ]);
         return '''
-$pad<TextView
+$pad<TextView$textTag
 $pad    android:layout_width="wrap_content"
 $pad    android:layout_height="wrap_content"
 $pad    android:gravity="$grav"
 $pad    android:text="$escaped"
 $pad    android:textColor="${style.color.toHexArgb()}"
+$pad    android:includeFontPadding="false"
 $pad    android:textSize="${style.fontSize.round()}sp"$lineHeightAttr$styleAttr/>''';
       case ProgressBarNode(:final height):
+        final barTag = _tagAttr(node, {'h': height}, pad);
         return '''
-$pad<ProgressBar
+$pad<ProgressBar$barTag
 $pad    android:id="@+id/splash_progress_bar"
 $pad    style="?android:attr/progressBarStyleHorizontal"
 $pad    android:layout_width="match_parent"
@@ -851,13 +1001,15 @@ $pad    android:max="10000"
 $pad    android:progress="0"
 $pad    android:progressDrawable="@drawable/splash_progress"/>''';
       case PercentTextNode(:final color, :final fontSize):
+        final pctTag = _tagAttr(node, {'fs': fontSize}, pad);
         return '''
-$pad<TextView
+$pad<TextView$pctTag
 $pad    android:id="@+id/splash_percent_text"
 $pad    android:layout_width="wrap_content"
 $pad    android:layout_height="wrap_content"
 $pad    android:text="0%"
 $pad    android:textColor="${color.toHexArgb()}"
+$pad    android:includeFontPadding="false"
 $pad    android:textSize="${fontSize.round()}sp"/>''';
     }
   }

@@ -122,7 +122,7 @@ void main() {
     });
 
     testWidgets(
-      'completeAfterFirstFrame hides splash right after first frame',
+      'completeAfterFirstFrame hides splash once the first frame has settled',
       (tester) async {
         final calls = <MethodCall>[];
         const channel = MethodChannel('frame_splash_channel');
@@ -132,6 +132,7 @@ void main() {
           return null;
         });
         addTearDown(() {
+          FlutterCustomNativeSplash.cancelRamp();
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
               .setMockMethodCallHandler(channel, null);
         });
@@ -141,12 +142,16 @@ void main() {
         FlutterCustomNativeSplash.completeAfterFirstFrame(channel: channel);
 
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump();
 
         expect(calls.map((c) => c.method), ['setProgress', 'hideSplash']);
         expect(calls[0].arguments, 100);
 
-        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 2));
         expect(calls, hasLength(2));
+        expect(FlutterCustomNativeSplash.percent.value, 100);
+        FlutterCustomNativeSplash.cancelRamp();
       },
     );
   });

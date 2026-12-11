@@ -6,6 +6,7 @@ import 'package:flutter_custom_native_splash/src/config.dart';
 import 'package:flutter_custom_native_splash/src/image_optimizer.dart';
 import 'package:flutter_custom_native_splash/src/ios_ir_renderer.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
+import 'package:flutter_custom_native_splash/src/text_image_renderer.dart';
 import 'package:image/image.dart' as img;
 
 /// Generates iOS native splash files (`LaunchScreen.storyboard`,
@@ -568,6 +569,12 @@ private final class SplashViewController: UIViewController {
 
     _writeStoryboardBoxImages(
         iosDirPath: iosDir.path, ir: ir, written: written);
+    final defaultTextImages = _writeStoryboardTextImages(
+      iosDirPath: iosDir.path,
+      ir: ir,
+      assets: assets,
+      written: written,
+    );
     final defaultPrebaked = _prebakeStoryboardFrostedBg(
       projectRoot: projectRoot,
       iosDirPath: iosDir.path,
@@ -584,6 +591,7 @@ private final class SplashViewController: UIViewController {
               ir: ir,
               assets: assets,
               prebakedBgName: defaultPrebaked,
+              textImages: defaultTextImages,
             ),
           );
     written.add(storyboardFile.path);
@@ -596,6 +604,12 @@ private final class SplashViewController: UIViewController {
         _writeStoryboardBoxImages(
           iosDirPath: iosDir.path,
           ir: entry.value.ir,
+          written: written,
+        );
+        final flavorTextImages = _writeStoryboardTextImages(
+          iosDirPath: iosDir.path,
+          ir: entry.value.ir,
+          assets: entry.value.assets,
           written: written,
         );
         final flavorPrebaked = _prebakeStoryboardFrostedBg(
@@ -612,6 +626,7 @@ private final class SplashViewController: UIViewController {
               ir: entry.value.ir,
               assets: entry.value.assets,
               prebakedBgName: flavorPrebaked,
+              textImages: flavorTextImages,
             ),
           );
           written.add(flavorSb.path);
@@ -863,6 +878,93 @@ import UIKit
         ..add(png.path)
         ..add(json.path);
     }
+  }
+
+  static Map<SplashNode, TextImage> _writeStoryboardTextImages({
+    required String iosDirPath,
+    required SplashScreenIr ir,
+    required AssetMapping assets,
+    required List<String> written,
+  }) {
+    final out = <SplashNode, TextImage>{};
+    if (!TextImageRenderer.available) return out;
+
+    void walk(SplashNode n) {
+      switch (n) {
+        case TextNode(:final text, :final style):
+          final family = style.fontFamily;
+          final fontKey = '$family|${style.fontWeight}';
+          final res = family == null ? null : assets.iosFonts[fontKey];
+          if (res == null) return;
+          final size = IosIrRenderer.storyboardFontSize(ir, n);
+          final ls = style.letterSpacing ?? 0;
+          final name = TextImageRenderer.imageName(
+            text: text,
+            fontKey: fontKey,
+            fontSize: size,
+            letterSpacing: ls,
+            height: style.height,
+            color: style.color,
+          );
+          final setDir = Directory('$iosDirPath/Assets.xcassets/$name.imageset')
+            ..createSync(recursive: true);
+          final png = File('${setDir.path}/$name.png');
+          final dims = TextImageRenderer.render(
+            fontPath: '$iosDirPath/Assets.xcassets/$res.dataset/$res.otf',
+            text: text,
+            fontSize: size,
+            letterSpacing: ls,
+            height: style.height,
+            color: style.color,
+            outPath: png.path,
+          );
+          if (dims == null) {
+            setDir.deleteSync(recursive: true);
+            return;
+          }
+          final json = File('${setDir.path}/Contents.json')
+            ..writeAsStringSync('''
+{
+  "images" : [
+    {
+      "filename" : "$name.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+''');
+          written
+            ..add(png.path)
+            ..add(json.path);
+          out[n] = (name: name, width: dims.width, height: dims.height);
+        case SafeAreaNode(:final child):
+        case CenterNode(:final child):
+        case AlignNode(:final child):
+        case ExpandedNode(:final child):
+        case SizedBoxNode(:final child):
+        case PaddingNode(:final child):
+        case ClipRRectNode(:final child):
+        case BlurNode(:final child):
+        case DecoratedBoxNode(:final child):
+          if (child != null) walk(child);
+        case PositionedNode(:final child):
+          walk(child);
+        case StackNode(:final children):
+        case ColumnNode(:final children):
+        case RowNode(:final children):
+          children.forEach(walk);
+        default:
+          break;
+      }
+    }
+
+    walk(ir.root);
+    return out;
   }
 
   static String? _prebakeStoryboardFrostedBg({

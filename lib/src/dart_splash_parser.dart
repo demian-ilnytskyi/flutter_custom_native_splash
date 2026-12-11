@@ -6,6 +6,8 @@ import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:flutter_custom_native_splash/src/screen_util_scales.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
@@ -16,12 +18,95 @@ abstract final class DartSplashParser {
     required String projectRoot,
     required String filePath,
     String? flavor,
-    String percentParam = 'percent',
+    String percentParam = 'progress',
     Brightness brightness = Brightness.light,
+    ({double width, double height})? deviceDp,
   }) {
-    final absEntry = p.isAbsolute(filePath)
-        ? p.normalize(filePath)
-        : p.normalize(p.join(projectRoot, filePath));
+    final spec = detectScreenUtil(projectRoot);
+    if (spec == null) {
+      return _parseOnce(
+        projectRoot: projectRoot,
+        filePath: filePath,
+        flavor: flavor,
+        percentParam: percentParam,
+        brightness: brightness,
+      );
+    }
+    SplashScreenIr at(double w, double h) => _parseOnce(
+          projectRoot: projectRoot,
+          filePath: filePath,
+          flavor: flavor,
+          percentParam: percentParam,
+          brightness: brightness,
+          spec: spec,
+          deviceW: w,
+          deviceH: h,
+        );
+    final dw = spec.designWidth;
+    final dh = spec.designHeight;
+    if (deviceDp != null) {
+      final ir = at(deviceDp.width, deviceDp.height);
+      return SplashScreenIr(
+        root: ir.root,
+        backgroundColor: ir.backgroundColor,
+        screenUtil: spec,
+      );
+    }
+    final base = at(dw, dh);
+    final scales = ScreenUtilScales.infer(
+      base.root,
+      at(dw * 2, dh).root,
+      at(dw, dh * 2).root,
+      at(dw * 2, dh * 2).root,
+    );
+    return SplashScreenIr(
+      root: base.root,
+      backgroundColor: base.backgroundColor,
+      screenUtil: spec,
+      scales: scales,
+    );
+  }
+
+  /// Reads `ScreenUtilInit(designSize: Size(w, h))` from the project's
+  /// `lib/` sources, or `null` when the project does not use it.
+  static ScreenUtilSpec? detectScreenUtil(String projectRoot) {
+    final lib = Directory(p.join(projectRoot, 'lib'));
+    if (!lib.existsSync()) return null;
+    for (final f in lib.listSync(recursive: true).whereType<File>()) {
+      if (!f.path.endsWith('.dart')) continue;
+      final text = f.readAsStringSync();
+      final at = text.indexOf('ScreenUtilInit(');
+      if (at < 0) continue;
+      final window = text.substring(at, (at + 600).clamp(0, text.length));
+      final size = RegExp(
+        r'designSize:\s*(?:const\s*)?Size\(\s*([\d.]+)\s*,\s*([\d.]+)\s*\)',
+      ).firstMatch(window);
+      if (size == null) continue;
+      final minText =
+          RegExp(r'minTextAdapt:\s*(true|false)').firstMatch(window);
+      return ScreenUtilSpec(
+        designWidth: double.parse(size.group(1)!),
+        designHeight: double.parse(size.group(2)!),
+        minTextAdapt: minText?.group(1) != 'false',
+      );
+    }
+    return null;
+  }
+
+  static SplashScreenIr _parseOnce({
+    required String projectRoot,
+    required String filePath,
+    String? flavor,
+    String percentParam = 'progress',
+    Brightness brightness = Brightness.light,
+    ScreenUtilSpec? spec,
+    double? deviceW,
+    double? deviceH,
+  }) {
+    final split = splitEntry(filePath);
+    final absEntry = p.isAbsolute(split.path)
+        ? p.normalize(split.path)
+        : p.normalize(p.join(projectRoot, split.path));
     if (!File(absEntry).existsSync()) {
       throw StateError('Flutter splash file not found at $absEntry');
     }
@@ -35,12 +120,19 @@ abstract final class DartSplashParser {
       flavor: flavor,
       percentParam: percentParam,
       brightness: brightness,
+      scaleW: spec != null && deviceW != null ? deviceW / spec.designWidth : 1,
+      scaleH: spec != null && deviceH != null ? deviceH / spec.designHeight : 1,
+      minTextAdapt: spec?.minTextAdapt ?? true,
     )..loadFileRecursive(absEntry);
 
     final entryUnit = ctx.units[absEntry]!;
-    final entryClass = _findEntryWidgetClass(entryUnit);
+    final entryClass = _findEntryWidgetClass(entryUnit, split.widget);
     if (entryClass == null) {
-      throw StateError('No StatelessWidget/StatefulWidget found in $absEntry');
+      throw StateError(
+        split.widget == null
+            ? 'No StatelessWidget/StatefulWidget found in $absEntry'
+            : 'Widget ${split.widget} not found in $absEntry',
+      );
     }
 
     final rootNode = ctx.evalWidgetClass(entryClass, const {});
@@ -80,7 +172,26 @@ abstract final class DartSplashParser {
     return const {};
   }
 
-  static ClassDeclaration? _findEntryWidgetClass(CompilationUnit unit) {
+  static ({String path, String? widget}) splitEntry(String value) {
+    final i = value.lastIndexOf(':');
+    if (i <= 0 || i == value.length - 1) return (path: value, widget: null);
+    final name = value.substring(i + 1);
+    if (!RegExp(r'^[A-Za-z_]\w*$').hasMatch(name)) {
+      return (path: value, widget: null);
+    }
+    return (path: value.substring(0, i), widget: name);
+  }
+
+  static ClassDeclaration? _findEntryWidgetClass(
+    CompilationUnit unit, [
+    String? name,
+  ]) {
+    if (name != null) {
+      for (final decl in unit.declarations) {
+        if (decl is ClassDeclaration && decl.name.lexeme == name) return decl;
+      }
+      return null;
+    }
     ClassDeclaration? firstPrivate;
     for (final decl in unit.declarations) {
       if (decl is ClassDeclaration && _isWidgetClass(decl)) {
@@ -112,9 +223,98 @@ class _ParseContext {
     required this.packageName,
     required this.translations,
     this.flavor,
-    this.percentParam = 'percent',
+    this.percentParam = 'progress',
     this.brightness = Brightness.light,
+    this.scaleW = 1,
+    this.scaleH = 1,
+    this.minTextAdapt = true,
   });
+
+  final double scaleW;
+  final double scaleH;
+  final bool minTextAdapt;
+  int _materialDepth = 0;
+  bool _themeHeightResolved = false;
+  double? _themeBodyMediumHeight;
+
+  double? _inheritedTextHeight() {
+    if (_materialDepth == 0) return null;
+    if (!_themeHeightResolved) {
+      _themeHeightResolved = true;
+      _themeBodyMediumHeight = _resolveThemeBodyMediumHeight();
+    }
+    return _themeBodyMediumHeight;
+  }
+
+  double? _resolveThemeBodyMediumHeight() {
+    final libDir = Directory(p.join(projectRoot, 'lib'));
+    if (!libDir.existsSync()) return null;
+    final candidates = <String>[];
+    for (final e in libDir.listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      final src = e.readAsStringSync();
+      if (src.contains('TextTheme(') && src.contains('bodyMedium:')) {
+        candidates.add(e.path);
+      }
+    }
+    if (candidates.isEmpty) return null;
+    candidates.sort((a, b) {
+      final fa = flavor != null && p.basename(a).contains(flavor!) ? 0 : 1;
+      final fb = flavor != null && p.basename(b).contains(flavor!) ? 0 : 1;
+      return fa != fb ? fa - fb : a.compareTo(b);
+    });
+    final file = candidates.first;
+    loadFileRecursive(file);
+    final unit = units[p.normalize(file)];
+    if (unit == null) return null;
+    final finder = _BodyMediumFinder();
+    unit.accept(finder);
+    final expr = finder.found;
+    return expr == null ? null : _styleHeight(expr, null, 0);
+  }
+
+  double? _styleHeight(Expression expr, String? cls, int depth) {
+    if (depth > 8) return null;
+    if (expr is PrefixedIdentifier) {
+      return _fieldStyleHeight(
+        expr.prefix.name,
+        expr.identifier.name,
+        depth,
+      );
+    }
+    if (expr is SimpleIdentifier && cls != null) {
+      return _fieldStyleHeight(cls, expr.name, depth);
+    }
+    final args = expr is InstanceCreationExpression
+        ? expr.argumentList.arguments
+        : (expr is MethodInvocation ? expr.argumentList.arguments : null);
+    if (args == null) return null;
+    for (final arg in args) {
+      if (arg is NamedExpression && arg.name.label.name == 'height') {
+        return _evalDouble(arg.expression, const {});
+      }
+    }
+    if (expr is MethodInvocation &&
+        expr.methodName.name == 'copyWith' &&
+        expr.target != null) {
+      return _styleHeight(expr.target!, cls, depth + 1);
+    }
+    return null;
+  }
+
+  double? _fieldStyleHeight(String cls, String field, int depth) {
+    final decl = classes[cls];
+    if (decl == null) return null;
+    for (final member in decl.members) {
+      if (member is! FieldDeclaration) continue;
+      for (final v in member.fields.variables) {
+        if (v.name.lexeme == field && v.initializer != null) {
+          return _styleHeight(v.initializer!, cls, depth + 1);
+        }
+      }
+    }
+    return null;
+  }
 
   final String projectRoot;
   final String? packageName;
@@ -373,10 +573,22 @@ class _ParseContext {
     // Non-visual wrapper widgets -> unwrap child/body
     if (const {'BlocListener', 'Theme', 'Material', 'Builder'}
         .contains(typeName)) {
-      return evalChild() ?? const SizedBoxNode();
+      if (typeName != 'Material') return evalChild() ?? const SizedBoxNode();
+      _materialDepth++;
+      try {
+        return evalChild() ?? const SizedBoxNode();
+      } finally {
+        _materialDepth--;
+      }
     }
     if (typeName == 'Scaffold') {
-      final body = evalChild('body') ?? const SizedBoxNode();
+      _materialDepth++;
+      final SplashNode body;
+      try {
+        body = evalChild('body') ?? const SizedBoxNode();
+      } finally {
+        _materialDepth--;
+      }
       final bg = named['backgroundColor'] != null
           ? _evalColor(named['backgroundColor']!, scope)
           : null;
@@ -912,7 +1124,16 @@ class _ParseContext {
             : 'Brightness.light';
       }
       if (const {'w', 'h', 'r', 'sp'}.contains(name) && expr.target != null) {
-        return _evalExpr(expr.target!, scope);
+        final raw = _evalExpr(expr.target!, scope);
+        if (raw is! num) return raw;
+        final minScale = scaleW < scaleH ? scaleW : scaleH;
+        final factor = switch (name) {
+          'w' => scaleW,
+          'h' => scaleH,
+          'r' => minScale,
+          _ => minTextAdapt ? minScale : scaleW,
+        };
+        return raw * factor;
       }
       if (expr.target != null) {
         final target = _evalExpr(expr.target!, scope);
@@ -1245,8 +1466,9 @@ class _ParseContext {
     var fontSize = 14.0;
     var fontWeight = 400;
     var color = const SplashColor(0xFF111827);
-    double? height;
+    var height = _inheritedTextHeight();
     String? fontFamily;
+    var letterSpacing = _materialDepth > 0 ? 0.25 : null;
     final args = expr is InstanceCreationExpression
         ? expr.argumentList.arguments
         : (expr is MethodInvocation ? expr.argumentList.arguments : null);
@@ -1260,6 +1482,8 @@ class _ParseContext {
           color = _evalColor(arg.expression, scope);
         } else if (name == 'height') {
           height = _evalDouble(arg.expression, scope);
+        } else if (name == 'letterSpacing') {
+          letterSpacing = _evalDouble(arg.expression, scope);
         } else if (name == 'fontFamily') {
           fontFamily = _evalExpr(arg.expression, scope)?.toString();
         } else if (name == 'fontWeight') {
@@ -1275,6 +1499,20 @@ class _ParseContext {
       color: color,
       height: height,
       fontFamily: fontFamily,
+      letterSpacing: letterSpacing,
     );
+  }
+}
+
+class _BodyMediumFinder extends RecursiveAstVisitor<void> {
+  Expression? found;
+
+  @override
+  void visitNamedExpression(NamedExpression node) {
+    if (found == null && node.name.label.name == 'bodyMedium') {
+      found = node.expression;
+      return;
+    }
+    super.visitNamedExpression(node);
   }
 }

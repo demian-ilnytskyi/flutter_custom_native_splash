@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter_custom_native_splash/src/asset_copier.dart';
 import 'package:flutter_custom_native_splash/src/config.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
+import 'package:flutter_custom_native_splash/src/text_image_renderer.dart';
 
 /// Renders a [SplashScreenIr] tree into Swift `SplashViewController` UIKit code.
 abstract final class IosIrRenderer {
@@ -38,6 +39,7 @@ abstract final class IosIrRenderer {
       _SwiftEmitContext(
         assets: assets,
         buf: buf,
+        scales: ir.scales,
       ).emitNode(ir.root, parentVar: 'view', isRoot: true);
       if (darkIr != null) {
         final darkBg = _uiColor(darkIr.backgroundColor);
@@ -45,6 +47,7 @@ abstract final class IosIrRenderer {
         _SwiftEmitContext(
           assets: assets,
           buf: darkBuf,
+          scales: darkIr.scales,
         ).emitNode(darkIr.root, parentVar: 'view', isRoot: true);
         setupMethods.writeln('  private func setupLightUI() {');
         setupMethods.writeln('    view.backgroundColor = $bg');
@@ -78,6 +81,7 @@ abstract final class IosIrRenderer {
         _SwiftEmitContext(
           assets: entry.value.assets,
           buf: fBuf,
+          scales: entry.value.ir.scales,
         ).emitNode(entry.value.ir.root, parentVar: 'view', isRoot: true);
         setupMethods.writeln('  private func $fnName() {');
         setupMethods.writeln(
@@ -105,6 +109,19 @@ abstract final class IosIrRenderer {
       setupBody = dispatch.toString();
     }
 
+    final su = ir.screenUtil;
+    final scaleDecls = su == null
+        ? '''
+fileprivate let splashScaleW: CGFloat = 1
+fileprivate let splashScaleH: CGFloat = 1
+fileprivate let splashScaleM: CGFloat = 1
+'''
+        : '''
+fileprivate let splashScaleW: CGFloat = UIScreen.main.bounds.width / ${su.designWidth}
+fileprivate let splashScaleH: CGFloat = UIScreen.main.bounds.height / ${su.designHeight}
+fileprivate let splashScaleM: CGFloat = min(splashScaleW, splashScaleH)
+''';
+
     return '''
 $overlayBeginMarker
 enum SplashOverlay {
@@ -130,6 +147,7 @@ enum SplashOverlay {
         NotificationCenter.default.removeObserver(token)
       }
       observers.removeAll()
+      fvc.splashScreenView = nil
       let splash = SplashViewController(flutterViewController: fvc)
       controller = splash
       splash.view.frame = window.bounds
@@ -217,8 +235,10 @@ class SplashViewController: UIViewController {
 #endif
     setupChannel()
     flutterViewController?.setFlutterViewDidRenderCallback { [weak self] in
-      self?.flutterReady = true
-      self?.tryTransition()
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+        self?.flutterReady = true
+        self?.tryTransition()
+      }
     }
     startProgressTicker()
     DispatchQueue.main.asyncAfter(deadline: .now() + minDuration) { [weak self] in
@@ -390,7 +410,8 @@ $setupMethods  private func setupChannel() {
     if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
     }
-    if minDurationElapsed && flutterReady && !hasTransitioned {
+    if minDurationElapsed && flutterReady && !hasTransitioned
+        && currentProgress >= nativeMax - 0.004 {
       completeAndTransition()
     }
   }
@@ -421,9 +442,6 @@ $setupMethods  private func setupChannel() {
     if flutterReady {
       targetProgress = nativeMax
     }
-    if minDurationElapsed && flutterReady && !hasTransitioned {
-      completeAndTransition()
-    }
   }
 
   private func forceTransition() {
@@ -436,21 +454,17 @@ $setupMethods  private func setupChannel() {
     hasTransitioned = true
     displayLink?.invalidate()
     displayLink = nil
+    channel?.invokeMethod("splashHidden", arguments: nil)
     channel?.setMethodCallHandler(nil)
-    UIView.animate(
-      withDuration: 0.15,
-      animations: { self.view.alpha = 0 },
-      completion: { _ in
-        self.view.removeFromSuperview()
-        SplashOverlay.finish()
-      }
-    )
+    view.removeFromSuperview()
+    SplashOverlay.finish()
   }
 
   deinit {
     displayLink?.invalidate()
   }
 }
+$scaleDecls
 $overlayEndMarker
 ''';
   }
@@ -461,6 +475,19 @@ $overlayEndMarker
 
   /// Asset-catalog name of the stretchable rounded-rect image used by the
   /// Storyboard (Launch screens cannot use runtime `layer.cornerRadius`).
+  static double storyboardFontSize(SplashScreenIr ir, TextNode node) {
+    final ctx = _StoryboardEmitContext(
+      assets: const AssetMapping(
+        iosNames: {},
+        androidDrawables: {},
+        copiedFiles: [],
+      ),
+      scales: ir.scales,
+      screenUtil: ir.screenUtil,
+    );
+    return double.parse(ctx._v(node, 'fs', node.style.fontSize));
+  }
+
   static String boxImageName(double radius, SplashColor c) =>
       'splash_box_r${radius.round()}_${c.value.toRadixString(16).padLeft(8, '0')}';
 
@@ -470,15 +497,24 @@ $overlayEndMarker
     required SplashScreenIr ir,
     required AssetMapping assets,
     String? prebakedBgName,
+    Map<SplashNode, TextImage> textImages = const {},
   }) {
+    const rootId = 'Ze5-6b-2t3';
     final sb = _StoryboardEmitContext(
       assets: assets,
       prebakedBgName: prebakedBgName,
+      scales: ir.scales,
+      screenUtil: ir.screenUtil,
+      textImages: textImages,
+      rootId: rootId,
     );
-    const rootId = 'Ze5-6b-2t3';
     final rootXml = sb.renderChildren([ir.root], superId: rootId);
     final bgColor = _sbColorAttr('backgroundColor', ir.backgroundColor);
     final resXml = sb.usedImages.map((n) {
+      final t = textImages.values.where((v) => v.name == n).firstOrNull;
+      if (t != null) {
+        return '        <image name="$n" width="${t.width.toStringAsFixed(2)}" height="${t.height.toStringAsFixed(2)}"/>';
+      }
       final m = RegExp(r'^splash_box_r(\d+)_').firstMatch(n);
       final d = m == null ? 100 : int.parse(m.group(1)!) * 2 + 1;
       return '        <image name="$n" width="$d" height="$d"/>';
@@ -532,10 +568,40 @@ String _sbColorAttr(String key, SplashColor c) =>
     'colorSpace="custom" customColorSpace="sRGB"/>';
 
 class _StoryboardEmitContext {
-  _StoryboardEmitContext({required this.assets, this.prebakedBgName});
+  _StoryboardEmitContext({
+    required this.assets,
+    this.prebakedBgName,
+    this.scales = const {},
+    this.screenUtil,
+    this.textImages = const {},
+    this.rootId = '',
+  });
+
+  final Map<SplashNode, TextImage> textImages;
+  final String rootId;
+
+  static const _refWidth = 393.0;
+  static const _refHeight = 852.0;
 
   final AssetMapping assets;
   final String? prebakedBgName;
+  final Map<SplashNode, Map<String, String>> scales;
+  final ScreenUtilSpec? screenUtil;
+
+  String _v(SplashNode node, String key, num value) {
+    final kind = scales[node]?[key];
+    final su = screenUtil;
+    if (kind == null || su == null) return '$value';
+    final sw = _refWidth / su.designWidth;
+    final sh = _refHeight / su.designHeight;
+    final f = switch (kind) {
+      'w' => sw,
+      'h' => sh,
+      _ => math.min(sw, sh),
+    };
+    return (value * f).toStringAsFixed(3);
+  }
+
   final List<String> constraints = [];
   final Set<String> usedImages = {};
   int _counter = 0;
@@ -644,10 +710,10 @@ class _StoryboardEmitContext {
 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id">
   <subviews>$inner</subviews>
   <constraints>
-    <constraint firstItem="${_lastId ?? id}" firstAttribute="leading" secondItem="$id" secondAttribute="leading" constant="${padding.left}" id="c-l-$id"/>
-    <constraint firstItem="$id" firstAttribute="trailing" secondItem="${_lastId ?? id}" secondAttribute="trailing" constant="${padding.right}" id="c-r-$id"/>
-    <constraint firstItem="${_lastId ?? id}" firstAttribute="top" secondItem="$id" secondAttribute="top" constant="${padding.top}" id="c-t-$id"/>
-    <constraint firstItem="$id" firstAttribute="bottom" secondItem="${_lastId ?? id}" secondAttribute="bottom" constant="${padding.bottom}" id="c-b-$id"/>
+    <constraint firstItem="${_lastId ?? id}" firstAttribute="leading" secondItem="$id" secondAttribute="leading" constant="${_v(node, 'pl', padding.left)}" id="c-l-$id"/>
+    <constraint firstItem="$id" firstAttribute="trailing" secondItem="${_lastId ?? id}" secondAttribute="trailing" constant="${_v(node, 'pr', padding.right)}" id="c-r-$id"/>
+    <constraint firstItem="${_lastId ?? id}" firstAttribute="top" secondItem="$id" secondAttribute="top" constant="${_v(node, 'pt', padding.top)}" id="c-t-$id"/>
+    <constraint firstItem="$id" firstAttribute="bottom" secondItem="${_lastId ?? id}" secondAttribute="bottom" constant="${_v(node, 'pb', padding.bottom)}" id="c-b-$id"/>
   </constraints>
 </view>'''
             .also((_) => _lastId = id);
@@ -671,28 +737,28 @@ class _StoryboardEmitContext {
         if (cid != null) {
           if (node.left != null) {
             constraints.add(
-              '<constraint firstItem="$cid" firstAttribute="leading" secondItem="$superId" secondAttribute="leading" constant="${node.left}" id="pl-$cid"/>',
+              '<constraint firstItem="$cid" firstAttribute="leading" secondItem="$superId" secondAttribute="leading" constant="${_v(node, 'ml', node.left!)}" id="pl-$cid"/>',
             );
           }
           if (node.right != null) {
             constraints.add(
-              '<constraint firstItem="$superId" firstAttribute="trailing" secondItem="$cid" secondAttribute="trailing" constant="${node.right}" id="pr-$cid"/>',
+              '<constraint firstItem="$superId" firstAttribute="trailing" secondItem="$cid" secondAttribute="trailing" constant="${_v(node, 'mr', node.right!)}" id="pr-$cid"/>',
             );
           }
           if (node.top != null) {
             final target = node.usesSafeTop ? 'Bcu-3y-fUS' : superId;
             constraints.add(
-              '<constraint firstItem="$cid" firstAttribute="top" secondItem="$target" secondAttribute="top" constant="${node.top}" id="pt-$cid"/>',
+              '<constraint firstItem="$cid" firstAttribute="top" secondItem="$target" secondAttribute="top" constant="${_v(node, 'mt', node.top!)}" id="pt-$cid"/>',
             );
           } else if (node.topRelativeToHeight != null) {
             constraints.add(
-              '<constraint firstItem="$cid" firstAttribute="top" secondItem="$superId" secondAttribute="bottom" multiplier="${node.topRelativeToHeight}" constant="${node.topOffset}" id="ptr-$cid"/>',
+              '<constraint firstItem="$cid" firstAttribute="top" secondItem="$superId" secondAttribute="bottom" multiplier="${node.topRelativeToHeight}" constant="${_v(node, 'to', node.topOffset)}" id="ptr-$cid"/>',
             );
           }
           if (node.bottom != null) {
             final target = node.usesSafeBottom ? 'Bcu-3y-fUS' : superId;
             constraints.add(
-              '<constraint firstItem="$target" firstAttribute="bottom" secondItem="$cid" secondAttribute="bottom" constant="${node.bottom}" id="pb-$cid"/>',
+              '<constraint firstItem="$target" firstAttribute="bottom" secondItem="$cid" secondAttribute="bottom" constant="${_v(node, 'mb', node.bottom!)}" id="pb-$cid"/>',
             );
           }
         }
@@ -743,9 +809,9 @@ class _StoryboardEmitContext {
             child != null ? _renderNode(child, superId: id, fill: true) : '';
         final cList = <String>[
           if (width != null && width.isFinite)
-            '<constraint firstAttribute="width" constant="$width" id="sw-$id"/>',
+            '<constraint firstAttribute="width" constant="${_v(node, 'w', width)}" id="sw-$id"/>',
           if (height != null && height.isFinite)
-            '<constraint firstAttribute="height" constant="$height" id="sh-$id"/>',
+            '<constraint firstAttribute="height" constant="${_v(node, 'h', height)}" id="sh-$id"/>',
         ].join();
         if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
@@ -765,9 +831,9 @@ class _StoryboardEmitContext {
         final effH = height ?? (node is SvgAssetNode ? 24.0 : null);
         final cList = <String>[
           if (effW != null)
-            '<constraint firstAttribute="width" constant="$effW" id="iw-$id"/>',
+            '<constraint firstAttribute="width" constant="${_v(node, 'w', effW)}" id="iw-$id"/>',
           if (effH != null)
-            '<constraint firstAttribute="height" constant="$effH" id="ih-$id"/>',
+            '<constraint firstAttribute="height" constant="${_v(node, 'h', effH)}" id="ih-$id"/>',
         ].join();
         if (fill && !inStack) _pinEdges(id, superId);
         final hugAttr = inStack
@@ -785,22 +851,37 @@ class _StoryboardEmitContext {
         final align = textAlign.contains('center') ? 'center' : 'natural';
         final weight = style.fontWeight >= 700
             ? 'bold'
-            : (style.fontWeight >= 600 ? 'semibold' : 'regular');
+            : (style.fontWeight >= 600
+                ? 'semibold'
+                : (style.fontWeight >= 500 ? 'medium' : 'regular'));
         final colorXml = _sbColorAttr('textColor', style.color);
         if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
-        return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="$esc" textAlignment="$align" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" weight="$weight" pointSize="${style.fontSize}"/><nil key="highlightedColor"/>$colorXml</label>';
+        final textImg = textImages[node];
+        if (textImg != null) {
+          usedImages.add(textImg.name);
+          constraints.addAll([
+            '<constraint firstItem="$id" firstAttribute="width" secondItem="$rootId" secondAttribute="width" multiplier="${(textImg.width / _refWidth).toStringAsFixed(6)}" id="tw-$id"/>',
+            '<constraint firstItem="$id" firstAttribute="height" secondItem="$id" secondAttribute="width" multiplier="${(textImg.height / textImg.width).toStringAsFixed(6)}" id="th-$id"/>',
+          ]);
+          const cl = '';
+          return '<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="${textImg.name}" translatesAutoresizingMaskIntoConstraints="NO" id="$id">$cl</imageView>';
+        }
+        final fsBase = double.parse(_v(node, 'fs', style.fontSize));
+        final fs = ((style.letterSpacing ?? 0) != 0 ? fsBase * 1.04 : fsBase)
+            .toStringAsFixed(3);
+        return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="$esc" textAlignment="$align" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" weight="$weight" pointSize="$fs"/><nil key="highlightedColor"/>$colorXml</label>';
       case ProgressBarNode(:final trackColor, :final height):
         final id = _nextId();
         final bg = _sbColorAttr('backgroundColor', trackColor);
         if (inStack) _pinHorizontal(id, superId);
         _lastId = id;
-        return '<view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints><constraint firstAttribute="height" constant="$height" id="pbh-$id"/></constraints>$bg</view>';
+        return '<view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><constraints><constraint firstAttribute="height" constant="${_v(node, 'h', height)}" id="pbh-$id"/></constraints>$bg</view>';
       case PercentTextNode(:final color, :final fontSize):
         final id = _nextId();
         final colorXml = _sbColorAttr('textColor', color);
         _lastId = id;
-        return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="0%" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" pointSize="$fontSize"/><nil key="highlightedColor"/>$colorXml</label>';
+        return '<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="0%" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><fontDescription key="fontDescription" type="system" pointSize="${_v(node, 'fs', fontSize)}"/><nil key="highlightedColor"/>$colorXml</label>';
     }
   }
 
@@ -835,10 +916,24 @@ class _SwiftEmitContext {
   _SwiftEmitContext({
     required this.assets,
     required this.buf,
+    this.scales = const {},
   });
 
   final AssetMapping assets;
   final StringBuffer buf;
+  final Map<SplashNode, Map<String, String>> scales;
+
+  String _n(SplashNode node, String key, num value) {
+    final kind = scales[node]?[key];
+    if (kind == null) return '$value';
+    final f = switch (kind) {
+      'w' => 'splashScaleW',
+      'h' => 'splashScaleH',
+      _ => 'splashScaleM',
+    };
+    return '($value * $f)';
+  }
+
   int _counter = 0;
   bool _pendingSafe = false;
 
@@ -935,10 +1030,10 @@ class _SwiftEmitContext {
           if (cv != null) {
             buf.writeln(
               '    NSLayoutConstraint.activate(['
-              '$cv.leadingAnchor.constraint(equalTo: $v.leadingAnchor, constant: ${padding.left}), '
-              '$cv.trailingAnchor.constraint(equalTo: $v.trailingAnchor, constant: -${padding.right}), '
-              '$cv.topAnchor.constraint(equalTo: $v.topAnchor, constant: ${padding.top}), '
-              '$cv.bottomAnchor.constraint(equalTo: $v.bottomAnchor, constant: -${padding.bottom})])',
+              '$cv.leadingAnchor.constraint(equalTo: $v.leadingAnchor, constant: ${_n(node, 'pl', padding.left)}), '
+              '$cv.trailingAnchor.constraint(equalTo: $v.trailingAnchor, constant: -${_n(node, 'pr', padding.right)}), '
+              '$cv.topAnchor.constraint(equalTo: $v.topAnchor, constant: ${_n(node, 'pt', padding.top)}), '
+              '$cv.bottomAnchor.constraint(equalTo: $v.bottomAnchor, constant: -${_n(node, 'pb', padding.bottom)})])',
             );
           }
         }
@@ -956,12 +1051,12 @@ class _SwiftEmitContext {
           final constraints = <String>[];
           if (node.left != null) {
             constraints.add(
-              '$v.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor, constant: ${node.left})',
+              '$v.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor, constant: ${_n(node, 'ml', node.left!)})',
             );
           }
           if (node.right != null) {
             constraints.add(
-              '$v.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor, constant: -${node.right})',
+              '$v.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor, constant: -${_n(node, 'mr', node.right!)})',
             );
           }
           if (node.top != null) {
@@ -969,13 +1064,13 @@ class _SwiftEmitContext {
                 ? '$parentVar.safeAreaLayoutGuide.topAnchor'
                 : '$parentVar.topAnchor';
             constraints.add(
-              '$v.topAnchor.constraint(equalTo: $anchor, constant: ${node.top})',
+              '$v.topAnchor.constraint(equalTo: $anchor, constant: ${_n(node, 'mt', node.top!)})',
             );
           } else if (node.topRelativeToHeight != null) {
             constraints.add(
               'NSLayoutConstraint(item: $v, attribute: .top, relatedBy: .equal, '
               'toItem: $parentVar, attribute: .bottom, '
-              'multiplier: ${node.topRelativeToHeight}, constant: ${node.topOffset})',
+              'multiplier: ${node.topRelativeToHeight}, constant: ${_n(node, 'to', node.topOffset)})',
             );
           }
           if (node.bottom != null) {
@@ -983,7 +1078,7 @@ class _SwiftEmitContext {
                 ? '$parentVar.safeAreaLayoutGuide.bottomAnchor'
                 : '$parentVar.bottomAnchor';
             constraints.add(
-              '$v.bottomAnchor.constraint(equalTo: $anchor, constant: -${node.bottom})',
+              '$v.bottomAnchor.constraint(equalTo: $anchor, constant: -${_n(node, 'mb', node.bottom!)})',
             );
           }
           if (constraints.isNotEmpty) {
@@ -1009,7 +1104,8 @@ class _SwiftEmitContext {
         final v = _nextVar('clip');
         buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
-        buf.writeln('    $v.layer.cornerRadius = $borderRadius');
+        buf.writeln(
+            '    $v.layer.cornerRadius = ${_n(node, 'cr', borderRadius)}');
         buf.writeln('    $v.clipsToBounds = true');
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
@@ -1047,7 +1143,8 @@ class _SwiftEmitContext {
               '    $v.backgroundColor = ${IosIrRenderer._uiColor(color)}');
         }
         if (borderRadius > 0) {
-          buf.writeln('    $v.layer.cornerRadius = $borderRadius');
+          buf.writeln(
+              '    $v.layer.cornerRadius = ${_n(node, 'cr', borderRadius)}');
           buf.writeln('    $v.clipsToBounds = true');
         }
         _attach(v, parentVar, fillParent: fillParent);
@@ -1059,11 +1156,11 @@ class _SwiftEmitContext {
         _attach(v, parentVar, fillParent: fillParent);
         if (width != null && width.isFinite) {
           buf.writeln(
-              '    $v.widthAnchor.constraint(equalToConstant: $width).isActive = true');
+              '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width)}).isActive = true');
         }
         if (height != null && height.isFinite) {
           buf.writeln(
-              '    $v.heightAnchor.constraint(equalToConstant: $height).isActive = true');
+              '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height)}).isActive = true');
         }
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
       case ImageAssetNode(
@@ -1090,11 +1187,11 @@ class _SwiftEmitContext {
         _attach(v, parentVar, fillParent: fillParent);
         if (width != null) {
           buf.writeln(
-              '    $v.widthAnchor.constraint(equalToConstant: $width).isActive = true');
+              '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width)}).isActive = true');
         }
         if (height != null) {
           buf.writeln(
-              '    $v.heightAnchor.constraint(equalToConstant: $height).isActive = true');
+              '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height)}).isActive = true');
         }
       case SvgAssetNode(:final assetPath, :final width, :final height):
         final v = _nextVar('svg');
@@ -1104,9 +1201,9 @@ class _SwiftEmitContext {
         buf.writeln('    $v.contentMode = .scaleAspectFit');
         _attach(v, parentVar);
         buf.writeln(
-            '    $v.widthAnchor.constraint(equalToConstant: ${width ?? 24}).isActive = true');
+            '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width ?? 24)}).isActive = true');
         buf.writeln(
-            '    $v.heightAnchor.constraint(equalToConstant: ${height ?? 24}).isActive = true');
+            '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height ?? 24)}).isActive = true');
       case TextNode(:final text, :final style, :final textAlign):
         final v = _nextVar('lbl');
         final escaped = text.replaceAll('"', r'\"');
@@ -1122,12 +1219,15 @@ class _SwiftEmitContext {
         final fontAsset =
             assets.iosFonts['${style.fontFamily}|${style.fontWeight}'];
         buf.writeln(fontAsset != null
-            ? '    $v.font = SplashViewController.splashFont("$fontAsset", size: ${style.fontSize}, fallbackWeight: $weight)'
-            : '    $v.font = .systemFont(ofSize: ${style.fontSize}, weight: $weight)');
+            ? '    $v.font = SplashViewController.splashFont("$fontAsset", size: ${_n(node, 'fs', style.fontSize)}, fallbackWeight: $weight)'
+            : '    $v.font = .systemFont(ofSize: ${_n(node, 'fs', style.fontSize)}, weight: $weight)');
         final lineHeight = style.height;
         final hasLh = lineHeight != null && lineHeight > 0;
-        if (hasLh || fontAsset == null) {
-          final lh = hasLh ? style.fontSize * lineHeight : 0.0;
+        final ls = style.letterSpacing ?? 0;
+        if (hasLh || fontAsset == null || ls != 0) {
+          final lh = hasLh
+              ? '(${_n(node, 'fs', style.fontSize)} * $lineHeight)'
+              : '0.0';
           buf.writeln('    do {');
           buf.writeln('      let ps = NSMutableParagraphStyle()');
           if (hasLh) {
@@ -1138,7 +1238,7 @@ class _SwiftEmitContext {
           final baseline =
               hasLh ? ', .baselineOffset: ($lh - $v.font.lineHeight) / 4' : '';
           buf.writeln(
-              '      $v.attributedText = NSAttributedString(string: "$escaped", attributes: [.font: $v.font as Any, .foregroundColor: $v.textColor as Any, .paragraphStyle: ps, .kern: 0$baseline])');
+              '      $v.attributedText = NSAttributedString(string: "$escaped", attributes: [.font: $v.font as Any, .foregroundColor: $v.textColor as Any, .paragraphStyle: ps, .kern: $ls$baseline])');
           buf.writeln('    }');
         }
         buf.writeln(
@@ -1158,11 +1258,13 @@ class _SwiftEmitContext {
         buf.writeln(
             '    $track.backgroundColor = ${IosIrRenderer._uiColor(trackColor)}');
         final clampedR = math.min(borderRadius, height / 2);
-        buf.writeln('    $track.layer.cornerRadius = $clampedR');
+        final hExpr = _n(node, 'h', height);
+        final rExpr = _n(node, 'cr', clampedR);
+        buf.writeln('    $track.layer.cornerRadius = $rExpr');
         buf.writeln('    $track.clipsToBounds = true');
         _attach(track, parentVar);
         buf.writeln(
-            '    $track.heightAnchor.constraint(equalToConstant: $height).isActive = true');
+            '    $track.heightAnchor.constraint(equalToConstant: $hExpr).isActive = true');
         if (!parentVar.startsWith('pad')) {
           buf.writeln(
               '    $track.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor).isActive = true');
@@ -1174,7 +1276,7 @@ class _SwiftEmitContext {
             '    $fill.translatesAutoresizingMaskIntoConstraints = false');
         buf.writeln(
             '    $fill.backgroundColor = ${IosIrRenderer._uiColor(fillColor)}');
-        buf.writeln('    $fill.layer.cornerRadius = $clampedR');
+        buf.writeln('    $fill.layer.cornerRadius = $rExpr');
         buf.writeln('    $track.addSubview($fill)');
         buf.writeln(
             '    let wConstraint = $fill.widthAnchor.constraint(equalToConstant: 0)');
@@ -1194,7 +1296,7 @@ class _SwiftEmitContext {
         buf.writeln('    $v.textAlignment = .center');
         buf.writeln('    $v.textColor = ${IosIrRenderer._uiColor(color)}');
         buf.writeln(
-            '    $v.font = .monospacedDigitSystemFont(ofSize: $fontSize, weight: .medium)');
+            '    $v.font = .monospacedDigitSystemFont(ofSize: ${_n(node, 'fs', fontSize)}, weight: .medium)');
         _attach(v, parentVar);
         buf.writeln('    self.percentLabel = $v');
     }

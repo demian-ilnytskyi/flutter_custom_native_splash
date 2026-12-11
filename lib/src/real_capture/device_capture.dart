@@ -30,6 +30,9 @@ class DeviceInfo {
     required this.heightPx,
     required this.scale,
     required this.model,
+    this.statusBarPx,
+    this.navBarPx,
+    this.fontScale,
   });
 
   factory DeviceInfo.fromJson(Map<String, dynamic> json) => DeviceInfo(
@@ -37,18 +40,27 @@ class DeviceInfo {
         heightPx: (json['heightPx'] as num).toInt(),
         scale: (json['scale'] as num).toDouble(),
         model: json['model'] as String? ?? 'unknown',
+        statusBarPx: (json['statusBarPx'] as num?)?.toInt(),
+        navBarPx: (json['navBarPx'] as num?)?.toInt(),
+        fontScale: (json['fontScale'] as num?)?.toDouble(),
       );
 
   final int widthPx;
   final int heightPx;
   final double scale;
   final String model;
+  final int? statusBarPx;
+  final int? navBarPx;
+  final double? fontScale;
 
   Map<String, dynamic> toJson() => {
         'widthPx': widthPx,
         'heightPx': heightPx,
         'scale': scale,
         'model': model,
+        if (statusBarPx != null) 'statusBarPx': statusBarPx,
+        if (navBarPx != null) 'navBarPx': navBarPx,
+        if (fontScale != null) 'fontScale': fontScale,
       };
 }
 
@@ -107,11 +119,31 @@ class AndroidDeviceCapture implements DeviceCapture {
     final dpi = densMatch != null ? int.parse(densMatch.group(1)!) : 420;
 
     final model = modelRes.stdout.toString().trim();
+    final fontRes = await _run(
+      'adb',
+      ['-s', serial, 'shell', 'settings', 'get', 'system', 'font_scale'],
+    );
+    final fontScale = double.tryParse(fontRes.stdout.toString().trim());
+    final windowRes =
+        await _run('adb', ['-s', serial, 'shell', 'dumpsys', 'window']);
+    final windowDump = windowRes.stdout.toString();
+    final statusMatch = RegExp(
+      r'type=statusBars frame=\[0,0\]\[\d+,(\d+)\]',
+    ).firstMatch(windowDump);
+    final navMatch = RegExp(
+      r'type=navigationBars frame=\[0,(\d+)\]\[\d+,(\d+)\]',
+    ).firstMatch(windowDump);
     return DeviceInfo(
       widthPx: width,
       heightPx: height,
       scale: dpi / 160.0,
       model: model.isEmpty ? 'android' : model,
+      statusBarPx:
+          statusMatch != null ? int.parse(statusMatch.group(1)!) : null,
+      navBarPx: navMatch != null
+          ? int.parse(navMatch.group(2)!) - int.parse(navMatch.group(1)!)
+          : null,
+      fontScale: fontScale,
     );
   }
 

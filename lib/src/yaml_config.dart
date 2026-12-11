@@ -14,7 +14,7 @@ class YamlSplashConfig {
     this.flavor,
     this.flavors = const {},
     this.flavorConfigs = const {},
-    this.percentParam = 'percent',
+    this.percentParam = 'progress',
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
     this.minDurationMs = 0,
     this.maxTimeoutMs = 8000,

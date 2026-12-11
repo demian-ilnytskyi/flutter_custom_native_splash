@@ -1,15 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter_custom_native_splash/generator.dart';
+import 'package:flutter_custom_native_splash/src/screenshot_renderer.dart';
 import 'package:path/path.dart' as p;
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   var root = Directory.current.path;
   var channel = const SplashConfig().channelName;
   var bg = const SplashConfig().backgroundColorHex;
   var includeIos = true;
   var includeAndroid = true;
   String? configPath;
+  String? screenshots;
 
   for (final arg in args) {
     if (arg.startsWith('--root=')) {
@@ -20,6 +22,10 @@ void main(List<String> args) {
       channel = arg.substring('--channel='.length);
     } else if (arg.startsWith('--bg=')) {
       bg = arg.substring('--bg='.length);
+    } else if (arg == '--screenshots') {
+      screenshots = 'screenshots';
+    } else if (arg.startsWith('--screenshots=')) {
+      screenshots = arg.substring('--screenshots='.length);
     } else if (arg == '--ios-only') {
       includeAndroid = false;
     } else if (arg == '--android-only') {
@@ -46,5 +52,20 @@ void main(List<String> args) {
   stdout.writeln('Generated ${result.allFiles.length} files:');
   for (final file in result.allFiles) {
     stdout.writeln('  - $file');
+  }
+
+  final yamlFile = configPath ?? defaultYaml;
+  if (screenshots == null && File(yamlFile).existsSync()) {
+    screenshots = YamlSplashConfig.loadFromProject(
+      root,
+      configPath: configPath,
+    ).screenshots;
+  }
+  if (screenshots != null) {
+    exitCode = await ScreenshotRenderer.run(
+      projectRoot: root,
+      outputDir:
+          p.isAbsolute(screenshots) ? screenshots : p.join(root, screenshots),
+    );
   }
 }

@@ -107,8 +107,14 @@ abstract final class ScreenshotRenderer {
         filePath: fCfg.flutterSplashPath!,
         flavor: fCfg.flavor ?? name,
         percentParam: fCfg.percentParam,
+        deviceDp: device == null
+            ? null
+            : (
+                width: device.widthPx / device.scale,
+                height: device.heightPx / device.scale,
+              ),
       );
-      _renderFlutterIrPreview(pkgRoot, projectRoot, ir, outDir);
+      _renderFlutterIrPreview(pkgRoot, projectRoot, ir, outDir, device: device);
       final organized = _organizePerPlatformOutputs(outDir, projectName, name);
       if (organized != 0) code = organized;
       stdout.writeln('All screenshots ready in $outDir');
@@ -182,6 +188,23 @@ abstract final class ScreenshotRenderer {
     }
   }
 
+  /// Renders only the simulated Flutter reference previews into [outputDir].
+  static void renderFlutterPreview({
+    required String projectRoot,
+    required SplashScreenIr ir,
+    required String outputDir,
+    DeviceInfo? device,
+  }) {
+    Directory(outputDir).createSync(recursive: true);
+    _renderFlutterIrPreview(
+      packageRoot(),
+      projectRoot,
+      ir,
+      outputDir,
+      device: device,
+    );
+  }
+
   static List<String> _rendererArgs({
     DeviceInfo? device,
     String theme = 'light',
@@ -193,6 +216,9 @@ abstract final class ScreenshotRenderer {
           '--width-px=${device.widthPx}',
           '--height-px=${device.heightPx}',
           '--scale=${device.scale}',
+          if (device.statusBarPx != null) '--status-px=${device.statusBarPx}',
+          if (device.navBarPx != null) '--nav-px=${device.navBarPx}',
+          if (device.fontScale != null) '--font-scale=${device.fontScale}',
         ],
         '--theme=$theme',
         '--status-bar=$statusBar',
@@ -231,8 +257,9 @@ void _renderFlutterIrPreview(
   String pkgRoot,
   String projectRoot,
   SplashScreenIr ir,
-  String outDir,
-) {
+  String outDir, {
+  DeviceInfo? device,
+}) {
   final specPath = p.join(outDir, '_flutter_ir.json');
   File(specPath).writeAsStringSync(_encodeIrJson(ir.root, projectRoot));
   const pyScript = r'''
@@ -246,6 +273,29 @@ PLAT = sys.argv[4]
 PKG = sys.argv[5]
 W, H, S = (402, 874, 3) if PLAT == "ios" else (393, 852, 2)
 SAFE_T, SAFE_B = (62, 34) if PLAT == "ios" else (44, 34)
+FONT_SCALE = 1.0
+if PLAT == "android" and len(sys.argv) > 6 and sys.argv[6]:
+    _wpx, _hpx, _sc = sys.argv[6].split(",")
+    S = float(_sc)
+    W, H = int(_wpx) / S, int(_hpx) / S
+    if len(sys.argv) > 7 and sys.argv[7]:
+        SAFE_T = int(sys.argv[7]) / S
+    if len(sys.argv) > 8 and sys.argv[8]:
+        SAFE_B = int(sys.argv[8]) / S
+    if len(sys.argv) > 9 and sys.argv[9]:
+        FONT_SCALE = float(sys.argv[9])
+
+def _scale_fonts(n):
+    if isinstance(n, dict):
+        if n.get("k") in ("text", "pct") and "fs" in n: n["fs"] = _ar.sp_to_dp(n["fs"], FONT_SCALE)
+        for v in n.values(): _scale_fonts(v)
+    elif isinstance(n, list):
+        for v in n: _scale_fonts(v)
+
+if FONT_SCALE != 1.0:
+    sys.path.insert(0, os.path.join(PKG, "tool"))
+    import render_android_preview as _ar
+    _scale_fonts(spec)
 
 def _pubspec_fonts():
     fams, cur, w = {}, None, None
@@ -262,6 +312,45 @@ def _pubspec_fonts():
     return fams
 
 FONTS = _pubspec_fonts()
+
+sys.path.insert(0, os.path.join(PKG, "tool"))
+import render_android_preview as _ar
+
+def font_file(weight=400, family=None):
+    files = FONTS.get(family) if family else None
+    if files:
+        asset, _ = min(files, key=lambda a: abs(a[1] - weight))
+        fp = os.path.join(project_root, asset)
+        if os.path.exists(fp): return fp
+    return None
+
+import ttf_advance as _ta
+
+def glyph_run(fp, size_px, text, ls_px=0.0):
+    upm, adv, cmap, subs = _ta.load(fp)
+    xs, x, prev = [], 0.0, None
+    for ch in text:
+        g = cmap.get(ord(ch), 0)
+        if prev is not None: x += _ta.kern(subs, prev, g) * size_px / upm
+        xs.append(x)
+        x += adv[min(g, len(adv) - 1)] * size_px / upm + ls_px
+        prev = g
+    return xs, x
+
+def line_box(n, size_px):
+    fp = font_file(n.get("fw", 400), n.get("ff"))
+    if PLAT == "android":
+        if fp is None: fp = os.path.join(PKG, "tool", "fonts", "Roboto.ttf")
+        _, ascent, descent, _ = _ar.android_font_metrics(fp, size_px)
+        natural = descent - ascent
+        if n.get("lh"):
+            lh_px = n["fs"] * n["lh"] * S
+            return lh_px, (lh_px - natural) / 2 - ascent
+        return natural, -ascent
+    f = load_font(size_px, n.get("fw", 400), n.get("ff"))
+    nat = sum(f.getmetrics())
+    lh_px = n["fs"] * n["lh"] * S if n.get("lh") else nat
+    return lh_px, (lh_px - nat) / 2 + f.getmetrics()[0]
 
 def load_font(sz, weight=400, family=None):
     files = FONTS.get(family) if family else None
@@ -309,8 +398,10 @@ def measure(n, aw, ah):
     if k == "text":
         f = load_font(n.get("fs", 14), n.get("fw", 400), n.get("ff"))
         lines = wrap_lines(n["text"], f, max(20, aw))
-        mw = max((f.getlength(ln) for ln in lines), default=0)
-        return min(aw, mw), len(lines) * n.get("fs", 14) * (n.get("lh") or (sum(f.getmetrics()) / f.size))
+        ffp = font_file(n.get("fw", 400), n.get("ff"))
+        mw = max((glyph_run(ffp, n.get("fs", 14) * S, ln, n.get("ls", 0) * S)[1] / S if ffp is not None and PLAT == "android" else f.getlength(ln) for ln in lines), default=0)
+        lbh, _ = line_box(n, n.get("fs", 14) * S)
+        return min(aw, mw), len(lines) * lbh / S
     if k in ("safe", "center", "align", "exp", "clip", "blur", "box"):
         c = n.get("child")
         return measure(c, aw, ah) if c else (aw, ah)
@@ -361,12 +452,12 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         r = n.get("r", 0)
         if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, r if r > 0 else clip_r)
     elif k == "blur":
-        box = (max(0, int(x*S)), max(0, int(y*S)), min(W*S, int((x+w)*S)), min(H*S, int((y+h)*S)))
+        box = (max(0, int(x*S)), max(0, int(y*S)), min(int(round(W*S)), int((x+w)*S)), min(int(round(H*S)), int((y+h)*S)))
         bw, bh = box[2] - box[0], box[3] - box[1]
         if bw > 0 and bh > 0:
             sg = float(n.get("sx") or 28) * S
             mg = int(sg * 3)
-            eb = (max(0, box[0] - mg), max(0, box[1] - mg), min(W*S, box[2] + mg), min(H*S, box[3] + mg))
+            eb = (max(0, box[0] - mg), max(0, box[1] - mg), min(int(round(W*S)), box[2] + mg), min(int(round(H*S)), box[3] + mg))
             ext = canvas.crop(eb).filter(ImageFilter.GaussianBlur(radius=sg))
             crop = ext.crop((box[0] - eb[0], box[1] - eb[1], box[0] - eb[0] + bw, box[1] - eb[1] + bh))
             if clip_r > 0:
@@ -391,11 +482,11 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
                 px = x + (c.get("l") or 0)
                 pw = w - (c.get("l") or 0) - (c.get("r") or 0)
                 if c.get("t") is not None:
-                    py = y + (44 if c.get("st") else 0) + c["t"]
+                    py = y + (SAFE_T if c.get("st") else 0) + c["t"]
                 elif c.get("tr") is not None:
                     py = y + h * c["tr"] + c.get("to", 0)
                 elif c.get("b") is not None:
-                    py = y + h - (34 if c.get("sb") else 0) - c["b"] - ch
+                    py = y + h - (SAFE_B if c.get("sb") else 0) - c["b"] - ch
                 else: py = y
                 render(c["child"], px, py, pw, ch, canvas, draw, pct, 0)
             else:
@@ -427,12 +518,13 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
             tw, th = max(1, int(w*S)), max(1, int(h*S))
             if n.get("fit") == "cover":
                 rt = max(tw / im.width, th / im.height)
-                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.BILINEAR)
+                im = im.transform((int(im.width*rt), int(im.height*rt)), Image.Transform.AFFINE, (1/rt, 0, 0, 0, 1/rt, 0), resample=Image.Resampling.BILINEAR)
                 cx, cy = (im.width - tw) // 2, (im.height - th) // 2
                 canvas.alpha_composite(im.crop((cx, cy, cx + tw, cy + th)), (int(x*S), int(y*S)))
             else:
                 rt = min(tw / im.width, th / im.height)
-                im = im.resize((int(im.width*rt), int(im.height*rt)), Image.Resampling.BILINEAR)
+                ow, oh = int(im.width*rt), int(im.height*rt)
+                im = im.transform((ow, oh), Image.Transform.AFFINE, (1/rt, 0, 0, 0, 1/rt, 0), resample=Image.Resampling.BILINEAR)
                 canvas.alpha_composite(im, (int(x*S + (tw - im.width)/2), int(y*S + (th - im.height)/2)))
     elif k == "svg":
         fp = os.path.join(project_root, n["path"])
@@ -510,12 +602,19 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         f = load_font(n["fs"]*S, n.get("fw", 400), n.get("ff"))
         col = rgba(n["color"])
         cy = y*S
-        nat = sum(f.getmetrics())
-        lh_px = n["fs"]*n["lh"]*S if n.get("lh") else nat
+        lh_px, base_off = line_box(n, n["fs"]*S)
         for ln in wrap_lines(n["text"], f, max(20, w*S)):
-            lw = f.getlength(ln)
+            ffp = font_file(n.get("fw", 400), n.get("ff"))
+            if ffp is not None and PLAT == "android":
+                xs, lw = glyph_run(ffp, n["fs"]*S, ln, n.get("ls", 0)*S)
+            else:
+                xs, lw = None, f.getlength(ln)
             lx = x*S + ((w*S - lw)/2 if "center" in n.get("align", "") else 0)
-            draw.text((lx, cy + (lh_px - nat)/2), ln, font=f, fill=col)
+            if xs is None:
+                draw.text((lx, cy + base_off), ln, font=f, fill=col, anchor="ls")
+            else:
+                for ch, gx in zip(ln, xs):
+                    draw.text((lx + gx, cy + base_off), ch, font=f, fill=col, anchor="ls")
             cy += lh_px
     elif k == "bar":
         r = min(n["r"], n["h"]/2)*S
@@ -530,7 +629,7 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         draw.text((x*S + (w*S - lw)/2, y*S), txt, font=f, fill=rgba(n["color"]))
 
 for pct in range(0, 101, 5):
-    img = Image.new("RGBA", (W*S, H*S), (255, 255, 255, 255))
+    img = Image.new("RGBA", (int(round(W*S)), int(round(H*S))), (255, 255, 255, 255))
     draw = ImageDraw.Draw(img, "RGBA")
     render(spec, 0, 0, W, H, img, draw, pct)
     img.save(os.path.join(out_dir, ("flutter_android_splash_%d.png" if PLAT == "android" else "flutter_splash_%d.png") % pct))
@@ -545,6 +644,12 @@ print(f"Rendered Flutter previews in {out_dir}")
       outDir,
       plat,
       pkgRoot,
+      if (device != null && plat == 'android') ...[
+        '${device.widthPx},${device.heightPx},${device.scale}',
+        '${device.statusBarPx ?? ''}',
+        '${device.navBarPx ?? ''}',
+        '${device.fontScale ?? 1.0}',
+      ],
     ]);
     stdout.write(res.stdout);
     if (res.exitCode != 0) stderr.writeln(res.stderr);
@@ -592,7 +697,7 @@ String _encodeIrJson(SplashNode node, String projectRoot) {
     case SvgAssetNode(:final assetPath, :final width, :final height):
       return '{"k":"svg","path":${q(assetPath)},"w":${width ?? 'null'},"h":${height ?? 'null'}}';
     case TextNode(:final text, :final style, :final textAlign):
-      return '{"k":"text","text":${q(text)},"fs":${style.fontSize},"fw":${style.fontWeight},"ff":${q(style.fontFamily ?? '')},"lh":${style.height ?? 0},"color":${style.color.value},"align":${q(textAlign)}}';
+      return '{"k":"text","text":${q(text)},"fs":${style.fontSize},"fw":${style.fontWeight},"ff":${q(style.fontFamily ?? '')},"lh":${style.height ?? 0},"ls":${style.letterSpacing ?? 0},"color":${style.color.value},"align":${q(textAlign)}}';
     case ProgressBarNode(
         :final trackColor,
         :final fillColor,

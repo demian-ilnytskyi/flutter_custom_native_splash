@@ -8,6 +8,13 @@ import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('splitEntry separates optional widget name', () {
+    expect(DartSplashParser.splitEntry('lib/a.dart').widget, isNull);
+    final r = DartSplashParser.splitEntry('lib/a.dart:MySplash');
+    expect(r.path, 'lib/a.dart');
+    expect(r.widget, 'MySplash');
+  });
+
   group('DartSplashParser', () {
     late Directory projectDir;
 
@@ -318,6 +325,82 @@ class VarsitySplash extends StatelessWidget {
         'PlusJakartaSans',
       );
       expect(_flatten(ir.root).whereType<ProgressBarNode>().length, 1);
+    });
+
+    test('inherits app theme bodyMedium height inside Scaffold', () {
+      const splashPath = 'lib/pages/splash_page/theme_height_splash.dart';
+      File('${projectDir.path}/lib/config/app_theme_varsity.dart')
+          .writeAsStringSync('''
+import 'package:flutter/material.dart';
+import 'package:piste_mapper_flutter/config/app_text_styles.dart';
+
+ThemeData varsityTheme() => ThemeData(
+      textTheme: TextTheme(
+        bodyLarge: AppTextStyles.bodyLarge,
+        bodyMedium: AppTextStyles.bodyMedium,
+      ),
+    );
+''');
+      File('${projectDir.path}/lib/config/app_text_styles.dart')
+          .writeAsStringSync('''
+import 'package:flutter/material.dart';
+
+class AppTextStyles {
+  static final bodyLarge = TextStyle(
+    fontSize: 15.0,
+    height: 22.0 / 15.0,
+  );
+
+  static final bodyMedium = bodyLarge.copyWith(
+    fontSize: 14.0,
+    height: 16.0 / 14.0,
+  );
+}
+''');
+      File('${projectDir.path}/$splashPath').writeAsStringSync('''
+import 'package:flutter/material.dart';
+
+class ThemeHeightSplash extends StatelessWidget {
+  const ThemeHeightSplash({super.key});
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Column(
+          children: [
+            Text('A', style: TextStyle(fontSize: 26)),
+            Text('B', style: TextStyle(fontSize: 16, height: 1.5)),
+          ],
+        ),
+      );
+}
+''');
+      final ir = DartSplashParser.parseFile(
+        projectRoot: projectDir.path,
+        filePath: splashPath,
+      );
+      final texts = _flatten(ir.root).whereType<TextNode>().toList();
+      expect(texts[0].style.height, closeTo(16 / 14, 1e-6));
+      expect(texts[1].style.height, 1.5);
+    });
+
+    test('no theme file keeps text height unset', () {
+      const splashPath = 'lib/pages/splash_page/plain_height_splash.dart';
+      File('${projectDir.path}/$splashPath').writeAsStringSync('''
+import 'package:flutter/material.dart';
+
+class PlainHeightSplash extends StatelessWidget {
+  const PlainHeightSplash({super.key});
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Text('A', style: TextStyle(fontSize: 26)),
+      );
+}
+''');
+      final ir = DartSplashParser.parseFile(
+        projectRoot: projectDir.path,
+        filePath: splashPath,
+      );
+      expect(
+          _flatten(ir.root).whereType<TextNode>().first.style.height, isNull);
     });
 
     test('skips SplashIgnore subtrees', () {

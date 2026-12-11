@@ -1,3 +1,5 @@
+import 'package:flutter_custom_native_splash/src/image_optimizer.dart';
+
 /// Configuration for generating custom native iOS and Android splash screens.
 class SplashConfig {
   const SplashConfig({
@@ -19,7 +21,31 @@ class SplashConfig {
     this.logoHorizontalPadding = 50,
     this.progressHorizontalPadding = 48,
     this.progressBottomMargin = 40,
+    this.launchBackgroundHex,
+    this.launchIconPath,
+    this.launchIconBackgroundHex,
+    this.launchBrandingPath,
+    this.imageOptimizer = const ImageOptimizerOptions(),
   });
+
+  /// Automatic image optimization settings.
+  final ImageOptimizerOptions imageOptimizer;
+
+  /// Android launch mode. `null` (default) = "delay" mode: no system splash,
+  /// the window stays translucent until the native splash is ready. A hex
+  /// color = "system splash" mode: the Android launch window / Android 12+
+  /// system splash is drawn immediately with this background color. `auto`
+  /// uses the average color of the blurred background image when present.
+  final String? launchBackgroundHex;
+
+  /// Android 12+ system splash icon (project-relative image path).
+  final String? launchIconPath;
+
+  /// Android 12+ system splash icon background color.
+  final String? launchIconBackgroundHex;
+
+  /// Android 12+ system splash branding image (project-relative path).
+  final String? launchBrandingPath;
 
   /// Native splash background color (6-digit hex, e.g. `#FFFFFF`).
   final String backgroundColorHex;

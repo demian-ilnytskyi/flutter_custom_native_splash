@@ -137,7 +137,7 @@ def _pil_font(fp, size_px, weight):
     return f
 
 
-def glyph_positions(fp, size_px, text, weight=None):
+def glyph_positions(fp, size_px, text, weight=None, ls_px=0.0):
     upm, adv, cmap, subs = ttf_advance.load(fp)
     xs = []
     x = 0
@@ -146,21 +146,38 @@ def glyph_positions(fp, size_px, text, weight=None):
         g = cmap.get(ord(ch), 0)
         if prev is not None:
             x += ttf_advance.kern(subs, prev, g) * size_px / upm
-        xs.append(round(x))
-        x += round(adv[min(g, len(adv) - 1)] * size_px / upm)
+        xs.append(x)
+        x += adv[min(g, len(adv) - 1)] * size_px / upm + ls_px
         prev = g
     return xs, x
 
 
-def text_advance(fp, size_px, text, weight=None):
-    return glyph_positions(fp, size_px, text, weight)[1]
+def text_advance(fp, size_px, text, weight=None, ls_px=0.0):
+    return glyph_positions(fp, size_px, text, weight, ls_px)[1]
+
+
+def letter_spacing_px(el, scale):
+    tag = el.attrib.get(ANDROID_NS + "tag", "")
+    if tag.startswith("sc|"):
+        for e in tag[3:].split(";"):
+            parts = e.split(":")
+            if len(parts) == 3 and parts[0] == "ls":
+                return float(parts[2]) * scale
+    return 0.0
 
 
 def android_line_metrics(el, fp, size_px, scale):
-    top, _, _, bottom = android_font_metrics(fp, size_px)
+    top, ascent, descent, bottom = android_font_metrics(fp, size_px)
+    if attr(el, "includeFontPadding", "true") == "false":
+        top, bottom = ascent, descent
     natural = bottom - top
     lh = parse_dp(attr(el, "lineHeight", ""), 0)
-    line_h = max(natural, int(lh * scale + 0.5)) if lh else natural
+    want = int(lh * scale + 0.5) if lh else natural
+    if want < natural:
+        e = want - natural
+        half = -((-e) // 2)
+        return -top + half, want
+    line_h = max(natural, want)
     return line_h - natural - top, line_h
 
 
@@ -255,7 +272,58 @@ class AndroidResLoader:
                         pos_rules[parts[0]] = parts
             elif name == "splash_safe_ids":
                 safe_ids.update(items)
+            elif name == "splash_screenutil" and len(items) >= 2:
+                self.screenutil = (float(items[0]), float(items[1]))
         return pos_rules, safe_ids
+
+
+def screenutil_factor(kind, sw, sh):
+    if kind == "w":
+        return sw
+    if kind == "h":
+        return sh
+    if kind in (None, "-"):
+        return 1.0
+    return min(sw, sh)
+
+
+def apply_screenutil(root, pos_rules, screenutil, w_dp, h_dp):
+    if not screenutil:
+        return
+    sw = w_dp / screenutil[0]
+    sh = h_dp / screenutil[1]
+    for el in root.iter():
+        tag = el.attrib.get(ANDROID_NS + "tag", "")
+        if not tag.startswith("sc|"):
+            continue
+        entries = [e.split(":") for e in tag[3:].split(";") if e]
+        fs_dp = None
+        for key, kind, base in entries:
+            base = float(base)
+            val = base * screenutil_factor(kind, sw, sh)
+            if key == "fs":
+                el.attrib[ANDROID_NS + "textSize"] = f"{val}sp"
+                fs_dp = sp_to_dp(val)
+            elif key == "lm" and fs_dp is not None:
+                el.attrib[ANDROID_NS + "lineHeight"] = f"{fs_dp * base}sp"
+            elif key == "w":
+                el.attrib[ANDROID_NS + "layout_width"] = f"{val}dp"
+            elif key == "h":
+                el.attrib[ANDROID_NS + "layout_height"] = f"{val}dp"
+            elif key in ("ml", "mt", "mr", "mb"):
+                name = {"ml": "Left", "mt": "Top", "mr": "Right", "mb": "Bottom"}[key]
+                el.attrib[ANDROID_NS + "layout_margin" + name] = f"{val}dp"
+            elif key in ("pl", "pt", "pr", "pb"):
+                name = {"pl": "Left", "pt": "Top", "pr": "Right", "pb": "Bottom"}[key]
+                el.attrib[ANDROID_NS + "padding" + name] = f"{val}dp"
+    for parts in pos_rules.values():
+        if len(parts) < 8:
+            continue
+        if parts[1] == "rel":
+            parts[3] = str(float(parts[3]) * screenutil_factor(parts[6], sw, sh))
+        elif parts[1] == "top":
+            parts[2] = str(float(parts[2]) * screenutil_factor(parts[6], sw, sh))
+        parts[5] = str(float(parts[5]) * screenutil_factor(parts[7], sw, sh))
 
 
 def parse_shape_xml(path):
@@ -336,13 +404,13 @@ def _measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
         return avail_w, h
     if tag == "TextView":
         text = attr(el, "text", "")
-        size = parse_dp(attr(el, "textSize", "14sp"), 14)
+        size = sp_to_dp(parse_dp(attr(el, "textSize", "14sp"), 14))
         sc = getattr(res, "scale", 3.0) or 3.0
         wt = text_weight(el)
         fp = resolve_font_file(wt, path=text_font_path(el, res))
-        lines = wrap_text(text, fp, size * sc, max(1, avail_w * sc), wt)
+        lines = wrap_text(text, fp, size * sc, max(1, avail_w * sc), wt, letter_spacing_px(el, sc))
         _, line_h = android_line_metrics(el, fp, size * sc, sc)
-        max_line_w = max((text_advance(fp, size * sc, ln, wt) for ln in lines), default=0)
+        max_line_w = max((text_advance(fp, size * sc, ln, wt, letter_spacing_px(el, sc)) for ln in lines), default=0)
         w = avail_w if attr(el, "layout_width") == "match_parent" else min(avail_w, math.ceil(max_line_w) / sc)
         return w, len(lines) * line_h / sc
     if tag in ("FrameLayout", "LinearLayout"):
@@ -395,7 +463,7 @@ def _measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
     return 0, 0
 
 
-def wrap_text(text, fp, size_px, max_w, weight=None):
+def wrap_text(text, fp, size_px, max_w, weight=None, ls_px=0.0):
     if not text:
         return [""]
     words = text.split(" ")
@@ -403,7 +471,7 @@ def wrap_text(text, fp, size_px, max_w, weight=None):
     cur = ""
     for w in words:
         cand = w if not cur else f"{cur} {w}"
-        if text_advance(fp, size_px, cand, weight) <= max_w or not cur:
+        if text_advance(fp, size_px, cand, weight, ls_px) <= max_w or not cur:
             cur = cand
         else:
             lines.append(cur)
@@ -565,22 +633,22 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         text = attr(el, "text", "")
         if vid == "splash_percent_text":
             text = f"{percent}%"
-        size = parse_dp(attr(el, "textSize", "14sp"), 14)
+        size = sp_to_dp(parse_dp(attr(el, "textSize", "14sp"), 14))
         bold = "bold" in (attr(el, "textStyle", "") or "")
         col = parse_hex_color(attr(el, "textColor", "#111827")) or (17, 24, 39, 255)
         wt = text_weight(el)
         fp = resolve_font_file(wt, path=text_font_path(el, res))
         font = load_font(size * scale, weight=wt, path=fp)
-        lines = wrap_text(text, fp, size * scale, max(1, w * scale), wt)
+        lines = wrap_text(text, fp, size * scale, max(1, w * scale), wt, letter_spacing_px(el, scale))
         grav = attr(el, "gravity", "start")
         base_off, line_h = android_line_metrics(el, fp, size * scale, scale)
         base = y * scale + base_off
         for ln in lines:
-            lw = text_advance(fp, size * scale, ln, wt)
+            lw = text_advance(fp, size * scale, ln, wt, letter_spacing_px(el, scale))
             lx = x * scale + ((w * scale - lw) / 2 if "center" in grav else 0)
-            xs, _ = glyph_positions(fp, size * scale, ln, wt)
+            xs, _ = glyph_positions(fp, size * scale, ln, wt, letter_spacing_px(el, scale))
             for ch, gx in zip(ln, xs):
-                draw.text((round(lx) + gx, round(base)), ch, font=font, fill=col, anchor="ls")
+                draw.text((lx + gx, round(base)), ch, font=font, fill=col, anchor="ls")
             base += line_h
         return
 
@@ -677,24 +745,26 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 cx += cw
 
 
-def draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=None):
+def draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=None, status_px=None):
     u = scale / 3.0
+    dy = 0.0 if status_px is None else status_px / 2.0 - 75.5 * u
+    clock = "9:41" if status_px is None else "09:41"
     base = (0, 0, 0)
     fg = base + (153,)
     font = load_font(14 * scale, weight=400)
-    draw.text((84 * u, 51 * u), "9:41", font=font, fill=fg)
+    draw.text((84 * u, 51 * u + dy), clock, font=font, fill=fg)
     if canvas is not None:
         mask = Image.new("L", canvas.size, 0)
         m = ImageDraw.Draw(mask)
         R = lambda r: width_px - r * u
-        cx, cy = R(148), 92 * u
+        cx, cy = R(148), 92 * u + dy
         rad = 37 * u
         m.pieslice([cx - rad, cy - rad, cx + rad, cy + rad], 230, 310, fill=255)
-        m.rectangle([R(137), 66 * u, R(122), 95 * u], fill=0)
-        m.rectangle([R(133), 71 * u, R(128.5), 86.5 * u], fill=255)
-        m.rectangle([R(133), 89 * u, R(128.5), 92.5 * u], fill=255)
-        m.rounded_rectangle([R(107), 59.5 * u, R(85), 93.5 * u], radius=3 * u, fill=255)
-        m.rectangle([R(101), 55 * u, R(91), 60 * u], fill=255)
+        m.rectangle([R(137), 66 * u + dy, R(122), 95 * u + dy], fill=0)
+        m.rectangle([R(133), 71 * u + dy, R(128.5), 86.5 * u + dy], fill=255)
+        m.rectangle([R(133), 89 * u + dy, R(128.5), 92.5 * u + dy], fill=255)
+        m.rounded_rectangle([R(107), 59.5 * u + dy, R(85), 93.5 * u + dy], radius=3 * u, fill=255)
+        m.rectangle([R(101), 55 * u + dy, R(91), 60 * u + dy], fill=255)
         mask = mask.point(lambda v: v * 153 // 255)
         canvas.paste(Image.new("RGBA", canvas.size, base + (255,)), (0, 0), mask)
     pw = 108 * scale
@@ -709,6 +779,33 @@ def draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=None):
     draw.rounded_rectangle([px, py, px + pw, py + ph], radius=ph / 2, fill=pill_fg)
 
 
+FONT_SCALE = 1.0
+
+_FONT_SCALE_TABLES = {
+    1.15: (
+        (8, 10, 12, 14, 18, 20, 24, 30, 100),
+        (9.2, 11.5, 13.8, 16.4, 19.8, 21.8, 25.2, 30, 100),
+    ),
+}
+
+
+def sp_to_dp(sp, font_scale=None):
+    fs = FONT_SCALE if font_scale is None else font_scale
+    if fs == 1.0:
+        return sp
+    table = _FONT_SCALE_TABLES.get(round(fs, 2))
+    if table is None:
+        return sp * fs
+    src, dst = table
+    if sp <= src[0]:
+        return sp * dst[0] / src[0]
+    for i in range(1, len(src)):
+        if sp <= src[i]:
+            t = (sp - src[i - 1]) / (src[i] - src[i - 1])
+            return dst[i - 1] + t * (dst[i] - dst[i - 1])
+    return sp * fs
+
+
 def render_android(
     project_root,
     flavor,
@@ -719,17 +816,30 @@ def render_android(
     theme="light",
     status_bar="none",
     percents=None,
+    status_px=None,
+    nav_px=None,
+    font_scale=1.0,
 ):
+    global FONT_SCALE
+    FONT_SCALE = font_scale
     res = AndroidResLoader(project_root, flavor=flavor, theme=theme, scale=scale)
     layout_path = res.find("layout/activity_splash.xml")
     if not layout_path:
         raise FileNotFoundError(f"activity_splash.xml not found for flavor={flavor}")
+    res.screenutil = None
     pos_rules, safe_ids = res.load_metrics()
     root = ET.parse(layout_path).getroot()
     w = width_px / scale
     h = height_px / scale
-    sys_top = 151.0 / 3.0 if h > 900 else 44.0
-    sys_bottom = 24.0 if h > 900 else 34.0
+    apply_screenutil(root, pos_rules, res.screenutil, w, h)
+    if status_px is not None:
+        sys_top = status_px / scale
+    else:
+        sys_top = 151.0 / 3.0 if h > 900 else 44.0
+    if nav_px is not None:
+        sys_bottom = nav_px / scale
+    else:
+        sys_bottom = 24.0 if h > 900 else 34.0
     res.safe_ids = safe_ids
     res.sys_top = sys_top
     res.sys_bottom = sys_bottom
@@ -740,7 +850,7 @@ def render_android(
         draw = ImageDraw.Draw(img, "RGBA")
         draw_node(root, 0, 0, w, h, img, draw, scale, res, pos_rules, safe_ids, pct, sys_top, sys_bottom)
         if status_bar == "demo":
-            draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=img)
+            draw_demo_status_bar(draw, width_px, height_px, scale, theme, canvas=img, status_px=status_px)
         out_png = os.path.join(out_dir, f"android_native_{pct}.png")
         img.save(out_png)
     print(f"Rendered Android previews in {out_dir}")
@@ -754,6 +864,9 @@ if __name__ == "__main__":
     theme = "light"
     status_bar = "none"
     percents = None
+    status_px = None
+    nav_px = None
+    font_scale = 1.0
     for a in sys.argv[1:]:
         if a.startswith("--width-px="):
             width_px = int(a.split("=", 1)[1])
@@ -765,6 +878,12 @@ if __name__ == "__main__":
             theme = a.split("=", 1)[1]
         elif a.startswith("--status-bar="):
             status_bar = a.split("=", 1)[1]
+        elif a.startswith("--status-px="):
+            status_px = int(a.split("=", 1)[1])
+        elif a.startswith("--font-scale="):
+            font_scale = float(a.split("=", 1)[1])
+        elif a.startswith("--nav-px="):
+            nav_px = int(a.split("=", 1)[1])
         elif a.startswith("--percents="):
             percents = [int(x) for x in a.split("=", 1)[1].split(",") if x]
         else:
@@ -782,4 +901,7 @@ if __name__ == "__main__":
         theme=theme,
         status_bar=status_bar,
         percents=percents,
+        status_px=status_px,
+        nav_px=nav_px,
+        font_scale=font_scale,
     )

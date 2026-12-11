@@ -190,7 +190,9 @@ abstract final class SplashGenerator {
     String projectRoot,
     YamlSplashConfig yaml,
   ) {
-    final splashPath = yaml.flutterSplashPath;
+    final splashPath = yaml.flutterSplashPath == null
+        ? null
+        : DartSplashParser.splitEntry(yaml.flutterSplashPath!).path;
     if (yaml.darkMode == 'false' || splashPath == null) {
       return null;
     }

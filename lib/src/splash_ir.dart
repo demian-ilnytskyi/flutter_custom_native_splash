@@ -76,6 +76,7 @@ class SplashTextStyle {
     this.color = const SplashColor(0xFF111827),
     this.height,
     this.fontFamily,
+    this.letterSpacing,
   });
 
   final double fontSize;
@@ -83,6 +84,22 @@ class SplashTextStyle {
   final SplashColor color;
   final double? height;
   final String? fontFamily;
+
+  /// Letter spacing in logical pixels, `null` when the style has none.
+  final double? letterSpacing;
+}
+
+/// `flutter_screenutil` design size and text adaptation mode.
+class ScreenUtilSpec {
+  const ScreenUtilSpec({
+    required this.designWidth,
+    required this.designHeight,
+    this.minTextAdapt = true,
+  });
+
+  final double designWidth;
+  final double designHeight;
+  final bool minTextAdapt;
 }
 
 /// Root intermediate representation of a splash screen.
@@ -90,10 +107,19 @@ class SplashScreenIr {
   const SplashScreenIr({
     required this.root,
     this.backgroundColor = const SplashColor(0xFFFFFFFF),
+    this.screenUtil,
+    this.scales = const {},
   });
 
   final SplashNode root;
   final SplashColor backgroundColor;
+
+  /// `flutter_screenutil` design size when the project scales its sizes.
+  final ScreenUtilSpec? screenUtil;
+
+  /// Scale kind (`w`, `h`, `m`) per numeric field, keyed by node identity
+  /// then field name. Values stay at design-size scale.
+  final Map<SplashNode, Map<String, String>> scales;
 
   /// Collects all asset paths referenced anywhere in [root].
   Set<String> collectAssets() {
