@@ -103,11 +103,17 @@ abstract final class SplashGenerator {
         : resolvedFlavors.keys.first;
     final primaryCfg = resolvedFlavors[primaryKey]!;
     final primaryIr = _buildIr(projectRoot, primaryCfg);
+    final allFontUsage = <String, Set<int>>{};
+    for (final cfg in resolvedFlavors.values) {
+      for (final e in _buildIr(projectRoot, cfg).collectFontUsage().entries) {
+        (allFontUsage[e.key] ??= <int>{}).addAll(e.value);
+      }
+    }
     final baseAssets = AssetCopier.copyAssets(
       projectRoot: projectRoot,
       assetPaths: primaryIr.collectAssets(),
       assetWidths: primaryIr.collectAssetWidths(),
-      fontUsage: primaryIr.collectFontUsage(),
+      fontUsage: allFontUsage,
       includeIos: primaryCfg.ios,
       includeAndroid: primaryCfg.android,
       imageOptimizer: primaryCfg.imageOptimizer,
@@ -131,7 +137,7 @@ abstract final class SplashGenerator {
         projectRoot: projectRoot,
         assetPaths: flavorIr.collectAssets(),
         assetWidths: flavorIr.collectAssetWidths(),
-        fontUsage: flavorIr.collectFontUsage(),
+        fontUsage: allFontUsage,
         includeIos: fCfg.ios,
         includeAndroid: fCfg.android,
         androidSourceSet: entry.key,

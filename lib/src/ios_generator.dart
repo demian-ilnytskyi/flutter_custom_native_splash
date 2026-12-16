@@ -48,6 +48,21 @@ abstract final class IosSplashGenerator {
       written.add(infoPlistFile.path);
     }
 
+    final catalog = Directory('${iosDir.path}/Assets.xcassets');
+    if (catalog.existsSync()) {
+      TextImageRenderer.tagSrgb(
+        catalog
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where(
+              (f) =>
+                  f.path.contains('/splash_') &&
+                  (f.path.endsWith('.png') || f.path.endsWith('.jpg')),
+            )
+            .map((f) => f.path),
+      );
+    }
+
     return written;
   }
 
@@ -709,6 +724,21 @@ private final class SplashViewController: UIViewController {
       written.add(infoPlistFile.path);
     }
 
+    final catalog = Directory('${iosDir.path}/Assets.xcassets');
+    if (catalog.existsSync()) {
+      TextImageRenderer.tagSrgb(
+        catalog
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where(
+              (f) =>
+                  f.path.contains('/splash_') &&
+                  (f.path.endsWith('.png') || f.path.endsWith('.jpg')),
+            )
+            .map((f) => f.path),
+      );
+    }
+
     return written;
   }
 
@@ -888,8 +918,9 @@ import UIKit
   }) {
     final out = <SplashNode, TextImage>{};
     if (!TextImageRenderer.available) return out;
+    final refDesign = ir.screenUtil?.designWidth ?? 393.0;
 
-    void walk(SplashNode n) {
+    void walk(SplashNode n, double avail) {
       switch (n) {
         case TextNode(:final text, :final style):
           final family = style.fontFamily;
@@ -898,8 +929,9 @@ import UIKit
           if (res == null) return;
           final size = IosIrRenderer.storyboardFontSize(ir, n);
           final ls = style.letterSpacing ?? 0;
+          final wrapW = avail * 393 / refDesign;
           final name = TextImageRenderer.imageName(
-            text: text,
+            text: '$text|w${wrapW.round()}',
             fontKey: fontKey,
             fontSize: size,
             letterSpacing: ls,
@@ -917,6 +949,7 @@ import UIKit
             height: style.height,
             color: style.color,
             outPath: png.path,
+            maxWidth: wrapW,
           );
           if (dims == null) {
             setDir.deleteSync(recursive: true);
@@ -942,28 +975,49 @@ import UIKit
             ..add(png.path)
             ..add(json.path);
           out[n] = (name: name, width: dims.width, height: dims.height);
+        case PaddingNode(:final child, :final padding):
+          if (child != null) {
+            walk(child, avail - padding.left - padding.right);
+          }
+        case PositionedNode(:final child, :final left, :final right):
+          walk(child, avail - (left ?? 0) - (right ?? 0));
+        case SizedBoxNode(:final child, :final width):
+          if (child != null) {
+            walk(child, width != null && width.isFinite ? width : avail);
+          }
         case SafeAreaNode(:final child):
         case CenterNode(:final child):
         case AlignNode(:final child):
         case ExpandedNode(:final child):
-        case SizedBoxNode(:final child):
-        case PaddingNode(:final child):
         case ClipRRectNode(:final child):
         case BlurNode(:final child):
         case DecoratedBoxNode(:final child):
-          if (child != null) walk(child);
-        case PositionedNode(:final child):
-          walk(child);
+          if (child != null) walk(child, avail);
+        case RowNode(:final children):
+          var fixed = 0.0;
+          for (final c in children) {
+            if (c is SizedBoxNode && c.width != null && c.width!.isFinite) {
+              fixed += c.width!;
+            } else if (c is ImageAssetNode) {
+              fixed += c.width ?? 0;
+            } else if (c is SvgAssetNode) {
+              fixed += c.width ?? 24;
+            }
+          }
+          for (final c in children) {
+            walk(c, avail - fixed);
+          }
         case StackNode(:final children):
         case ColumnNode(:final children):
-        case RowNode(:final children):
-          children.forEach(walk);
+          for (final c in children) {
+            walk(c, avail);
+          }
         default:
           break;
       }
     }
 
-    walk(ir.root);
+    walk(ir.root, refDesign);
     return out;
   }
 
@@ -1053,9 +1107,47 @@ import UIKit
     // Center + bottom tip)
     final cardX = (padLeft * s).round();
     final cardW = w - ((padLeft + padRight) * s).round();
-    const cardH = 278 * s;
-    const cardY = 299 * s;
+    const cardH = 279 * s;
+    const cardY = 297 * s;
     final rad = (math.max(clipRadius, boxNode?.borderRadius ?? 0) * s).round();
+
+    final frostTmp = '${Directory.systemTemp.path}/fcns_frost_$flavorTag.png';
+    final cardTmp = '${Directory.systemTemp.path}/fcns_card_$flavorTag.png';
+    final frostTint = boxNode?.color;
+    if (TextImageRenderer.frostedCard(
+      bgPath: bgFile.path,
+      width: w,
+      height: h,
+      x: cardX,
+      y: cardY,
+      cardWidth: cardW,
+      cardHeight: cardH,
+      sigma: (blurNode?.sigmaX ?? 16) * s,
+      radius: rad.toDouble(),
+      tint: frostTint ?? const SplashColor(0x00FFFFFF),
+      outPath: frostTmp,
+      cardOutPath: cardTmp,
+    )) {
+      final baked = img.decodePng(File(frostTmp).readAsBytesSync());
+      final cardBytes = File(cardTmp).readAsBytesSync();
+      File(frostTmp).deleteSync();
+      File(cardTmp).deleteSync();
+      if (baked != null) {
+        _writeCardImage(
+          bytes: cardBytes,
+          iosDirPath: iosDirPath,
+          flavorTag: flavorTag,
+          written: written,
+        );
+        return _writeFrostedBg(
+          canvas: baked,
+          iosDirPath: iosDirPath,
+          flavorTag: flavorTag,
+          written: written,
+          imageOptimizer: imageOptimizer,
+        );
+      }
+    }
 
     const margin = 48;
     final mx = math.max(0, cardX - margin);
@@ -1086,6 +1178,7 @@ import UIKit
     final tg = tint?.green ?? 255;
     final tb = tint?.blue ?? 255;
 
+    final card = img.Image(width: cardW, height: cardH, numChannels: 4);
     for (var py = 0; py < cardH; py++) {
       for (var px = 0; px < cardW; px++) {
         // Rounded rect hit test
@@ -1106,10 +1199,65 @@ import UIKit
         final nr = (bp.r * (1 - ta) + tr * ta).round().clamp(0, 255);
         final ng = (bp.g * (1 - ta) + tg * ta).round().clamp(0, 255);
         final nb = (bp.b * (1 - ta) + tb * ta).round().clamp(0, 255);
-        canvas.setPixelRgba(cardX + px, cardY + py, nr, ng, nb, 255);
+        card.setPixelRgba(px, py, nr, ng, nb, 255);
       }
     }
 
+    _writeCardImage(
+      bytes: img.encodePng(card),
+      iosDirPath: iosDirPath,
+      flavorTag: flavorTag,
+      written: written,
+    );
+
+    return _writeFrostedBg(
+      canvas: canvas,
+      iosDirPath: iosDirPath,
+      flavorTag: flavorTag,
+      written: written,
+      imageOptimizer: imageOptimizer,
+    );
+  }
+
+  static void _writeCardImage({
+    required List<int> bytes,
+    required String iosDirPath,
+    required String flavorTag,
+    required List<String> written,
+  }) {
+    final cleanTag = flavorTag.replaceAll(RegExp('[^a-zA-Z0-9_]'), '_');
+    final imgName = 'splash_sb_bg_${cleanTag}_card';
+    final dir = Directory('$iosDirPath/Assets.xcassets/$imgName.imageset')
+      ..createSync(recursive: true);
+    final png = File('${dir.path}/$imgName.png')..writeAsBytesSync(bytes);
+    final json = File('${dir.path}/Contents.json')
+      ..writeAsStringSync('''
+{
+  "images" : [
+    {
+      "filename" : "$imgName.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+''');
+    written
+      ..add(png.path)
+      ..add(json.path);
+  }
+
+  static String _writeFrostedBg({
+    required img.Image canvas,
+    required String iosDirPath,
+    required String flavorTag,
+    required List<String> written,
+    required ImageOptimizerOptions imageOptimizer,
+  }) {
     final cleanTag = flavorTag.replaceAll(RegExp('[^a-zA-Z0-9_]'), '_');
     final imgName = 'splash_sb_bg_$cleanTag';
     final imgSetDir = Directory('$iosDirPath/Assets.xcassets/$imgName.imageset')

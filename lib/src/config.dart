@@ -12,6 +12,7 @@ class SplashConfig {
     this.minDurationMs = 0,
     this.maxTimeoutMs = 8000,
     this.nativeProgressMax = 100,
+    this.debugHold = 'off',
     this.progressAnimMs = 220,
     this.channelName = 'com.example.flutter_custom_native_splash/splash',
     this.androidPackageName,
@@ -73,6 +74,9 @@ class SplashConfig {
 
   /// Highest percent the native progress bar reaches (1-100).
   final int nativeProgressMax;
+
+  /// Debug-only splash hold: `off`, `native` or `storyboard` (iOS).
+  final String debugHold;
 
   /// Progress bar animation duration in milliseconds.
   final int progressAnimMs;

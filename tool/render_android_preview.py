@@ -176,9 +176,8 @@ def android_line_metrics(el, fp, size_px, scale):
     if want < natural:
         e = want - natural
         half = -((-e) // 2)
-        return -top + half, want
-    line_h = max(natural, want)
-    return line_h - natural - top, line_h
+        return -top + half, want, 0
+    return -top, want, want - natural
 
 
 def text_font_path(el, res):
@@ -409,10 +408,10 @@ def _measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
         wt = text_weight(el)
         fp = resolve_font_file(wt, path=text_font_path(el, res))
         lines = wrap_text(text, fp, size * sc, max(1, avail_w * sc), wt, letter_spacing_px(el, sc))
-        _, line_h = android_line_metrics(el, fp, size * sc, sc)
+        _, line_h, trim = android_line_metrics(el, fp, size * sc, sc)
         max_line_w = max((text_advance(fp, size * sc, ln, wt, letter_spacing_px(el, sc)) for ln in lines), default=0)
         w = avail_w if attr(el, "layout_width") == "match_parent" else min(avail_w, math.ceil(max_line_w) / sc)
-        return w, len(lines) * line_h / sc
+        return w, (len(lines) * line_h - trim) / sc
     if tag in ("FrameLayout", "LinearLayout"):
         pl = parse_dp(attr(el, "paddingLeft", "0"))
         pr = parse_dp(attr(el, "paddingRight", "0"))
@@ -445,7 +444,7 @@ def _measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
             else:
                 fixed_w = 0
                 for c in el:
-                    if attr(c, "layout_weight") and not child_wrap_h:
+                    if attr(c, "layout_weight"):
                         continue
                     mw, _ = measure_node(c, inner_w, avail_h, res, child_wrap_h)
                     fixed_w += mw
@@ -481,9 +480,97 @@ def wrap_text(text, fp, size_px, max_w, weight=None, ls_px=0.0):
     return lines
 
 
+def _box_pass(src, w, h, r, horizontal):
+    out = [None] * (w * h)
+    d = 2 * r + 1
+    lines = h if horizontal else w
+    length = w if horizontal else h
+    for l in range(lines):
+        def idx(k):
+            c = min(max(k, 0), length - 1)
+            return l * w + c if horizontal else c * w + l
+        sr = sg = sb = 0
+        for k in range(-r, r + 1):
+            px = src[idx(k)]
+            sr += px[0]; sg += px[1]; sb += px[2]
+        for k in range(length):
+            out[idx(k)] = (sr // d, sg // d, sb // d)
+            a = src[idx(k + r + 1)]
+            b = src[idx(k - r)]
+            sr += a[0] - b[0]; sg += a[1] - b[1]; sb += a[2] - b[2]
+    return out
+
+
+def _android_gaussian(im, sigma):
+    w, h = im.size
+    a = list(im.convert("RGB").getdata())
+    n = 3
+    w_ideal = math.sqrt(12.0 * sigma * sigma / n + 1.0)
+    wl = int(math.floor(w_ideal))
+    if wl % 2 == 0:
+        wl -= 1
+    wu = wl + 2
+    m_ideal = (12.0 * sigma * sigma - n * wl * wl - 4.0 * n * wl - 3.0 * n) / (-4.0 * wl - 4.0)
+    m = int(round(m_ideal))
+    for i in range(n):
+        r = ((wl if i < m else wu) - 1) // 2
+        b = _box_pass(a, w, h, r, True)
+        a = _box_pass(b, w, h, r, False)
+    out = Image.new("RGB", (w, h))
+    out.putdata(a)
+    return out
+
+
+def android_runtime_blur(canvas, x, y, w, h, scale, sigma_dp, radius_dp):
+    cw, ch = canvas.size
+    left = max(0, min(int(round(x * scale)), cw - 1))
+    top = max(0, min(int(round(y * scale)), ch - 1))
+    crop_w = min(int(round(w * scale)), cw - left)
+    crop_h = min(int(round(h * scale)), ch - top)
+    if crop_w <= 0 or crop_h <= 0:
+        return
+    margin = int(sigma_dp * scale * 1.5)
+    e_left = max(0, left - margin)
+    e_top = max(0, top - margin)
+    e_right = min(cw, left + crop_w + margin)
+    e_bottom = min(ch, top + crop_h + margin)
+    ew, eh = e_right - e_left, e_bottom - e_top
+    cropped = canvas.crop((e_left, e_top, e_right, e_bottom)).convert("RGB")
+    small = cropped
+    for _ in range(3):
+        small = small.resize(
+            (max(1, small.width // 2), max(1, small.height // 2)),
+            Image.Resampling.BILINEAR,
+        )
+    blurred_small = _android_gaussian(small, sigma_dp * scale / 8.0)
+    full = blurred_small.resize((ew, eh), Image.Resampling.BILINEAR)
+    blurred = full.crop((left - e_left, top - e_top, left - e_left + crop_w, top - e_top + crop_h))
+    ss = 4
+    mask = Image.new("L", (crop_w * ss, crop_h * ss), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, crop_w * ss - 1, crop_h * ss - 1], radius=radius_dp * scale * ss, fill=255
+    )
+    mask = mask.resize((crop_w, crop_h), Image.Resampling.LANCZOS)
+    blurred = blurred.point(lambda v: min(255, v + 4))
+    canvas.paste(blurred.convert("RGBA"), (left, top), mask)
+
+
 def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, percent, sys_top=44.0, sys_bottom=34.0):
     tag = el.tag
     vid = view_id(el)
+
+    if vid.startswith("splash_blur_"):
+        try:
+            sigma_dp = float(attr(el, "tag", "16"))
+        except ValueError:
+            sigma_dp = 16.0
+        radius_dp = 38.0
+        for child in el:
+            m = re.search(r"cr:[a-z]:([0-9.]+)", attr(child, "tag", "") or "")
+            if m:
+                radius_dp = float(m.group(1))
+                break
+        android_runtime_blur(canvas, x, y, w, h, scale, sigma_dp, radius_dp)
 
     bg_attr = attr(el, "background")
     if bg_attr:
@@ -641,7 +728,7 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         font = load_font(size * scale, weight=wt, path=fp)
         lines = wrap_text(text, fp, size * scale, max(1, w * scale), wt, letter_spacing_px(el, scale))
         grav = attr(el, "gravity", "start")
-        base_off, line_h = android_line_metrics(el, fp, size * scale, scale)
+        base_off, line_h, _ = android_line_metrics(el, fp, size * scale, scale)
         base = y * scale + base_off
         for ln in lines:
             lw = text_advance(fp, size * scale, ln, wt, letter_spacing_px(el, scale))

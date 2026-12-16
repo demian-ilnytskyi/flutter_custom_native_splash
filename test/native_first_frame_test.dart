@@ -191,14 +191,14 @@ import UIKit
     );
   });
 
-  test('ios template pins progress for -splashPreviewPercent under #if DEBUG',
+  test('ios template pins progress for -splashPreviewPercent in debug builds',
       () {
     final swift = IosIrRenderer.buildSplashOverlaySwift(
       config: const SplashConfig(),
       ir: const SplashScreenIr(root: SizedBoxNode()),
       assets: _noAssets,
     );
-    expect(swift, contains('#if DEBUG'));
+    expect(swift, contains('_isDebugAssertConfiguration()'));
     expect(
       swift,
       contains('UserDefaults.standard.object(forKey: "splashPreviewPercent")'),

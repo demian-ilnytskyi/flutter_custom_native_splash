@@ -256,50 +256,77 @@ abstract final class AssetCopier {
     required Map<String, String> iosFonts,
     required List<String> copied,
   }) {
-    final byAsset = <String, Set<int>>{};
-    final assetOf = <String, String>{};
-    for (final entry in fontUsage.entries) {
-      final sep = entry.key.lastIndexOf('|');
-      final family = entry.key.substring(0, sep);
-      final weight = int.parse(entry.key.substring(sep + 1));
+    final byAndroid = <String, Set<int>>{};
+    final byIos = <String, Set<int>>{};
+    final androidOf = <String, String>{};
+    final iosOf = <String, String>{};
+    String? resolve(String family, int weight) {
       final asset =
           FontEmbedder.resolveAssetPath(sourceProjectRoot, family, weight);
       if (asset == null ||
           !File(p.join(sourceProjectRoot, asset)).existsSync()) {
-        continue;
+        return null;
       }
-      assetOf[entry.key] = asset;
-      (byAsset[asset] ??= <int>{}).addAll(entry.value);
+      return asset;
     }
-    for (final entry in byAsset.entries) {
-      final name = FontEmbedder.resourceName(entry.key);
-      final ext = p.extension(entry.key).toLowerCase();
-      final bytes = FontEmbedder.subsetBytes(
-        File(p.join(sourceProjectRoot, entry.key)),
-        entry.value,
-      );
-      if (includeAndroid) {
-        final dir = Directory(
-          p.join(projectRoot, 'android/app/src/$androidSourceSet/res/font'),
-        )..createSync(recursive: true);
-        final f = File(p.join(dir.path, '$name$ext'))..writeAsBytesSync(bytes);
-        copied.add(f.path);
+
+    for (final entry in fontUsage.entries) {
+      final sep = entry.key.lastIndexOf('|');
+      final family = entry.key.substring(0, sep);
+      final weight = int.parse(entry.key.substring(sep + 1));
+      final asset = resolve(family, weight);
+      if (asset == null) continue;
+      androidOf[entry.key] = asset;
+      (byAndroid[asset] ??= <int>{}).addAll(entry.value);
+      final iosAsset =
+          (weight == 500 ? resolve(family, 400) : null) ?? asset;
+      iosOf[entry.key] = iosAsset;
+      (byIos[iosAsset] ??= <int>{}).addAll(entry.value);
+    }
+    for (final platform in [
+      if (includeAndroid) (android: true, map: byAndroid),
+      if (includeIos) (android: false, map: byIos),
+    ]) {
+      for (final entry in platform.map.entries) {
+        final name = FontEmbedder.resourceName(entry.key);
+        final ext = p.extension(entry.key).toLowerCase();
+        final bytes = FontEmbedder.subsetBytes(
+          File(p.join(sourceProjectRoot, entry.key)),
+          entry.value,
+        );
+        if (platform.android) {
+          final dir = Directory(
+            p.join(projectRoot, 'android/app/src/$androidSourceSet/res/font'),
+          )..createSync(recursive: true);
+          final f = File(p.join(dir.path, '$name$ext'))
+            ..writeAsBytesSync(bytes);
+          copied.add(f.path);
+        } else {
+          final dir = Directory(
+            p.join(projectRoot, 'ios/Runner/Assets.xcassets/$name.dataset'),
+          )..createSync(recursive: true);
+          final f = File(p.join(dir.path, '$name$ext'))
+            ..writeAsBytesSync(bytes);
+          final c = File(p.join(dir.path, 'Contents.json'))
+            ..writeAsStringSync(_catalogContents('data', '$name$ext'));
+          copied.addAll([f.path, c.path]);
+        }
       }
-      if (includeIos) {
-        final dir = Directory(
-          p.join(projectRoot, 'ios/Runner/Assets.xcassets/$name.dataset'),
-        )..createSync(recursive: true);
-        final f = File(p.join(dir.path, '$name$ext'))..writeAsBytesSync(bytes);
-        final c = File(p.join(dir.path, 'Contents.json'))
-          ..writeAsStringSync(_catalogContents('data', '$name$ext'));
-        copied.addAll([f.path, c.path]);
-      }
     }
-    for (final entry in assetOf.entries) {
-      final name = FontEmbedder.resourceName(entry.value);
-      androidFonts[entry.key] = '@font/$name';
-      iosFonts[entry.key] = name;
+    for (final entry in androidOf.entries) {
+      androidFonts[entry.key] =
+          '@font/${FontEmbedder.resourceName(entry.value)}';
     }
+    for (final entry in iosOf.entries) {
+      iosFonts[entry.key] = FontEmbedder.resourceName(entry.value);
+    }
+  }
+
+  static String _svgColor(String value) {
+    final v = value.trim().toLowerCase();
+    if (v == 'black') return '#FF000000';
+    if (v == 'white') return '#FFFFFFFF';
+    return value;
   }
 
   static String _svgToVectorDrawable(String svgContent) {
@@ -318,9 +345,24 @@ abstract final class AssetCopier {
       if (dMatch == null) continue;
       final fillMatch =
           RegExp(r'''\bfill\s*=\s*["']([^"']+)["']''').firstMatch(attrs);
-      final fill = fillMatch?.group(1) ?? '#FF000000';
+      String? attr(String name) => RegExp(
+            '(?:^|\\s)$name\\s*=\\s*' '''["']([^"']+)["']''',
+          ).firstMatch(attrs)?.group(1);
+      final stroke = attr('stroke');
+      final rootNone = RegExp(
+        r'''<svg[^>]*\sfill\s*=\s*["']none''',
+      ).hasMatch(svgContent);
+      final fill = fillMatch?.group(1) ??
+          (stroke != null || rootNone ? 'none' : '#FF000000');
+      final fillAttr = fill == 'none' ? '' : 'android:fillColor="$fill" ';
+      final strokeAttr = stroke == null || stroke == 'none'
+          ? ''
+          : 'android:strokeColor="${_svgColor(stroke)}" '
+              'android:strokeWidth="${attr('stroke-width') ?? '1'}" '
+              'android:strokeLineCap="${attr('stroke-linecap') ?? 'butt'}" '
+              'android:strokeLineJoin="${attr('stroke-linejoin') ?? 'miter'}" ';
       paths.writeln(
-        '    <path android:fillColor="$fill" '
+        '    <path $fillAttr$strokeAttr'
         'android:pathData="${dMatch.group(1)}"/>',
       );
     }

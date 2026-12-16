@@ -246,6 +246,54 @@ class _ParseContext {
     return _themeBodyMediumHeight;
   }
 
+  bool _themeFontResolved = false;
+  String? _themeFontFamily;
+
+  String? _inheritedFontFamily() {
+    if (_materialDepth == 0) return null;
+    if (!_themeFontResolved) {
+      _themeFontResolved = true;
+      _themeFontFamily = _resolveThemeFontFamily();
+    }
+    return _themeFontFamily;
+  }
+
+  String? _resolveThemeFontFamily() {
+    final libDir = Directory(p.join(projectRoot, 'lib'));
+    if (!libDir.existsSync()) return null;
+    final files = <File>[];
+    final sources = <String, String>{};
+    for (final e in libDir.listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      final src = e.readAsStringSync();
+      sources[e.path] = src;
+      if (src.contains('ThemeData(') && src.contains('fontFamily:')) {
+        files.add(e);
+      }
+    }
+    if (files.isEmpty) return null;
+    files.sort((a, b) {
+      final fa = flavor != null && p.basename(a.path).contains(flavor!) ? 0 : 1;
+      final fb = flavor != null && p.basename(b.path).contains(flavor!) ? 0 : 1;
+      return fa.compareTo(fb);
+    });
+    final m = RegExp(
+      r'''fontFamily:\s*(?:'([^']*)'|"([^"]*)"|([A-Za-z_][\w.]*))''',
+    ).firstMatch(sources[files.first.path]!);
+    if (m == null) return null;
+    final literal = m.group(1) ?? m.group(2);
+    if (literal != null) return literal;
+    final name = m.group(3)!.split('.').last;
+    final decl = RegExp(
+      "const\\s+(?:String\\s+)?$name\\s*=\\s*['\"]([^'\"]*)['\"]",
+    );
+    for (final src in sources.values) {
+      final d = decl.firstMatch(src);
+      if (d != null) return d.group(1);
+    }
+    return null;
+  }
+
   double? _resolveThemeBodyMediumHeight() {
     final libDir = Directory(p.join(projectRoot, 'lib'));
     if (!libDir.existsSync()) return null;
@@ -1498,7 +1546,7 @@ class _ParseContext {
       fontWeight: fontWeight,
       color: color,
       height: height,
-      fontFamily: fontFamily,
+      fontFamily: fontFamily ?? _inheritedFontFamily(),
       letterSpacing: letterSpacing,
     );
   }

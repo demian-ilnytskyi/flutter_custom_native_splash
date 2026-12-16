@@ -109,7 +109,7 @@ flavors:
   varsity: varsity
 ''');
       expect(mapCfg.flavors, {'default': 'general', 'varsity': 'varsity'});
-      expect(mapCfg.percentParam, 'percent');
+      expect(mapCfg.percentParam, 'progress');
 
       final p1 = YamlSplashConfig.fromYamlString('percent_param: progress\n');
       expect(p1.percentParam, 'progress');

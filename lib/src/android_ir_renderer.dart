@@ -195,6 +195,7 @@ class SplashActivity : Activity() {
         const val MAX_TIMEOUT_MS = ${config.maxTimeoutMs}L
         const val REVEAL_MS = 150L
         const val NATIVE_PROGRESS_MAX = ${config.nativeProgressMax}
+        const val DEBUG_HOLD = ${config.debugHold == 'off' ? 'false' : 'true'}
         const val BLUR_FADE_MS = ${config.imageOptimizer.blurFadeMs}L
 const val CONTENT_POLL_MS = 50L
 const val CONTENT_MAX_WAIT_MS = 11000L
@@ -255,6 +256,14 @@ container.setBackgroundColor(Color.WHITE)
         percentText = ${xmlBody.contains('splash_percent_text') ? 'findViewById(R.id.splash_percent_text)' : 'null'}
 
         val isDebug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (DEBUG_HOLD && isDebug) {
+            container.addView(android.widget.TextView(this).apply {
+                text = "NATIVE"
+                textSize = 40f
+                setTextColor(android.graphics.Color.MAGENTA)
+                gravity = android.view.Gravity.CENTER
+            }, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
         val frozenRaw = if (isDebug) intent.getIntExtra("splash_preview_percent", -1) else -1
         if (frozenRaw >= 0) {
             isPreviewFrozen = true
@@ -263,6 +272,7 @@ container.setBackgroundColor(Color.WHITE)
             currentProgress = targetProgress
             progressBar?.progress = targetProgress.toInt()
             percentText?.text = "\$frozen%"
+            applyFrostedBlurBackdrops()
             content.post { loadFullImages() }
             return
         }
@@ -271,6 +281,7 @@ container.setBackgroundColor(Color.WHITE)
 
         // Start Flutter only after the custom splash has been drawn, so the
         // splash is on screen before Dart starts using the main thread.
+        applyFrostedBlurBackdrops()
         content.post {
             loadFullImages()
             android.view.Choreographer.getInstance().postFrameCallback {
@@ -290,6 +301,7 @@ container.setBackgroundColor(Color.WHITE)
         }, MIN_SPLASH_DURATION_MS)
 
         handler.postDelayed({
+            if (DEBUG_HOLD && (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) return@postDelayed
             if (!hasTransitioned) {
                 hasTransitioned = true
                 switchToTarget()
@@ -367,6 +379,160 @@ container.setBackgroundColor(Color.WHITE)
         }
     }
 
+    private fun gaussianBlur(src: android.graphics.Bitmap, sigma: Float): android.graphics.Bitmap {
+        val w = src.width
+        val h = src.height
+        var a = IntArray(w * h)
+        src.getPixels(a, 0, w, 0, 0, w, h)
+        var b = IntArray(w * h)
+        val n = 3
+        val wIdeal = Math.sqrt(12.0 * sigma * sigma / n + 1.0)
+        var wl = Math.floor(wIdeal).toInt()
+        if (wl % 2 == 0) wl--
+        val wu = wl + 2
+        val mIdeal = (12.0 * sigma * sigma - n * wl * wl - 4.0 * n * wl - 3.0 * n) / (-4.0 * wl - 4.0)
+        val m = Math.round(mIdeal).toInt()
+        for (i in 0 until n) {
+            val r = ((if (i < m) wl else wu) - 1) / 2
+            boxPass(a, b, w, h, r, true)
+            boxPass(b, a, w, h, r, false)
+        }
+        val out = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        out.setPixels(a, 0, w, 0, 0, w, h)
+        return out
+    }
+
+    private fun boxPass(src: IntArray, dst: IntArray, w: Int, h: Int, r: Int, horizontal: Boolean) {
+        val len = if (horizontal) w else h
+        val lines = if (horizontal) h else w
+        val d = 2 * r + 1
+        for (l in 0 until lines) {
+            fun idx(k: Int): Int {
+                val c = k.coerceIn(0, len - 1)
+                return if (horizontal) l * w + c else c * w + l
+            }
+            var sr = 0
+            var sg = 0
+            var sb = 0
+            for (k in -r..r) {
+                val p = src[idx(k)]
+                sr += (p shr 16) and 0xFF
+                sg += (p shr 8) and 0xFF
+                sb += p and 0xFF
+            }
+            for (k in 0 until len) {
+                dst[idx(k)] = (0xFF shl 24) or ((sr / d) shl 16) or ((sg / d) shl 8) or (sb / d)
+                val add = src[idx(k + r + 1)]
+                val rem = src[idx(k - r)]
+                sr += ((add shr 16) and 0xFF) - ((rem shr 16) and 0xFF)
+                sg += ((add shr 8) and 0xFF) - ((rem shr 8) and 0xFF)
+                sb += (add and 0xFF) - (rem and 0xFF)
+            }
+        }
+    }
+
+    private fun applyFrostedBlurBackdrops() {
+        val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) ?: return
+        val work = Runnable work@{
+            val blurId = resources.getIdentifier("splash_blur_0", "id", packageName)
+            if (blurId == 0) return@work
+            val blurView = findViewById<android.view.ViewGroup>(blurId) ?: return@work
+            if (blurView.width <= 0 || blurView.height <= 0) return@work
+            blurView.visibility = android.view.View.INVISIBLE
+            val full = android.graphics.Bitmap.createBitmap(
+                root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val c = android.graphics.Canvas(full)
+            root.draw(c)
+            blurView.visibility = android.view.View.VISIBLE
+
+            val locRoot = IntArray(2)
+            val locBlur = IntArray(2)
+            root.getLocationOnScreen(locRoot)
+            blurView.getLocationOnScreen(locBlur)
+            val left = (locBlur[0] - locRoot[0]).coerceIn(0, full.width - 1)
+            val top = (locBlur[1] - locRoot[1]).coerceIn(0, full.height - 1)
+            val cropW = blurView.width.coerceAtMost(full.width - left)
+            val cropH = blurView.height.coerceAtMost(full.height - top)
+            if (cropW <= 0 || cropH <= 0) {
+                full.recycle()
+                return@work
+            }
+            val sigmaDp = (blurView.tag as? String)?.toFloatOrNull() ?: 16f
+            val margin = (sigmaDp * resources.displayMetrics.density * 1.5f).toInt()
+            val eLeft = (left - margin).coerceAtLeast(0)
+            val eTop = (top - margin).coerceAtLeast(0)
+            val eRight = (left + cropW + margin).coerceAtMost(full.width)
+            val eBottom = (top + cropH + margin).coerceAtMost(full.height)
+            val eW = eRight - eLeft
+            val eH = eBottom - eTop
+            val cropped = android.graphics.Bitmap.createBitmap(full, eLeft, eTop, eW, eH)
+            full.recycle()
+            var small = cropped
+            for (i in 0 until 3) {
+                val next = android.graphics.Bitmap.createScaledBitmap(
+                    small, (small.width / 2).coerceAtLeast(1), (small.height / 2).coerceAtLeast(1), true
+                )
+                if (small !== cropped) small.recycle()
+                small = next
+            }
+            val blurredSmall = gaussianBlur(small, sigmaDp * resources.displayMetrics.density / 8f)
+            if (small !== cropped) small.recycle()
+            val blurredFull = android.graphics.Bitmap.createScaledBitmap(blurredSmall, eW, eH, true)
+            blurredSmall.recycle()
+            cropped.recycle()
+            val blurred = android.graphics.Bitmap.createBitmap(blurredFull, left - eLeft, top - eTop, cropW, cropH)
+            blurredFull.recycle()
+
+            val radiusPx = cardRadiusDp(blurView) * resources.displayMetrics.density
+            val rounded = android.graphics.Bitmap.createBitmap(
+                cropW, cropH, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val rc = android.graphics.Canvas(rounded)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            paint.colorFilter = android.graphics.LightingColorFilter(0xFFFFFF, 0x040404)
+            paint.shader = android.graphics.BitmapShader(
+                blurred,
+                android.graphics.Shader.TileMode.CLAMP,
+                android.graphics.Shader.TileMode.CLAMP
+            )
+            rc.drawRoundRect(
+                android.graphics.RectF(0f, 0f, cropW.toFloat(), cropH.toFloat()),
+                radiusPx,
+                radiusPx,
+                paint
+            )
+            blurred.recycle()
+            val bgImage = android.widget.ImageView(this).apply {
+                setImageBitmap(rounded)
+                scaleType = android.widget.ImageView.ScaleType.FIT_XY
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            }
+            blurView.addView(bgImage, 0)
+        }
+        root.viewTreeObserver.addOnPreDrawListener(
+            object : android.view.ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    root.viewTreeObserver.removeOnPreDrawListener(this)
+                    work.run()
+                    return false
+                }
+            }
+        )
+    }
+
+    private fun cardRadiusDp(v: android.view.ViewGroup): Float {
+        for (i in 0 until v.childCount) {
+            val tag = v.getChildAt(i).tag as? String ?: continue
+            val m = Regex("cr:[a-z]:([0-9.]+)").find(tag) ?: continue
+            return m.groupValues[1].toFloatOrNull() ?: 38f
+        }
+        return 38f
+    }
+
     private fun screenScale(kind: String?): Float {
         if (kind == null || kind == "-") return 1f
         val id = resources.getIdentifier("splash_screenutil", "array", packageName)
@@ -374,8 +540,11 @@ container.setBackgroundColor(Color.WHITE)
         val spec = resources.getStringArray(id)
         if (spec.size < 2) return 1f
         val dm = resources.displayMetrics
-        val sw = (dm.widthPixels / dm.density) / spec[0].toFloat()
-        val sh = (dm.heightPixels / dm.density) / spec[1].toFloat()
+        val real = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay.getRealMetrics(real)
+        val sw = (real.widthPixels / dm.density) / spec[0].toFloat()
+        val sh = (real.heightPixels / dm.density) / spec[1].toFloat()
         return when (kind) {
             "w" -> sw
             "h" -> sh
@@ -408,10 +577,8 @@ container.setBackgroundColor(Color.WHITE)
                         it.setLineHeight(lh)
                         val fm = it.paint.fontMetricsInt
                         val e = lh - (fm.descent - fm.ascent)
-                        if (e < 0) {
-                            lmTop = e / 2
-                            lmBottom = e - e / 2
-                        }
+                        lmTop = e / 2
+                        lmBottom = e - e / 2
                     }
                     "ls" -> (view as? TextView)?.let { it.letterSpacing = base * density / it.textSize }
                     "w" -> if (lp != null) lp.width = px
@@ -540,6 +707,7 @@ container.setBackgroundColor(Color.WHITE)
     }
 
     private fun tryTransition() {
+        if (DEBUG_HOLD && (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) return
         if (isPreviewFrozen || !flutterReady || !minDurationElapsed || hasTransitioned) return
         hasTransitioned = true
         progressTicker?.cancel()
@@ -674,7 +842,7 @@ class _AndroidXmlContext {
       if (base == null) continue;
       entries.add('${e.key}:${e.value}:$base');
     }
-    if (kinds.containsKey('fs') && bases['lm'] != null) {
+    if (bases['lm'] != null) {
       entries.add('lm:-:${bases['lm']}');
     }
     entries.addAll(extra);
@@ -691,7 +859,10 @@ class _AndroidXmlContext {
   int _imgCounter = 0;
   int _bgCounter = 0;
   int _posCounter = 0;
-  int _blurCounter = 0;
+  String _dp(num v) =>
+    v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(2);
+
+int _blurCounter = 0;
 
   String renderNode(
     SplashNode node, {
@@ -722,7 +893,7 @@ $pad</FrameLayout>''';
         return '''
 $pad<FrameLayout
 $pad    android:id="@+id/$idName"
-$pad    android:tag="$sigmaX"
+$pad    android:tag="${(sigmaX * 0.73).toStringAsFixed(2)}"
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="wrap_content">
 ${renderNode(child, indent: indent + 1)}
@@ -783,10 +954,10 @@ $pad</LinearLayout>''';
 $pad<FrameLayout$padTag
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="wrap_content"
-$pad    android:paddingLeft="${padding.left.round()}dp"
-$pad    android:paddingTop="${padding.top.round()}dp"
-$pad    android:paddingRight="${padding.right.round()}dp"
-$pad    android:paddingBottom="${padding.bottom.round()}dp">
+$pad    android:paddingLeft="${_dp(padding.left)}dp"
+$pad    android:paddingTop="${_dp(padding.top)}dp"
+$pad    android:paddingRight="${_dp(padding.right)}dp"
+$pad    android:paddingBottom="${_dp(padding.bottom)}dp">
 ${renderNode(child, indent: indent + 1)}
 $pad</FrameLayout>''';
       case StackNode(:final children):
@@ -843,10 +1014,10 @@ $pad    android:id="@+id/$idName"$posTag
 $pad    android:layout_width="match_parent"
 $pad    android:layout_height="wrap_content"
 $pad    android:layout_gravity="$gravity"
-$pad    android:layout_marginTop="${(top ?? 0).round()}dp"
-$pad    android:layout_marginBottom="${(bottom ?? 0).round()}dp"
-$pad    android:layout_marginLeft="${(left ?? 0).round()}dp"
-$pad    android:layout_marginRight="${(right ?? 0).round()}dp">
+$pad    android:layout_marginTop="${_dp(top ?? 0)}dp"
+$pad    android:layout_marginBottom="${_dp(bottom ?? 0)}dp"
+$pad    android:layout_marginLeft="${_dp(left ?? 0)}dp"
+$pad    android:layout_marginRight="${_dp(right ?? 0)}dp">
 ${renderNode(child, indent: indent + 1)}
 $pad</FrameLayout>''';
       case ColumnNode(:final children):
@@ -909,8 +1080,8 @@ $pad</FrameLayout>''';
           final spaceTag = _tagAttr(node, {'w': width, 'h': height}, pad);
           return '''
 $pad<Space$spaceTag
-$pad    android:layout_width="${width?.round() ?? 0}dp"
-$pad    android:layout_height="${height?.round() ?? 0}dp"/>''';
+$pad    android:layout_width="${_dp(width ?? 0)}dp"
+$pad    android:layout_height="${_dp(height ?? 0)}dp"/>''';
         }
         return renderNode(child, indent: indent);
       case ImageAssetNode(
@@ -920,8 +1091,8 @@ $pad    android:layout_height="${height?.round() ?? 0}dp"/>''';
           :final fit,
         ):
         final res = assets.androidDrawables[assetPath] ?? '@mipmap/ic_launcher';
-        final w = width != null ? '${width.round()}dp' : 'match_parent';
-        final h = height != null ? '${height.round()}dp' : 'match_parent';
+        final w = width != null ? '${_dp(width)}dp' : 'match_parent';
+        final h = height != null ? '${_dp(height)}dp' : 'match_parent';
         final scale = fit == 'cover' ? 'centerCrop' : 'fitCenter';
         final blur = assets.androidBlurDrawables[assetPath];
         var idAttr = '';
@@ -944,8 +1115,8 @@ $pad    android:src="$src"/>''';
         final svgTag = _tagAttr(node, {'w': width, 'h': height}, pad);
         return '''
 $pad<ImageView$svgTag
-$pad    android:layout_width="${(width ?? 24).round()}dp"
-$pad    android:layout_height="${(height ?? 24).round()}dp"
+$pad    android:layout_width="${_dp(width ?? 24)}dp"
+$pad    android:layout_height="${_dp(height ?? 24)}dp"
 $pad    android:src="$res"/>''';
       case TextNode(:final text, :final style, :final textAlign):
         final escaped = text
@@ -996,7 +1167,7 @@ $pad<ProgressBar$barTag
 $pad    android:id="@+id/splash_progress_bar"
 $pad    style="?android:attr/progressBarStyleHorizontal"
 $pad    android:layout_width="match_parent"
-$pad    android:layout_height="${height.round()}dp"
+$pad    android:layout_height="${_dp(height)}dp"
 $pad    android:max="10000"
 $pad    android:progress="0"
 $pad    android:progressDrawable="@drawable/splash_progress"/>''';

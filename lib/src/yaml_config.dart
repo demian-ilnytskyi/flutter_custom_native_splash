@@ -19,6 +19,7 @@ class YamlSplashConfig {
     this.minDurationMs = 0,
     this.maxTimeoutMs = 8000,
     this.nativeProgressMax = 100,
+    this.debugHold = 'off',
     this.progressAnimMs = 220,
     this.backgroundColorHex = '#FFFFFF',
     this.backgroundImage,
@@ -91,6 +92,7 @@ class YamlSplashConfig {
         map['native_progress_max'],
         base.nativeProgressMax,
       ).clamp(1, 100),
+      debugHold: _debugHold(map['debug_hold'], base.debugHold),
       backgroundColorHex:
           map['background_color']?.toString() ?? base.backgroundColorHex,
       backgroundImage:
@@ -233,6 +235,7 @@ class YamlSplashConfig {
 
   /// Highest percent the native progress bar reaches (1-100).
   final int nativeProgressMax;
+  final String debugHold;
 
   /// Progress bar animation duration in milliseconds.
   final int progressAnimMs;
@@ -297,6 +300,7 @@ class YamlSplashConfig {
         minDurationMs: minDurationMs,
         maxTimeoutMs: maxTimeoutMs,
         nativeProgressMax: nativeProgressMax,
+        debugHold: debugHold,
         progressAnimMs: progressAnimMs,
         channelName: channelName,
         androidPackageName: androidPackageName,
@@ -319,6 +323,7 @@ class YamlSplashConfig {
         minDurationMs: minDurationMs,
         maxTimeoutMs: maxTimeoutMs,
         nativeProgressMax: nativeProgressMax,
+        debugHold: debugHold,
         progressAnimMs: progressAnimMs,
         backgroundColorHex: backgroundColorHex,
         backgroundImage: backgroundImage,
@@ -355,6 +360,7 @@ class YamlSplashConfig {
         minDurationMs: minDurationMs,
         maxTimeoutMs: maxTimeoutMs,
         nativeProgressMax: nativeProgressMax,
+        debugHold: debugHold,
         progressAnimMs: progressAnimMs,
         backgroundColorHex: backgroundColorHex,
         backgroundImage: backgroundImage,
@@ -387,6 +393,15 @@ class YamlSplashConfig {
 
   static int _intOr(Object? value, int fallback) =>
       value is int ? value : fallback;
+
+  static String _debugHold(Object? value, String fallback) {
+    if (value is bool) return value ? 'native' : 'off';
+    if (value is String) {
+      final v = value.trim().toLowerCase();
+      if (v == 'off' || v == 'native' || v == 'storyboard') return v;
+    }
+    return fallback;
+  }
 
   static String _darkModeOr(Object? value, String fallback) {
     if (value is bool) return value ? 'true' : 'false';

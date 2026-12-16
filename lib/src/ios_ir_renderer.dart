@@ -148,6 +148,26 @@ enum SplashOverlay {
       }
       observers.removeAll()
       fvc.splashScreenView = nil
+      if _isDebugAssertConfiguration() {
+      if ${config.debugHold == 'storyboard'},
+         let sbName = Bundle.main.object(forInfoDictionaryKey: "UILaunchStoryboardName") as? String,
+         let sbView = UIStoryboard(name: sbName, bundle: nil).instantiateInitialViewController()?.view {
+        for token in observers { NotificationCenter.default.removeObserver(token) }
+        observers.removeAll()
+        sbView.frame = window.bounds
+        sbView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        let marker = UILabel(frame: sbView.bounds)
+        marker.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        marker.text = "STORYBOARD"
+        marker.textAlignment = .center
+        marker.font = UIFont.boldSystemFont(ofSize: 40)
+        marker.textColor = .magenta
+        sbView.addSubview(marker)
+        window.addSubview(sbView)
+        DispatchQueue.main.async { window.bringSubviewToFront(sbView) }
+        return
+      }
+      }
       let splash = SplashViewController(flutterViewController: fvc)
       controller = splash
       splash.view.frame = window.bounds
@@ -210,6 +230,9 @@ class SplashViewController: UIViewController {
   private var flutterReady = false
   private var hasTransitioned = false
   private var isPreviewFrozen = false
+  private let debugHoldNative: Bool = {
+    return _isDebugAssertConfiguration() && ${config.debugHold == 'native'}
+  }()
   private var channel: FlutterMethodChannel?
   private var lastBlurRect: CGRect = .zero
 
@@ -220,7 +243,16 @@ class SplashViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     setupUI()
-#if DEBUG
+    if _isDebugAssertConfiguration() {
+    if debugHoldNative {
+      let marker = UILabel(frame: view.bounds)
+      marker.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      marker.text = "NATIVE"
+      marker.textAlignment = .center
+      marker.font = UIFont.boldSystemFont(ofSize: 40)
+      marker.textColor = .magenta
+      view.addSubview(marker)
+    }
     if let rawObj = UserDefaults.standard.object(forKey: "splashPreviewPercent") {
       let rawInt: Int? = (rawObj as? NSNumber)?.intValue ?? (rawObj as? String).flatMap(Int.init)
       if let raw = rawInt, raw >= 0 {
@@ -232,7 +264,7 @@ class SplashViewController: UIViewController {
         return
       }
     }
-#endif
+    }
     setupChannel()
     flutterViewController?.setFlutterViewDidRenderCallback { [weak self] in
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
@@ -328,19 +360,31 @@ class SplashViewController: UIViewController {
     guard let cgSnap = snap.cgImage,
           let clamp = CIFilter(name: "CIAffineClamp"),
           let blur = CIFilter(name: "CIGaussianBlur") else { return }
-    let ciIn = CIImage(cgImage: cgSnap)
-    clamp.setValue(ciIn, forKey: kCIInputImageKey)
-    clamp.setValue(NSValue(cgAffineTransform: .identity), forKey: kCIInputTransformKey)
-    blur.setValue(clamp.outputImage, forKey: kCIInputImageKey)
-    blur.setValue(frostedBlurSigma * s, forKey: kCIInputRadiusKey)
-    guard let outCi = blur.outputImage else { return }
-    let ctx = CIContext(options: nil)
     let cropRect = CGRect(
       x: rect.minX * s,
       y: (view.bounds.height - rect.maxY) * s,
       width: rect.width * s,
       height: rect.height * s
     )
+    let ciIn = CIImage(cgImage: cgSnap)
+    clamp.setValue(ciIn, forKey: kCIInputImageKey)
+    clamp.setValue(NSValue(cgAffineTransform: .identity), forKey: kCIInputTransformKey)
+    blur.setValue(clamp.outputImage, forKey: kCIInputImageKey)
+    blur.setValue(frostedBlurSigma * s * 0.87, forKey: kCIInputRadiusKey)
+    guard let blurred = blur.outputImage else { return }
+    let outCi: CIImage
+    if let cm = CIFilter(name: "CIColorMatrix") {
+      cm.setValue(blurred, forKey: kCIInputImageKey)
+      cm.setValue(CIVector(x: 1, y: 0, z: 0, w: 0), forKey: "inputRVector")
+      cm.setValue(CIVector(x: 0, y: 1, z: 0, w: 0), forKey: "inputGVector")
+      cm.setValue(CIVector(x: 0, y: 0, z: 1, w: 0), forKey: "inputBVector")
+      cm.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
+      cm.setValue(CIVector(x: -0.016, y: -0.011, z: -0.007, w: 0), forKey: "inputBiasVector")
+      outCi = cm.outputImage ?? blurred
+    } else {
+      outCi = blurred
+    }
+    let ctx = CIContext(options: nil)
     if let outCg = ctx.createCGImage(outCi, from: cropRect) {
       bgImgView.image = UIImage(cgImage: outCg)
     }
@@ -410,7 +454,7 @@ $setupMethods  private func setupChannel() {
     if let track = progressTrackView, let widthConstraint = progressWidthConstraint {
       widthConstraint.constant = track.bounds.width * currentProgress
     }
-    if minDurationElapsed && flutterReady && !hasTransitioned
+    if !debugHoldNative && minDurationElapsed && flutterReady && !hasTransitioned
         && currentProgress >= nativeMax - 0.004 {
       completeAndTransition()
     }
@@ -445,7 +489,7 @@ $setupMethods  private func setupChannel() {
   }
 
   private func forceTransition() {
-    guard !isPreviewFrozen, !hasTransitioned else { return }
+    guard !isPreviewFrozen, !hasTransitioned, !debugHoldNative else { return }
     transitionToFlutter()
   }
 
@@ -602,6 +646,23 @@ class _StoryboardEmitContext {
     return (value * f).toStringAsFixed(3);
   }
 
+  String _dim(SplashNode node, String key, num value, String attr, String id,
+      String tag) {
+    final kind = scales[node]?[key];
+    final su = screenUtil;
+    if (kind == null || su == null || value == 0) {
+      return '<constraint firstAttribute="$attr" constant="${_v(node, key, value)}" id="$tag-$id"/>';
+    }
+    final byHeight = kind == 'h';
+    final base = byHeight ? su.designHeight : su.designWidth;
+    final m = (value / base).toStringAsFixed(6);
+    constraints.add(
+      '<constraint firstItem="$id" firstAttribute="$attr" secondItem="$rootId" secondAttribute="${byHeight ? 'height' : 'width'}" multiplier="$m" id="$tag-$id"/>',
+    );
+    return '';
+  }
+
+  bool _cardUsed = false;
   final List<String> constraints = [];
   final Set<String> usedImages = {};
   int _counter = 0;
@@ -783,9 +844,14 @@ class _StoryboardEmitContext {
         return '<stackView opaque="NO" contentMode="scaleToFill" axis="$axis" alignment="$align" translatesAutoresizingMaskIntoConstraints="NO" id="$id"><subviews>$inner</subviews></stackView>';
       case DecoratedBoxNode(:final color, :final borderRadius, :final child):
         final id = _nextId();
-        final roundedImg = (!skipBoxBg && color != null && borderRadius > 0)
-            ? IosIrRenderer.boxImageName(borderRadius, color)
+        final cardImg = (skipBoxBg && prebakedBgName != null && !_cardUsed)
+            ? '${prebakedBgName}_card'
             : null;
+        if (cardImg != null) _cardUsed = true;
+        final roundedImg = cardImg ??
+            ((!skipBoxBg && color != null && borderRadius > 0)
+                ? IosIrRenderer.boxImageName(borderRadius, color)
+                : null);
         final bg = (!skipBoxBg && color != null && roundedImg == null)
             ? _sbColorAttr('backgroundColor', color)
             : '';
@@ -809,9 +875,9 @@ class _StoryboardEmitContext {
             child != null ? _renderNode(child, superId: id, fill: true) : '';
         final cList = <String>[
           if (width != null && width.isFinite)
-            '<constraint firstAttribute="width" constant="${_v(node, 'w', width)}" id="sw-$id"/>',
+            _dim(node, 'w', width, 'width', id, 'sw'),
           if (height != null && height.isFinite)
-            '<constraint firstAttribute="height" constant="${_v(node, 'h', height)}" id="sh-$id"/>',
+            _dim(node, 'h', height, 'height', id, 'sh'),
         ].join();
         if (fill && !inStack) _pinEdges(id, superId);
         _lastId = id;
@@ -831,9 +897,9 @@ class _StoryboardEmitContext {
         final effH = height ?? (node is SvgAssetNode ? 24.0 : null);
         final cList = <String>[
           if (effW != null)
-            '<constraint firstAttribute="width" constant="${_v(node, 'w', effW)}" id="iw-$id"/>',
+            _dim(node, 'w', effW, 'width', id, 'iw'),
           if (effH != null)
-            '<constraint firstAttribute="height" constant="${_v(node, 'h', effH)}" id="ih-$id"/>',
+            _dim(node, 'h', effH, 'height', id, 'ih'),
         ].join();
         if (fill && !inStack) _pinEdges(id, superId);
         final hugAttr = inStack
@@ -861,7 +927,10 @@ class _StoryboardEmitContext {
         if (textImg != null) {
           usedImages.add(textImg.name);
           constraints.addAll([
-            '<constraint firstItem="$id" firstAttribute="width" secondItem="$rootId" secondAttribute="width" multiplier="${(textImg.width / _refWidth).toStringAsFixed(6)}" id="tw-$id"/>',
+            if (scales[node]?['fs'] == null)
+              '<constraint firstItem="$id" firstAttribute="width" constant="${textImg.width.toStringAsFixed(3)}" id="tw-$id"/>'
+            else
+              '<constraint firstItem="$id" firstAttribute="width" secondItem="$rootId" secondAttribute="width" multiplier="${(textImg.width / _refWidth).toStringAsFixed(6)}" id="tw-$id"/>',
             '<constraint firstItem="$id" firstAttribute="height" secondItem="$id" secondAttribute="width" multiplier="${(textImg.height / textImg.width).toStringAsFixed(6)}" id="th-$id"/>',
           ]);
           const cl = '';

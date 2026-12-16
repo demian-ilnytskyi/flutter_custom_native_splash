@@ -57,6 +57,7 @@ Create `flutter_custom_native_splash.yaml` in your app root:
 ios: true
 android: true
 flutter_splash: lib/pages/splash_page/splash_page.dart # optional widget: path.dart:WidgetName (default: first widget in file)
+debug_hold: off   # debug builds only: native (keep native splash) | storyboard (iOS: keep LaunchScreen)
 channel_name: com.example.app/splash
 ```
 

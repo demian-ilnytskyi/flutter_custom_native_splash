@@ -374,12 +374,13 @@ def load_font(sz, weight=400, family=None):
 def rgba(c):
     return ((c >> 16) & 255, (c >> 8) & 255, c & 255, (c >> 24) & 255)
 
-def wrap_lines(text, font, mw):
+def wrap_lines(text, font, mw, lenfn=None):
     words = text.split(" ") if text else [""]
     lines, cur = [], ""
     for w in words:
         cand = w if not cur else f"{cur} {w}"
-        if font.getlength(cand) <= mw * 1.06 + 4 or not cur: cur = cand
+        fits = lenfn(cand) <= mw if lenfn else font.getlength(cand) <= mw * 1.06 + 4
+        if fits or not cur: cur = cand
         else: lines.append(cur); cur = w
     if cur: lines.append(cur)
     return lines
@@ -397,8 +398,9 @@ def measure(n, aw, ah):
         return f.getlength("100%"), n.get("fs", 14) * 1.25
     if k == "text":
         f = load_font(n.get("fs", 14), n.get("fw", 400), n.get("ff"))
-        lines = wrap_lines(n["text"], f, max(20, aw))
         ffp = font_file(n.get("fw", 400), n.get("ff"))
+        lenfn = (lambda t: glyph_run(ffp, n.get("fs", 14) * S, t, n.get("ls", 0) * S)[1] / S) if ffp is not None and PLAT == "android" else None
+        lines = wrap_lines(n["text"], f, max(20, aw), lenfn)
         mw = max((glyph_run(ffp, n.get("fs", 14) * S, ln, n.get("ls", 0) * S)[1] / S if ffp is not None and PLAT == "android" else f.getlength(ln) for ln in lines), default=0)
         lbh, _ = line_box(n, n.get("fs", 14) * S)
         return min(aw, mw), len(lines) * lbh / S
@@ -455,11 +457,8 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         box = (max(0, int(x*S)), max(0, int(y*S)), min(int(round(W*S)), int((x+w)*S)), min(int(round(H*S)), int((y+h)*S)))
         bw, bh = box[2] - box[0], box[3] - box[1]
         if bw > 0 and bh > 0:
-            sg = float(n.get("sx") or 28) * S
-            mg = int(sg * 3)
-            eb = (max(0, box[0] - mg), max(0, box[1] - mg), min(int(round(W*S)), box[2] + mg), min(int(round(H*S)), box[3] + mg))
-            ext = canvas.crop(eb).filter(ImageFilter.GaussianBlur(radius=sg))
-            crop = ext.crop((box[0] - eb[0], box[1] - eb[1], box[0] - eb[0] + bw, box[1] - eb[1] + bh))
+            sg = float(n.get("sx") or 28) * S * (0.68 if PLAT == "android" else 1.0)
+            crop = canvas.crop(box).filter(ImageFilter.GaussianBlur(radius=sg))
             if clip_r > 0:
                 mask = Image.new("L", (bw, bh), 0)
                 mr = min(clip_r, min(w, h) / 2) * S
@@ -603,8 +602,9 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         col = rgba(n["color"])
         cy = y*S
         lh_px, base_off = line_box(n, n["fs"]*S)
-        for ln in wrap_lines(n["text"], f, max(20, w*S)):
-            ffp = font_file(n.get("fw", 400), n.get("ff"))
+        ffp = font_file(n.get("fw", 400), n.get("ff"))
+        lenfn = (lambda t: glyph_run(ffp, n["fs"]*S, t, n.get("ls", 0)*S)[1]) if ffp is not None and PLAT == "android" else None
+        for ln in wrap_lines(n["text"], f, max(20, w*S), lenfn):
             if ffp is not None and PLAT == "android":
                 xs, lw = glyph_run(ffp, n["fs"]*S, ln, n.get("ls", 0)*S)
             else:
