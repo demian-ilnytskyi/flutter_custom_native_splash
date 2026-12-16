@@ -34,6 +34,119 @@ String _splashActivityFor(String targetActivity) {
 }
 
 void main() {
+  test('Android cold start pre-builds the splash tree off the main thread', () {
+    final dir = Directory.systemTemp.createTempSync('prewarm_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final mainDir = '${dir.path}/main';
+    final kotlinDir = '$mainDir/kotlin/com/example/app';
+    Directory(kotlinDir).createSync(recursive: true);
+    AndroidIrRenderer.writeFiles(
+      mainDirPath: mainDir,
+      kotlinDirPath: kotlinDir,
+      packageName: 'com.example.app',
+      targetActivity: 'com.example.app.MainActivity',
+      config: const SplashConfig(),
+      ir: const SplashScreenIr(root: SizedBoxNode()),
+      assets: _noAssets,
+    );
+    final prewarm = File('$kotlinDir/SplashPrewarm.kt').readAsStringSync();
+    expect(prewarm, startsWith('package com.example.app\n'));
+    expect(prewarm, contains('class SplashPrewarm : ContentProvider()'));
+    expect(prewarm, contains('internal object SplashViews'));
+    // Bounded wait when worker is nearly done inflating/measuring, never unbounded.
+    expect(prewarm, contains('done.await(MEASURE_WAIT_MS, TimeUnit.MILLISECONDS)'));
+    expect(
+      File('$kotlinDir/SplashComponentFactory.kt').existsSync(),
+      isTrue,
+    );
+    expect(File('$kotlinDir/SplashApplication.kt').existsSync(), isTrue);
+    final activity = File('$kotlinDir/SplashActivity.kt').readAsStringSync();
+    expect(activity, contains('SplashPrewarm.take(this)'));
+    expect(activity, contains('initDeferredAppStartup()'));
+    expect(activity, isNot(contains('private fun applyScaleTags')));
+
+    const manifest = '''
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="app">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+''';
+    final updated = AndroidSplashGenerator.updateAndroidManifest(
+      manifest,
+      packageName: 'com.example.app',
+      prewarm: true,
+    );
+    expect(updated, contains('android:name="com.example.app.SplashPrewarm"'));
+    expect(
+      updated,
+      contains(r'android:authorities="${applicationId}.splash-prewarm"'),
+    );
+    final again = AndroidSplashGenerator.updateAndroidManifest(
+      updated,
+      packageName: 'com.example.app',
+      prewarm: true,
+    );
+    expect('SplashPrewarm'.allMatches(again).length, 1);
+    expect(
+      AndroidSplashGenerator.updateAndroidManifest(
+        updated,
+        packageName: 'com.example.app',
+      ),
+      isNot(contains('SplashPrewarm')),
+    );
+    final componentManifest = AndroidSplashGenerator.updateAndroidManifest(
+      manifest,
+      packageName: 'com.example.app',
+      prewarm: true,
+      componentFactory: true,
+      deferStartup: true,
+    );
+    expect(
+      componentManifest,
+      contains('android:name="com.example.app.SplashApplication"'),
+    );
+    expect(
+      componentManifest,
+      contains('android:appComponentFactory="com.example.app.SplashComponentFactory"'),
+    );
+    expect(
+      componentManifest,
+      contains('android:name="androidx.startup.InitializationProvider"'),
+    );
+    expect(
+      AndroidSplashGenerator.revertAndroidManifest(componentManifest),
+      isNot(contains('SplashComponentFactory')),
+    );
+    expect(
+      AndroidSplashGenerator.revertAndroidManifest(componentManifest),
+      isNot(contains('InitializationProvider')),
+    );
+
+    // Custom host Application falls back to ContentProvider prewarm instead of overwriting.
+    const customAppManifest = '''
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:name=".MyCustomApp" android:label="app">
+        <activity android:name=".MainActivity" android:exported="true" />
+    </application>
+</manifest>
+''';
+    final fallbackManifest = AndroidSplashGenerator.updateAndroidManifest(
+      customAppManifest,
+      packageName: 'com.example.app',
+      prewarm: true,
+      componentFactory: true,
+    );
+    expect(fallbackManifest, contains('android:name=".MyCustomApp"'));
+    expect(fallbackManifest, isNot(contains('SplashApplication')));
+    expect(fallbackManifest, contains('com.example.app.SplashPrewarm'));
+  });
+
   test('iOS hides splash on first Flutter frame natively', () {
     final swift = IosIrRenderer.buildSplashOverlaySwift(
       config: const SplashConfig(),
@@ -85,8 +198,8 @@ void main() {
     expect(kt, contains('postFrameCallback'));
     expect(kt, isNot(contains('Thread {')));
     expect(
-      kt.indexOf('setContentView(container)'),
-      lessThan(kt.indexOf('FlutterEngine(this')),
+      kt.indexOf('setContentView('),
+      lessThan(kt.indexOf('FlutterEngine(')),
     );
   });
 

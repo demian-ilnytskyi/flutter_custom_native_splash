@@ -1,28 +1,125 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="12121" systemVersion="16G29" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="12089"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21505"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <!--View Controller-->
         <scene sceneID="EHf-IW-A2E">
             <objects>
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <layoutGuides>
-                        <viewControllerLayoutGuide type="top" id="Ydg-fD-yQy"/>
-                        <viewControllerLayoutGuide type="bottom" id="xbc-2k-c8Z"/>
-                    </layoutGuides>
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4">
-                            </imageView>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0000"><subviews><stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0001"><subviews><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0002">
+  <subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Custom Native Splash Example" textAlignment="natural" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0003"><fontDescription key="fontDescription" type="system" weight="regular" pointSize="22.000"/><nil key="highlightedColor"/><color key="textColor" red="0.113725" green="0.105882" blue="0.125490" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></label></subviews>
+  <constraints>
+    <constraint firstItem="SBV-0003" firstAttribute="leading" secondItem="SBV-0002" secondAttribute="leading" constant="16.0" id="c-l-SBV-0002"/>
+    <constraint firstItem="SBV-0002" firstAttribute="trailing" secondItem="SBV-0003" secondAttribute="trailing" constant="16.0" id="c-r-SBV-0002"/>
+    <constraint firstItem="SBV-0003" firstAttribute="top" secondItem="SBV-0002" secondAttribute="top" constant="14.0" id="c-t-SBV-0002"/>
+    <constraint firstItem="SBV-0002" firstAttribute="bottom" secondItem="SBV-0003" secondAttribute="bottom" constant="14.0" id="c-b-SBV-0002"/>
+  </constraints>
+</view>
+<view contentMode="scaleToFill" verticalHuggingPriority="249" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0004"><subviews><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0005">
+  <subviews><stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0006"><subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Channel: com.example.example/splash" textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0007"><fontDescription key="fontDescription" type="system" weight="regular" pointSize="14.560"/><nil key="highlightedColor"/><color key="textColor" red="0.113725" green="0.105882" blue="0.125490" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></label>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0008"><subviews></subviews><constraints><constraint firstAttribute="height" constant="16.0" id="sh-SBV-0008"/></constraints></view>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="0%" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0009"><fontDescription key="fontDescription" type="system" pointSize="36.0"/><nil key="highlightedColor"/><color key="textColor" red="0.113725" green="0.105882" blue="0.125490" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></label>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0010">
+  <subviews><view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0011"><constraints><constraint firstAttribute="height" constant="4.0" id="pbh-SBV-0011"/></constraints><color key="backgroundColor" red="0.866667" green="0.886275" blue="0.925490" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></view></subviews>
+  <constraints>
+    <constraint firstItem="SBV-0011" firstAttribute="leading" secondItem="SBV-0010" secondAttribute="leading" constant="24.0" id="c-l-SBV-0010"/>
+    <constraint firstItem="SBV-0010" firstAttribute="trailing" secondItem="SBV-0011" secondAttribute="trailing" constant="24.0" id="c-r-SBV-0010"/>
+    <constraint firstItem="SBV-0011" firstAttribute="top" secondItem="SBV-0010" secondAttribute="top" constant="22.0" id="c-t-SBV-0010"/>
+    <constraint firstItem="SBV-0010" firstAttribute="bottom" secondItem="SBV-0011" secondAttribute="bottom" constant="22.0" id="c-b-SBV-0010"/>
+  </constraints>
+</view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0012"><subviews></subviews><constraints><constraint firstAttribute="height" constant="12.0" id="sh-SBV-0012"/></constraints></view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0013">
+  <subviews><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0014"><subviews><imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="splash_box_r20_ff425e91" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0015"/><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0016">
+  <subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Set Progress 50%" textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0017"><fontDescription key="fontDescription" type="system" weight="medium" pointSize="14.000"/><nil key="highlightedColor"/><color key="textColor" red="1.000000" green="1.000000" blue="1.000000" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></label></subviews>
+  <constraints>
+    <constraint firstItem="SBV-0017" firstAttribute="leading" secondItem="SBV-0016" secondAttribute="leading" constant="0.0" id="c-l-SBV-0016"/>
+    <constraint firstItem="SBV-0016" firstAttribute="trailing" secondItem="SBV-0017" secondAttribute="trailing" constant="0.0" id="c-r-SBV-0016"/>
+    <constraint firstItem="SBV-0017" firstAttribute="top" secondItem="SBV-0016" secondAttribute="top" constant="10.0" id="c-t-SBV-0016"/>
+    <constraint firstItem="SBV-0016" firstAttribute="bottom" secondItem="SBV-0017" secondAttribute="bottom" constant="10.0" id="c-b-SBV-0016"/>
+  </constraints>
+</view></subviews></view></subviews>
+  <constraints>
+    <constraint firstItem="SBV-0014" firstAttribute="leading" secondItem="SBV-0013" secondAttribute="leading" constant="0.0" id="c-l-SBV-0013"/>
+    <constraint firstItem="SBV-0013" firstAttribute="trailing" secondItem="SBV-0014" secondAttribute="trailing" constant="0.0" id="c-r-SBV-0013"/>
+    <constraint firstItem="SBV-0014" firstAttribute="top" secondItem="SBV-0013" secondAttribute="top" constant="4.0" id="c-t-SBV-0013"/>
+    <constraint firstItem="SBV-0013" firstAttribute="bottom" secondItem="SBV-0014" secondAttribute="bottom" constant="4.0" id="c-b-SBV-0013"/>
+  </constraints>
+</view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0018"><subviews></subviews><constraints><constraint firstAttribute="height" constant="8.0" id="sh-SBV-0018"/></constraints></view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0019">
+  <subviews><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0020"><subviews><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0021">
+  <subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Hide Native Splash" textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0022"><fontDescription key="fontDescription" type="system" weight="medium" pointSize="14.000"/><nil key="highlightedColor"/><color key="textColor" red="0.258824" green="0.368627" blue="0.568627" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></label></subviews>
+  <constraints>
+    <constraint firstItem="SBV-0022" firstAttribute="leading" secondItem="SBV-0021" secondAttribute="leading" constant="0.0" id="c-l-SBV-0021"/>
+    <constraint firstItem="SBV-0021" firstAttribute="trailing" secondItem="SBV-0022" secondAttribute="trailing" constant="0.0" id="c-r-SBV-0021"/>
+    <constraint firstItem="SBV-0022" firstAttribute="top" secondItem="SBV-0021" secondAttribute="top" constant="10.0" id="c-t-SBV-0021"/>
+    <constraint firstItem="SBV-0021" firstAttribute="bottom" secondItem="SBV-0022" secondAttribute="bottom" constant="10.0" id="c-b-SBV-0021"/>
+  </constraints>
+</view></subviews></view></subviews>
+  <constraints>
+    <constraint firstItem="SBV-0020" firstAttribute="leading" secondItem="SBV-0019" secondAttribute="leading" constant="0.0" id="c-l-SBV-0019"/>
+    <constraint firstItem="SBV-0019" firstAttribute="trailing" secondItem="SBV-0020" secondAttribute="trailing" constant="0.0" id="c-r-SBV-0019"/>
+    <constraint firstItem="SBV-0020" firstAttribute="top" secondItem="SBV-0019" secondAttribute="top" constant="4.0" id="c-t-SBV-0019"/>
+    <constraint firstItem="SBV-0019" firstAttribute="bottom" secondItem="SBV-0020" secondAttribute="bottom" constant="4.0" id="c-b-SBV-0019"/>
+  </constraints>
+</view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0023"><subviews></subviews><constraints><constraint firstAttribute="height" constant="24.0" id="sh-SBV-0023"/></constraints></view>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Native splash completed after first frame." textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="SBV-0024"><fontDescription key="fontDescription" type="system" weight="regular" pointSize="12.480"/><nil key="highlightedColor"/><color key="textColor" red="0.113725" green="0.105882" blue="0.125490" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></label></subviews></stackView></subviews>
+  <constraints>
+    <constraint firstItem="SBV-0006" firstAttribute="leading" secondItem="SBV-0005" secondAttribute="leading" constant="24.0" id="c-l-SBV-0005"/>
+    <constraint firstItem="SBV-0005" firstAttribute="trailing" secondItem="SBV-0006" secondAttribute="trailing" constant="24.0" id="c-r-SBV-0005"/>
+    <constraint firstItem="SBV-0006" firstAttribute="top" secondItem="SBV-0005" secondAttribute="top" constant="24.0" id="c-t-SBV-0005"/>
+    <constraint firstItem="SBV-0005" firstAttribute="bottom" secondItem="SBV-0006" secondAttribute="bottom" constant="24.0" id="c-b-SBV-0005"/>
+  </constraints>
+</view></subviews></view></subviews></stackView></subviews><color key="backgroundColor" red="0.980392" green="0.972549" blue="1.000000" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/></view>
                         </subviews>
-                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
+                        <color key="backgroundColor" red="0.980392" green="0.972549" blue="1.000000" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="1a2-6s-vTC"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="4X2-HB-R7a"/>
+<constraint firstItem="SBV-0002" firstAttribute="leading" secondItem="SBV-0001" secondAttribute="leading" id="hl-SBV-0002"/>
+<constraint firstItem="SBV-0002" firstAttribute="trailing" secondItem="SBV-0001" secondAttribute="trailing" id="hr-SBV-0002"/>
+<constraint firstItem="SBV-0010" firstAttribute="leading" secondItem="SBV-0006" secondAttribute="leading" id="hl-SBV-0010"/>
+<constraint firstItem="SBV-0010" firstAttribute="trailing" secondItem="SBV-0006" secondAttribute="trailing" id="hr-SBV-0010"/>
+<constraint firstItem="SBV-0015" firstAttribute="leading" secondItem="SBV-0014" secondAttribute="leading" id="el-SBV-0015"/>
+<constraint firstItem="SBV-0015" firstAttribute="trailing" secondItem="SBV-0014" secondAttribute="trailing" id="er-SBV-0015"/>
+<constraint firstItem="SBV-0015" firstAttribute="top" secondItem="SBV-0014" secondAttribute="top" id="et-SBV-0015"/>
+<constraint firstItem="SBV-0015" firstAttribute="bottom" secondItem="SBV-0014" secondAttribute="bottom" id="eb-SBV-0015"/>
+<constraint firstItem="SBV-0017" firstAttribute="centerX" secondItem="SBV-0016" secondAttribute="centerX" id="cx-SBV-0017"/>
+<constraint firstItem="SBV-0017" firstAttribute="centerY" secondItem="SBV-0016" secondAttribute="centerY" id="cy-SBV-0017"/>
+<constraint firstItem="SBV-0016" firstAttribute="leading" secondItem="SBV-0014" secondAttribute="leading" id="el-SBV-0016"/>
+<constraint firstItem="SBV-0016" firstAttribute="trailing" secondItem="SBV-0014" secondAttribute="trailing" id="er-SBV-0016"/>
+<constraint firstItem="SBV-0016" firstAttribute="top" secondItem="SBV-0014" secondAttribute="top" id="et-SBV-0016"/>
+<constraint firstItem="SBV-0016" firstAttribute="bottom" secondItem="SBV-0014" secondAttribute="bottom" id="eb-SBV-0016"/>
+<constraint firstItem="SBV-0013" firstAttribute="leading" secondItem="SBV-0006" secondAttribute="leading" id="hl-SBV-0013"/>
+<constraint firstItem="SBV-0013" firstAttribute="trailing" secondItem="SBV-0006" secondAttribute="trailing" id="hr-SBV-0013"/>
+<constraint firstItem="SBV-0022" firstAttribute="centerX" secondItem="SBV-0021" secondAttribute="centerX" id="cx-SBV-0022"/>
+<constraint firstItem="SBV-0022" firstAttribute="centerY" secondItem="SBV-0021" secondAttribute="centerY" id="cy-SBV-0022"/>
+<constraint firstItem="SBV-0021" firstAttribute="leading" secondItem="SBV-0020" secondAttribute="leading" id="el-SBV-0021"/>
+<constraint firstItem="SBV-0021" firstAttribute="trailing" secondItem="SBV-0020" secondAttribute="trailing" id="er-SBV-0021"/>
+<constraint firstItem="SBV-0021" firstAttribute="top" secondItem="SBV-0020" secondAttribute="top" id="et-SBV-0021"/>
+<constraint firstItem="SBV-0021" firstAttribute="bottom" secondItem="SBV-0020" secondAttribute="bottom" id="eb-SBV-0021"/>
+<constraint firstItem="SBV-0019" firstAttribute="leading" secondItem="SBV-0006" secondAttribute="leading" id="hl-SBV-0019"/>
+<constraint firstItem="SBV-0019" firstAttribute="trailing" secondItem="SBV-0006" secondAttribute="trailing" id="hr-SBV-0019"/>
+<constraint firstItem="SBV-0005" firstAttribute="leading" secondItem="SBV-0004" secondAttribute="leading" id="el-SBV-0005"/>
+<constraint firstItem="SBV-0005" firstAttribute="trailing" secondItem="SBV-0004" secondAttribute="trailing" id="er-SBV-0005"/>
+<constraint firstItem="SBV-0005" firstAttribute="top" secondItem="SBV-0004" secondAttribute="top" id="et-SBV-0005"/>
+<constraint firstItem="SBV-0005" firstAttribute="bottom" secondItem="SBV-0004" secondAttribute="bottom" id="eb-SBV-0005"/>
+<constraint firstItem="SBV-0004" firstAttribute="leading" secondItem="SBV-0001" secondAttribute="leading" id="hl-SBV-0004"/>
+<constraint firstItem="SBV-0004" firstAttribute="trailing" secondItem="SBV-0001" secondAttribute="trailing" id="hr-SBV-0004"/>
+<constraint firstItem="SBV-0001" firstAttribute="leading" secondItem="SBV-0000" secondAttribute="leading" id="el-SBV-0001"/>
+<constraint firstItem="SBV-0001" firstAttribute="trailing" secondItem="SBV-0000" secondAttribute="trailing" id="er-SBV-0001"/>
+<constraint firstItem="SBV-0001" firstAttribute="top" secondItem="SBV-0000" secondAttribute="top" id="et-SBV-0001"/>
+<constraint firstItem="SBV-0001" firstAttribute="bottom" secondItem="SBV-0000" secondAttribute="bottom" id="eb-SBV-0001"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -32,6 +129,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchImage" width="168" height="185"/>
+        <image name="splash_box_r20_ff425e91" width="41" height="41"/>
     </resources>
 </document>

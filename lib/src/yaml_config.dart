@@ -39,6 +39,10 @@ class YamlSplashConfig {
     this.launchIconBackgroundHex,
     this.launchBrandingPath,
     this.darkMode = 'auto',
+    this.androidPrewarm = true,
+    this.androidGpuPrewarm = true,
+    this.androidDeferStartup = true,
+    this.androidComponentFactory = true,
   });
 
   /// Parses [YamlSplashConfig] from a YAML string.
@@ -118,6 +122,15 @@ class YamlSplashConfig {
               base.launchIconBackgroundHex,
       launchBrandingPath:
           map['launch_branding']?.toString() ?? base.launchBrandingPath,
+      androidPrewarm: _boolOr(map['android_prewarm'], base.androidPrewarm),
+      androidGpuPrewarm:
+          _boolOr(map['android_gpu_prewarm'], base.androidGpuPrewarm),
+      androidDeferStartup:
+          _boolOr(map['android_defer_startup'], base.androidDeferStartup),
+      androidComponentFactory: _boolOr(
+        map['android_component_factory'],
+        base.androidComponentFactory,
+      ),
       darkMode: _darkModeOr(map['dark'], base.darkMode),
       imageOptimizer: ImageOptimizerOptions.fromYaml(
         map['image_optimization'] ?? map['optimize_images'],
@@ -286,6 +299,18 @@ class YamlSplashConfig {
   /// Dark theme mode (`'auto'`, `'true'`, or `'false'`).
   final String darkMode;
 
+  /// Pre-inflate & measure Android splash on a worker thread.
+  final bool androidPrewarm;
+
+  /// Pre-warm Android RenderThread/Skia cache offscreen.
+  final bool androidGpuPrewarm;
+
+  /// Defer `androidx.startup.InitializationProvider` until after Frame 1.
+  final bool androidDeferStartup;
+
+  /// Use `SplashComponentFactory` + `SplashApplication` on API 28+.
+  final bool androidComponentFactory;
+
   /// Automatic image optimization settings (`image_optimization` in YAML).
   final ImageOptimizerOptions imageOptimizer;
 
@@ -309,6 +334,10 @@ class YamlSplashConfig {
         launchIconBackgroundHex: launchIconBackgroundHex,
         launchBrandingPath: launchBrandingPath,
         imageOptimizer: imageOptimizer,
+        androidPrewarm: androidPrewarm,
+        androidGpuPrewarm: androidGpuPrewarm,
+        androidDeferStartup: androidDeferStartup,
+        androidComponentFactory: androidComponentFactory,
       );
 
   YamlSplashConfig _withFlavor(String dartFlavor) => YamlSplashConfig(
@@ -342,6 +371,10 @@ class YamlSplashConfig {
         launchIconBackgroundHex: launchIconBackgroundHex,
         launchBrandingPath: launchBrandingPath,
         darkMode: darkMode,
+        androidPrewarm: androidPrewarm,
+        androidGpuPrewarm: androidGpuPrewarm,
+        androidDeferStartup: androidDeferStartup,
+        androidComponentFactory: androidComponentFactory,
       );
 
   YamlSplashConfig _withFlavors(
@@ -379,6 +412,10 @@ class YamlSplashConfig {
         launchIconBackgroundHex: launchIconBackgroundHex,
         launchBrandingPath: launchBrandingPath,
         darkMode: darkMode,
+        androidPrewarm: androidPrewarm,
+        androidGpuPrewarm: androidGpuPrewarm,
+        androidDeferStartup: androidDeferStartup,
+        androidComponentFactory: androidComponentFactory,
       );
 
   static String? _hexOrNull(Object? value) {

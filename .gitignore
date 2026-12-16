@@ -12,4 +12,4 @@ screens/
 !example/lib/screens/
 tool/real_capture/private_corpus.yaml
 .venv/
-example\screenshots
+example\screenshots 

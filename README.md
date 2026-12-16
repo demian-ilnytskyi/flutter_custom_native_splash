@@ -166,6 +166,19 @@ launch_branding: assets/launcher/branding.png # Android 12+ branding image
 Image loading speed is separate: `image_optimization.blur_placeholder: true`
 shows tiny blurred images first, so the delay mode opens almost instantly.
 
+#### Android cold-start optimizations
+
+Enabled by default to minimize cold-start time to the first `SplashActivity`
+frame without using a system `StartingWindow`. Disable any option in
+`flutter_custom_native_splash.yaml` if needed:
+
+```yaml
+android_prewarm: true           # inflate, apply insets & measure splash off the main thread
+android_gpu_prewarm: true       # warm Skia/EGL shader & glyph cache offscreen (API 29+)
+android_defer_startup: true     # disable InitializationProvider at startup & init all androidx.startup components after Frame 1
+android_component_factory: true # use SplashComponentFactory + SplashApplication (API 28+, skipped if host app defines its own)
+```
+
 #### Automatic image optimization
 
 Splash images (PNG/JPG) are downscaled and recompressed when copied to the

@@ -27,10 +27,26 @@ class SplashConfig {
     this.launchIconBackgroundHex,
     this.launchBrandingPath,
     this.imageOptimizer = const ImageOptimizerOptions(),
+    this.androidPrewarm = true,
+    this.androidGpuPrewarm = true,
+    this.androidDeferStartup = true,
+    this.androidComponentFactory = true,
   });
 
   /// Automatic image optimization settings.
   final ImageOptimizerOptions imageOptimizer;
+
+  /// Pre-inflate and measure the Android splash view tree on a worker thread.
+  final bool androidPrewarm;
+
+  /// Pre-warm Skia/EGL shader & glyph cache offscreen after prewarm layout.
+  final bool androidGpuPrewarm;
+
+  /// Defer `androidx.startup.InitializationProvider` until after Frame 1.
+  final bool androidDeferStartup;
+
+  /// Use `SplashComponentFactory` + `SplashApplication` on API 28+ for earlier prewarm.
+  final bool androidComponentFactory;
 
   /// Android launch mode. `null` (default) = "delay" mode: no system splash,
   /// the window stays translucent until the native splash is ready. A hex

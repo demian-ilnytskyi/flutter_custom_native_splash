@@ -122,15 +122,19 @@ abstract final class AndroidSplashGenerator {
 
   static String buildSplashThemeXml(SplashConfig config) {
     final launch = config.launchBackgroundHex;
-    final bg = launch ?? config.backgroundColorHex;
+    final isTranslucent = launch == null;
+    final bg = launch ?? '@null';
+    final barBg = launch ?? '@android:color/transparent';
     return '''
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="CustomSplashTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">$bg</item>
-        <item name="android:windowIsTranslucent">${launch == null}</item>
-        <item name="android:statusBarColor">$bg</item>
-        <item name="android:navigationBarColor">$bg</item>
+        <item name="android:windowIsTranslucent">$isTranslucent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">$barBg</item>
+        <item name="android:navigationBarColor">$barBg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowTranslucentStatus">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
@@ -148,15 +152,20 @@ abstract final class AndroidSplashGenerator {
 
   static String buildSplashThemeV31Xml(SplashConfig config) {
     final launch = config.launchBackgroundHex;
+    final isTranslucent = launch == null;
     final bg = launch ?? config.backgroundColorHex;
+    final winBg = launch ?? '@null';
+    final barBg = launch ?? '@android:color/transparent';
     return '''
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="CustomSplashTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">$bg</item>
-        <item name="android:windowIsTranslucent">false</item>
-        <item name="android:statusBarColor">$bg</item>
-        <item name="android:navigationBarColor">$bg</item>
+        <item name="android:windowBackground">$winBg</item>
+        <item name="android:windowIsTranslucent">$isTranslucent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">$barBg</item>
+        <item name="android:navigationBarColor">$barBg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowSplashScreenBackground">$bg</item>
@@ -354,6 +363,7 @@ abstract final class AndroidSplashGenerator {
             android:layout_width="match_parent"
             android:layout_height="4dp"
             android:indeterminate="false"
+            android:indeterminateDrawable="@null"
             android:max="100"
             android:progress="0"
             android:progressDrawable="@drawable/splash_progress" />
@@ -718,13 +728,84 @@ class MainActivity : FlutterActivity() {
   static String updateAndroidManifest(
     String manifest, {
     String? packageName,
+    bool prewarm = false,
+    bool componentFactory = false,
+    bool deferStartup = false,
   }) {
     final activityName =
         packageName != null ? '$packageName.SplashActivity' : '.SplashActivity';
-    var updated = manifest.replaceAll(
+    var updated = removeDeferredStartupProvider(removePrewarmProvider(manifest));
+    updated = updated.replaceAll(
       'android:theme="@style/LaunchTheme"',
       'android:theme="@style/NormalTheme"',
     );
+    updated = updated.replaceAll(
+      RegExp(
+        r'\s*android:name\s*=\s*["\x27](?:\$\{applicationName\}|io\.flutter\.app\.FlutterApplication)["\x27]',
+      ),
+      '',
+    );
+
+    final appTagMatch = RegExp(r'<application\b[^>]*>').firstMatch(updated);
+    var usedComponentFactory = false;
+    if (appTagMatch != null) {
+      final appTag = appTagMatch.group(0)!;
+      final existingName = RegExp(
+        r'android:name\s*=\s*["\x27]([^"\x27]+)["\x27]',
+      ).firstMatch(appTag)?.group(1);
+      final existingFactory = RegExp(
+        r'android:appComponentFactory\s*=\s*["\x27]([^"\x27]+)["\x27]',
+      ).firstMatch(appTag)?.group(1);
+
+      final canSetAppName = existingName == null ||
+          existingName.endsWith('.SplashApplication') ||
+          existingName == 'SplashApplication';
+      final canSetFactory = existingFactory == null ||
+          existingFactory == 'androidx.core.app.CoreComponentFactory' ||
+          existingFactory.endsWith('.SplashComponentFactory') ||
+          existingFactory == 'SplashComponentFactory';
+
+      if (prewarm && componentFactory && canSetAppName && canSetFactory) {
+        final splashApp = packageName != null
+            ? '$packageName.SplashApplication'
+            : '.SplashApplication';
+        final splashFactory = packageName != null
+            ? '$packageName.SplashComponentFactory'
+            : '.SplashComponentFactory';
+        var newAppTag = _stripSplashAppAttrs(appTag);
+        newAppTag = newAppTag.replaceFirst(
+          '<application',
+          '<application\n        android:name="$splashApp"\n        android:appComponentFactory="$splashFactory"\n        tools:replace="android:appComponentFactory"',
+        );
+        updated = updated.replaceRange(
+          appTagMatch.start,
+          appTagMatch.end,
+          newAppTag,
+        );
+        updated = _ensureToolsNamespace(updated);
+        usedComponentFactory = true;
+      } else {
+        final cleanedTag = _stripSplashAppAttrs(appTag);
+        if (cleanedTag != appTag) {
+          updated = updated.replaceRange(
+            appTagMatch.start,
+            appTagMatch.end,
+            cleanedTag,
+          );
+        }
+      }
+    }
+
+    if (prewarm && !usedComponentFactory) {
+      updated = _addPrewarmProvider(
+        updated,
+        packageName != null ? '$packageName.SplashPrewarm' : '.SplashPrewarm',
+      );
+    }
+    if (deferStartup) {
+      updated = _ensureToolsNamespace(updated);
+      updated = _addDeferredStartupProvider(updated);
+    }
     updated = updated.replaceAll(
       'android:theme="@android:style/Theme.Light.NoTitleBar"',
       'android:theme="@style/CustomSplashTheme"',
@@ -769,11 +850,80 @@ class MainActivity : FlutterActivity() {
     );
   }
 
+  /// Registers the `SplashPrewarm` provider that builds the splash view tree
+  /// on a worker thread during `bindApplication` (cold-start pre-warm).
+  static String _addPrewarmProvider(String manifest, String providerName) {
+    final application = RegExp(r'<application\b[^>]*>').firstMatch(manifest);
+    if (application == null) return manifest;
+    final entry = '\n        <provider\n'
+        '            android:name="$providerName"\n'
+        '            android:authorities="\${applicationId}.splash-prewarm"\n'
+        '            android:exported="false"\n'
+        '            android:initOrder="1000" />';
+    return manifest.replaceRange(application.end, application.end, entry);
+  }
+
+  /// Removes the `SplashPrewarm` provider added by [updateAndroidManifest].
+  static String removePrewarmProvider(String manifest) => manifest.replaceAll(
+        RegExp(r'\s*<provider\s[^>]*SplashPrewarm[^>]*/>'),
+        '',
+      );
+
   /// Removes the `SplashOverlayInitializer` provider written by the
   /// overlay-based variant of this package.
   static String removeOverlayProvider(String manifest) => manifest.replaceAll(
         RegExp(
           r'\s*<provider\s[^>]*SplashOverlayInitializer[^>]*/>',
+        ),
+        '',
+      );
+
+  static String _ensureToolsNamespace(String manifest) {
+    if (manifest.contains('xmlns:tools=')) return manifest;
+    return manifest.replaceFirst(
+      '<manifest',
+      '<manifest\n    xmlns:tools="http://schemas.android.com/tools"',
+    );
+  }
+
+  static String _stripSplashAppAttrs(String appTag) {
+    var out = appTag.replaceAll(
+      RegExp(
+        r'\s*android:name\s*=\s*["\x27][^"\x27]*\.?SplashApplication["\x27]',
+      ),
+      '',
+    );
+    out = out.replaceAll(
+      RegExp(
+        r'\s*android:appComponentFactory\s*=\s*["\x27][^"\x27]*\.?SplashComponentFactory["\x27]',
+      ),
+      '',
+    );
+    out = out.replaceAll(
+      RegExp(
+        r'\s*tools:replace\s*=\s*["\x27]android:appComponentFactory["\x27]',
+      ),
+      '',
+    );
+    return out;
+  }
+
+  static String _addDeferredStartupProvider(String manifest) {
+    const entry = '\n        <provider\n'
+        '            android:name="androidx.startup.InitializationProvider"\n'
+        '            android:authorities="\${applicationId}.androidx-startup"\n'
+        '            android:enabled="false"\n'
+        '            tools:replace="android:enabled" />';
+    final idx = manifest.lastIndexOf('</application>');
+    if (idx < 0) return manifest;
+    return manifest.replaceRange(idx, idx, '$entry\n    ');
+  }
+
+  static String removeDeferredStartupProvider(String manifest) =>
+      manifest.replaceAll(
+        RegExp(
+          r'\s*<provider\b[^>]*androidx\.startup\.InitializationProvider[^>]*/>',
+          multiLine: true,
         ),
         '',
       );
@@ -862,6 +1012,9 @@ class MainActivity : FlutterActivity() {
         updateAndroidManifest(
           removeOverlayProvider(manifestFile.readAsStringSync()),
           packageName: packageName,
+          prewarm: config.androidPrewarm,
+          componentFactory: config.androidComponentFactory,
+          deferStartup: config.androidDeferStartup,
         ),
       );
       written.add(manifestFile.path);
@@ -942,7 +1095,11 @@ class MainActivity : FlutterActivity() {
         final langDir = Directory('${flavorDir.path}/$lang');
         if (!langDir.existsSync()) continue;
         for (final entity in langDir.listSync(recursive: true)) {
-          if (entity is File && entity.path.endsWith('SplashActivity.kt')) {
+          if (entity is File &&
+              (entity.path.endsWith('SplashActivity.kt') ||
+                  entity.path.endsWith('SplashPrewarm.kt') ||
+                  entity.path.endsWith('SplashApplication.kt') ||
+                  entity.path.endsWith('SplashComponentFactory.kt'))) {
             entity.deleteSync();
             affected.add(entity.path);
           } else if (entity is File &&
@@ -960,9 +1117,8 @@ class MainActivity : FlutterActivity() {
       final resDir = Directory('${flavorDir.path}/res');
       if (!resDir.existsSync()) continue;
       for (final resSub in resDir.listSync().whereType<Directory>()) {
-        final dirName = resSub.uri.pathSegments
-            .where((s) => s.isNotEmpty)
-            .lastOrNull;
+        final dirName =
+            resSub.uri.pathSegments.where((s) => s.isNotEmpty).lastOrNull;
         if (dirName == null) continue;
         for (final file in resSub.listSync().whereType<File>()) {
           final fileName = file.uri.pathSegments.last;
@@ -999,7 +1155,21 @@ class MainActivity : FlutterActivity() {
 
   /// Reverts `AndroidManifest.xml` changes made by [updateAndroidManifest].
   static String revertAndroidManifest(String manifest) {
-    var updated = removeOverlayProvider(manifest);
+    var updated = removeDeferredStartupProvider(
+      removePrewarmProvider(removeOverlayProvider(manifest)),
+    );
+    final appTagMatch = RegExp(r'<application\b[^>]*>').firstMatch(updated);
+    if (appTagMatch != null) {
+      final appTag = appTagMatch.group(0)!;
+      final cleaned = _stripSplashAppAttrs(appTag);
+      if (cleaned != appTag) {
+        updated = updated.replaceRange(
+          appTagMatch.start,
+          appTagMatch.end,
+          cleaned,
+        );
+      }
+    }
 
     final splashActivityRegex = RegExp(
       r'\s*<activity\b[^>]*android:name\s*=\s*["\x27][^"\x27]*\.?SplashActivity["\x27][^>]*(?:\/>|>[\s\S]*?<\/activity>)',
@@ -1039,8 +1209,8 @@ class MainActivity : FlutterActivity() {
 
   static String _revertMainActivityKt(String source) {
     if (!source.contains('SplashActivity.ENGINE_ID')) return source;
-    final pkgMatch = RegExp(r'^package\s+([^\s;]+)', multiLine: true)
-        .firstMatch(source);
+    final pkgMatch =
+        RegExp(r'^package\s+([^\s;]+)', multiLine: true).firstMatch(source);
     final packageName = pkgMatch?.group(1);
     if (packageName != null &&
         source.trim() == buildMainActivityKt(packageName: packageName).trim()) {
