@@ -48,7 +48,7 @@ void main() {
         ImageAssetNode(assetPath: 'a.png', width: 90),
         ImageAssetNode(assetPath: 'b.png', width: 10),
         ImageAssetNode(assetPath: 'b.png'),
-      ]),
+      ],),
     );
     expect(ir.collectAssetWidths(), {'a.png': 90.0, 'b.png': null});
   });
@@ -96,7 +96,7 @@ void main() {
   test('never touches source assets or unrelated project images', () {
     final other = File('${root.path}/assets/other.png')
       ..writeAsBytesSync(
-          File('${root.path}/assets/logo.png').readAsBytesSync());
+          File('${root.path}/assets/logo.png').readAsBytesSync(),);
     final unrelated = File(
       '${root.path}/android/app/src/main/res/drawable-nodpi/ic_other.png',
     )
@@ -147,7 +147,7 @@ void main() {
       ),
     );
     expect(mapping.androidBlurDrawables['assets/logo.png'],
-        '@drawable/splash_logo_blur');
+        '@drawable/splash_logo_blur',);
     expect(mapping.iosBlurNames['assets/logo.png'], 'splash_logo_blur');
     final blur = nodpi
         .listSync()
@@ -169,7 +169,7 @@ void main() {
     );
     expect(
       Directory(
-              '${root.path}/ios/Runner/Assets.xcassets/splash_logo_blur.imageset')
+              '${root.path}/ios/Runner/Assets.xcassets/splash_logo_blur.imageset',)
           .existsSync(),
       isFalse,
     );

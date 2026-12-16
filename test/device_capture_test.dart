@@ -142,8 +142,8 @@ entries:
       ],
       deviceFactory: (_) async => _FakeDeviceCapture(),
       compareOverride: ({
-        required String goldensDir,
-        required String previewDir,
+        required goldensDir,
+        required previewDir,
       }) async =>
           false,
     );
@@ -158,8 +158,8 @@ entries:
       ],
       deviceFactory: (_) async => _FakeDeviceCapture(),
       compareOverride: ({
-        required String goldensDir,
-        required String previewDir,
+        required goldensDir,
+        required previewDir,
       }) async =>
           true,
     );

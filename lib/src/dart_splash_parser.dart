@@ -1,9 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-// Keep `ClassDeclaration.name` / `.members` for analyzer 6.x (Flutter 3.16).
-// ignore_for_file: deprecated_member_use
-
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
@@ -188,14 +185,16 @@ abstract final class DartSplashParser {
   ]) {
     if (name != null) {
       for (final decl in unit.declarations) {
-        if (decl is ClassDeclaration && decl.name.lexeme == name) return decl;
+        if (decl is ClassDeclaration && decl.namePart.typeName.lexeme == name) {
+          return decl;
+        }
       }
       return null;
     }
     ClassDeclaration? firstPrivate;
     for (final decl in unit.declarations) {
       if (decl is ClassDeclaration && _isWidgetClass(decl)) {
-        if (!decl.name.lexeme.startsWith('_')) return decl;
+        if (!decl.namePart.typeName.lexeme.startsWith('_')) return decl;
         firstPrivate ??= decl;
       }
     }
@@ -338,8 +337,8 @@ class _ParseContext {
         : (expr is MethodInvocation ? expr.argumentList.arguments : null);
     if (args == null) return null;
     for (final arg in args) {
-      if (arg is NamedExpression && arg.name.label.name == 'height') {
-        return _evalDouble(arg.expression, const {});
+      if (arg is NamedArgument && arg.name.lexeme == 'height') {
+        return _evalDouble(arg.argumentExpression, const {});
       }
     }
     if (expr is MethodInvocation &&
@@ -353,7 +352,7 @@ class _ParseContext {
   double? _fieldStyleHeight(String cls, String field, int depth) {
     final decl = classes[cls];
     if (decl == null) return null;
-    for (final member in decl.members) {
+    for (final member in decl.body.members) {
       if (member is! FieldDeclaration) continue;
       for (final v in member.fields.variables) {
         if (v.name.lexeme == field && v.initializer != null) {
@@ -412,12 +411,12 @@ class _ParseContext {
           }
         }
       } else if (decl is ClassDeclaration) {
-        final name = decl.name.lexeme;
+        final name = decl.namePart.typeName.lexeme;
         classes[name] = decl;
         final statics = <String, Object?>{};
         final getters = <String, MethodDeclaration>{};
         final methods = <String, MethodDeclaration>{};
-        for (final member in decl.members) {
+        for (final member in decl.body.members) {
           if (member is FieldDeclaration && member.isStatic) {
             for (final v in member.fields.variables) {
               if (v.initializer != null) {
@@ -461,7 +460,7 @@ class _ParseContext {
   ) {
     final scope = Map<String, Object?>.from(ctorArgs);
     final fieldTypes = <String, String>{};
-    for (final member in cls.members) {
+    for (final member in cls.body.members) {
       if (member is FieldDeclaration && !member.isStatic) {
         final typeName = member.fields.type?.toSource() ?? '';
         for (final v in member.fields.variables) {
@@ -470,17 +469,16 @@ class _ParseContext {
       }
     }
     // Apply field defaults from constructor parameters & track dynamic percent
-    for (final member in cls.members) {
+    for (final member in cls.body.members) {
       if (member is ConstructorDeclaration) {
         for (final param in member.parameters.parameters) {
           final name = param.name?.lexeme;
           if (name == null || name == 'key' || scope.containsKey(name)) {
             continue;
           }
+          final defExpr = param.defaultClause?.value;
           final defVal =
-              param is DefaultFormalParameter && param.defaultValue != null
-                  ? _evalExpr(param.defaultValue!, scope)
-                  : null;
+              defExpr != null ? _evalExpr(defExpr, scope) : null;
           final hasSplashAnnotation = param.metadata.any(
             (m) => const {'splash', 'splashPercent', 'SplashPercent'}
                 .contains(m.name.name),
@@ -506,8 +504,19 @@ class _ParseContext {
     var buildMethod = _findBuildMethod(cls);
     if (buildMethod == null &&
         cls.extendsClause?.superclass.name.lexeme == 'StatefulWidget') {
-      final stateClass = _findStateClass(cls.name.lexeme);
-      if (stateClass != null) buildMethod = _findBuildMethod(stateClass);
+      final stateClass = _findStateClass(cls.namePart.typeName.lexeme);
+      if (stateClass != null) {
+        for (final member in stateClass.body.members) {
+          if (member is FieldDeclaration && !member.isStatic) {
+            for (final v in member.fields.variables) {
+              if (v.initializer != null && !scope.containsKey(v.name.lexeme)) {
+                scope[v.name.lexeme] = _evalExpr(v.initializer!, scope);
+              }
+            }
+          }
+        }
+        buildMethod = _findBuildMethod(stateClass);
+      }
     }
     if (buildMethod == null) {
       return const SizedBoxNode();
@@ -538,7 +547,7 @@ class _ParseContext {
   }
 
   MethodDeclaration? _findBuildMethod(ClassDeclaration cls) {
-    for (final m in cls.members) {
+    for (final m in cls.body.members) {
       if (m is MethodDeclaration && m.name.lexeme == 'build') return m;
     }
     return null;
@@ -606,10 +615,10 @@ class _ParseContext {
     final named = <String, Expression>{};
     final positional = <Expression>[];
     for (final arg in args.arguments) {
-      if (arg is NamedExpression) {
-        named[arg.name.label.name] = arg.expression;
+      if (arg is NamedArgument) {
+        named[arg.name.lexeme] = arg.argumentExpression;
       } else {
-        positional.add(arg);
+        positional.add(arg.argumentExpression);
       }
     }
 
@@ -632,18 +641,30 @@ class _ParseContext {
     if (typeName == 'Scaffold') {
       _materialDepth++;
       final SplashNode body;
+      SplashNode? appBarNode;
       try {
         body = evalChild('body') ?? const SizedBoxNode();
+        if (named['appBar'] != null) {
+          appBarNode = _evalAppBar(named['appBar']!, scope);
+        }
       } finally {
         _materialDepth--;
       }
+      final content = appBarNode != null
+          ? ColumnNode(
+              crossAxisAlignment: 'stretch',
+              children: [appBarNode, ExpandedNode(child: body)],
+            )
+          : body;
       final bg = named['backgroundColor'] != null
           ? _evalColor(named['backgroundColor']!, scope)
-          : null;
-      if (bg != null && bg.alpha > 0) {
-        return DecoratedBoxNode(color: bg, child: body);
+          : (brightness == Brightness.dark
+              ? const SplashColor(0xFF121318)
+              : const SplashColor(0xFFFAF8FF));
+      if (bg.alpha > 0) {
+        return DecoratedBoxNode(color: bg, child: content);
       }
-      return body;
+      return content;
     }
     if (typeName == 'SafeArea') {
       return SafeAreaNode(child: evalChild());
@@ -746,7 +767,13 @@ class _ParseContext {
           : const SplashTextStyle();
       if (positional.isNotEmpty &&
           (_exprUsesDynamicProgress(positional.first, scope) ||
-              _isPercentTextExpr(positional.first))) {
+              _isPercentTextExpr(positional.first) ||
+              (positional.first is StringInterpolation &&
+                  positional.first.toSource().contains('%') &&
+                  positional.first
+                      .toSource()
+                      .toLowerCase()
+                      .contains('progress')))) {
         return PercentTextNode(color: style.color, fontSize: style.fontSize);
       }
       final text = positional.isNotEmpty
@@ -813,6 +840,51 @@ class _ParseContext {
         );
       }
     }
+    if (typeName == 'FilledButton' ||
+        typeName == 'ElevatedButton' ||
+        typeName == 'OutlinedButton') {
+      final isOutlined = typeName == 'OutlinedButton';
+      final rawChild = evalChild();
+      final labelColor = isOutlined
+          ? const SplashColor(0xFF425E91)
+          : const SplashColor(0xFFFFFFFF);
+      final styledChild = rawChild is TextNode
+          ? TextNode(
+              text: rawChild.text,
+              textAlign: 'center',
+              style: SplashTextStyle(
+                fontSize: rawChild.style.fontSize,
+                fontWeight: 500,
+                color: labelColor,
+                height: rawChild.style.height ?? (20 / 14),
+                fontFamily: rawChild.style.fontFamily,
+              ),
+            )
+          : (rawChild ?? const SizedBoxNode());
+      return PaddingNode(
+        padding: const SplashEdgeInsets.symmetric(vertical: 4),
+        child: DecoratedBoxNode(
+          color: isOutlined ? null : const SplashColor(0xFF425E91),
+          borderColor: isOutlined ? const SplashColor(0xFF74777F) : null,
+          borderWidth: isOutlined ? 1 : 0,
+          borderRadius: 20,
+          child: PaddingNode(
+            padding: const SplashEdgeInsets.symmetric(vertical: 10),
+            child: CenterNode(child: styledChild),
+          ),
+        ),
+      );
+    }
+    if (typeName == 'Slider') {
+      return const PaddingNode(
+        padding: SplashEdgeInsets.symmetric(horizontal: 24, vertical: 22),
+        child: ProgressBarNode(
+          trackColor: SplashColor(0xFFDDE2EC),
+          fillColor: SplashColor(0xFF425E91),
+          isSlider: true,
+        ),
+      );
+    }
     if (typeName == 'ValueListenableBuilder' ||
         typeName == 'AnimatedBuilder' ||
         typeName == 'StreamBuilder' ||
@@ -860,13 +932,13 @@ class _ParseContext {
         : (dec is MethodInvocation ? dec.argumentList.arguments : null);
     if (decArgs != null) {
       for (final arg in decArgs) {
-        if (arg is NamedExpression) {
-          if (arg.name.label.name == 'color') {
-            color = _evalColor(arg.expression, scope);
-          } else if (arg.name.label.name == 'borderRadius') {
-            radius = _evalBorderRadius(arg.expression, scope);
-          } else if (arg.name.label.name == 'image') {
-            bgImage = _evalDecorationImage(arg.expression, scope);
+        if (arg is NamedArgument) {
+          if (arg.name.lexeme == 'color') {
+            color = _evalColor(arg.argumentExpression, scope);
+          } else if (arg.name.lexeme == 'borderRadius') {
+            radius = _evalBorderRadius(arg.argumentExpression, scope);
+          } else if (arg.name.lexeme == 'image') {
+            bgImage = _evalDecorationImage(arg.argumentExpression, scope);
           }
         }
       }
@@ -916,7 +988,7 @@ class _ParseContext {
     return DecoratedBoxNode(color: color, borderRadius: radius, child: child);
   }
 
-  NodeList<Expression>? _invocationArgs(Expression? expr) {
+  NodeList<Argument>? _invocationArgs(Expression? expr) {
     if (expr is InstanceCreationExpression) return expr.argumentList.arguments;
     if (expr is MethodInvocation) return expr.argumentList.arguments;
     return null;
@@ -931,14 +1003,15 @@ class _ParseContext {
     String? assetPath;
     var fit = 'contain';
     for (final arg in args) {
-      if (arg is! NamedExpression) continue;
-      if (arg.name.label.name == 'image') {
-        final imgArgs = _invocationArgs(arg.expression);
+      if (arg is! NamedArgument) continue;
+      if (arg.name.lexeme == 'image') {
+        final imgArgs = _invocationArgs(arg.argumentExpression);
         if (imgArgs != null && imgArgs.isNotEmpty) {
-          assetPath = _evalExpr(imgArgs.first, scope)?.toString();
+          assetPath =
+              _evalExpr(imgArgs.first.argumentExpression, scope)?.toString();
         }
-      } else if (arg.name.label.name == 'fit' &&
-          arg.expression.toSource().contains('cover')) {
+      } else if (arg.name.lexeme == 'fit' &&
+          arg.argumentExpression.toSource().contains('cover')) {
         fit = 'cover';
       }
     }
@@ -1160,6 +1233,10 @@ class _ParseContext {
           getterScope,
         );
       }
+      if (clsName == 'FlutterCustomNativeSplash' && prop == 'channelName') {
+        return _readChannelNameFromYaml() ??
+            'com.example.flutter_custom_native_splash/splash';
+      }
       return expr.toSource();
     }
     if (expr is PropertyAccess) {
@@ -1223,7 +1300,7 @@ class _ParseContext {
         for (var i = 0; i < params.length && i < args.length; i++) {
           final pName = params[i].name?.lexeme;
           if (pName != null) {
-            fnScope[pName] = _evalExpr(args[i], scope);
+            fnScope[pName] = _evalExpr(args[i].argumentExpression, scope);
           }
         }
         return _evalExpr(
@@ -1289,7 +1366,7 @@ class _ParseContext {
 
   Object? _evalCtorOrCall(
     String typeName,
-    NodeList<Expression> args,
+    NodeList<Argument> args,
     Map<String, Object?> scope,
   ) {
     if (typeName == 'Color' && args.isNotEmpty) {
@@ -1300,8 +1377,8 @@ class _ParseContext {
     }
     final fields = <String, Object?>{};
     for (final arg in args) {
-      if (arg is NamedExpression) {
-        fields[arg.name.label.name] = _evalExpr(arg.expression, scope);
+      if (arg is NamedArgument) {
+        fields[arg.name.lexeme] = _evalExpr(arg.argumentExpression, scope);
       }
     }
     return fields.isNotEmpty ? fields : null;
@@ -1330,8 +1407,8 @@ class _ParseContext {
         : (retExpr is MethodInvocation ? retExpr.argumentList.arguments : null);
     if (themeArgs == null) return null;
     for (final arg in themeArgs) {
-      if (arg is NamedExpression && arg.name.label.name == 'extensions') {
-        final exts = arg.expression;
+      if (arg is NamedArgument && arg.name.lexeme == 'extensions') {
+        final exts = arg.argumentExpression;
         if (exts is ListLiteral) {
           for (final elem in exts.elements) {
             if (elem is Expression) {
@@ -1384,7 +1461,7 @@ class _ParseContext {
     Map<String, Object?> scope,
   ) {
     String? ctor;
-    NodeList<Expression>? args;
+    NodeList<Argument>? args;
     if (expr is InstanceCreationExpression) {
       ctor = _splitConstructorName(expr.constructorName).$2;
       args = expr.argumentList.arguments;
@@ -1394,17 +1471,19 @@ class _ParseContext {
     }
     if (args != null) {
       if (ctor == 'all' && args.isNotEmpty) {
-        return SplashEdgeInsets.all(_evalDouble(args.first, scope) ?? 0);
+        return SplashEdgeInsets.all(
+          _evalDouble(args.first.argumentExpression, scope) ?? 0,
+        );
       }
       if (ctor == 'symmetric') {
         var h = 0.0;
         var v = 0.0;
         for (final a in args) {
-          if (a is NamedExpression) {
-            if (a.name.label.name == 'horizontal') {
-              h = _evalDouble(a.expression, scope) ?? 0;
-            } else if (a.name.label.name == 'vertical') {
-              v = _evalDouble(a.expression, scope) ?? 0;
+          if (a is NamedArgument) {
+            if (a.name.lexeme == 'horizontal') {
+              h = _evalDouble(a.argumentExpression, scope) ?? 0;
+            } else if (a.name.lexeme == 'vertical') {
+              v = _evalDouble(a.argumentExpression, scope) ?? 0;
             }
           }
         }
@@ -1485,7 +1564,11 @@ class _ParseContext {
     if (expr is MethodInvocation &&
         expr.methodName.name == 'circular' &&
         expr.argumentList.arguments.isNotEmpty) {
-      return _evalDouble(expr.argumentList.arguments.first, scope) ?? 0;
+      return _evalDouble(
+            expr.argumentList.arguments.first.argumentExpression,
+            scope,
+          ) ??
+          0;
     }
     return 0;
   }
@@ -1498,11 +1581,11 @@ class _ParseContext {
     var y = 16.0;
     if (expr is MethodInvocation) {
       for (final arg in expr.argumentList.arguments) {
-        if (arg is NamedExpression) {
-          if (arg.name.label.name == 'sigmaX') {
-            x = _evalDouble(arg.expression, scope) ?? 16.0;
-          } else if (arg.name.label.name == 'sigmaY') {
-            y = _evalDouble(arg.expression, scope) ?? 16.0;
+        if (arg is NamedArgument) {
+          if (arg.name.lexeme == 'sigmaX') {
+            x = _evalDouble(arg.argumentExpression, scope) ?? 16.0;
+          } else if (arg.name.lexeme == 'sigmaY') {
+            y = _evalDouble(arg.argumentExpression, scope) ?? 16.0;
           }
         }
       }
@@ -1510,7 +1593,88 @@ class _ParseContext {
     return (x: x, y: y);
   }
 
+  SplashNode _evalAppBar(Expression expr, Map<String, Object?> scope) {
+    final args = _invocationArgs(expr);
+    SplashNode titleNode = const SizedBoxNode();
+    if (args != null) {
+      for (final arg in args) {
+        if (arg is NamedArgument && arg.name.lexeme == 'title') {
+          final evaluated = _evalWidget(arg.argumentExpression, scope);
+          if (evaluated is TextNode) {
+            titleNode = TextNode(
+              text: evaluated.text,
+              style: SplashTextStyle(
+                fontSize: 22,
+                color: const SplashColor(0xFF1D1B20),
+                height: 28 / 22,
+                fontFamily: evaluated.style.fontFamily,
+              ),
+            );
+          } else {
+            titleNode = evaluated;
+          }
+        }
+      }
+    }
+    return SafeAreaNode(
+      child: PaddingNode(
+        padding: const SplashEdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: AlignNode(alignment: 'centerLeft', child: titleNode),
+      ),
+    );
+  }
+
+  String? _readChannelNameFromYaml() {
+    final yamlFile =
+        File(p.join(projectRoot, 'flutter_custom_native_splash.yaml'));
+    if (!yamlFile.existsSync()) return null;
+    final doc = loadYaml(yamlFile.readAsStringSync());
+    if (doc is YamlMap && doc['channel_name'] is String) {
+      return doc['channel_name'] as String;
+    }
+    return null;
+  }
+
   SplashTextStyle _evalTextStyle(Expression expr, Map<String, Object?> scope) {
+    final src = expr.toSource();
+    if (src.startsWith('Theme.of(context).textTheme.')) {
+      final token = src.split('.').last;
+      return switch (token) {
+        'displaySmall' => const SplashTextStyle(
+            fontSize: 36,
+            color: SplashColor(0xFF1D1B20),
+            height: 44 / 36,
+          ),
+        'headlineMedium' => const SplashTextStyle(
+            fontSize: 28,
+            color: SplashColor(0xFF1D1B20),
+            height: 36 / 28,
+          ),
+        'titleLarge' => const SplashTextStyle(
+            fontSize: 22,
+            color: SplashColor(0xFF1D1B20),
+            height: 28 / 22,
+          ),
+        'bodySmall' => const SplashTextStyle(
+            fontSize: 12,
+            color: SplashColor(0xFF1D1B20),
+            height: 16 / 12,
+            letterSpacing: 0.4,
+          ),
+        'labelLarge' => const SplashTextStyle(
+            fontSize: 14,
+            fontWeight: 500,
+            color: SplashColor(0xFF1D1B20),
+            height: 20 / 14,
+            letterSpacing: 0.1,
+          ),
+        _ => const SplashTextStyle(
+            color: SplashColor(0xFF1D1B20),
+            height: 20 / 14,
+            letterSpacing: 0.25,
+          ),
+      };
+    }
     var fontSize = 14.0;
     var fontWeight = 400;
     var color = const SplashColor(0xFF111827);
@@ -1522,21 +1686,21 @@ class _ParseContext {
         : (expr is MethodInvocation ? expr.argumentList.arguments : null);
     if (args != null) {
       for (final arg in args) {
-        if (arg is! NamedExpression) continue;
-        final name = arg.name.label.name;
+        if (arg is! NamedArgument) continue;
+        final name = arg.name.lexeme;
         if (name == 'fontSize') {
-          fontSize = _evalDouble(arg.expression, scope) ?? 14.0;
+          fontSize = _evalDouble(arg.argumentExpression, scope) ?? 14.0;
         } else if (name == 'color') {
-          color = _evalColor(arg.expression, scope);
+          color = _evalColor(arg.argumentExpression, scope);
         } else if (name == 'height') {
-          height = _evalDouble(arg.expression, scope);
+          height = _evalDouble(arg.argumentExpression, scope);
         } else if (name == 'letterSpacing') {
-          letterSpacing = _evalDouble(arg.expression, scope);
+          letterSpacing = _evalDouble(arg.argumentExpression, scope);
         } else if (name == 'fontFamily') {
-          fontFamily = _evalExpr(arg.expression, scope)?.toString();
+          fontFamily = _evalExpr(arg.argumentExpression, scope)?.toString();
         } else if (name == 'fontWeight') {
-          final match =
-              RegExp(r'w(\d{3})').firstMatch(arg.expression.toSource());
+          final match = RegExp(r'w(\d{3})')
+              .firstMatch(arg.argumentExpression.toSource());
           if (match != null) fontWeight = int.parse(match.group(1)!);
         }
       }
@@ -1556,11 +1720,11 @@ class _BodyMediumFinder extends RecursiveAstVisitor<void> {
   Expression? found;
 
   @override
-  void visitNamedExpression(NamedExpression node) {
-    if (found == null && node.name.label.name == 'bodyMedium') {
-      found = node.expression;
+  void visitNamedArgument(NamedArgument node) {
+    if (found == null && node.name.lexeme == 'bodyMedium') {
+      found = node.argumentExpression;
       return;
     }
-    super.visitNamedExpression(node);
+    super.visitNamedArgument(node);
   }
 }

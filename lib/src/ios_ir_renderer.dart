@@ -647,7 +647,7 @@ class _StoryboardEmitContext {
   }
 
   String _dim(SplashNode node, String key, num value, String attr, String id,
-      String tag) {
+      String tag,) {
     final kind = scales[node]?[key];
     final su = screenUtil;
     if (kind == null || su == null || value == 0) {
@@ -698,7 +698,7 @@ class _StoryboardEmitContext {
             fill: fill,
             clipRadius: clipRadius,
             skipBoxBg: skipBoxBg,
-            safe: true);
+            safe: true,);
       case AlignNode(:final child):
         if (child == null) return '';
         return _renderNode(child,
@@ -707,7 +707,7 @@ class _StoryboardEmitContext {
             fill: fill,
             clipRadius: clipRadius,
             skipBoxBg: skipBoxBg,
-            safe: safe);
+            safe: safe,);
       case ClipRRectNode(:final borderRadius, :final child):
         if (child == null) return '';
         return _renderNode(child,
@@ -716,7 +716,7 @@ class _StoryboardEmitContext {
             fill: fill,
             clipRadius: borderRadius > 0 ? borderRadius : clipRadius,
             skipBoxBg: skipBoxBg,
-            safe: safe);
+            safe: safe,);
       case BlurNode(:final child):
         if (child == null) return '';
         if (prebakedBgName != null) {
@@ -725,7 +725,7 @@ class _StoryboardEmitContext {
               inStack: inStack,
               fill: fill,
               clipRadius: clipRadius,
-              skipBoxBg: true);
+              skipBoxBg: true,);
         }
         final id = _nextId();
         final cvId = _nextId();
@@ -836,7 +836,7 @@ class _StoryboardEmitContext {
                   superId: id,
                   inStack: true,
                   inHorizontalStack: isRow,
-                ))
+                ),)
             .where((s) => s.isNotEmpty)
             .join('\n');
         if (fill && !inStack) _pinEdges(id, superId, safe: safe);
@@ -1021,7 +1021,7 @@ class _SwiftEmitContext {
         if (child != null) {
           _pendingSafe = true;
           emitNode(child,
-              parentVar: parentVar, isRoot: isRoot, fillParent: true);
+              parentVar: parentVar, isRoot: isRoot, fillParent: true,);
           _pendingSafe = false;
         }
       case CenterNode(:final child):
@@ -1052,7 +1052,7 @@ class _SwiftEmitContext {
           final v = _nextVar('exp');
           buf.writeln('    let $v = UIView()');
           buf.writeln(
-              '    $v.translatesAutoresizingMaskIntoConstraints = false');
+              '    $v.translatesAutoresizingMaskIntoConstraints = false',);
           buf.writeln(
             '    $v.setContentHuggingPriority(.defaultLow, for: .vertical)',
           );
@@ -1152,7 +1152,7 @@ class _SwiftEmitContext {
           }
           if (constraints.isNotEmpty) {
             buf.writeln(
-                '    NSLayoutConstraint.activate([${constraints.join(', ')}])');
+                '    NSLayoutConstraint.activate([${constraints.join(', ')}])',);
           }
         }
       case ColumnNode(:final children):
@@ -1174,7 +1174,7 @@ class _SwiftEmitContext {
         buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
         buf.writeln(
-            '    $v.layer.cornerRadius = ${_n(node, 'cr', borderRadius)}');
+            '    $v.layer.cornerRadius = ${_n(node, 'cr', borderRadius)}',);
         buf.writeln('    $v.clipsToBounds = true');
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
@@ -1189,7 +1189,7 @@ class _SwiftEmitContext {
         _attach(v, parentVar, fillParent: true);
         buf.writeln('    let $vBg = UIImageView()');
         buf.writeln(
-            '    $vBg.translatesAutoresizingMaskIntoConstraints = false');
+            '    $vBg.translatesAutoresizingMaskIntoConstraints = false',);
         buf.writeln('    $vBg.contentMode = .scaleToFill');
         buf.writeln('    $vBg.tag = 9002');
         buf.writeln('    $v.addSubview($vBg)');
@@ -1203,18 +1203,31 @@ class _SwiftEmitContext {
         if (child != null) {
           emitNode(child, parentVar: v, fillParent: true);
         }
-      case DecoratedBoxNode(:final color, :final borderRadius, :final child):
+      case DecoratedBoxNode(
+          :final color,
+          :final borderRadius,
+          :final borderColor,
+          :final borderWidth,
+          :final child,
+        ):
         final v = _nextVar('box');
         buf.writeln('    let $v = UIView()');
         buf.writeln('    $v.translatesAutoresizingMaskIntoConstraints = false');
         if (!skipBoxBg && color != null) {
           buf.writeln(
-              '    $v.backgroundColor = ${IosIrRenderer._uiColor(color)}');
+              '    $v.backgroundColor = ${IosIrRenderer._uiColor(color)}',);
         }
         if (borderRadius > 0) {
           buf.writeln(
-              '    $v.layer.cornerRadius = ${_n(node, 'cr', borderRadius)}');
+              '    $v.layer.cornerRadius = ${_n(node, 'cr', borderRadius)}',);
           buf.writeln('    $v.clipsToBounds = true');
+        }
+        if (borderColor != null && borderWidth > 0) {
+          buf.writeln('    $v.layer.borderWidth = $borderWidth');
+          buf.writeln(
+            '    $v.layer.borderColor = '
+            '${IosIrRenderer._uiColor(borderColor)}.cgColor',
+          );
         }
         _attach(v, parentVar, fillParent: fillParent);
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
@@ -1225,11 +1238,11 @@ class _SwiftEmitContext {
         _attach(v, parentVar, fillParent: fillParent);
         if (width != null && width.isFinite) {
           buf.writeln(
-              '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width)}).isActive = true');
+              '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width)}).isActive = true',);
         }
         if (height != null && height.isFinite) {
           buf.writeln(
-              '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height)}).isActive = true');
+              '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height)}).isActive = true',);
         }
         if (child != null) emitNode(child, parentVar: v, fillParent: true);
       case ImageAssetNode(
@@ -1256,11 +1269,11 @@ class _SwiftEmitContext {
         _attach(v, parentVar, fillParent: fillParent);
         if (width != null) {
           buf.writeln(
-              '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width)}).isActive = true');
+              '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width)}).isActive = true',);
         }
         if (height != null) {
           buf.writeln(
-              '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height)}).isActive = true');
+              '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height)}).isActive = true',);
         }
       case SvgAssetNode(:final assetPath, :final width, :final height):
         final v = _nextVar('svg');
@@ -1270,9 +1283,9 @@ class _SwiftEmitContext {
         buf.writeln('    $v.contentMode = .scaleAspectFit');
         _attach(v, parentVar);
         buf.writeln(
-            '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width ?? 24)}).isActive = true');
+            '    $v.widthAnchor.constraint(equalToConstant: ${_n(node, 'w', width ?? 24)}).isActive = true',);
         buf.writeln(
-            '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height ?? 24)}).isActive = true');
+            '    $v.heightAnchor.constraint(equalToConstant: ${_n(node, 'h', height ?? 24)}).isActive = true',);
       case TextNode(:final text, :final style, :final textAlign):
         final v = _nextVar('lbl');
         final escaped = text.replaceAll('"', r'\"');
@@ -1284,12 +1297,12 @@ class _SwiftEmitContext {
         buf.writeln('    $v.textAlignment = $align');
         buf.writeln('    $v.numberOfLines = 0');
         buf.writeln(
-            '    $v.textColor = ${IosIrRenderer._uiColor(style.color)}');
+            '    $v.textColor = ${IosIrRenderer._uiColor(style.color)}',);
         final fontAsset =
             assets.iosFonts['${style.fontFamily}|${style.fontWeight}'];
         buf.writeln(fontAsset != null
             ? '    $v.font = SplashViewController.splashFont("$fontAsset", size: ${_n(node, 'fs', style.fontSize)}, fallbackWeight: $weight)'
-            : '    $v.font = .systemFont(ofSize: ${_n(node, 'fs', style.fontSize)}, weight: $weight)');
+            : '    $v.font = .systemFont(ofSize: ${_n(node, 'fs', style.fontSize)}, weight: $weight)',);
         final lineHeight = style.height;
         final hasLh = lineHeight != null && lineHeight > 0;
         final ls = style.letterSpacing ?? 0;
@@ -1307,11 +1320,11 @@ class _SwiftEmitContext {
           final baseline =
               hasLh ? ', .baselineOffset: ($lh - $v.font.lineHeight) / 4' : '';
           buf.writeln(
-              '      $v.attributedText = NSAttributedString(string: "$escaped", attributes: [.font: $v.font as Any, .foregroundColor: $v.textColor as Any, .paragraphStyle: ps, .kern: $ls$baseline])');
+              '      $v.attributedText = NSAttributedString(string: "$escaped", attributes: [.font: $v.font as Any, .foregroundColor: $v.textColor as Any, .paragraphStyle: ps, .kern: $ls$baseline])',);
           buf.writeln('    }');
         }
         buf.writeln(
-            '    $v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)');
+            '    $v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)',);
         _attach(v, parentVar, fillParent: fillParent);
       case ProgressBarNode(
           :final trackColor,
@@ -1323,9 +1336,9 @@ class _SwiftEmitContext {
         final fill = _nextVar('fill');
         buf.writeln('    let $track = UIView()');
         buf.writeln(
-            '    $track.translatesAutoresizingMaskIntoConstraints = false');
+            '    $track.translatesAutoresizingMaskIntoConstraints = false',);
         buf.writeln(
-            '    $track.backgroundColor = ${IosIrRenderer._uiColor(trackColor)}');
+            '    $track.backgroundColor = ${IosIrRenderer._uiColor(trackColor)}',);
         final clampedR = math.min(borderRadius, height / 2);
         final hExpr = _n(node, 'h', height);
         final rExpr = _n(node, 'cr', clampedR);
@@ -1333,22 +1346,22 @@ class _SwiftEmitContext {
         buf.writeln('    $track.clipsToBounds = true');
         _attach(track, parentVar);
         buf.writeln(
-            '    $track.heightAnchor.constraint(equalToConstant: $hExpr).isActive = true');
+            '    $track.heightAnchor.constraint(equalToConstant: $hExpr).isActive = true',);
         if (!parentVar.startsWith('pad')) {
           buf.writeln(
-              '    $track.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor).isActive = true');
+              '    $track.leadingAnchor.constraint(equalTo: $parentVar.leadingAnchor).isActive = true',);
           buf.writeln(
-              '    $track.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor).isActive = true');
+              '    $track.trailingAnchor.constraint(equalTo: $parentVar.trailingAnchor).isActive = true',);
         }
         buf.writeln('    let $fill = UIView()');
         buf.writeln(
-            '    $fill.translatesAutoresizingMaskIntoConstraints = false');
+            '    $fill.translatesAutoresizingMaskIntoConstraints = false',);
         buf.writeln(
-            '    $fill.backgroundColor = ${IosIrRenderer._uiColor(fillColor)}');
+            '    $fill.backgroundColor = ${IosIrRenderer._uiColor(fillColor)}',);
         buf.writeln('    $fill.layer.cornerRadius = $rExpr');
         buf.writeln('    $track.addSubview($fill)');
         buf.writeln(
-            '    let wConstraint = $fill.widthAnchor.constraint(equalToConstant: 0)');
+            '    let wConstraint = $fill.widthAnchor.constraint(equalToConstant: 0)',);
         buf.writeln('    NSLayoutConstraint.activate(['
             '$fill.leadingAnchor.constraint(equalTo: $track.leadingAnchor), '
             '$fill.topAnchor.constraint(equalTo: $track.topAnchor), '
@@ -1365,7 +1378,7 @@ class _SwiftEmitContext {
         buf.writeln('    $v.textAlignment = .center');
         buf.writeln('    $v.textColor = ${IosIrRenderer._uiColor(color)}');
         buf.writeln(
-            '    $v.font = .monospacedDigitSystemFont(ofSize: ${_n(node, 'fs', fontSize)}, weight: .medium)');
+            '    $v.font = .monospacedDigitSystemFont(ofSize: ${_n(node, 'fs', fontSize)}, weight: .medium)',);
         _attach(v, parentVar);
         buf.writeln('    self.percentLabel = $v');
     }

@@ -10,6 +10,7 @@ Future<void> main(List<String> args) async {
   var bg = const SplashConfig().backgroundColorHex;
   var includeIos = true;
   var includeAndroid = true;
+  var remove = false;
   String? configPath;
   String? screenshots;
 
@@ -30,7 +31,22 @@ Future<void> main(List<String> args) async {
       includeAndroid = false;
     } else if (arg == '--android-only') {
       includeIos = false;
+    } else if (arg == '--remove') {
+      remove = true;
     }
+  }
+
+  if (remove) {
+    final removed = SplashGenerator.remove(
+      projectRoot: root,
+      includeIos: includeIos,
+      includeAndroid: includeAndroid,
+    );
+    stdout.writeln('Removed/reverted ${removed.allFiles.length} files:');
+    for (final file in removed.allFiles) {
+      stdout.writeln('  - $file');
+    }
+    return;
   }
 
   final defaultYaml = p.join(root, YamlSplashConfig.defaultFileName);

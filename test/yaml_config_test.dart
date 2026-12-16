@@ -161,7 +161,7 @@ flavors:
       expect(const YamlSplashConfig().darkMode, 'auto');
       expect(YamlSplashConfig.fromYamlString('dark: true\n').darkMode, 'true');
       expect(
-          YamlSplashConfig.fromYamlString('dark: false\n').darkMode, 'false');
+          YamlSplashConfig.fromYamlString('dark: false\n').darkMode, 'false',);
       expect(YamlSplashConfig.fromYamlString('dark: auto\n').darkMode, 'auto');
     });
   });

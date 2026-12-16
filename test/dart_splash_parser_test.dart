@@ -400,7 +400,7 @@ class PlainHeightSplash extends StatelessWidget {
         filePath: splashPath,
       );
       expect(
-          _flatten(ir.root).whereType<TextNode>().first.style.height, isNull);
+          _flatten(ir.root).whereType<TextNode>().first.style.height, isNull,);
     });
 
     test('skips SplashIgnore subtrees', () {

@@ -163,7 +163,7 @@ abstract final class AssetCopier {
         if (ext == '.svg') {
           final xmlFile = File(p.join(drawableDir, '$resourceName.xml'))
             ..writeAsStringSync(
-                _svgToVectorDrawable(srcFile.readAsStringSync()));
+                _svgToVectorDrawable(srcFile.readAsStringSync()),);
           copied.add(xmlFile.path);
         } else {
           // Raster images go to drawable-nodpi so Android does not upscale

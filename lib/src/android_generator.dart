@@ -930,4 +930,136 @@ class MainActivity : FlutterActivity() {
     }
     return firstCandidate ?? '$packageName.MainActivity';
   }
+
+  /// Removes generated Android splash files and restores `AndroidManifest.xml`.
+  static List<String> remove(String projectRoot) {
+    final affected = <String>[];
+    final srcDir = Directory('$projectRoot/android/app/src');
+    if (!srcDir.existsSync()) return affected;
+
+    for (final flavorDir in srcDir.listSync().whereType<Directory>()) {
+      for (final lang in ['kotlin', 'java']) {
+        final langDir = Directory('${flavorDir.path}/$lang');
+        if (!langDir.existsSync()) continue;
+        for (final entity in langDir.listSync(recursive: true)) {
+          if (entity is File && entity.path.endsWith('SplashActivity.kt')) {
+            entity.deleteSync();
+            affected.add(entity.path);
+          } else if (entity is File &&
+              entity.path.endsWith('MainActivity.kt')) {
+            final before = entity.readAsStringSync();
+            final after = _revertMainActivityKt(before);
+            if (after != before) {
+              entity.writeAsStringSync(after);
+              affected.add(entity.path);
+            }
+          }
+        }
+      }
+
+      final resDir = Directory('${flavorDir.path}/res');
+      if (!resDir.existsSync()) continue;
+      for (final resSub in resDir.listSync().whereType<Directory>()) {
+        final dirName = resSub.uri.pathSegments
+            .where((s) => s.isNotEmpty)
+            .lastOrNull;
+        if (dirName == null) continue;
+        for (final file in resSub.listSync().whereType<File>()) {
+          final fileName = file.uri.pathSegments.last;
+          final isGenerated = (dirName.startsWith('layout') &&
+                  fileName == 'activity_splash.xml') ||
+              (dirName == 'raw' && fileName == 'splash_keep.xml') ||
+              (dirName.startsWith('values') &&
+                  fileName.startsWith('splash_')) ||
+              (dirName.startsWith('drawable') &&
+                  fileName.startsWith('splash_'));
+          if (isGenerated) {
+            file.deleteSync();
+            affected.add(file.path);
+          }
+        }
+        if (resSub.listSync().isEmpty) {
+          resSub.deleteSync();
+        }
+      }
+    }
+
+    final manifestFile = File('${srcDir.path}/main/AndroidManifest.xml');
+    if (manifestFile.existsSync()) {
+      final before = manifestFile.readAsStringSync();
+      final after = revertAndroidManifest(before);
+      if (after != before) {
+        manifestFile.writeAsStringSync(after);
+        affected.add(manifestFile.path);
+      }
+    }
+
+    return affected;
+  }
+
+  /// Reverts `AndroidManifest.xml` changes made by [updateAndroidManifest].
+  static String revertAndroidManifest(String manifest) {
+    var updated = removeOverlayProvider(manifest);
+
+    final splashActivityRegex = RegExp(
+      r'\s*<activity\b[^>]*android:name\s*=\s*["\x27][^"\x27]*\.?SplashActivity["\x27][^>]*(?:\/>|>[\s\S]*?<\/activity>)',
+      multiLine: true,
+    );
+    updated = updated.replaceAll(splashActivityRegex, '');
+
+    updated = updated.replaceAll(
+      'android:theme="@style/NormalTheme"',
+      'android:theme="@style/LaunchTheme"',
+    );
+    updated = updated.replaceAll(
+      'android:theme="@style/CustomSplashTheme"',
+      'android:theme="@style/LaunchTheme"',
+    );
+
+    if (!updated.contains('android.intent.category.LAUNCHER')) {
+      const launcherFilter = '''
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>''';
+      final firstActivityClose = RegExp(r'<activity\b[^>]*>').firstMatch(
+        updated,
+      );
+      if (firstActivityClose != null) {
+        updated = updated.replaceRange(
+          firstActivityClose.end,
+          firstActivityClose.end,
+          '\n$launcherFilter',
+        );
+      }
+    }
+
+    return updated;
+  }
+
+  static String _revertMainActivityKt(String source) {
+    if (!source.contains('SplashActivity.ENGINE_ID')) return source;
+    final pkgMatch = RegExp(r'^package\s+([^\s;]+)', multiLine: true)
+        .firstMatch(source);
+    final packageName = pkgMatch?.group(1);
+    if (packageName != null &&
+        source.trim() == buildMainActivityKt(packageName: packageName).trim()) {
+      return 'package $packageName\n\n'
+          'import io.flutter.embedding.android.FlutterActivity\n\n'
+          'class MainActivity : FlutterActivity()\n';
+    }
+    return source
+        .replaceAll(
+          RegExp(
+            r'\n?[ \t]*override fun provideFlutterEngine\([^)]*\): FlutterEngine\?\s*\{[^}]*\}',
+            multiLine: true,
+          ),
+          '',
+        )
+        .replaceAll('import io.flutter.embedding.engine.FlutterEngine\n', '')
+        .replaceAll(
+          'import io.flutter.embedding.engine.FlutterEngineCache\n',
+          '',
+        );
+  }
 }

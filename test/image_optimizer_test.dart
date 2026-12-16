@@ -24,7 +24,7 @@ void main() {
     final f = writePng(40, 40);
     expect(
       ImageOptimizer.optimize(f, ImageOptimizerOptions.disabled,
-          android: false),
+          android: false,),
       isNull,
     );
   });

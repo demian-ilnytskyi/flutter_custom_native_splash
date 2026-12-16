@@ -184,7 +184,7 @@ abstract final class ScreenshotRenderer {
       }
     } else {
       throw ArgumentError.value(
-          platform, 'platform', 'Expected android or ios');
+          platform, 'platform', 'Expected android or ios',);
     }
   }
 
@@ -227,8 +227,13 @@ abstract final class ScreenshotRenderer {
       ];
 
   static String _pythonExecutable(String pkgRoot) {
-    final venvPy = File(p.join(pkgRoot, '.venv', 'bin', 'python3'));
-    return venvPy.existsSync() ? venvPy.path : 'python3';
+    final venvPy = File(
+      Platform.isWindows
+          ? p.join(pkgRoot, '.venv', 'Scripts', 'python.exe')
+          : p.join(pkgRoot, '.venv', 'bin', 'python3'),
+    );
+    if (venvPy.existsSync()) return venvPy.path;
+    return Platform.isWindows ? 'python' : 'python3';
   }
 
   static Map<String, String>? _pythonEnv(String pkgRoot) {
@@ -360,13 +365,16 @@ def load_font(sz, weight=400, family=None):
         if os.path.exists(fp):
             try: return ImageFont.truetype(fp, max(8, int(sz)))
             except OSError: pass
-    try:
-        if PLAT == "android":
-            f = ImageFont.truetype(os.path.join(PKG, "tool", "fonts", "Roboto.ttf"), max(8, int(sz)))
-            f.set_variation_by_axes([weight, 100, 0])
-        else:
+    if PLAT != "android":
+        try:
             f = ImageFont.truetype("/System/Library/Fonts/SFNS.ttf", max(8, int(sz)))
             f.set_variation_by_axes([100, min(96, max(17, sz / S)), 400, weight])
+            return f
+        except (OSError, AttributeError, ValueError):
+            pass
+    try:
+        f = ImageFont.truetype(os.path.join(PKG, "tool", "fonts", "Roboto.ttf"), max(8, int(sz)))
+        f.set_variation_by_axes([weight, 100, 0])
         return f
     except (OSError, AttributeError, ValueError):
         return ImageFont.load_default()
@@ -404,7 +412,11 @@ def measure(n, aw, ah):
         mw = max((glyph_run(ffp, n.get("fs", 14) * S, ln, n.get("ls", 0) * S)[1] / S if ffp is not None and PLAT == "android" else f.getlength(ln) for ln in lines), default=0)
         lbh, _ = line_box(n, n.get("fs", 14) * S)
         return min(aw, mw), len(lines) * lbh / S
-    if k in ("safe", "center", "align", "exp", "clip", "blur", "box"):
+    if k == "safe":
+        c = n.get("child")
+        cw, ch = measure(c, aw, ah) if c else (aw, ah)
+        return cw, ch + SAFE_T
+    if k in ("center", "align", "exp", "clip", "blur", "box"):
         c = n.get("child")
         return measure(c, aw, ah) if c else (aw, ah)
     if k == "pad":
@@ -468,9 +480,13 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
                 canvas.paste(crop, (box[0], box[1]))
         if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, clip_r)
     elif k == "box":
+        r = min(n.get("r", 0), min(w, h) / 2) * S
         if n.get("color"):
-            r = min(n.get("r", 0), min(w, h) / 2) * S
             composite_rounded_rect(canvas, [x*S, y*S, (x+w)*S, (y+h)*S], r, rgba(n["color"]))
+        if n.get("bc") and n.get("bw", 0) > 0:
+            ov = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+            ImageDraw.Draw(ov).rounded_rectangle([x*S, y*S, (x+w)*S, (y+h)*S], radius=r, outline=rgba(n["bc"]), width=max(1, int(round(n["bw"]*S))))
+            canvas.alpha_composite(ov)
         if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, 0)
     elif k == "sized":
         if n.get("child"): render(n["child"], x, y, w, h, canvas, draw, pct, clip_r)
@@ -494,10 +510,10 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         fh = sum(measure(c, w, h)[1] for c in n["children"] if c["k"] != "exp")
         ec = sum(1 for c in n["children"] if c["k"] == "exp")
         rh = max(0, h - fh)
-        cy = y
+        cy = y + (rh / 2 if ec == 0 and n.get("ma") in ("center", "MainAxisAlignment.center") else 0)
         for c in n["children"]:
             ch = (rh / ec) if c["k"] == "exp" else measure(c, w, h)[1]
-            cw = w if c["k"] in ("exp", "pad", "box", "clip", "blur") else measure(c, w, h)[0]
+            cw = w if c["k"] in ("exp", "pad", "box", "clip", "blur", "safe") else measure(c, w, h)[0]
             render(c, x + (w - cw) / 2, cy, cw, ch, canvas, draw, pct, 0)
             cy += ch
     elif k == "row":
@@ -622,6 +638,11 @@ def render(n, x, y, w, h, canvas, draw, pct, clip_r=0):
         fw = w * (pct / 100.0)
         if fw > 0.5:
             composite_rounded_rect(canvas, [x*S, y*S, (x+fw)*S, (y+h)*S], r, rgba(n["fill"]))
+        if n.get("slider"):
+            tr = 10 * S
+            tx = (x + fw) * S
+            ty = (y + h / 2) * S
+            draw.ellipse([tx - tr, ty - tr, tx + tr, ty + tr], fill=rgba(n["fill"]))
     elif k == "pct":
         f = load_font(n["fs"]*S, 400, n.get("ff"))
         txt = f"{pct}%"
@@ -673,8 +694,8 @@ String _encodeIrJson(SplashNode node, String projectRoot) {
       return '{"k":"pad","p":[${padding.left},${padding.top},${padding.right},${padding.bottom}]${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
     case StackNode(:final children):
       return '{"k":"stack","children":[${children.map((c) => _encodeIrJson(c, projectRoot)).join(',')}]}';
-    case ColumnNode(:final children):
-      return '{"k":"col","children":[${children.map((c) => _encodeIrJson(c, projectRoot)).join(',')}]}';
+    case ColumnNode(:final children, :final mainAxisAlignment):
+      return '{"k":"col","ma":${q(mainAxisAlignment)},"children":[${children.map((c) => _encodeIrJson(c, projectRoot)).join(',')}]}';
     case RowNode(:final children):
       return '{"k":"row","children":[${children.map((c) => _encodeIrJson(c, projectRoot)).join(',')}]}';
     case PositionedNode(:final child):
@@ -683,8 +704,17 @@ String _encodeIrJson(SplashNode node, String projectRoot) {
       return '{"k":"clip","r":$borderRadius${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
     case BlurNode(:final child, :final sigmaX):
       return '{"k":"blur","sx":$sigmaX${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
-    case DecoratedBoxNode(:final color, :final borderRadius, :final child):
-      return '{"k":"box","r":$borderRadius${color != null ? ',"color":${color.value}' : ''}${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
+    case DecoratedBoxNode(
+        :final color,
+        :final borderRadius,
+        :final borderColor,
+        :final borderWidth,
+        :final child,
+      ):
+      return '{"k":"box","r":$borderRadius'
+          '${color != null ? ',"color":${color.value}' : ''}'
+          '${borderColor != null && borderWidth > 0 ? ',"bc":${borderColor.value},"bw":$borderWidth' : ''}'
+          '${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
     case SizedBoxNode(:final width, :final height, :final child):
       return '{"k":"sized","w":${width ?? 'null'},"h":${height ?? 'null'}${child != null ? ',"child":${_encodeIrJson(child, projectRoot)}' : ''}}';
     case ImageAssetNode(
@@ -702,9 +732,10 @@ String _encodeIrJson(SplashNode node, String projectRoot) {
         :final trackColor,
         :final fillColor,
         :final height,
-        :final borderRadius
+        :final borderRadius,
+        :final isSlider,
       ):
-      return '{"k":"bar","track":${trackColor.value},"fill":${fillColor.value},"h":$height,"r":$borderRadius}';
+      return '{"k":"bar","track":${trackColor.value},"fill":${fillColor.value},"h":$height,"r":$borderRadius${isSlider ? ',"slider":true' : ''}}';
     case PercentTextNode(:final color, :final fontSize):
       return '{"k":"pct","color":${color.value},"fs":$fontSize}';
   }
@@ -758,7 +789,7 @@ for _, (rel_dir, base, tag) in platforms.items():
     for pct in pcts:
         src = os.path.join(out_dir, f"{base}_{pct}.png")
         if os.path.exists(src):
-            im = Image.open(src).convert("RGBA")
+            im = Image.open(src).convert("RGB")
             if pct in static_map:
                 im.save(os.path.join(out_dir, rel_dir, f"{prefix}_{tag}_{static_map[pct]}.webp"), "WEBP", quality=90)
             frames.append(im)

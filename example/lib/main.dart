@@ -1,6 +1,11 @@
 import 'dart:async';
 
+import 'package:example/screens/basic_2_screen.dart';
+import 'package:example/screens/basic_screen.dart';
+// Preserve compatibility with Flutter < 3.47 (pre-material_ui split).
+// ignore: deprecated_member_use, migrate_design_widgets
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_custom_native_splash/flutter_custom_native_splash.dart';
 
 /// Example app demonstrating `flutter_custom_native_splash`:
@@ -12,8 +17,7 @@ import 'package:flutter_custom_native_splash/flutter_custom_native_splash.dart';
 ///      --bg=#FFFFFF
 ///    ```
 /// 2. Set [FlutterCustomNativeSplash.channelName] to match `--channel`.
-/// 3. Report startup milestones with [FlutterCustomNativeSplash.setProgress].
-/// 4. Call [FlutterCustomNativeSplash.completeAfterFirstFrame] after `runApp`
+/// 3. Call [FlutterCustomNativeSplash.completeAfterFirstFrame] after `runApp`
 ///    to ramp remaining progress to 100% and dismiss the native splash.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,12 +25,9 @@ Future<void> main() async {
   // Must match `SplashConfig.channelName` passed to the generator CLI.
   FlutterCustomNativeSplash.channelName = 'com.example.example/splash';
 
-  // Report staged initialization progress to the native splash UI.
-  FlutterCustomNativeSplash.setProgress(15);
-  await _initializeDependencies();
-  FlutterCustomNativeSplash.setProgress(50);
-  await _warmUpCaches();
-  FlutterCustomNativeSplash.setProgress(80);
+  // Example-only delay so you can see the native splash progress before
+  // Flutter renders its first frame.
+  await Future<void>.delayed(const Duration(seconds: 2));
 
   runApp(const ExampleApp());
 
@@ -34,14 +35,24 @@ Future<void> main() async {
   FlutterCustomNativeSplash.completeAfterFirstFrame();
 }
 
-Future<void> _initializeDependencies() =>
-    Future<void>.delayed(const Duration(milliseconds: 250));
-
-Future<void> _warmUpCaches() =>
-    Future<void>.delayed(const Duration(milliseconds: 250));
-
 class ExampleApp extends StatelessWidget {
-  const ExampleApp({super.key});
+  const ExampleApp({super.key, this.flavor});
+
+  /// Active flavor name (`basic`, `basic_2`, ...). Defaults to Flutter's
+  /// `--flavor` ([appFlavor]) or `'basic'`.
+  final String? flavor;
+
+  String get _resolvedFlavor => flavor ?? appFlavor ?? 'basic';
+
+  Widget _buildHome() {
+    switch (_resolvedFlavor) {
+      case 'basic_2':
+        return const Basic2SplashPage();
+      case 'basic':
+      default:
+        return const SplashDemoPage();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,84 +63,7 @@ class ExampleApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
         useMaterial3: true,
       ),
-      home: const SplashDemoPage(),
-    );
-  }
-}
-
-class SplashDemoPage extends StatefulWidget {
-  const SplashDemoPage({super.key});
-
-  @override
-  State<SplashDemoPage> createState() => _SplashDemoPageState();
-}
-
-class _SplashDemoPageState extends State<SplashDemoPage> {
-  double _progress = 100;
-  String _status = 'Native splash completed after first frame.';
-
-  Future<void> _sendProgress(int value) async {
-    setState(() {
-      _progress = value.toDouble();
-      _status = 'Sent setProgress($value) to native channel.';
-    });
-    FlutterCustomNativeSplash.setProgress(value);
-  }
-
-  Future<void> _hideSplash() async {
-    setState(() {
-      _status = 'Sent hideSplash to native channel.';
-    });
-    FlutterCustomNativeSplash.hide();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Custom Native Splash Example')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Channel: ${FlutterCustomNativeSplash.channelName}',
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '${_progress.round()}%',
-              style: Theme.of(context).textTheme.displaySmall,
-              textAlign: TextAlign.center,
-            ),
-            Slider(
-              value: _progress,
-              max: 100,
-              divisions: 20,
-              label: '${_progress.round()}%',
-              onChanged: (value) => _sendProgress(value.round()),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => _sendProgress(50),
-              child: const Text('Set Progress 50%'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: _hideSplash,
-              child: const Text('Hide Native Splash'),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              _status,
-              style: Theme.of(context).textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+      home: _buildHome(),
     );
   }
 }

@@ -1,0 +1,51 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "example (basic)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "example",
+      "program": "lib/main.dart",
+      "args": [
+        "--flavor",
+        "basic"
+      ]
+    },
+    {
+      "name": "example (basic_2)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "example",
+      "program": "lib/main.dart",
+      "args": [
+        "--flavor",
+        "basic_2"
+      ]
+    },
+    {
+      "name": "example (basic - release)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "example",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "args": [
+        "--flavor",
+        "basic"
+      ]
+    },
+    {
+      "name": "example (basic_2 - release)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "example",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "args": [
+        "--flavor",
+        "basic_2"
+      ]
+    }
+  ]
+}

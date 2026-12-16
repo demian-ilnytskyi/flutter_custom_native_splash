@@ -53,12 +53,12 @@ void main() {
       const SplashConfig(),
     );
     expect(
-        xml, contains('<item name="android:windowIsTranslucent">true</item>'));
+        xml, contains('<item name="android:windowIsTranslucent">true</item>'),);
     final opaque = AndroidSplashGenerator.buildSplashThemeXml(
       const SplashConfig(launchBackgroundHex: '#112233'),
     );
     expect(opaque,
-        contains('<item name="android:windowIsTranslucent">false</item>'));
+        contains('<item name="android:windowIsTranslucent">false</item>'),);
     expect(opaque, contains('#112233'));
     expect(opaque, isNot(contains('windowDisablePreview')));
   });

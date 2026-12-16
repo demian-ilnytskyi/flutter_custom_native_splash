@@ -583,7 +583,7 @@ private final class SplashViewController: UIViewController {
     );
 
     _writeStoryboardBoxImages(
-        iosDirPath: iosDir.path, ir: ir, written: written);
+        iosDirPath: iosDir.path, ir: ir, written: written,);
     final defaultTextImages = _writeStoryboardTextImages(
       iosDirPath: iosDir.path,
       ir: ir,
@@ -1300,4 +1300,119 @@ import UIKit
       ..add(jsonFile.path);
     return imgName;
   }
+
+  /// Removes generated iOS splash assets/storyboards and reverts
+  /// `AppDelegate.swift` and `Base.lproj/LaunchScreen.storyboard`.
+  static List<String> remove(String projectRoot) {
+    final affected = <String>[];
+    final iosDir = Directory('$projectRoot/ios/Runner');
+    if (!iosDir.existsSync()) return affected;
+
+    for (final entity in iosDir.listSync().whereType<File>()) {
+      final name = entity.uri.pathSegments.last;
+      if (name.startsWith('LaunchScreen-') && name.endsWith('.storyboard')) {
+        entity.deleteSync();
+        affected.add(entity.path);
+      }
+    }
+
+    final assetsDir = Directory('${iosDir.path}/Assets.xcassets');
+    if (assetsDir.existsSync()) {
+      for (final entity in assetsDir.listSync().whereType<Directory>()) {
+        final dirName =
+            entity.uri.pathSegments.where((s) => s.isNotEmpty).lastOrNull;
+        if (dirName != null &&
+            dirName.startsWith('splash_') &&
+            (dirName.endsWith('.imageset') || dirName.endsWith('.colorset'))) {
+          entity.deleteSync(recursive: true);
+          affected.add(entity.path);
+        }
+      }
+    }
+
+    final storyboardFile = File('${iosDir.path}/Base.lproj/LaunchScreen.storyboard');
+    if (storyboardFile.existsSync()) {
+      storyboardFile.writeAsStringSync(_defaultLaunchScreenStoryboard);
+      affected.add(storyboardFile.path);
+    }
+
+    final appDelegateFile = File('${iosDir.path}/AppDelegate.swift');
+    if (appDelegateFile.existsSync()) {
+      final before = appDelegateFile.readAsStringSync();
+      final after = revertSplashOverlay(before);
+      if (after != before) {
+        appDelegateFile.writeAsStringSync(after);
+        affected.add(appDelegateFile.path);
+      }
+    }
+
+    final infoPlistFile = File('${iosDir.path}/Info.plist');
+    if (infoPlistFile.existsSync()) {
+      final before = infoPlistFile.readAsStringSync();
+      final after = revertLegacySceneDelegate(before);
+      if (after != before) {
+        infoPlistFile.writeAsStringSync(after);
+        affected.add(infoPlistFile.path);
+      }
+    }
+
+    return affected;
+  }
+
+  /// Removes the generated `SplashOverlay` block and `SplashOverlay.install()`
+  /// call from `AppDelegate.swift`.
+  static String revertSplashOverlay(String appDelegate) {
+    final isLegacyGenerated = !appDelegate.contains(
+          IosIrRenderer.overlayBeginMarker,
+        ) &&
+        appDelegate.contains('class SplashViewController') &&
+        appDelegate.contains('class SceneDelegate');
+    if (isLegacyGenerated) return _defaultAppDelegate;
+
+    var source = appDelegate.replaceAll(
+      RegExp(r'\n?[ \t]*SplashOverlay\.install\(\)[ \t]*'),
+      '',
+    );
+
+    final begin = source.indexOf(IosIrRenderer.overlayBeginMarker);
+    final end = source.indexOf(IosIrRenderer.overlayEndMarker);
+    if (begin >= 0 && end > begin) {
+      final before = source.substring(0, begin).trimRight();
+      final after = source
+          .substring(end + IosIrRenderer.overlayEndMarker.length)
+          .trimLeft();
+      source = after.isEmpty ? '$before\n' : '$before\n\n$after';
+    }
+    return source;
+  }
+
+  static const String _defaultLaunchScreenStoryboard = '''
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="12121" systemVersion="16G29" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="12089"/>
+    </dependencies>
+    <scenes>
+        <!--View Controller-->
+        <scene sceneID="EHf-IW-A2E">
+            <objects>
+                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
+                    <layoutGuides>
+                        <viewControllerLayoutGuide type="top" id="Ydg-fD-yQy"/>
+                        <viewControllerLayoutGuide type="bottom" id="xbc-2k-c8Z"/>
+                    </layoutGuides>
+                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="53" y="375"/>
+        </scene>
+    </scenes>
+</document>
+''';
 }

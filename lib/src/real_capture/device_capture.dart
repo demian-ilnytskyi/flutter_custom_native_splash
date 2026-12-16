@@ -168,7 +168,7 @@ class AndroidDeviceCapture implements DeviceCapture {
         'put',
         'global',
         'sysui_demo_allowed',
-        '1'
+        '1',
       ],
     );
     await _run(
@@ -183,7 +183,7 @@ class AndroidDeviceCapture implements DeviceCapture {
         'com.android.systemui.demo',
         '-e',
         'command',
-        'enter'
+        'enter',
       ],
     );
     await _run(
@@ -201,7 +201,7 @@ class AndroidDeviceCapture implements DeviceCapture {
         'clock',
         '-e',
         'hhmm',
-        '0941'
+        '0941',
       ],
     );
     await _run(
@@ -222,7 +222,7 @@ class AndroidDeviceCapture implements DeviceCapture {
         'show',
         '-e',
         'level',
-        '4'
+        '4',
       ],
     );
     await _run(
@@ -243,7 +243,7 @@ class AndroidDeviceCapture implements DeviceCapture {
         '100',
         '-e',
         'plugged',
-        'false'
+        'false',
       ],
     );
     await _run(
@@ -261,7 +261,7 @@ class AndroidDeviceCapture implements DeviceCapture {
         'notifications',
         '-e',
         'visible',
-        'false'
+        'false',
       ],
     );
   }

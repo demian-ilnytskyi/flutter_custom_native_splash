@@ -7,7 +7,29 @@ on:
   workflow_dispatch:
 
 jobs:
+  screen_goldens:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python3 -m pip install --upgrade pip pillow
+      - name: Install Dart dependencies
+        run: flutter pub get
+      - name: Run screen golden tests
+        run: flutter test test/screen_goldens_test.dart
+
   publish:
+    needs: [screen_goldens]
     uses: demian-ilnytskyi/workflows/.github/workflows/package_publish.yml@main
     secrets: inherit
     with:

@@ -1,3 +1,12 @@
+# STRICT RULE: Reproduce on Emulator + Preview First Before Fixing Converter
+
+1. **Capture real device/emulator first:** Set `debug_hold: native` in `flutter_custom_native_splash.yaml`, regenerate, run on emulator/device, and screenshot (`adb exec-out screencap -p`). Then set `debug_hold: off`, run, and screenshot Flutter.
+2. **Fix preview first:** Update `tool/render_android_preview.py` / `lib/src/screenshot_renderer.dart` based on the real emulator screenshots so preview reproduces the real issue.
+3. **No blind converter edits:** Do **NOT** modify `dart_splash_parser.dart`, `android_ir_renderer.dart`, or `ios_ir_renderer.dart` before reproducing the issue in both emulator and preview.
+4. **Verify everywhere:** After fixing, re-run `--screenshots`, re-capture on emulator, and run `flutter test test/screen_goldens_test.dart`.
+
+---
+
 # STRICT RULE: Form and Paginated Data List Implementation Standards
 
 When working on this Flutter application, you **MUST STIRCTLY** adhere to the

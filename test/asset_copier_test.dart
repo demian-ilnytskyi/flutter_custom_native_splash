@@ -60,12 +60,12 @@ void main() {
       );
 
       expect(mapping.iosNames['assets/images/Welcome-Bg.jpg'],
-          'splash_welcome_bg');
+          'splash_welcome_bg',);
       expect(mapping.iosNames['assets/images/logo.png'], 'splash_logo');
       expect(mapping.iosNames['assets/alt/logo.png'], 'splash_logo_2');
       expect(mapping.iosNames['assets/svg/tip.svg'], 'splash_tip');
       expect(
-          mapping.iosNames.containsKey('assets/images/missing.png'), isFalse);
+          mapping.iosNames.containsKey('assets/images/missing.png'), isFalse,);
 
       expect(
         File(

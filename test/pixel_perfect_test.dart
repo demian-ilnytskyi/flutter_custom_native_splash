@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+// Preserve compatibility with Flutter < 3.47 (pre-material_ui split).
+// ignore: deprecated_member_use, migrate_design_widgets
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_custom_native_splash/src/pixel_diff.dart';
@@ -233,7 +235,7 @@ void main() {
               name != 'tignes_old';
         }).toList();
         expect(flavorDirs, isNotEmpty,
-            reason: 'Expected flavor preview directories in ${projDir.path}');
+            reason: 'Expected flavor preview directories in ${projDir.path}',);
 
         for (final flavorDir in flavorDirs) {
           final flavor =
@@ -245,18 +247,18 @@ void main() {
             final fltFile =
                 File('${flavorDir.path}/flutter/${prefix}_flutter_$state.webp');
             final fltAndFile = File(
-                '${flavorDir.path}/flutter/${prefix}_flutter_android_$state.webp');
+                '${flavorDir.path}/flutter/${prefix}_flutter_android_$state.webp',);
             final andFile =
                 File('${flavorDir.path}/android/${prefix}_android_$state.webp');
             final iosFile = File(
-                '${flavorDir.path}/ios/native/${prefix}_ios_native_$state.webp');
+                '${flavorDir.path}/ios/native/${prefix}_ios_native_$state.webp',);
 
             expect(fltFile.existsSync(), isTrue,
-                reason: 'Missing ${fltFile.path}');
+                reason: 'Missing ${fltFile.path}',);
             expect(andFile.existsSync(), isTrue,
-                reason: 'Missing ${andFile.path}');
+                reason: 'Missing ${andFile.path}',);
             expect(iosFile.existsSync(), isTrue,
-                reason: 'Missing ${iosFile.path}');
+                reason: 'Missing ${iosFile.path}',);
 
             final fltImg = img.decodeWebP(fltFile.readAsBytesSync())!;
             final fltAndImg = img.decodeWebP(fltAndFile.readAsBytesSync())!;
@@ -265,21 +267,21 @@ void main() {
 
             final andSim = imageSimilarity(fltAndImg, andImg);
             expect(andSim, greaterThanOrEqualTo(99.0),
-                reason: '$flavor $state Android vs Flutter: $andSim%');
+                reason: '$flavor $state Android vs Flutter: $andSim%',);
 
             final iosSim = imageSimilarity(fltImg, iosImg);
             expect(iosSim, greaterThanOrEqualTo(98.0),
-                reason: '$flavor $state iOS Native vs Flutter: $iosSim%');
+                reason: '$flavor $state iOS Native vs Flutter: $iosSim%',);
 
             if (state == 'first_0') {
               final sbFile = File(
-                  '${flavorDir.path}/ios/storyboard/${prefix}_ios_storyboard.webp');
+                  '${flavorDir.path}/ios/storyboard/${prefix}_ios_storyboard.webp',);
               expect(sbFile.existsSync(), isTrue,
-                  reason: 'Missing ${sbFile.path}');
+                  reason: 'Missing ${sbFile.path}',);
               final sbImg = img.decodeWebP(sbFile.readAsBytesSync())!;
               final sbSim = imageSimilarity(fltImg, sbImg);
               expect(sbSim, greaterThanOrEqualTo(98.0),
-                  reason: '$flavor Storyboard vs Flutter 0%: $sbSim%');
+                  reason: '$flavor Storyboard vs Flutter 0%: $sbSim%',);
             }
           }
 
@@ -290,15 +292,15 @@ void main() {
             ('ios_native', '${flavorDir.path}/ios/native/${prefix}_ios_native'),
           ]) {
             final img0 = img.decodeWebP(
-                File('${entry.$2}_first_0.webp').readAsBytesSync())!;
+                File('${entry.$2}_first_0.webp').readAsBytesSync(),)!;
             final img50 = img.decodeWebP(
-                File('${entry.$2}_middle_50.webp').readAsBytesSync())!;
+                File('${entry.$2}_middle_50.webp').readAsBytesSync(),)!;
             final img100 = img.decodeWebP(
-                File('${entry.$2}_end_100.webp').readAsBytesSync())!;
+                File('${entry.$2}_end_100.webp').readAsBytesSync(),)!;
             expect(imageSimilarity(img0, img50), lessThan(99.99),
-                reason: '$flavor ${entry.$1} 0% vs 50% frozen');
+                reason: '$flavor ${entry.$1} 0% vs 50% frozen',);
             expect(imageSimilarity(img50, img100), lessThan(99.99),
-                reason: '$flavor ${entry.$1} 50% vs 100% frozen');
+                reason: '$flavor ${entry.$1} 50% vs 100% frozen',);
           }
 
           // 3. Animated flow WebP checks (all 21 frames 0% -> 100%)
@@ -329,9 +331,9 @@ void main() {
             final aFrame = andFlow.getFrame(i);
             final iFrame = iosFlow.getFrame(i);
             expect(imageSimilarity(faFrame, aFrame), greaterThanOrEqualTo(99.0),
-                reason: '$flavor flow frame $i Android vs Flutter');
+                reason: '$flavor flow frame $i Android vs Flutter',);
             expect(imageSimilarity(fFrame, iFrame), greaterThanOrEqualTo(98.0),
-                reason: '$flavor flow frame $i iOS Native vs Flutter');
+                reason: '$flavor flow frame $i iOS Native vs Flutter',);
           }
         }
       }

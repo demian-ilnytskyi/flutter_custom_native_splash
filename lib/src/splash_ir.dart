@@ -354,11 +354,15 @@ class DecoratedBoxNode extends SplashNode {
   const DecoratedBoxNode({
     this.color,
     this.borderRadius = 0,
+    this.borderColor,
+    this.borderWidth = 0,
     this.child,
   });
 
   final SplashColor? color;
   final double borderRadius;
+  final SplashColor? borderColor;
+  final double borderWidth;
   final SplashNode? child;
 }
 
@@ -419,12 +423,14 @@ class ProgressBarNode extends SplashNode {
     this.fillColor = const SplashColor(0xFF111827),
     this.height = 4,
     this.borderRadius = 100,
+    this.isSlider = false,
   });
 
   final SplashColor trackColor;
   final SplashColor fillColor;
   final double height;
   final double borderRadius;
+  final bool isSlider;
 }
 
 class PercentTextNode extends SplashNode {

@@ -1,0 +1,4 @@
+ios: true
+android: true
+flutter_splash: lib/main.dart:SplashDemoPage
+channel_name: com.example.example/splash

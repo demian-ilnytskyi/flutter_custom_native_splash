@@ -6,6 +6,7 @@ import 'package:flutter_custom_native_splash/src/config.dart';
 import 'package:flutter_custom_native_splash/src/dart_splash_parser.dart';
 import 'package:flutter_custom_native_splash/src/image_optimizer.dart';
 import 'package:flutter_custom_native_splash/src/ios_generator.dart';
+import 'package:flutter_custom_native_splash/src/splash_backup.dart';
 import 'package:flutter_custom_native_splash/src/splash_ir.dart';
 import 'package:flutter_custom_native_splash/src/yaml_config.dart';
 import 'package:path/path.dart' as p;
@@ -41,6 +42,7 @@ abstract final class SplashGenerator {
     bool includeIos = true,
     bool includeAndroid = true,
   }) {
+    final recordBackup = SplashBackup.prepare(projectRoot);
     final iosFiles = includeIos
         ? IosSplashGenerator.generate(projectRoot: projectRoot, config: config)
         : <String>[];
@@ -50,7 +52,12 @@ abstract final class SplashGenerator {
             config: config,
           )
         : <String>[];
-    return GenerationResult(iosFiles: iosFiles, androidFiles: androidFiles);
+    final result = GenerationResult(
+      iosFiles: iosFiles,
+      androidFiles: androidFiles,
+    );
+    recordBackup(result.allFiles);
+    return result;
   }
 
   /// Loads `flutter_custom_native_splash.yaml` from [projectRoot] and
@@ -59,6 +66,7 @@ abstract final class SplashGenerator {
     required String projectRoot,
     String? configPath,
   }) {
+    final recordBackup = SplashBackup.prepare(projectRoot);
     final defaultCfgFile = File(
       p.join(projectRoot, YamlSplashConfig.defaultFileName),
     );
@@ -170,11 +178,13 @@ abstract final class SplashGenerator {
           )
         : <String>[];
 
-    return GenerationResult(
+    final result = GenerationResult(
       iosFiles: iosFiles,
       androidFiles: androidFiles,
       assetFiles: assetFiles,
     );
+    recordBackup(result.allFiles);
+    return result;
   }
 
   static SplashScreenIr _buildIr(
@@ -263,6 +273,38 @@ abstract final class SplashGenerator {
       iosFiles: iosFiles,
       androidFiles: androidFiles,
       assetFiles: assets.copiedFiles,
+    );
+  }
+
+  /// Removes generated iOS and Android splash files and reverts modified
+  /// native entry points (`AndroidManifest.xml`, `AppDelegate.swift`, etc.).
+  static GenerationResult remove({
+    required String projectRoot,
+    bool includeIos = true,
+    bool includeAndroid = true,
+  }) {
+    if (SplashBackup.hasBackup(projectRoot)) {
+      final restored = SplashBackup.restore(projectRoot);
+      final iosFiles = restored
+          .where((f) => f.replaceAll(r'\', '/').contains('/ios/'))
+          .toList();
+      final androidFiles = restored
+          .where((f) => f.replaceAll(r'\', '/').contains('/android/'))
+          .toList();
+      return GenerationResult(
+        iosFiles: iosFiles,
+        androidFiles: androidFiles,
+      );
+    }
+    final iosFiles = includeIos
+        ? IosSplashGenerator.remove(projectRoot)
+        : <String>[];
+    final androidFiles = includeAndroid
+        ? AndroidSplashGenerator.remove(projectRoot)
+        : <String>[];
+    return GenerationResult(
+      iosFiles: iosFiles,
+      androidFiles: androidFiles,
     );
   }
 }

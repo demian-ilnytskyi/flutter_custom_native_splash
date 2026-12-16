@@ -657,7 +657,11 @@ container.setBackgroundColor(Color.WHITE)
                 for (idName in resources.getStringArray(safeId)) {
                     val viewId = resources.getIdentifier(idName, "id", packageName)
                     if (viewId != 0) {
-                        findViewById<View>(viewId)?.setPadding(0, sysTop, 0, sysBottom)
+                        val v = findViewById<View>(viewId)
+                        if (v != null) {
+                            val bottomPad = if (v.layoutParams?.height == ViewGroup.LayoutParams.WRAP_CONTENT) 0 else sysBottom
+                            v.setPadding(0, sysTop, 0, bottomPad)
+                        }
                     }
                 }
             }
@@ -875,11 +879,12 @@ int _blurCounter = 0;
         if (child == null) return '';
         final idName = 'splash_safe_${_posCounter++}';
         safeIds.add(idName);
+        final h = parentAxis == 'vertical' ? 'wrap_content' : 'match_parent';
         return '''
 $pad<FrameLayout
 $pad    android:id="@+id/$idName"
 $pad    android:layout_width="match_parent"
-$pad    android:layout_height="match_parent">
+$pad    android:layout_height="$h">
 ${renderNode(child, indent: indent + 1)}
 $pad</FrameLayout>''';
       case CenterNode(:final child):
@@ -949,11 +954,12 @@ $pad</LinearLayout>''';
               'pr': padding.right,
               'pb': padding.bottom,
             },
-            pad);
+            pad,);
+        final padH = _fillsHeight(child) ? 'match_parent' : 'wrap_content';
         return '''
 $pad<FrameLayout$padTag
 $pad    android:layout_width="match_parent"
-$pad    android:layout_height="wrap_content"
+$pad    android:layout_height="$padH"
 $pad    android:paddingLeft="${_dp(padding.left)}dp"
 $pad    android:paddingTop="${_dp(padding.top)}dp"
 $pad    android:paddingRight="${_dp(padding.right)}dp"
@@ -1007,7 +1013,7 @@ $pad</FrameLayout>''';
               if (!hasRule) 'mt': top,
               if (!hasRule) 'mb': bottom,
             },
-            pad);
+            pad,);
         return '''
 $pad<FrameLayout
 $pad    android:id="@+id/$idName"$posTag
@@ -1059,13 +1065,22 @@ $pad    android:gravity="center_vertical"
 $pad    android:orientation="horizontal">
 $inner
 $pad</LinearLayout>''';
-      case DecoratedBoxNode(:final color, :final borderRadius, :final child):
-        final bgAttr = _writeShapeDrawable(color, borderRadius);
+      case DecoratedBoxNode(
+          :final color,
+          :final borderRadius,
+          :final borderColor,
+          :final borderWidth,
+          :final child,
+        ):
+        final bgAttr = _writeShapeDrawable(
+          color,
+          borderRadius,
+          borderColor: borderColor,
+          borderWidth: borderWidth,
+        );
         final inner =
             child != null ? renderNode(child, indent: indent + 1) : '';
-        final h = child is StackNode || child is ExpandedNode
-            ? 'match_parent'
-            : 'wrap_content';
+        final h = _fillsHeight(child) ? 'match_parent' : 'wrap_content';
         final boxTag = _tagAttr(node, {'cr': borderRadius}, pad);
         return '''
 $pad<FrameLayout$boxTag
@@ -1150,18 +1165,25 @@ $pad    android:src="$res"/>''';
             extra: [
               if (style.letterSpacing != null && style.letterSpacing != 0)
                 'ls:-:${style.letterSpacing}',
-            ]);
+            ],);
+        final layoutGrav =
+            grav == 'center' ? '\n$pad    android:layout_gravity="center"' : '';
         return '''
 $pad<TextView$textTag
 $pad    android:layout_width="wrap_content"
-$pad    android:layout_height="wrap_content"
+$pad    android:layout_height="wrap_content"$layoutGrav
 $pad    android:gravity="$grav"
 $pad    android:text="$escaped"
 $pad    android:textColor="${style.color.toHexArgb()}"
 $pad    android:includeFontPadding="false"
 $pad    android:textSize="${style.fontSize.round()}sp"$lineHeightAttr$styleAttr/>''';
-      case ProgressBarNode(:final height):
-        final barTag = _tagAttr(node, {'h': height}, pad);
+      case ProgressBarNode(:final height, :final isSlider):
+        final barTag = _tagAttr(
+          node,
+          {'h': height},
+          pad,
+          extra: [if (isSlider) 'slider:-:1'],
+        );
         return '''
 $pad<ProgressBar$barTag
 $pad    android:id="@+id/splash_progress_bar"
@@ -1185,15 +1207,37 @@ $pad    android:textSize="${fontSize.round()}sp"/>''';
     }
   }
 
-  String _writeShapeDrawable(SplashColor? color, double borderRadius) {
+  bool _fillsHeight(SplashNode? n) => switch (n) {
+        StackNode() || ExpandedNode() => true,
+        ColumnNode(:final mainAxisSizeMin) => !mainAxisSizeMin,
+        PaddingNode(:final child) ||
+        DecoratedBoxNode(:final child) ||
+        CenterNode(:final child) ||
+        AlignNode(:final child) ||
+        ClipRRectNode(:final child) ||
+        BlurNode(:final child) =>
+          _fillsHeight(child),
+        _ => false,
+      };
+
+  String _writeShapeDrawable(
+    SplashColor? color,
+    double borderRadius, {
+    SplashColor? borderColor,
+    double borderWidth = 0,
+  }) {
     final name = 'splash_card_bg_${_bgCounter++}';
     final hex = (color ?? const SplashColor(0x00000000)).toHexArgb();
+    final stroke = borderColor != null && borderWidth > 0
+        ? '\n    <stroke android:width="${_dp(borderWidth)}dp" '
+            'android:color="${borderColor.toHexArgb()}"/>'
+        : '';
     final file = File(p.join(drawableDir, '$name.xml'))..writeAsStringSync('''
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="${borderRadius.round()}dp"/>
-    <solid android:color="$hex"/>
+    <solid android:color="$hex"/>$stroke
 </shape>
 ''');
     written.add(file.path);

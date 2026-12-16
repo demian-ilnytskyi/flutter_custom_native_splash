@@ -331,9 +331,12 @@ def parse_shape_xml(path):
     if root.tag == "shape":
         corners = root.find("corners")
         solid = root.find("solid")
+        stroke = root.find("stroke")
         r = parse_dp(corners.attrib.get(ANDROID_NS + "radius")) if corners is not None else 0.0
         c = parse_hex_color(solid.attrib.get(ANDROID_NS + "color")) if solid is not None else None
-        return {"kind": "shape", "radius": r, "color": c}
+        sw = parse_dp(stroke.attrib.get(ANDROID_NS + "width")) if stroke is not None else 0.0
+        sc = parse_hex_color(stroke.attrib.get(ANDROID_NS + "color")) if stroke is not None else None
+        return {"kind": "shape", "radius": r, "color": c, "stroke_width": sw, "stroke_color": sc}
     if root.tag == "layer-list":
         bg = fill = None
         r = 100.0
@@ -419,7 +422,8 @@ def _measure_node(el, avail_w, avail_h, res, parent_wrap_h=False):
         pb = parse_dp(attr(el, "paddingBottom", "0"))
         if view_id(el) in getattr(res, "safe_ids", ()):
             pt += getattr(res, "sys_top", 44.0)
-            pb += getattr(res, "sys_bottom", 34.0)
+            if attr(el, "layout_height", "wrap_content") == "match_parent":
+                pb += getattr(res, "sys_bottom", 34.0)
         inner_w = max(0, avail_w - pl - pr)
         w_raw = attr(el, "layout_width", "wrap_content")
         h_raw = attr(el, "layout_height", "wrap_content")
@@ -584,13 +588,16 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
             dp = res.find_drawable(bg_attr)
             if dp and dp.endswith(".xml"):
                 sh = parse_shape_xml(dp)
-                if sh and sh.get("color"):
+                if sh and (sh.get("color") or sh.get("stroke_color")):
                     r = min(sh["radius"], min(w, h) / 2) * scale
                     ov = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+                    sw = max(1, int(round((sh.get("stroke_width") or 0) * scale))) if sh.get("stroke_color") else 0
                     ImageDraw.Draw(ov).rounded_rectangle(
                         [x * scale, y * scale, (x + w) * scale, (y + h) * scale],
                         radius=r,
-                        fill=sh["color"],
+                        fill=sh.get("color"),
+                        outline=sh.get("stroke_color"),
+                        width=sw,
                     )
                     canvas.alpha_composite(ov)
 
@@ -714,6 +721,11 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
                 radius=rad,
                 fill=fill_c,
             )
+        if "slider" in (attr(el, "tag") or ""):
+            tr = 10 * scale
+            tx = (x + fw) * scale
+            ty = (y + h / 2) * scale
+            draw.ellipse([tx - tr, ty - tr, tx + tr, ty + tr], fill=fill_c)
         return
 
     if tag == "TextView":
@@ -732,7 +744,8 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
         base = y * scale + base_off
         for ln in lines:
             lw = text_advance(fp, size * scale, ln, wt, letter_spacing_px(el, scale))
-            lx = x * scale + ((w * scale - lw) / 2 if "center" in grav else 0)
+            center_x = "center" in grav or vid == "splash_percent_text"
+            lx = x * scale + ((w * scale - lw) / 2 if center_x else 0)
             xs, _ = glyph_positions(fp, size * scale, ln, wt, letter_spacing_px(el, scale))
             for ch, gx in zip(ln, xs):
                 draw.text((lx + gx, round(base)), ch, font=font, fill=col, anchor="ls")
@@ -745,7 +758,8 @@ def draw_node(el, x, y, w, h, canvas, draw, scale, res, pos_rules, safe_ids, per
     pb = parse_dp(attr(el, "paddingBottom", "0"))
     if vid in safe_ids:
         pt += sys_top
-        pb += sys_bottom
+        if attr(el, "layout_height", "wrap_content") == "match_parent":
+            pb += sys_bottom
     ix, iy, iw, ih = x + pl, y + pt, max(0, w - pl - pr), max(0, h - pt - pb)
 
     if tag == "FrameLayout":

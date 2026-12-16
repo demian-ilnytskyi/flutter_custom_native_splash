@@ -30,9 +30,10 @@ Future<void> main(List<String> args) async {
       sharedImports: sharedImports,
       sharedAssets: sharedAssets,
     );
-    buf.writeln('  - id: ${neutral.id}');
-    buf.writeln('    project_root: ${neutral.projectRoot}');
-    buf.writeln('    page_path: ${neutral.pagePath}');
+    buf
+      ..writeln('  - id: ${neutral.id}')
+      ..writeln('    project_root: ${neutral.projectRoot}')
+      ..writeln('    page_path: ${neutral.pagePath}');
     if (neutral.flavor != null) {
       buf.writeln('    flavor: ${neutral.flavor}');
     }
@@ -49,6 +50,7 @@ Future<void> main(List<String> args) async {
     ..parent.createSync(recursive: true)
     ..writeAsStringSync(buf.toString());
   stdout.writeln(
-    'Neutralized ${entries.length} entries -> ${p.normalize(toRoot)} ($outManifest)',
+    'Neutralized ${entries.length} entries -> '
+    '${p.normalize(toRoot)} ($outManifest)',
   );
 }
